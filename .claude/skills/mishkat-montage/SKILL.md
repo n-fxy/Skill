@@ -29,11 +29,13 @@ Skill root: the folder containing this file (call it `$SK`). Scripts are in `$SK
 2. **Account name** for the outro (and handle, e.g. `@name`). The user said they
    will send it with every clip; if missing, ask. Never use another channel's
    name or logo. Optional: a logo image (shown inside the outro medallion).
-3. **The narration text** if it cannot be transcribed (Kurdish is never
-   supported by Whisper; in a locked-down network no recogniser works). Ask for
-   the script; `*word*` marks a keyword. If the clip already has burned-in
-   subtitles, you may read them from frames instead (see "Reading text from an
-   existing video").
+3. **The narration text** if it cannot be transcribed. Kurdish **Badini** is
+   transcribed by `transcribe.py --lang badini` (wav2vec2-BERT model; needs
+   `pip install torch transformers` and network access to `huggingface.co` and
+   `us.aws.cdn.hf.co`). Sorani has no recogniser here, and in a locked-down
+   network none works: then ask for the script; `*word*` marks a keyword. If the
+   clip already has burned-in subtitles, you may read them from frames instead
+   (see "Reading text from an existing video").
 
 Do not ask about style choices: the style below is fixed. Default output 1080x1920, 30 fps.
 
@@ -51,6 +53,11 @@ python3 $SK/scripts/prep.py INPUT.mp4 -o $W
 
 # 2. Word timings for the subtitles (pick one)
 python3 $SK/scripts/transcribe.py $W/voice.wav -o $W/words.json --lang ar   # Arabic etc., if a model can load
+python3 $SK/scripts/transcribe.py $W/voice.wav -o $W/words.json --lang badini  # Kurdish Badini (Arabic script)
+#    Always review an automatic transcript before rendering: rewrite Arabic quotations
+#    (Qur'an, hadith, dhikr), which come out phonetically in Kurdish letters, in Arabic
+#    script with tashkeel, keeping their word times; fix obvious misspellings; show the
+#    text to the user and let them confirm or remove unclear lines.
 python3 $SK/scripts/align.py --audio $W/voice.wav --text script.txt -o $W/words.json   # user's script
 python3 $SK/scripts/align.py --audio $W/voice.wav --srt subs.srt -o $W/words.json
 python3 $SK/scripts/align.py --audio $W/voice.wav --chunks chunks.json -o $W/words.json # known phrase times
@@ -189,7 +196,8 @@ Then write `chunks.json` (`[{"s":..,"e":..,"text":".."}]`) and run `align.py --c
 
 - Arabic letters disconnected / reversed → Pillow lacks raqm; the engine falls
   back to `arabic-reshaper` + `python-bidi` (install them).
-- `transcribe.py` exit code 2 → no recogniser/network or Kurdish: ask for the script.
+- `transcribe.py` exit code 2 → no recogniser/network, or Sorani: ask for the script.
+  For Badini, the message says which packages or hosts are missing.
 - A render worker failed → run `--stills` at the failing time to see the traceback.
 - Output too long/short → scene/outro times; total = max(audio end, outro end).
 - Slow machine → `--res 720` for drafts; final at 1080.
