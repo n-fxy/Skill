@@ -44,6 +44,8 @@ class Timeline:
         self.ctx = Ctx(W, H, self.fps, cache, base, meta)
         self.W, self.H = W, H
         self.audio = self.ctx.path(plan.get("audio"))
+        if self.audio:
+            self.ctx.meta.setdefault("audio_path", self.audio)
         self.audio_dur = probe_duration(self.audio) if self.audio else 0.0
 
         specs = sorted(plan["scenes"], key=lambda s: float(s["start"]))
@@ -216,3 +218,7 @@ def stills(plan_path, times, out_dir, res=None):
         im.save(p, quality=90)
         paths.append(p)
     return paths, tl
+
+
+# channel house style: extra scenes, icons, plate subtitles, logo watermark, social outro
+from . import house  # noqa: E402,F401
