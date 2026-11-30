@@ -29,4 +29,4 @@ the SIL Open Font License.
 The `docs/` folder is a Kurdish (Badini) website for religious clips and PDF
 books. All content lives in `docs/content.js`; see `docs/README.md` for the
 Kurdish guide on adding clips/books and publishing with GitHub Pages
-(Settings → Pages → branch `main`, folder `/docs`).
+(Settings → Pages → this branch or `main`, folder `/docs`).

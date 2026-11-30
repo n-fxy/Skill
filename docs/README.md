@@ -58,8 +58,8 @@
 
 1. ل GitHub بچە **Settings ← Pages**.
 2. ل **Source**، **Deploy from a branch** هەلبژێرە.
-3. Branch: `main` و Folder: `/docs` ← **Save**.
-4. پشتی ١ تا ٢ خولەکان سایت ل ڤێرێ دێ ڤەبیت: `https://n-fxy.github.io/skill/`
+3. Branch: `claude/java-website-bug-57klwx` (یان `main` ئەگەر سایت هاتبیتە تێکەلکرن د `main` دا) و Folder: `/docs` ← **Save**.
+4. پشتی ١ تا ٢ خولەکان سایت ل ڤێرێ دێ ڤەبیت: `https://n-fxy.github.io/Skill/`
 
 ## گرێدانا دۆمەینەکێ (وەک pawankurd.com)
 
