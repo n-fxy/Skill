@@ -54,6 +54,13 @@
 
 ---
 
+## لینکێن سایتی
+
+- سەرەکی: **https://pawankurdi.pages.dev** (Cloudflare Pages، ب بێ پارە و بێ نیشانا Netlify)
+- یێن دی: `https://pawankurdi.netlify.app` و `https://n-fxy.github.io/Skill/`
+
+هەر گوهۆڕینەکا ل سەر branch ا `claude/java-website-bug-57klwx` بهێتە کرن، ب خۆ ل سەر هەمی لینکان دیار دبیت.
+
 ## بەلاڤکرن ل سەر ئینتەرنێتێ (ب بێ پارە)
 
 1. ل GitHub بچە **Settings ← Pages**.
