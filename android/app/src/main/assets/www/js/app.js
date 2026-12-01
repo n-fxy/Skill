@@ -1,0 +1,55 @@
+/* Router, tabs and the Android back button. */
+(function () {
+  'use strict';
+  var P = window.Pawan, $ = P.$, $$ = P.$$;
+  var view = $('#view'), cleanup = null, current = null, depth = 0;
+
+  var TAB_OF = { home: 'home', quran: 'quran', surah: 'quran', search: 'quran', prayer: 'prayer', qibla: 'qibla', tasbih: 'tasbih' };
+
+  function parse() {
+    var h = location.hash.replace(/^#\/?/, ''), q = {}, parts = h.split('?');
+    (parts[1] || '').split('&').forEach(function (kv) {
+      if (!kv) return; var i = kv.indexOf('=');
+      q[decodeURIComponent(i < 0 ? kv : kv.slice(0, i))] = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1));
+    });
+    var seg = parts[0].split('/');
+    var name = seg[0] || 'home';
+    if (name === 'surah') q.n = seg[1];
+    if (!P.views[name]) name = 'home';
+    return { name: name, params: q };
+  }
+
+  function render(extra) {
+    P.closeSheet();
+    if (cleanup) { try { cleanup(); } catch (e) {} cleanup = null; }
+    var r = parse();
+    if (extra) Object.keys(extra).forEach(function (k) { r.params[k] = extra[k]; });
+    current = r;
+    $$('#tabs a').forEach(function (a) { a.classList.toggle('active', a.dataset.tab === TAB_OF[r.name]); });
+    if (r.name !== 'surah') window.scrollTo(0, 0);
+    cleanup = P.views[r.name](view, r.params) || null;
+    P.syncSystemColors();
+  }
+  P.rerender = function (extra) { render(extra); };
+
+  window.addEventListener('hashchange', function () { depth++; render(); });
+  P.goBack = function () {
+    if (depth > 0) { depth -= 2; history.back(); } else { location.hash = '#/home'; }
+  };
+
+  // Called by the Android app for the system back button. 1 = handled, 0 = let the app close.
+  window.PawanBack = function () {
+    if (P.closeSheet()) return 1;
+    if (current && current.name !== 'home') { P.goBack(); return 1; }
+    return 0;
+  };
+
+  $('#sheetBackdrop').addEventListener('click', P.closeSheet);
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', P.syncSystemColors);
+  }
+  P.applyTheme();
+  P.applySizes();
+  render();
+})();

@@ -1,14 +1,15 @@
 package com.pawankurdi.app;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
-import android.content.res.ColorStateList;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Insets;
-import android.net.ConnectivityManager;
-import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -17,81 +18,63 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
-import android.webkit.CookieManager;
+import android.webkit.GeolocationPermissions;
+import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
-import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.FrameLayout;
 import android.widget.Button;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.window.OnBackInvokedDispatcher;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Collections;
 import java.util.Locale;
 
 /**
- * Pawan app: shows the Pawan website (pawankurdi.pages.dev) full screen.
- * Pages of the site stay inside the app; PDFs, video files, YouTube, social
- * links and every other site open in the matching app or the browser.
+ * Pawan: Quran with Kurdish tafsir, prayer times, Qibla and tasbih.
+ * The screens are local HTML/JS bundled in assets/www and work without internet.
+ * They are served from https://appassets.androidplatform.net/www/ so that
+ * fetch(), localStorage and geolocation work like on a normal secure site.
  */
 public class MainActivity extends Activity {
 
-    private static final String HOME = "https://pawankurdi.pages.dev/";
-    private static final String HOST = "pawankurdi.pages.dev";
-    private static final int LAPIS = 0xFF0C1F48;
-    private static final int GOLD = 0xFFD9B65F;
+    private static final String APP_HOST = "appassets.androidplatform.net";
+    private static final String HOME = "https://" + APP_HOST + "/www/index.html";
+    private static final int BLUE = 0xFF1F4796;
+    private static final int REQ_LOCATION = 7;
 
-    private static final String CLOSE_PLAYER_JS =
-            "(function(){var d=document.getElementById('player');"
-            + "if(d&&d.open){var b=document.getElementById('playerClose');if(b)b.click();return 1}"
-            + "return 0})()";
-
-    private static final String OFFLINE_HTML =
-            "<!doctype html><html dir='rtl' lang='ku'><head><meta charset='utf-8'>"
-            + "<meta name='viewport' content='width=device-width,initial-scale=1'></head>"
-            + "<body style='margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;"
-            + "background:#0c1f48;color:#f3ead2;font-family:sans-serif;text-align:center'>"
-            + "<div style='padding:24px'>"
-            + "<div style='font-size:56px;color:#d9b65f'>&#10022;</div>"
-            + "<h2 style='margin:8px 0 4px'>ئینتەرنێت نینە</h2>"
-            + "<p style='color:#cfc4a6;line-height:1.9;margin:0 0 18px'>پەیوەندیا ئینتەرنێتێ بپشکنە و دیسان هەولبدە.</p>"
-            + "<button onclick=\"location.replace('" + HOME + "')\" style='font:inherit;font-size:17px;"
-            + "padding:12px 30px;border-radius:999px;border:0;background:#d9b65f;color:#1a1408'>دیسان هەولبدە</button>"
-            + "</div></body></html>";
-
-    private FrameLayout root;
+    private LinearLayout root;
+    private View topBar, bottomBar;
     private WebView web;
-    private ProgressBar progress;
-    private View fullscreenView;
-    private WebChromeClient.CustomViewCallback fullscreenCallback;
     private int rendererLosses;
     private View crashScreen;
+    private String pendingGeoOrigin;
+    private GeolocationPermissions.Callback pendingGeoCallback;
 
-    @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        drawBehindSystemBars();
 
-        root = new FrameLayout(this);
-        root.setBackgroundColor(LAPIS);
-
+        root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(BLUE);
+        topBar = new View(this);
+        topBar.setBackgroundColor(BLUE);
+        bottomBar = new View(this);
+        bottomBar.setBackgroundColor(Color.WHITE);
+        root.addView(topBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
         createWebView();
-
-        progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        progress.setMax(100);
-        progress.setProgressTintList(ColorStateList.valueOf(GOLD));
-        progress.setProgressBackgroundTintList(ColorStateList.valueOf(Color.TRANSPARENT));
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(3), Gravity.TOP);
-        root.addView(progress, lp);
-
+        root.addView(bottomBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
         setContentView(root);
-        applySystemBarPadding();
+        applySystemBarInsets();
 
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
@@ -103,28 +86,36 @@ public class MainActivity extends Activity {
         }
     }
 
-    @SuppressLint("SetJavaScriptEnabled")
+    @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
     private void createWebView() {
         web = new WebView(this);
-        web.setBackgroundColor(LAPIS);
-        root.addView(web, 0, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        web.setBackgroundColor(Color.TRANSPARENT);
+        root.addView(web, 1, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
-        s.setMediaPlaybackRequiresUserGesture(false);
-        s.setLoadWithOverviewMode(true);
-        s.setUseWideViewPort(true);
+        s.setGeolocationEnabled(true);
         s.setSupportZoom(false);
-        s.setCacheMode(isOnline() ? WebSettings.LOAD_DEFAULT : WebSettings.LOAD_CACHE_ELSE_NETWORK);
-        s.setUserAgentString(s.getUserAgentString() + " PawanApp/1.0");
-        CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setTextZoom(100);
+        web.addJavascriptInterface(new Bridge(), "PawanNative");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri u = request.getUrl();
+                if (!APP_HOST.equals(u.getHost())) return null;
+                return asset(u.getPath());
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return route(request.getUrl());
+                Uri u = request.getUrl();
+                if (APP_HOST.equals(u.getHost())) return false; // our own screens
+                openExternal(u);                               // anything else: browser / other apps
+                return true;
             }
 
             @Override
@@ -132,45 +123,127 @@ public class MainActivity extends Activity {
                 if (view == web) view.post(MainActivity.this::recoverFromRendererLoss);
                 return true; // handled: keep the app running
             }
-
-            @Override
-            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                if (request.isForMainFrame()) {
-                    view.loadDataWithBaseURL(null, OFFLINE_HTML, "text/html", "UTF-8", null);
-                }
-            }
         });
 
         web.setWebChromeClient(new WebChromeClient() {
             @Override
-            public void onProgressChanged(WebView view, int newProgress) {
-                progress.setProgress(newProgress);
-                progress.setVisibility(newProgress >= 100 ? View.GONE : View.VISIBLE);
-            }
-
-            @Override
-            public void onShowCustomView(View view, CustomViewCallback callback) {
-                if (fullscreenView != null) {
-                    callback.onCustomViewHidden();
-                    return;
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                if (hasLocationPermission()) {
+                    callback.invoke(origin, true, false);
+                } else if (Build.VERSION.SDK_INT >= 23) {
+                    pendingGeoOrigin = origin;
+                    pendingGeoCallback = callback;
+                    requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
+                } else {
+                    callback.invoke(origin, false, false);
                 }
-                fullscreenView = view;
-                fullscreenCallback = callback;
-                fullscreenView.setBackgroundColor(Color.BLACK);
-                root.addView(fullscreenView, new FrameLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-                setSystemBarsHidden(true);
-            }
-
-            @Override
-            public void onHideCustomView() {
-                exitFullscreen();
             }
         });
+    }
 
-        // A file the site offers for download (PDF, MP4) goes to the browser / downloads app.
-        web.setDownloadListener((url, userAgent, contentDisposition, mimeType, length) ->
-                openExternal(Uri.parse(url)));
+    /** Serves a file from assets/www for the local app host. */
+    private WebResourceResponse asset(String path) {
+        if (path == null || path.contains("..") || !path.startsWith("/www/")) return notFound();
+        String file = path.substring(1);
+        if (file.endsWith("/")) file += "index.html";
+        try {
+            InputStream in = getAssets().open(file);
+            WebResourceResponse r = new WebResourceResponse(mime(file), "UTF-8", in);
+            r.setResponseHeaders(Collections.singletonMap("Cache-Control", "no-cache"));
+            return r;
+        } catch (IOException e) {
+            return notFound();
+        }
+    }
+
+    private static WebResourceResponse notFound() {
+        return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
+                Collections.emptyMap(), new java.io.ByteArrayInputStream(new byte[0]));
+    }
+
+    private static String mime(String f) {
+        String n = f.toLowerCase(Locale.ROOT);
+        if (n.endsWith(".html")) return "text/html";
+        if (n.endsWith(".css")) return "text/css";
+        if (n.endsWith(".js")) return "application/javascript";
+        if (n.endsWith(".json")) return "application/json";
+        if (n.endsWith(".ttf")) return "font/ttf";
+        if (n.endsWith(".svg")) return "image/svg+xml";
+        if (n.endsWith(".png")) return "image/png";
+        return "application/octet-stream";
+    }
+
+    /** Methods the screens can call as window.PawanNative.*. */
+    private class Bridge {
+        @JavascriptInterface
+        public void share(String text) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+                try { startActivity(Intent.createChooser(i, null)); } catch (ActivityNotFoundException ignored) { }
+            });
+        }
+
+        @JavascriptInterface
+        public void copy(String text) {
+            ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Pawan", text));
+        }
+
+        @JavascriptInterface
+        public void openUrl(String url) {
+            runOnUiThread(() -> openExternal(Uri.parse(url)));
+        }
+
+        /** Colours of the strips behind the status bar and the navigation bar, e.g. "#1f4796". */
+        @JavascriptInterface
+        public void setSystemColors(String top, String bottom) {
+            runOnUiThread(() -> {
+                try {
+                    int t = Color.parseColor(top), b = Color.parseColor(bottom);
+                    topBar.setBackgroundColor(t);
+                    bottomBar.setBackgroundColor(b);
+                    setNavIconsDark(luminance(b) > 0.6);
+                } catch (IllegalArgumentException ignored) { }
+            });
+        }
+    }
+
+    private static double luminance(int c) {
+        return (0.299 * Color.red(c) + 0.587 * Color.green(c) + 0.114 * Color.blue(c)) / 255.0;
+    }
+
+    @SuppressWarnings("deprecation")
+    private void setNavIconsDark(boolean dark) {
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c != null) {
+                c.setSystemBarsAppearance(dark ? WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS : 0,
+                        WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+                c.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+            }
+        } else if (Build.VERSION.SDK_INT >= 26) {
+            View d = getWindow().getDecorView();
+            int f = d.getSystemUiVisibility();
+            f = dark ? (f | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) : (f & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+            d.setSystemUiVisibility(f);
+        }
+    }
+
+    private boolean hasLocationPermission() {
+        return Build.VERSION.SDK_INT < 23
+                || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_LOCATION && pendingGeoCallback != null) {
+            boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            pendingGeoCallback.invoke(pendingGeoOrigin, ok, false);
+            pendingGeoCallback = null;
+            pendingGeoOrigin = null;
+        }
     }
 
     /**
@@ -178,7 +251,6 @@ public class MainActivity extends Activity {
      * this the whole app would close; instead rebuild the WebView and reload.
      */
     private void recoverFromRendererLoss() {
-        exitFullscreen();
         root.removeView(web);
         web.destroy();
         web = null;
@@ -214,53 +286,25 @@ public class MainActivity extends Activity {
         box.addView(msg);
         box.addView(retry);
         crashScreen = box;
-        root.addView(box, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-    }
-
-    /** true = handled outside the WebView. */
-    private boolean route(Uri uri) {
-        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
-        String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(Locale.ROOT);
-        String path = uri.getPath() == null ? "" : uri.getPath().toLowerCase(Locale.ROOT);
-        boolean isFile = path.matches(".*\\.(pdf|mp4|webm|m4v|mov|zip)$");
-        if (("https".equals(scheme) || "http".equals(scheme)) && HOST.equals(host) && !isFile) {
-            return false; // a page of the Pawan site: stay in the app
-        }
-        openExternal(uri);
-        return true;
+        root.addView(box, 1, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
     }
 
     private void openExternal(Uri uri) {
         try {
-            Intent intent;
-            if ("intent".equalsIgnoreCase(uri.getScheme())) {
-                intent = Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME);
-                intent.addCategory(Intent.CATEGORY_BROWSABLE);
-                intent.setComponent(null);
-                intent.setSelector(null);
-            } else {
-                intent = new Intent(Intent.ACTION_VIEW, uri);
-            }
-            startActivity(intent);
-        } catch (ActivityNotFoundException | java.net.URISyntaxException ignored) {
-            // nothing on the phone can open it; stay where we are
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (ActivityNotFoundException ignored) {
+            // nothing on the phone can open it
         }
     }
 
     private void handleBack() {
-        if (fullscreenView != null) {
-            exitFullscreen();
-            return;
-        }
         if (web == null) {
             finish();
             return;
         }
-        web.evaluateJavascript(CLOSE_PLAYER_JS, result -> {
-            if ("1".equals(result)) return;          // the clip player was open; it is closed now
-            if (web.canGoBack()) web.goBack();
-            else finish();
+        // the screens close an open sheet or go back a screen; "1" means handled
+        web.evaluateJavascript("window.PawanBack ? PawanBack() : 0", result -> {
+            if (!"1".equals(result)) finish();
         });
     }
 
@@ -270,57 +314,39 @@ public class MainActivity extends Activity {
         handleBack(); // Android 12 and older; newer versions use the dispatcher above
     }
 
-    private void exitFullscreen() {
-        if (fullscreenView == null) return;
-        root.removeView(fullscreenView);
-        fullscreenView = null;
-        if (fullscreenCallback != null) fullscreenCallback.onCustomViewHidden();
-        fullscreenCallback = null;
-        setSystemBarsHidden(false);
+    /** Same layout on every Android version: the app draws behind both system bars. */
+    @SuppressWarnings("deprecation")
+    private void drawBehindSystemBars() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        }
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
     }
 
-    /** Keep the site clear of the status bar and navigation bar (edge-to-edge on new Android). */
-    private void applySystemBarPadding() {
+    /** Edge-to-edge: coloured strips take the place of the status bar and navigation bar. */
+    @SuppressWarnings("deprecation")
+    private void applySystemBarInsets() {
         root.setOnApplyWindowInsetsListener((v, insets) -> {
-            if (fullscreenView != null) {
-                v.setPadding(0, 0, 0, 0);
-            } else if (Build.VERSION.SDK_INT >= 30) {
+            int top, bottom, left, right;
+            if (Build.VERSION.SDK_INT >= 30) {
                 Insets b = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                v.setPadding(b.left, b.top, b.right, b.bottom);
+                top = b.top; bottom = b.bottom; left = b.left; right = b.right;
             } else {
-                v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
-                        insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+                top = insets.getSystemWindowInsetTop(); bottom = insets.getSystemWindowInsetBottom();
+                left = insets.getSystemWindowInsetLeft(); right = insets.getSystemWindowInsetRight();
             }
+            topBar.getLayoutParams().height = top;
+            bottomBar.getLayoutParams().height = bottom;
+            topBar.requestLayout();
+            bottomBar.requestLayout();
+            v.setPadding(left, 0, right, 0);
             return insets;
         });
-    }
-
-    @SuppressWarnings("deprecation")
-    private void setSystemBarsHidden(boolean hidden) {
-        if (Build.VERSION.SDK_INT >= 30) {
-            WindowInsetsController c = getWindow().getInsetsController();
-            if (c != null) {
-                if (hidden) {
-                    c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-                    c.hide(WindowInsets.Type.systemBars());
-                } else {
-                    c.show(WindowInsets.Type.systemBars());
-                }
-            }
-        } else {
-            getWindow().getDecorView().setSystemUiVisibility(hidden
-                    ? View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                      | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                    : View.SYSTEM_UI_FLAG_VISIBLE);
-        }
-        root.requestApplyInsets();
-    }
-
-    private boolean isOnline() {
-        ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
-        if (cm == null) return true;
-        NetworkCapabilities nc = cm.getNetworkCapabilities(cm.getActiveNetwork());
-        return nc != null && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
     }
 
     private int dp(int v) {

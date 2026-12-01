@@ -1,0 +1,134 @@
+/* Shared helpers: storage, settings, digits, dates, sheet, toast, native bridge. */
+(function () {
+  'use strict';
+  var P = window.Pawan = {};
+
+  P.$ = function (s, r) { return (r || document).querySelector(s); };
+  P.$$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  P.esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  P.icon = function (id) { return '<svg aria-hidden="true"><use href="#i-' + id + '"/></svg>'; };
+
+  var KD = '٠١٢٣٤٥٦٧٨٩';
+  P.kn = function (v) { return String(v).replace(/\d/g, function (d) { return KD[d]; }); };
+
+  // ---------- storage (never throws) ----------
+  P.load = function (key, fallback) {
+    try { var v = localStorage.getItem('pawan.' + key); return v == null ? fallback : JSON.parse(v); } catch (e) { return fallback; }
+  };
+  P.save = function (key, value) {
+    try { localStorage.setItem('pawan.' + key, JSON.stringify(value)); } catch (e) {}
+  };
+
+  var DEFAULTS = {
+    theme: 'auto', trans: 't1', arSize: 27, trSize: 16, showTr: true, clock: 12,
+    city: 'duhok', lat: 36.8669, lng: 42.9503, place: 'دهۆک',
+    method: 'MWL', asr: 'shafii', adj: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 }
+  };
+  P.settings = Object.assign({}, DEFAULTS, P.load('settings', {}));
+  P.settings.adj = Object.assign({}, DEFAULTS.adj, P.settings.adj || {});
+  P.setSetting = function (k, v) {
+    P.settings[k] = v; P.save('settings', P.settings);
+    if (k === 'theme') P.applyTheme();
+    if (k === 'arSize' || k === 'trSize') P.applySizes();
+  };
+  P.applyTheme = function () {
+    var t = P.settings.theme, el = document.documentElement;
+    if (t === 'light' || t === 'dark') el.setAttribute('data-theme', t); else el.removeAttribute('data-theme');
+    P.syncSystemColors();
+  };
+  // colours of the strips the Android app draws behind the status bar and navigation bar
+  function hex(c) {
+    var m = String(c).match(/\d+(\.\d+)?/g); if (!m || m.length < 3) return null;
+    return '#' + m.slice(0, 3).map(function (v) { return ('0' + Math.round(+v).toString(16)).slice(-2); }).join('');
+  }
+  P.syncSystemColors = function () {
+    var N = window.PawanNative; if (!N || !N.setSystemColors) return;
+    var hero = document.querySelector('.hero'), tabs = document.getElementById('tabs');
+    var top = hero ? '#24519f' : '#1f4796';
+    var reading = document.body.classList.contains('reading');
+    var bottom = hex(getComputedStyle(reading ? document.body : tabs).backgroundColor) || '#ffffff';
+    try { N.setSystemColors(top, bottom); } catch (e) {}
+  };
+  P.applySizes = function () {
+    document.documentElement.style.setProperty('--ar-size', P.settings.arSize + 'px');
+    document.documentElement.style.setProperty('--tr-size', P.settings.trSize + 'px');
+  };
+
+  // ---------- dates ----------
+  P.MONTHS = ['کانوونا دووێ', 'شوبات', 'ئادار', 'نیسان', 'گولان', 'حزیران', 'تیرمەه', 'تەباخ', 'ئەیلوول', 'چریا ئێکێ', 'چریا دووێ', 'کانوونا ئێکێ'];
+  P.DAYS = ['یەکشەمب', 'دووشەمب', 'سێشەمب', 'چارشەمب', 'پێنجشەمب', 'ئەینی', 'شەمبی'];
+  P.HIJRI = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
+  P.gregorian = function (d) {
+    return P.DAYS[d.getDay()] + '، ' + P.kn(d.getDate()) + ' ' + P.MONTHS[d.getMonth()] + ' ' + P.kn(d.getFullYear());
+  };
+  P.hijri = function (d) {
+    try {
+      var parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(d);
+      var o = {}; parts.forEach(function (p) { o[p.type] = p.value; });
+      var y = parseInt(o.year, 10), m = parseInt(o.month, 10), day = parseInt(o.day, 10);
+      if (!y || !m || !day) return '';
+      return P.kn(day) + ' ' + P.HIJRI[m - 1] + ' ' + P.kn(y) + ' ک';
+    } catch (e) { return ''; }
+  };
+  P.fmtTime = function (date) {
+    var h = date.getHours(), m = date.getMinutes();
+    if (P.settings.clock === 12) { h = h % 12; if (h === 0) h = 12; }
+    return P.kn(h) + ':' + P.kn(m < 10 ? '0' + m : m);
+  };
+  P.fmtLeft = function (ms) {
+    var mins = Math.max(0, Math.ceil(ms / 60000)), h = Math.floor(mins / 60), m = mins % 60;
+    if (h && m) return P.kn(h) + ' دەمژمێر و ' + P.kn(m) + ' خولەک مایە';
+    if (h) return P.kn(h) + ' دەمژمێر مایە';
+    return P.kn(m) + ' خولەک مایە';
+  };
+
+  // ---------- search normalisation (Arabic + Kurdish) ----------
+  P.norm = function (s) {
+    return String(s || '')
+      .replace(/[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣿـ‌‍]/g, '')
+      .replace(/[ٱأإآ]/g, 'ا').replace(/[يىێ]/g, 'ی').replace(/ك/g, 'ک').replace(/[ةەھ]/g, 'ه')
+      .replace(/ۆ/g, 'و').replace(/ڕ/g, 'ر').replace(/ڵ/g, 'ل').replace(/ؤ/g, 'و').replace(/ئ/g, 'ی')
+      .toLowerCase();
+  };
+
+  // ---------- toast ----------
+  var tt;
+  P.toast = function (msg, ms) {
+    var t = P.$('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('show'); }, ms || 2200);
+  };
+
+  // ---------- bottom sheet ----------
+  P.openSheet = function (html, onReady) {
+    var sh = P.$('#sheet'), bd = P.$('#sheetBackdrop');
+    sh.innerHTML = '<div class="grab"></div>' + html;
+    sh.hidden = false; bd.hidden = false;
+    if (onReady) onReady(sh);
+  };
+  P.closeSheet = function () {
+    var sh = P.$('#sheet');
+    if (sh.hidden) return false;
+    sh.hidden = true; P.$('#sheetBackdrop').hidden = true; sh.innerHTML = '';
+    return true;
+  };
+
+  // ---------- native bridge (Android); falls back to web APIs ----------
+  var N = window.PawanNative;
+  P.share = function (text) {
+    if (N && N.share) return N.share(text);
+    if (navigator.share) return navigator.share({ text: text }).catch(function () {});
+    P.copy(text);
+  };
+  P.copy = function (text) {
+    if (N && N.copy) { N.copy(text); P.toast('هاتە کۆپیکرن ✓'); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { P.toast('هاتە کۆپیکرن ✓'); }, function () {});
+  };
+  P.vibrate = function (ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+  P.openExternal = function (url) {
+    if (N && N.openUrl) N.openUrl(url); else window.open(url, '_blank');
+  };
+})();

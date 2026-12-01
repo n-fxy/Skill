@@ -1,42 +1,48 @@
 # ئەپێ پاوان (ئەندرۆید)
 
-ئەپەکێ ئەندرۆیدێ یە کو سایتێ پاوان (`https://pawankurdi.pages.dev`) ل ناڤ خۆ ڤەدکەت.
-سایت ب خۆ ناهێتە گوهۆڕین: هەر کلیپ یان کتێبەکا ل سەر سایتی زێدە ببیت، ب خۆ د ئەپێ دا ژی دیار دبیت.
+ئەپەکێ ئیسلامی یێ کوردی (بادینی) یە، و هەمی بێ ئینتەرنێت دئیشیت:
 
-- پەڕێن سایتی د ناڤ ئەپێ دا ڤەدبن.
-- PDF، یوتیوب، تیکتۆک، واتسئاپ و لینکێن دی د ئەپا خۆ یان د براوزەری دا ڤەدبن.
-- دوگمەیا «پاش» کلیپێ دگریت، پاشان دزڤڕیتە پەڕا بەری.
-- دەمێ ئینتەرنێت نەبیت، پەیامەکا کوردی و دوگمەیا «دیسان هەولبدە» دیار دبن.
-- Android 7 تا Android 16.
+- **قورئان:** ١١٤ سوورەت ب رەسما عوسمانی، و ل ژێر هەر ئایەتەکێ «تەفسیرا ئاسان» یان «وەرگێڕانا بامۆکی» (هەردوو سۆرانی نە).
+  لێگەریان د ئایەتان دا، جوزئ، نیشانکرن، جهێ خواندنێ، کۆپیکرن و پارڤەکرن.
+- **دەمێن بانگێ:** ل دویڤ باژێڕێ تە یان GPS، دگەل دەمێ مایی بۆ بانگا بێت، رۆژا کۆچی، ٦ رێکێن حسابکرنێ،
+  شافعی یان حەنەفی، و گوهۆڕینا هەر دەمەکی ب خولەکان.
+- **قیبلە:** قیبلەنامە ب ئامرازێ قیبلەنامێ یێ مۆبایلێ.
+- **تەسبیح:** ٨ زکر، و ئارمانجێن ٣٣، ٩٩، ١٠٠ یان بێ سنوور.
 
-## دانانا APK ل سەر مۆبایلێ
+## دانانا APK
 
-1. فایلێ `pawan.apk` ل سەر مۆبایلێ ڤەکە.
-2. ئەگەر مۆبایلێ گۆت «Install unknown apps»، رێ بدە (Allow).
+1. فایلێ APK ل سەر مۆبایلێ ڤەکە.
+2. ئەگەر مۆبایلێ پرسیار کر، **Install unknown apps** رێ بدە.
 3. ل سەر **Install** بدە.
 
-## کلیلا ئیمزاکرنێ (گرنگ ⚠️)
+## کلیلا ئیمزاکرنێ ⚠️
 
-ئەپ ب کلیلا `pawan-release.jks` هاتییە ئیمزاکرن. ئەڤ کلیلە و پاسۆردا وێ ل ڤێرێ نینن، و نابیت ل GitHub بهێنە دانان.
-وان ل جهەکێ پاراستی بپارێزە. بۆ ڤەرژنێن نوو یێن ئەپێ ئەو پێدڤینە. ئەگەر بهێنە ونداکرن،
-خەلک نەشێن ئەپێ نوو بکەن و دڤێت ئەپێ کەڤن ژێببەن و یێ نوو دابنێن.
+ئەپ ب `pawan-release.jks` هاتییە ئیمزاکرن. ئەڤ فایلە ل ڤێرێ نینە و نابیت ل GitHub بهێتە دانان.
+بۆ هەر ڤەرژنەکا نوو هەمان کلیل پێدڤییە.
 
 ---
 
-## Build (for developers)
+## For developers
 
-Plain Java, no AndroidX. Needs JDK 17+, Gradle 8.13+, Android SDK platform 36.
+- `app/src/main/assets/www/` – the screens (HTML/CSS/JS, Badini UI). They are served to the
+  WebView from `https://appassets.androidplatform.net/www/` by `MainActivity.shouldInterceptRequest`,
+  so `fetch`, `localStorage` and geolocation work offline. Test them in any browser:
+  `cd app/src/main/assets/www && python3 -m http.server` → `http://localhost:8000/index.html`.
+- `MainActivity.java` – WebView host: asset server, location permission, `window.PawanNative`
+  bridge (`share`, `copy`, `openUrl`, `setSystemColors`), back button → `window.PawanBack()`,
+  recovery when the renderer process dies.
+- `app/src/main/assets/www/data/` – Quran text and translations, built by
+  `tools/build_quran_data.py` (sources and licences listed in the script).
+- Prayer times: `www/js/prayer.js` (astronomical calculation; checked against AlAdhan to ±1 minute).
+
+Data sources: Quran text © Tanzil (tanzil.net, verbatim); Tafsiri Asan by Burhan Muhammad-Amin
+(via Tanzil/alquran.cloud); Bamoki translation by Muhammad Salih Bamoki (QuranEnc, Rowwad
+Translation Center). Fonts: Amiri Quran, Noto Naskh Arabic, Reem Kufi (SIL Open Font License).
 
 ```sh
 echo "sdk.dir=/path/to/android-sdk" > local.properties
-# keystore.properties (not committed):
-#   storeFile=/path/to/pawan-release.jks
-#   storePassword=...
-#   keyAlias=pawan
-#   keyPassword=...
+# keystore.properties (not committed): storeFile, storePassword, keyAlias=pawan, keyPassword
 gradle assembleRelease bundleRelease
-# APK: app/build/outputs/apk/release/app-release.apk
-# AAB (Google Play): app/build/outputs/bundle/release/app-release.aab
 ```
 
 Bump `versionCode` in `app/build.gradle` for every release.
