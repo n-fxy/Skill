@@ -18,6 +18,7 @@ import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.CookieManager;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -25,7 +26,10 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.window.OnBackInvokedDispatcher;
 
 import java.util.Locale;
@@ -65,6 +69,8 @@ public class MainActivity extends Activity {
     private ProgressBar progress;
     private View fullscreenView;
     private WebChromeClient.CustomViewCallback fullscreenCallback;
+    private int rendererLosses;
+    private View crashScreen;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -74,10 +80,7 @@ public class MainActivity extends Activity {
         root = new FrameLayout(this);
         root.setBackgroundColor(LAPIS);
 
-        web = new WebView(this);
-        web.setBackgroundColor(LAPIS);
-        root.addView(web, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        createWebView();
 
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(100);
@@ -89,6 +92,23 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         applySystemBarPadding();
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
+
+        if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) {
+            web.loadUrl(HOME);
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private void createWebView() {
+        web = new WebView(this);
+        web.setBackgroundColor(LAPIS);
+        root.addView(web, 0, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -105,6 +125,12 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return route(request.getUrl());
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                if (view == web) view.post(MainActivity.this::recoverFromRendererLoss);
+                return true; // handled: keep the app running
             }
 
             @Override
@@ -145,15 +171,51 @@ public class MainActivity extends Activity {
         // A file the site offers for download (PDF, MP4) goes to the browser / downloads app.
         web.setDownloadListener((url, userAgent, contentDisposition, mimeType, length) ->
                 openExternal(Uri.parse(url)));
+    }
 
-        if (Build.VERSION.SDK_INT >= 33) {
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+    /**
+     * The page renderer crashed or Android killed it to free memory. Without
+     * this the whole app would close; instead rebuild the WebView and reload.
+     */
+    private void recoverFromRendererLoss() {
+        exitFullscreen();
+        root.removeView(web);
+        web.destroy();
+        web = null;
+        rendererLosses++;
+        if (rendererLosses > 3) {
+            showCrashScreen();
+            return;
         }
+        createWebView();
+        web.loadUrl(HOME);
+    }
 
-        if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) {
+    private void showCrashScreen() {
+        if (crashScreen != null) return;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER);
+        box.setPadding(dp(24), dp(24), dp(24), dp(24));
+        TextView msg = new TextView(this);
+        msg.setText("هەلەیەک چێبوو. دیسان هەولبدە.");
+        msg.setTextColor(0xFFF3EAD2);
+        msg.setTextSize(19);
+        msg.setGravity(Gravity.CENTER);
+        Button retry = new Button(this);
+        retry.setText("دیسان هەولبدە");
+        retry.setOnClickListener(v -> {
+            root.removeView(crashScreen);
+            crashScreen = null;
+            rendererLosses = 0;
+            createWebView();
             web.loadUrl(HOME);
-        }
+        });
+        box.addView(msg);
+        box.addView(retry);
+        crashScreen = box;
+        root.addView(box, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
 
     /** true = handled outside the WebView. */
@@ -189,6 +251,10 @@ public class MainActivity extends Activity {
     private void handleBack() {
         if (fullscreenView != null) {
             exitFullscreen();
+            return;
+        }
+        if (web == null) {
+            finish();
             return;
         }
         web.evaluateJavascript(CLOSE_PLAYER_JS, result -> {
@@ -264,25 +330,25 @@ public class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
-        web.saveState(outState);
+        if (web != null) web.saveState(outState);
     }
 
     @Override
     protected void onPause() {
-        web.onPause();
+        if (web != null) web.onPause();
         super.onPause();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        web.onResume();
+        if (web != null) web.onResume();
     }
 
     @Override
     protected void onDestroy() {
         root.removeAllViews();
-        web.destroy();
+        if (web != null) web.destroy();
         super.onDestroy();
     }
 }
