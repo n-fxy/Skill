@@ -4,7 +4,8 @@
   var P = window.Pawan, $ = P.$, $$ = P.$$;
   var view = $('#view'), cleanup = null, current = null, depth = 0;
 
-  var TAB_OF = { home: 'home', quran: 'quran', surah: 'quran', search: 'quran', prayer: 'prayer', qibla: 'qibla', tasbih: 'tasbih' };
+  var TAB_OF = { home: 'home', quran: 'quran', surah: 'quran', search: 'quran', prayer: 'prayer', qibla: 'qibla',
+    more: 'more', tasbih: 'more', azkar: 'more', names: 'more', calendar: 'more', month: 'more' };
 
   function parse() {
     var h = location.hash.replace(/^#\/?/, ''), q = {}, parts = h.split('?');
@@ -14,7 +15,7 @@
     });
     var seg = parts[0].split('/');
     var name = seg[0] || 'home';
-    if (name === 'surah') q.n = seg[1];
+    if (name === 'surah') q.n = seg[1]; else if (seg[1]) q.id = seg[1];
     if (!P.views[name]) name = 'home';
     return { name: name, params: q };
   }
@@ -52,4 +53,11 @@
   P.applyTheme();
   P.applySizes();
   render();
+
+  // adhan: hand the settings to the Android app and ask once for notification permission
+  var st = P.syncAdhan();
+  if (st && !st.notify && !P.load('askedNotify', false)) {
+    P.save('askedNotify', true);
+    setTimeout(function () { try { window.PawanNative.requestNotifications(); } catch (e) {} }, 1200);
+  }
 })();

@@ -28,12 +28,12 @@
         '<div class="name" id="hName"></div><div class="left" id="hLeft"></div></a>' +
         '<div class="mini-times" id="hMini"></div>' +
       '</section>' +
-      '<div class="wrap"><div id="hContinue"></div><div id="hDaily"></div>' +
+      '<div class="wrap"><div id="hContinue"></div><div id="hEvent"></div><div id="hDaily"></div>' +
         '<div class="tiles">' +
-          '<a class="tile" href="#/quran">' + icon('quran') + 'قورئان</a>' +
-          '<a class="tile" href="#/quran?tab=bm">' + icon('bookmark') + 'نیشانکری</a>' +
-          '<a class="tile" href="#/qibla">' + icon('compass') + 'قیبلە</a>' +
+          '<a class="tile" href="#/azkar">' + icon('hands') + 'زکر</a>' +
           '<a class="tile" href="#/tasbih">' + icon('beads') + 'تەسبیح</a>' +
+          '<a class="tile" href="#/names">' + icon('star') + 'ناڤێن خودێ</a>' +
+          '<a class="tile" href="#/calendar">' + icon('calendar') + 'رۆژێن پیرۆز</a>' +
         '</div>' +
       '</div>';
 
@@ -51,6 +51,10 @@
     }
     tick();
     var timer = setInterval(tick, 20000);
+    var nextEv = P.upcomingEvents ? P.upcomingEvents(new Date(), 400)[0] : null;
+    if (nextEv) $('#hEvent', el).innerHTML = '<a class="card event" href="#/calendar">' + icon('calendar') +
+      '<div class="spacer"><b>' + esc(nextEv.name) + '</b><div class="muted">' + (nextEv.night ? 'ئێڤارا ' : '') + esc(P.gregorian(nextEv.date)) + '</div></div>' +
+      '<span class="days">' + (nextEv.days === 0 ? 'ئەڤرۆ' : nextEv.days === 1 ? 'سوبەهی' : 'پشتی ' + kn(nextEv.days) + ' رۆژان') + '</span></a>';
 
     Q.loadIndex().then(function () {
       var lr = Q.lastRead();
@@ -322,6 +326,7 @@
           '<div class="daynav"><button class="icon-btn" id="pPrev" aria-label="رۆژا بەری">' + icon('prev') + '</button>' +
           '<div class="d" id="pDay"></div><button class="icon-btn" id="pNext" aria-label="رۆژا پشتی">' + icon('next') + '</button></div></div>' +
         '<div class="list times" id="pTimes"></div>' +
+        '<div class="card" id="pAdhan"></div>' +
         '<div class="card"><h2>' + icon('gear') + 'رێکخستنێن حسابکرنێ</h2>' +
           '<div class="label">رێکا حسابکرنێ</div><select class="select" id="pMethod"></select>' +
           '<div class="label">نڤێژا ئێڤاری</div><div class="seg" id="pAsr"><button data-v="shafii">شافعی</button><button data-v="hanafi">حەنەفی</button></div>' +
@@ -374,8 +379,9 @@
     $('#pNext', el).addEventListener('click', function () { day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1); render(); });
     $('#pChange', el).addEventListener('click', function () { P.citySheet(render); });
     renderAdj(); render();
+    var stopAdhanCard = P.adhanCard($('#pAdhan', el));
     timer = setInterval(render, 60000);
-    return function () { clearInterval(timer); };
+    return function () { clearInterval(timer); stopAdhanCard(); };
   };
 
   P.citySheet = function (done) {
@@ -529,10 +535,12 @@
           '<div class="label">قەبارێ وەرگێڕانێ</div><input class="range" id="sTs" type="range" min="13" max="24" value="' + s.trSize + '">' +
           '<div class="ayah" style="border:0;padding:8px 0 0"><div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<span class="num">۝' + kn(1) + '</span></div><div class="tr">بەناوی خوای بەخشندەی میهرەبان</div></div></div>' +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('2.0') + '</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('3.0') + '</p>' +
           '<p>دەقێ قورئانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
           '<p>تەفسیرا ئاسان: بورهان محەمەد ئەمین. وەرگێڕانا بامۆکی: محەمەد ساڵح بامۆکی، ژ QuranEnc (ناڤەندا رەوواد).</p>' +
           '<p>دەمێن بانگێ ب حسابکرنا ستێرناسی دهێنە دیتن و بێ ئینتەرنێت دئیشن.</p>' +
+          '<p>دەنگێ بانگێ: Andrewler، ژ Wikimedia Commons (CC BY-SA 4.0)، ب کورتکرنا دوعایا دوماهیێ.</p>' +
+          '<p>زکر و دوعا: «حصن المسلم» یا سەعید ئەلقەحطانی، ژ Islamic Pro Azkar API (MIT).</p>' +
           '<p>دەرس و کتێبێن سەیدای: <a href="#" id="sSite">pawankurdi.pages.dev</a></p></div>' +
       '</div>';
     bindBack(el);

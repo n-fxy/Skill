@@ -1,0 +1,251 @@
+/* Adhan settings card, and the "more" section: adhkar, 99 names, Islamic calendar, monthly timetable. */
+(function () {
+  'use strict';
+  var P = window.Pawan, Q = P.Q, $ = P.$, $$ = P.$$, esc = P.esc, icon = P.icon, kn = P.kn, V = P.views;
+
+  function bar(title, back, actions) {
+    return '<header class="bar">' +
+      (back ? '<button class="icon-btn" data-back aria-label="پاش">' + icon('back') + '</button>' : '<span style="width:8px"></span>') +
+      '<h1>' + title + '</h1>' + (actions || '') + '</header>';
+  }
+  function bindBack(el) { $$('[data-back]', el).forEach(function (b) { b.addEventListener('click', function () { P.goBack(); }); }); }
+  function getJSON(url) { return fetch(url).then(function (r) { return r.json(); }); }
+
+  // =====================================================================
+  // ADHAN CARD (inside the prayer-times screen)
+  // =====================================================================
+  var FIVE = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  function nameOf(k) { return P.PRAYERS.filter(function (p) { return p.key === k; })[0].name; }
+
+  P.adhanCard = function (box) {
+    var s = P.settings, poll = null;
+    function paint() {
+      var st = P.adhanStatus(), native = P.hasNative(), status;
+      if (!native) {
+        status = '<p class="note">بانگ ب تنێ ل سەر مۆبایلێ د ئەپێ پاوان دا دئیشیت.</p>';
+      } else if (st && !st.notify) {
+        status = '<p class="note warn">بۆ کو بانگ بهێت، دڤێت رێ ب ئاگەهداریان بدەی.</p>' +
+          '<button class="btn btn-primary" id="adAllow">' + icon('mosque') + 'رێدان بۆ ئاگەهداریان</button>';
+      } else if (st && st.next) {
+        status = '<p class="note ok">بانگا بێت: <b>' + nameOf(st.next) + '</b> – ' + P.fmtTime(new Date(st.at)) + '</p>';
+      } else {
+        status = '<p class="note">هەمی بانگ ڤەمراندینە.</p>';
+      }
+      box.innerHTML = '<h2>' + icon('mosque') + 'بانگ و ئاگەهداری</h2>' + status +
+        '<div class="arows">' + FIVE.map(function (k) {
+          var m = s.adhan[k] || 'adhan';
+          return '<div class="arow"><span>' + nameOf(k) + '</span><div class="seg sm" data-k="' + k + '">' +
+            '<button data-v="adhan" aria-pressed="' + (m === 'adhan') + '">بانگ</button>' +
+            '<button data-v="notify" aria-pressed="' + (m === 'notify') + '">ئاگەهداری</button>' +
+            '<button data-v="off" aria-pressed="' + (m === 'off') + '">نە</button></div></div>';
+        }).join('') + '</div>' +
+        (native ? '<div class="row" style="margin-top:12px">' +
+          (st && st.playing ? '<button class="btn" id="adStop">' + icon('close') + 'راوەستاندنا بانگێ</button>'
+                            : '<button class="btn btn-gold" id="adPlay">' + icon('mosque') + 'گوهداریکرنا بانگێ</button>') + '</div>' : '') +
+        '<p class="note small">دەمێ مۆبایل ل سەر بێدەنگ (Silent) یان «نەبێزارکرن» (Do Not Disturb) بیت، ب تنێ ئاگەهداری دهێت، بێ دەنگێ بانگێ.</p>';
+      var allow = $('#adAllow', box);
+      if (allow) allow.addEventListener('click', function () { window.PawanNative.requestNotifications(); });
+      var play = $('#adPlay', box);
+      if (play) play.addEventListener('click', function () { window.PawanNative.previewAdhan(); setTimeout(paint, 700); });
+      var stop = $('#adStop', box);
+      if (stop) stop.addEventListener('click', function () { window.PawanNative.stopAdhan(); setTimeout(paint, 500); });
+    }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('.seg.sm button'); if (!b) return;
+      var modes = Object.assign({}, s.adhan); modes[b.parentNode.dataset.k] = b.dataset.v;
+      P.setSetting('adhan', modes);
+      if (b.dataset.v !== 'off' && P.hasNative()) {
+        var st = P.adhanStatus(); if (st && !st.notify) window.PawanNative.requestNotifications();
+      }
+      paint();
+    });
+    paint();
+    P.onNative = paint;
+    poll = setInterval(paint, 5000);
+    return function () { clearInterval(poll); if (P.onNative === paint) P.onNative = null; };
+  };
+
+  // =====================================================================
+  // MORE
+  // =====================================================================
+  V.more = function (el) {
+    var tiles = [
+      ['#/azkar', 'hands', 'زکر و دوعا', 'حصن المسلم'],
+      ['#/tasbih', 'beads', 'تەسبیح', 'ژماردنا زکران'],
+      ['#/names', 'star', 'ناڤێن خودێ', '٩٩ ناڤێن جوان'],
+      ['#/calendar', 'calendar', 'رۆژێن پیرۆز', 'رەمەزان، جەژن...'],
+      ['#/month', 'table', 'خشتەیا مانگانە', 'دەمێن بانگێ یێن مانگێ'],
+      ['#/quran?tab=bm', 'bookmark', 'نیشانکری', 'ئایەتێن تە'],
+      ['#/settings', 'gear', 'رێکخستن', 'رەنگ، نڤیسین'],
+      ['#/qibla', 'compass', 'قیبلە', 'ئاراستەیا کەعبێ']
+    ];
+    el.innerHTML = bar('زێدەتر') + '<div class="wrap"><div class="grid2">' + tiles.map(function (t) {
+      return '<a class="tile big" href="' + t[0] + '">' + icon(t[1]) + '<b>' + t[2] + '</b><small>' + t[3] + '</small></a>';
+    }).join('') + '</div></div>';
+  };
+
+  // =====================================================================
+  // ADHKAR (Hisn al-Muslim)
+  // =====================================================================
+  var AZ = null;
+  function loadAzkar() { return AZ ? Promise.resolve(AZ) : getJSON('data/azkar.json').then(function (d) { AZ = d; return d; }); }
+  var FEATURED = [27, 25, 28, 1, 10, 13, 96, 69];
+
+  V.azkar = function (el, params) {
+    if (params.id) return azkarCategory(el, parseInt(params.id, 10));
+    document.body.classList.add('reading');
+    el.innerHTML = bar('زکر و دوعا', true) +
+      '<div class="wrap"><label class="field">' + icon('search') + '<input id="azq" type="search" placeholder="لێگەریان د زکران دا…"></label>' +
+      '<div class="chips" id="azf"></div><div class="list" id="azl"></div>' +
+      '<p class="note small" style="text-align:center">ژ پەرتووکا «حصن المسلم» یا سەعید ئەلقەحطانی.</p></div>';
+    bindBack(el);
+    loadAzkar().then(function (all) {
+      var byId = {}; all.forEach(function (c) { byId[c.i] = c; });
+      $('#azf', el).innerHTML = FEATURED.filter(function (i) { return byId[i]; }).map(function (i) {
+        return '<a class="chip ui" href="#/azkar/' + i + '">' + esc(byId[i].t) + '</a>';
+      }).join('');
+      function paint() {
+        var q = P.norm($('#azq', el).value.trim());
+        var rows = all.filter(function (c) { return !q || P.norm(c.t).indexOf(q) > -1 || c.z.some(function (z) { return P.norm(z[0]).indexOf(q) > -1; }); });
+        $('#azl', el).innerHTML = rows.length ? rows.map(function (c) {
+          return '<a class="item" href="#/azkar/' + c.i + '"><span class="badge-star">' + icon('star') + '<b>' + kn(c.z.length) + '</b></span>' +
+            '<div class="main"><div class="title az-title">' + esc(c.t) + '</div></div>' + icon('chev') + '</a>';
+        }).join('') : '<div class="empty">چ نەهاتە دیتن</div>';
+      }
+      paint();
+      $('#azq', el).addEventListener('input', paint);
+    });
+    return function () { document.body.classList.remove('reading'); };
+  };
+
+  function azkarCategory(el, id) {
+    document.body.classList.add('reading');
+    el.innerHTML = bar('…', true, '<button class="icon-btn" id="azReset" aria-label="ژ نوو">' + icon('reset') + '</button>') + '<div class="wrap" id="azBody"></div>';
+    bindBack(el);
+    loadAzkar().then(function (all) {
+      var c = all.filter(function (x) { return x.i === id; })[0];
+      if (!c) { $('#azBody', el).innerHTML = '<div class="empty">نەهاتە دیتن</div>'; return; }
+      $('.bar h1', el).textContent = c.t;
+      var left = c.z.map(function (z) { return z[1]; });
+      function card(i) {
+        var z = c.z[i], done = left[i] === 0;
+        return '<article class="card zikr' + (done ? ' done' : '') + '" data-i="' + i + '">' +
+          '<div class="ztext">' + esc(z[0]) + '</div>' +
+          '<div class="zfoot"><span class="tag">' + (z[1] > 1 ? '×' + kn(z[1]) : 'ئێک جار') + '</span><span class="spacer"></span>' +
+          '<span class="zcount">' + (done ? '✓' : kn(left[i])) + '</span></div></article>';
+      }
+      function paintAll() { $('#azBody', el).innerHTML = c.z.map(function (z, i) { return card(i); }).join('') +
+        '<p class="note small" style="text-align:center">ل سەر زکری بدە دا بهێتە ژماردن.</p>'; }
+      paintAll();
+      $('#azBody', el).addEventListener('click', function (e) {
+        var art = e.target.closest('.zikr'); if (!art) return;
+        var i = +art.dataset.i; if (left[i] === 0) return;
+        left[i]--; P.vibrate(left[i] === 0 ? 60 : 10);
+        art.outerHTML = card(i);
+      });
+      $('#azReset', el).addEventListener('click', function () { left = c.z.map(function (z) { return z[1]; }); paintAll(); });
+    });
+    return function () { document.body.classList.remove('reading'); };
+  }
+
+  // =====================================================================
+  // 99 NAMES
+  // =====================================================================
+  V.names = function (el) {
+    document.body.classList.add('reading');
+    el.innerHTML = bar('ناڤێن خودێ یێن جوان', true) + '<div class="wrap"><div class="card ayah-day" id="nmA"></div><div class="names" id="nm"></div></div>';
+    bindBack(el);
+    Q.surah(7).then(function (d) {
+      $('#nmA', el).innerHTML = '<div class="ar">' + esc(d.a[179]) + '</div><div class="ref">الأعراف – ' + kn(180) + '</div>';
+    });
+    getJSON('data/names.json').then(function (list) {
+      $('#nm', el).innerHTML = list.map(function (n, i) {
+        return '<div class="name"><span class="n">' + kn(i + 1) + '</span><span class="ar">' + esc(n) + '</span></div>';
+      }).join('');
+    });
+    return function () { document.body.classList.remove('reading'); };
+  };
+
+  // =====================================================================
+  // ISLAMIC CALENDAR
+  // =====================================================================
+  var EVENTS = [
+    [1, 1, 'سەری سالا کۆچی'], [1, 10, 'رۆژا عاشوورا'], [3, 12, 'مەولوودا پێغەمبەری ﷺ'],
+    [7, 27, 'شەڤا ئیسرا و میعراجێ', 1], [8, 15, 'شەڤا نیڤا شەعبانێ', 1], [9, 1, 'دەستپێکا رەمەزانێ'],
+    [9, 27, 'شەڤا ٢٧ێ رەمەزانێ (شەڤا قەدرێ)', 1], [10, 1, 'جەژنا رەمەزانێ'], [12, 9, 'رۆژا عەرەفێ'], [12, 10, 'جەژنا قوربانێ']
+  ];
+  var hijriFmt = null;
+  function hijriParts(d) {
+    try {
+      hijriFmt = hijriFmt || new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' });
+      var o = {}; hijriFmt.formatToParts(d).forEach(function (p) { o[p.type] = p.value; });
+      return { y: parseInt(o.year, 10), m: parseInt(o.month, 10), d: parseInt(o.day, 10) };
+    } catch (e) { return null; }
+  }
+  P.upcomingEvents = function (from, days) {
+    var out = [], seen = {}, base = new Date(from.getFullYear(), from.getMonth(), from.getDate(), 12);
+    for (var i = 0; i < days; i++) {
+      var day = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i, 12), h = hijriParts(day);
+      if (!h) return out;
+      EVENTS.forEach(function (ev) {
+        var k = h.y + '-' + ev[0] + '-' + ev[1];
+        if (h.m === ev[0] && h.d === ev[1] && !seen[k]) {
+          seen[k] = 1;
+          if (ev[3]) {
+            if (i === 0) return; // tonight's eve was yesterday
+            out.push({ date: new Date(day.getFullYear(), day.getMonth(), day.getDate() - 1, 12), name: ev[2], days: i - 1, h: h, night: true });
+          } else {
+            out.push({ date: day, name: ev[2], days: i, h: h });
+          }
+        }
+      });
+    }
+    return out;
+  };
+  V.calendar = function (el) {
+    document.body.classList.add('reading');
+    var now = new Date();
+    el.innerHTML = bar('رۆژێن پیرۆز', true) +
+      '<div class="wrap"><div class="card today"><div class="big">' + esc(P.hijri(now)) + '</div><div class="muted">' + esc(P.gregorian(now)) + '</div></div>' +
+      '<div class="list" id="evl"></div>' +
+      '<p class="note small">رۆژ ل دویڤ رۆژژمێرا «ئوم ئەلقورا» نە. ل دویڤ دیتنا هەیڤێ، دبیت ل وەلاتێ تە ئێک رۆژ جودا بیت.</p></div>';
+    bindBack(el);
+    var ev = P.upcomingEvents(now, 400);
+    $('#evl', el).innerHTML = ev.length ? ev.map(function (e) {
+      return '<div class="item"><span class="badge-star">' + icon('star') + '<b>' + kn(e.h.d) + '</b></span>' +
+        '<div class="main"><div class="title">' + esc(e.name) + '</div><div class="sub">' + (e.night ? 'ئێڤارا ' : '') + esc(P.gregorian(e.date)) + '</div></div>' +
+        '<span class="days">' + (e.days === 0 ? 'ئەڤرۆ' : e.days === 1 ? 'سوبەهی' : 'پشتی ' + kn(e.days) + ' رۆژان') + '</span></div>';
+    }).join('') : '<div class="empty">رۆژژمێرا کۆچی ل سەر ڤێ مۆبایلێ نینە.</div>';
+    return function () { document.body.classList.remove('reading'); };
+  };
+
+  // =====================================================================
+  // MONTHLY TIMETABLE
+  // =====================================================================
+  V.month = function (el) {
+    document.body.classList.add('reading');
+    var now = new Date(), ym = new Date(now.getFullYear(), now.getMonth(), 1);
+    el.innerHTML = bar('خشتەیا مانگانە', true) +
+      '<div class="wrap"><div class="card"><div class="daynav"><button class="icon-btn" id="mPrev" aria-label="مانگا بەری">' + icon('prev') + '</button>' +
+      '<div class="d" id="mTitle"></div><button class="icon-btn" id="mNext" aria-label="مانگا پشتی">' + icon('next') + '</button></div></div>' +
+      '<div class="card tablecard"><table class="month" id="mTable"></table></div></div>';
+    bindBack(el);
+    function paint() {
+      var s = P.settings, y = ym.getFullYear(), m = ym.getMonth(), n = new Date(y, m + 1, 0).getDate();
+      $('#mTitle', el).innerHTML = esc(P.MONTHS[m] + ' ' + kn(y)) + '<small>' + esc(s.place) + '</small>';
+      var head = '<thead><tr><th>رۆژ</th>' + P.PRAYERS.map(function (p) { return '<th>' + p.name + '</th>'; }).join('') + '</tr></thead>';
+      var rows = '';
+      for (var d = 1; d <= n; d++) {
+        var date = new Date(y, m, d), t = P.prayerTimes(date, s.lat, s.lng, s.method, s.asr, s.adj);
+        var cls = (date.toDateString() === now.toDateString() ? 'on ' : '') + (date.getDay() === 5 ? 'fri' : '');
+        rows += '<tr class="' + cls + '"><td>' + kn(d) + '</td>' + P.PRAYERS.map(function (p) { return '<td>' + P.fmtTime(t[p.key]) + '</td>'; }).join('') + '</tr>';
+      }
+      $('#mTable', el).innerHTML = head + '<tbody>' + rows + '</tbody>';
+    }
+    $('#mPrev', el).addEventListener('click', function () { ym = new Date(ym.getFullYear(), ym.getMonth() - 1, 1); paint(); });
+    $('#mNext', el).addEventListener('click', function () { ym = new Date(ym.getFullYear(), ym.getMonth() + 1, 1); paint(); });
+    paint();
+    var on = $('#mTable tr.on', el); if (on) on.scrollIntoView({ block: 'center' });
+    return function () { document.body.classList.remove('reading'); };
+  };
+})();

@@ -49,6 +49,7 @@ public class MainActivity extends Activity {
     private static final String HOME = "https://" + APP_HOST + "/www/index.html";
     private static final int BLUE = 0xFF1F4796;
     private static final int REQ_LOCATION = 7;
+    private static final int REQ_NOTIFY = 8;
 
     private LinearLayout root;
     private View topBar, bottomBar;
@@ -75,6 +76,8 @@ public class MainActivity extends Activity {
         root.addView(bottomBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
         setContentView(root);
         applySystemBarInsets();
+        Adhan.channels(this);
+        Adhan.schedule(this);
 
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
@@ -194,6 +197,52 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> openExternal(Uri.parse(url)));
         }
 
+        /** Saves the adhan settings (JSON from the prayer screen) and sets the next alarm. */
+        @JavascriptInterface
+        public String setAdhanConfig(String json) {
+            Adhan.saveConfig(MainActivity.this, json);
+            Adhan.schedule(MainActivity.this);
+            return adhanStatus();
+        }
+
+        /** {"notify": bool, "exact": bool, "next": "dhuhr", "at": millis, "playing": bool} */
+        @JavascriptInterface
+        public String adhanStatus() {
+            try {
+                org.json.JSONObject o = new org.json.JSONObject();
+                o.put("notify", notificationsAllowed());
+                o.put("exact", Adhan.canExact(MainActivity.this));
+                o.put("playing", AdhanService.playing);
+                long[] nx = Adhan.next(MainActivity.this, System.currentTimeMillis() + 2000);
+                if (nx != null) { o.put("next", PrayerCalc.KEYS[(int) nx[0]]); o.put("at", nx[1]); }
+                return o.toString();
+            } catch (org.json.JSONException e) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface
+        public void requestNotifications() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33 && !notificationsAllowed()) {
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFY);
+                } else if (!notificationsAllowed()) {
+                    openAppSettings();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void previewAdhan() {
+            Intent s = new Intent(MainActivity.this, AdhanService.class).setAction(AdhanService.ACTION_PREVIEW);
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(s); else startService(s);
+        }
+
+        @JavascriptInterface
+        public void stopAdhan() {
+            startService(new Intent(MainActivity.this, AdhanService.class).setAction(AdhanService.ACTION_STOP));
+        }
+
         /** Colours of the strips behind the status bar and the navigation bar, e.g. "#1f4796". */
         @JavascriptInterface
         public void setSystemColors(String top, String bottom) {
@@ -229,6 +278,23 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean notificationsAllowed() {
+        android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        return nm == null || nm.areNotificationsEnabled();
+    }
+
+    private void openAppSettings() {
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName())));
+        } catch (ActivityNotFoundException ignored) { }
+    }
+
+    /** Lets the screens refresh after a permission answer or when the app comes back. */
+    private void notifyScreens() {
+        if (web != null) web.evaluateJavascript("window.Pawan && Pawan.onNative && Pawan.onNative()", null);
+    }
+
     private boolean hasLocationPermission() {
         return Build.VERSION.SDK_INT < 23
                 || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -244,6 +310,7 @@ public class MainActivity extends Activity {
             pendingGeoCallback = null;
             pendingGeoOrigin = null;
         }
+        if (requestCode == REQ_NOTIFY) notifyScreens();
     }
 
     /**
@@ -369,6 +436,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (web != null) web.onResume();
+        notifyScreens();
     }
 
     @Override
