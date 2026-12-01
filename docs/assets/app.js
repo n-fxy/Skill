@@ -243,9 +243,9 @@
 
   // ---------- پەیام ----------
   var tt;
-  function toast(msg, ms) {
+  function toast(msg) {
     var t = $('#toast'); t.textContent = msg; t.classList.add('show');
-    clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('show'); }, ms || 2200);
+    clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('show'); }, 2200);
   }
 
   function share(title) {
@@ -310,28 +310,6 @@
     }, { rootMargin: '-45% 0px -50% 0px' });
     ['home', 'clips', 'books', 'about'].forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
   }
-
-  // ---------- ئەپ (PWA) ----------
-  var installBtn = $('#installBtn'), deferredPrompt = null;
-  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
-  }
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault(); deferredPrompt = e;
-    if (!standalone) installBtn.hidden = false;
-  });
-  if (isIOS && !standalone) installBtn.hidden = false;
-  installBtn.addEventListener('click', function () {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      deferredPrompt.userChoice.then(function () { deferredPrompt = null; installBtn.hidden = true; });
-    } else if (isIOS) {
-      toast('ل سافاری، ل سەر دوگمەیا \u2068Share ⬆️\u2069 بدە، پاشان «\u2068Add\u00a0to\u00a0Home\u00a0Screen\u2069» هەلبژێرە', 8000);
-    }
-  });
-  window.addEventListener('appinstalled', function () { installBtn.hidden = true; toast('ئەپێ پاوان هاتە دانان ✓'); });
 
   // ---------- دەستپێک ----------
   fillSite();
