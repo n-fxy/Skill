@@ -179,6 +179,9 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 .btn-ghost { border-color: rgba(217, 182, 95, .6); color: #f6eed8; background: rgba(255, 255, 255, .04); }
 .btn-ghost:hover { background: rgba(255, 255, 255, .1); }
 .btn-line { border-color: var(--line); background: var(--surface); color: var(--ink); }
+.btn-install { margin-top: 22px; border-color: rgba(217, 182, 95, .45); background: rgba(217, 182, 95, .12); color: var(--gold-hi); }
+.btn-install:hover { background: rgba(217, 182, 95, .2); }
+@media (display-mode: standalone) { .btn-install { display: none !important; } }
 .btn-line:hover { border-color: var(--gold); }
 .btn-solid { background: var(--btn); color: var(--btn-ink); }
 .btn-sm { min-height: 38px; padding: 6px 14px; font-size: 14.5px; }
@@ -360,8 +363,9 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 .player-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
 .toast {
+  max-width: calc(100vw - 32px); text-align: center; line-height: 1.7;
   position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
-  background: var(--ink); color: var(--bg); font-family: var(--f-ui); padding: 10px 18px; border-radius: 999px;
+  background: var(--ink); color: var(--bg); font-family: var(--f-body); font-weight: 600; padding: 10px 18px; border-radius: 16px;
   transition: opacity .25s, transform .25s; z-index: 60;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
