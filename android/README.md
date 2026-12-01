@@ -8,6 +8,10 @@
   شافعی یان حەنەفی، و گوهۆڕینا هەر دەمەکی ب خولەکان.
 - **قیبلە:** قیبلەنامە ب ئامرازێ قیبلەنامێ یێ مۆبایلێ.
 - **تەسبیح:** ٨ زکر، و ئارمانجێن ٣٣، ٩٩، ١٠٠ یان بێ سنوور.
+- **بانگ:** ل دەمێ هەر نڤێژەکێ بانگ ب دەنگ دهێت، تەنانەت دەمێ ئەپ گرتی بیت ژی، دگەل دوگمەیا «راوەستاندن».
+  بۆ هەر نڤێژەکێ: بانگ، ب تنێ ئاگەهداری، یان نە. دەمێ مۆبایل ل سەر بێدەنگ یان «نەبێزارکرن» بیت، ب تنێ ئاگەهداری دهێت.
+- **زکر و دوعا:** حصن المسلم (١٣٢ بەش)، ب ژماردنێ.
+- **ناڤێن خودێ (٩٩)**، **رۆژێن پیرۆز** (رەمەزان، جەژن، عەرەفە...) و **خشتەیا مانگانە یا دەمێن بانگێ**.
 
 ## دانانا APK
 
@@ -34,10 +38,18 @@
 - `app/src/main/assets/www/data/` – Quran text and translations, built by
   `tools/build_quran_data.py` (sources and licences listed in the script).
 - Prayer times: `www/js/prayer.js` (astronomical calculation; checked against AlAdhan to ±1 minute).
+- Adhan: `PrayerCalc.java` (same maths as prayer.js, verified identical), `Adhan.java` (settings from the
+  screens, next exact alarm, notifications), `AdhanReceiver` (fires at prayer time), `AdhanService`
+  (foreground playback with a stop action), `BootReceiver` (re-arms after reboot/update/time change).
+  Uses `USE_EXACT_ALARM`; for Google Play this needs the alarm-app declaration, or switch to
+  `SCHEDULE_EXACT_ALARM` and ask the user for the "Alarms & reminders" permission.
 
 Data sources: Quran text © Tanzil (tanzil.net, verbatim); Tafsiri Asan by Burhan Muhammad-Amin
 (via Tanzil/alquran.cloud); Bamoki translation by Muhammad Salih Bamoki (QuranEnc, Rowwad
 Translation Center). Fonts: Amiri Quran, Noto Naskh Arabic, Reem Kufi (SIL Open Font License).
+Adhan audio (`res/raw/adhan.ogg`): "Azan.ogg" by Andrewler, Wikimedia Commons, CC BY-SA 4.0 — trimmed
+before the closing dua; the trimmed file is shared under the same licence. Adhkar: Hisn al-Muslim by
+Sa'eed Al-Qahtani, data from Islamic Pro Azkar API (MIT).
 
 ```sh
 echo "sdk.dir=/path/to/android-sdk" > local.properties
