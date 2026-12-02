@@ -59,7 +59,7 @@ Adhan audio (`res/raw/`, all from Wikimedia Commons, silence-trimmed and loudnes
 `adhan.ogg` — "Azan.ogg" by Andrewler, CC BY-SA 4.0, cut before the closing dua;
 `adhan_fakhri.ogg` — "Call to prayer by Sabah Fakhry.mp3", public domain;
 `adhan_madinah.ogg` / `adhan_madinah_short.ogg` — Madinah adhan supplied by the app owner (the short one
-is the opening takbir joined in the pause to the closing takbir and tahlil).
+is the opening takbir pair joined in the pause to the closing takbir pair, faded out there).
 The CC BY-SA edits are shared under the same licence.
 `adhan_raad.ogg` — Raad Kurdi adhan, file supplied by the app owner for use in the app (trimmed and loudness-matched).
 `adhan_makkah_fajr.ogg` / `adhan_makkah.ogg` / `adhan_makkah_short.ogg` — Makkah fajr adhan supplied by the app owner;
