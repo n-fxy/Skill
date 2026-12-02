@@ -81,9 +81,9 @@
   // ---------- "our pages": fill in the links (empty ones are hidden) ----------
   P.SOCIAL = [
     ['facebook', 'فەیسبووک', '#1877f2', ''],
-    ['instagram', 'ئینستاگرام', '#e1306c', ''],
-    ['tiktok', 'تیکتۆک', '#111111', ''],
-    ['youtube', 'یوتیوب', '#e62117', ''],
+    ['instagram', 'ئینستاگرام', '#e1306c', 'https://www.instagram.com/groupepawan'],
+    ['tiktok', 'تیکتۆک', '#111111', 'https://www.tiktok.com/@pawan_group'],
+    ['youtube', 'یوتیوب', '#e62117', 'https://www.youtube.com/@pawangrop'],
     ['telegram', 'تێلێگرام', '#2aa3df', ''],
     ['whatsapp', 'واتسئاپ', '#25d366', '']
   ];
