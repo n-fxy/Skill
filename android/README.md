@@ -52,7 +52,10 @@ Adhan audio (`res/raw/`, all from Wikimedia Commons, silence-trimmed and loudnes
 `adhan_fakhri.ogg` — "Call to prayer by Sabah Fakhry.mp3", public domain;
 `adhan_azeez.ogg` — "The Adhan - Muslim Call to Prayer - Aaqib Azeez.mp3", CC BY-SA 4.0.
 The CC BY-SA edits are shared under the same licence.
-`adhan_raad.ogg` — Raad Kurdi adhan, file supplied by the app owner for use in the app (trimmed and loudness-matched). Adhkar: Hisn al-Muslim by
+`adhan_raad.ogg` — Raad Kurdi adhan, file supplied by the app owner for use in the app (trimmed and loudness-matched).
+`adhan_makkah_fajr.ogg` / `adhan_makkah.ogg` / `adhan_makkah_short.ogg` — Makkah fajr adhan supplied by the app owner;
+used whole for fajr, without the two "as-salatu khayrun min an-nawm" phrases for the other prayers, and its opening
+four takbirs as the short version. Adhkar: Hisn al-Muslim by
 Sa'eed Al-Qahtani, data from Islamic Pro Azkar API (MIT).
 
 ```sh

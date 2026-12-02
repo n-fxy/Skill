@@ -47,6 +47,8 @@ final class Adhan {
     /** Adhan recording for a voice id chosen on the prayer screen. */
     static int voiceRes(String id) {
         if ("raad".equals(id)) return R.raw.adhan_raad;
+        if ("makkah".equals(id)) return R.raw.adhan_makkah;
+        if ("makkah_short".equals(id)) return R.raw.adhan_makkah_short;
         if ("fakhri".equals(id)) return R.raw.adhan_fakhri;
         if ("azeez".equals(id)) return R.raw.adhan_azeez;
         return R.raw.adhan;
@@ -77,6 +79,12 @@ final class Adhan {
             }
         }
         return null;
+    }
+
+    /** Same as voiceRes, but fajr gets the version with "as-salatu khayrun min an-nawm" when there is one. */
+    static int voiceResFor(String id, String prayerKey) {
+        if ("fajr".equals(prayerKey) && "makkah".equals(id)) return R.raw.adhan_makkah_fajr;
+        return voiceRes(id);
     }
 
     static String voice(JSONObject cfg) {

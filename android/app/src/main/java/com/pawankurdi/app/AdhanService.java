@@ -48,7 +48,7 @@ public class AdhanService extends Service {
             startForeground(Adhan.NOTIF_ID, n);
         }
         String voice = preview ? intent.getStringExtra(Adhan.EXTRA_VOICE) : Adhan.voice(Adhan.config(this));
-        play(preview, Adhan.voiceRes(voice), Adhan.customFile(this, voice));
+        play(preview, Adhan.voiceResFor(voice, key), Adhan.customFile(this, voice));
         return START_NOT_STICKY;
     }
 
