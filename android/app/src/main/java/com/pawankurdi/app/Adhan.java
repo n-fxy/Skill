@@ -58,9 +58,11 @@ final class Adhan {
         if ("raad".equals(id)) return R.raw.adhan_raad;
         if ("makkah".equals(id)) return R.raw.adhan_makkah;
         if ("makkah_short".equals(id)) return R.raw.adhan_makkah_short;
+        if ("madinah".equals(id)) return R.raw.adhan_madinah;
+        if ("madinah_short".equals(id)) return R.raw.adhan_madinah_short;
         if ("fakhri".equals(id)) return R.raw.adhan_fakhri;
-        if ("azeez".equals(id)) return R.raw.adhan_azeez;
-        return R.raw.adhan;
+        if ("v1".equals(id)) return R.raw.adhan;
+        return R.raw.adhan_raad; // default, also for voices that were removed
     }
 
     /** Recordings the user added from the phone: [{"id","name","file","ms"}]. */

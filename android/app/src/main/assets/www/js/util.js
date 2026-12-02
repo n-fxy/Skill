@@ -35,6 +35,7 @@
   P.settings.adhan = Object.assign({}, DEFAULTS.adhan, P.settings.adhan || {});
   // Raad Kurdi became the default voice in 3.3; keep any voice the user picked on purpose
   if (!P.settings.voiceChosen && P.settings.voice === 'v1') P.settings.voice = 'raad';
+  if (P.settings.voice === 'azeez') P.settings.voice = 'raad'; // removed in 3.9
   P.setSetting = function (k, v) {
     P.settings[k] = v; P.save('settings', P.settings);
     if (k === 'theme') P.applyTheme();

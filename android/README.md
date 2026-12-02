@@ -8,7 +8,7 @@
   شافعی یان حەنەفی، و گوهۆڕینا هەر دەمەکی ب خولەکان.
 - **قیبلە:** قیبلەنامە ب ئامرازێ قیبلەنامێ یێ مۆبایلێ.
 - **تەسبیح:** ٨ زکر، و ئارمانجێن ٣٣، ٩٩، ١٠٠ یان بێ سنوور.
-- **بانگ:** سێ بانگبێژ بۆ هەلبژارتنێ (ب گوهداریکرنا پێشوەخت). ل دەمێ هەر نڤێژەکێ بانگ ب دەنگ دهێت، تەنانەت دەمێ ئەپ گرتی بیت ژی، دگەل دوگمەیا «راوەستاندن».
+- **بانگ:** رعد کوردی، مەککە، مەدینە (درێژ و کورت)، بانگا مزگەفتێ و صباح فخری، ب گوهداریکرنا پێشوەخت؛ دشێی بانگێن خۆ ژی ژ مۆبایلێ زێدە بکەی. ل دەمێ هەر نڤێژەکێ بانگ ب دەنگ دهێت، تەنانەت دەمێ ئەپ گرتی بیت ژی، دگەل دوگمەیا «راوەستاندن».
   بۆ هەر نڤێژەکێ: بانگ، ب تنێ ئاگەهداری، یان نە. ب شێوەیێ بنەڕەت بانگ ب دەنگ دهێت تەنانەت دەمێ مۆبایل ل سەر
   لەرزین، بێدەنگ یان «نەبێزارکرن» بیت (دشێی ڤێ بگوهۆڕی).
   ل سەر پەرێ بانگێ، پشکنینا مۆبایلێ دیار دبیت (ئاگەهداری، باتری، دەنگێ ئالارمێ) دگەل دوگمەیێن چاککرنێ،
@@ -58,7 +58,8 @@ Translation Center). Fonts: Amiri Quran, Noto Naskh Arabic, Reem Kufi (SIL Open 
 Adhan audio (`res/raw/`, all from Wikimedia Commons, silence-trimmed and loudness-matched):
 `adhan.ogg` — "Azan.ogg" by Andrewler, CC BY-SA 4.0, cut before the closing dua;
 `adhan_fakhri.ogg` — "Call to prayer by Sabah Fakhry.mp3", public domain;
-`adhan_azeez.ogg` — "The Adhan - Muslim Call to Prayer - Aaqib Azeez.mp3", CC BY-SA 4.0.
+`adhan_madinah.ogg` / `adhan_madinah_short.ogg` — Madinah adhan supplied by the app owner (the short one
+is the opening takbir joined in the pause to the closing takbir and tahlil).
 The CC BY-SA edits are shared under the same licence.
 `adhan_raad.ogg` — Raad Kurdi adhan, file supplied by the app owner for use in the app (trimmed and loudness-matched).
 `adhan_makkah_fajr.ogg` / `adhan_makkah.ogg` / `adhan_makkah_short.ogg` — Makkah fajr adhan supplied by the app owner;

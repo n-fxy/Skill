@@ -20,9 +20,10 @@
     { id: 'raad', name: 'رعد کوردی', sub: 'بانگا هێدی و درێژ', len: '٤:٣٨' },
     { id: 'makkah', name: 'بانگا مەککەهێ', sub: 'ل سپێدێ دگەل «الصلاة خير من النوم»', len: '٣:٢٦' },
     { id: 'makkah_short', name: 'بانگا مەککەهێ یا کورت', sub: 'چار جاران «الله أكبر»', len: '٠:٣٦' },
+    { id: 'madinah', name: 'بانگا مەدینێ', sub: 'بانگا مزگەفتا پێغەمبەری', len: '٣:٥٢' },
+    { id: 'madinah_short', name: 'بانگا مەدینێ یا کورت', sub: '«الله أكبر» و «لا إله إلا الله»', len: '٠:٥٩' },
     { id: 'v1', name: 'بانگا مزگەفتێ', sub: 'دەنگێ نەرم و درێژ', len: '٢:٣٨' },
-    { id: 'fakhri', name: 'صباح فخری', sub: 'ب ئاوازا حەلەبێ', len: '٢:٣٧' },
-    { id: 'azeez', name: 'عاقب عەزیز', sub: 'بانگا کورت و خێرا', len: '١:٢٥' }
+    { id: 'fakhri', name: 'صباح فخری', sub: 'ب ئاوازا حەلەبێ', len: '٢:٣٧' }
   ];
   function nameOf(k) { return P.PRAYERS.filter(function (p) { return p.key === k; })[0].name; }
 
