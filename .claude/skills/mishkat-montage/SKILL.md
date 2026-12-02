@@ -131,7 +131,13 @@ shaped correctly, account name correct. Send the video to the user.
    scene asks for it).
 10. **Cut stray words.** If the clip starts or ends mid-sentence (a leftover fragment
    from the previous sentence), cut it from the audio and shift all times.
-11. **Working with the owner:** keep messages short and few questions. Send a contact
+11. **No empty scenes.** An ornamental bridge always carries a short gold caption taken
+   from what the speaker says there (`text`, `text_role: "label_bold"`, `text_at` = the
+   word's time), e.g. «کوڕێ تەلحەی», «هۆسا دژوار».
+12. **Soft ending.** Never let the clip stop on the last word: fade the voice over the
+   last ~0.2 s (`afade=t=out`), pad ~0.8 s of silence (`apad`), start the outro
+   ~0.5 s after the last word with `"transition": "light", "tdur": 1.2`.
+13. **Working with the owner:** keep messages short and few questions. Send a contact
    sheet, then the video. When you need something (text, one word), ask for exactly
    that.
 
