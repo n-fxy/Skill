@@ -86,6 +86,9 @@ python3 $SK/scripts/render.py $W/plan.json --stills 4.2,17.9 --res 1080
 python3 $SK/scripts/render.py $W/plan.json -o $W/final.mp4
 #    flags: --res 720 (draft) · --no-sfx · --sfx-level -4 · --denoise · --from/--to
 
+# 5b. Speaker on screen: clean portrait for the opening name card
+python3 $SK/scripts/portrait.py INPUT.mp4 -o $W/portrait.jpg   # then check portrait_cands.jpg
+
 # 6. Instagram cover (send it with the video)
 python3 $SK/scripts/cover.py $W/cover.json -o $W/cover.jpg   # also writes cover_grid.jpg
 ```
@@ -134,13 +137,22 @@ shaped correctly, account name correct. Send the video to the user.
    scene asks for it).
 10. **Cut stray words.** If the clip starts or ends mid-sentence (a leftover fragment
    from the previous sentence), cut it from the audio and shift all times.
-11. **No empty scenes.** An ornamental bridge always carries a short gold caption taken
-   from what the speaker says there (`text`, `text_role: "label_bold"`, `text_at` = the
-   word's time), e.g. «کوڕێ تەلحەی», «هۆسا دژوار».
+11. **No empty scenes.** Every scene shows something the speaker is talking about. Prefer
+   an `icon` medallion with his word as the label (e.g. a helmet for «کوڕێ تەلحەی», armour
+   for «هۆسا دژوار»); draw a new icon in `house.py` when none fits. Only if no picture is
+   possible, give the ornamental scene a gold caption from his words (`text`,
+   `text_role: "label_bold"`, `text_at` = the word's time).
 12. **Soft ending.** Never let the clip stop on the last word: fade the voice over the
    last ~0.2 s (`afade=t=out`), pad ~0.8 s of silence (`apad`), start the outro
    ~0.5 s after the last word with `"transition": "light", "tdur": 1.2`.
-13. **Working with the owner:** keep messages short and few questions. Send a contact
+13. **Speaker on screen → open with his name card.** Take his name (and the topic) from the
+   caption burned into the clip (zoom on the lower third to read it exactly). Use a
+   `name` card with `"image"`: a clean portrait from `scripts/portrait.py` (crop inside
+   the picture so no black bar shows, sharpest frame where he faces the camera, light
+   sharpening). Put «ماموستا» in the name line, not as `epithet` (the portrait covers it).
+   Keep the card on screen until his first concrete word.
+14. **Fillers** («هە»، «ئە») and breaths need no subtitle; every real word does.
+15. **Working with the owner:** keep messages short and few questions. Send a contact
    sheet, then the video. When you need something (text, one word), ask for exactly
    that.
 
