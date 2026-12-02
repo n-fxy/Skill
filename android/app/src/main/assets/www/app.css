@@ -307,6 +307,15 @@ body.reading .view { padding-bottom: 24px; }
 .arow > span { width: 62px; flex: none; font: 600 15px var(--f-ui); }
 .arow .seg { flex: 1; }
 .seg.sm button { min-height: 34px; font-size: 13.5px; }
+.voices { display: grid; gap: 8px; }
+.voice { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; }
+.voice b { display: block; font: 600 15.5px/1.4 var(--f-ui); }
+.voice small { font: 400 12.5px var(--f-ui); color: var(--muted); }
+.voice .radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); flex: none; }
+.voice.on { border-color: var(--gold); background: var(--gold-soft); }
+.voice.on .radio { border-color: var(--gold); background: radial-gradient(circle, var(--gold) 45%, transparent 50%); }
+.voice .play { background: var(--blue); color: #fff; width: 38px; height: 38px; }
+.voice .play svg { width: 18px; height: 18px; margin-left: 2px; }
 /* ---------- more ---------- */
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .tile.big { justify-items: start; padding: 16px; gap: 4px; text-align: start; }

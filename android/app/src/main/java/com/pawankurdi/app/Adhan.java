@@ -42,6 +42,19 @@ final class Adhan {
         }
     }
 
+    static final String EXTRA_VOICE = "voice";
+
+    /** Adhan recording for a voice id chosen on the prayer screen. */
+    static int voiceRes(String id) {
+        if ("fakhri".equals(id)) return R.raw.adhan_fakhri;
+        if ("azeez".equals(id)) return R.raw.adhan_azeez;
+        return R.raw.adhan;
+    }
+
+    static String voice(JSONObject cfg) {
+        return cfg.optString("voice", "v1");
+    }
+
     static void saveConfig(Context c, String json) {
         prefs(c).edit().putString("config", json).apply();
     }

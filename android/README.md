@@ -8,7 +8,7 @@
   شافعی یان حەنەفی، و گوهۆڕینا هەر دەمەکی ب خولەکان.
 - **قیبلە:** قیبلەنامە ب ئامرازێ قیبلەنامێ یێ مۆبایلێ.
 - **تەسبیح:** ٨ زکر، و ئارمانجێن ٣٣، ٩٩، ١٠٠ یان بێ سنوور.
-- **بانگ:** ل دەمێ هەر نڤێژەکێ بانگ ب دەنگ دهێت، تەنانەت دەمێ ئەپ گرتی بیت ژی، دگەل دوگمەیا «راوەستاندن».
+- **بانگ:** سێ بانگبێژ بۆ هەلبژارتنێ (ب گوهداریکرنا پێشوەخت). ل دەمێ هەر نڤێژەکێ بانگ ب دەنگ دهێت، تەنانەت دەمێ ئەپ گرتی بیت ژی، دگەل دوگمەیا «راوەستاندن».
   بۆ هەر نڤێژەکێ: بانگ، ب تنێ ئاگەهداری، یان نە. دەمێ مۆبایل ل سەر بێدەنگ یان «نەبێزارکرن» بیت، ب تنێ ئاگەهداری دهێت.
 - **زکر و دوعا:** حصن المسلم (١٣٢ بەش)، ب ژماردنێ.
 - **ناڤێن خودێ (٩٩)**، **رۆژێن پیرۆز** (رەمەزان، جەژن، عەرەفە...) و **خشتەیا مانگانە یا دەمێن بانگێ**.
@@ -47,8 +47,11 @@
 Data sources: Quran text © Tanzil (tanzil.net, verbatim); Tafsiri Asan by Burhan Muhammad-Amin
 (via Tanzil/alquran.cloud); Bamoki translation by Muhammad Salih Bamoki (QuranEnc, Rowwad
 Translation Center). Fonts: Amiri Quran, Noto Naskh Arabic, Reem Kufi (SIL Open Font License).
-Adhan audio (`res/raw/adhan.ogg`): "Azan.ogg" by Andrewler, Wikimedia Commons, CC BY-SA 4.0 — trimmed
-before the closing dua; the trimmed file is shared under the same licence. Adhkar: Hisn al-Muslim by
+Adhan audio (`res/raw/`, all from Wikimedia Commons, silence-trimmed and loudness-matched):
+`adhan.ogg` — "Azan.ogg" by Andrewler, CC BY-SA 4.0, cut before the closing dua;
+`adhan_fakhri.ogg` — "Call to prayer by Sabah Fakhry.mp3", public domain;
+`adhan_azeez.ogg` — "The Adhan - Muslim Call to Prayer - Aaqib Azeez.mp3", CC BY-SA 4.0.
+The CC BY-SA edits are shared under the same licence. Adhkar: Hisn al-Muslim by
 Sa'eed Al-Qahtani, data from Islamic Pro Azkar API (MIT).
 
 ```sh

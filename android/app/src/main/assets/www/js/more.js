@@ -15,6 +15,12 @@
   // ADHAN CARD (inside the prayer-times screen)
   // =====================================================================
   var FIVE = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  // muezzin recordings bundled in the app (res/raw); ids must match Adhan.voiceRes in Java
+  P.VOICES = [
+    { id: 'v1', name: 'بانگا مزگەفتێ', sub: 'دەنگێ نەرم و درێژ', len: '٢:٣٨' },
+    { id: 'fakhri', name: 'صباح فخری', sub: 'ب ئاوازا حەلەبێ', len: '٢:٣٧' },
+    { id: 'azeez', name: 'عاقب عەزیز', sub: 'بانگا کورت و خێرا', len: '١:٢٥' }
+  ];
   function nameOf(k) { return P.PRAYERS.filter(function (p) { return p.key === k; })[0].name; }
 
   P.adhanCard = function (box) {
@@ -39,18 +45,24 @@
             '<button data-v="notify" aria-pressed="' + (m === 'notify') + '">ئاگەهداری</button>' +
             '<button data-v="off" aria-pressed="' + (m === 'off') + '">نە</button></div></div>';
         }).join('') + '</div>' +
-        (native ? '<div class="row" style="margin-top:12px">' +
-          (st && st.playing ? '<button class="btn" id="adStop">' + icon('close') + 'راوەستاندنا بانگێ</button>'
-                            : '<button class="btn btn-gold" id="adPlay">' + icon('mosque') + 'گوهداریکرنا بانگێ</button>') + '</div>' : '') +
+        '<div class="label">بانگبێژ</div><div class="voices">' + P.VOICES.map(function (v) {
+          var on = (s.voice || 'v1') === v.id;
+          return '<div class="voice' + (on ? ' on' : '') + '" data-voice="' + v.id + '">' +
+            '<span class="radio"></span><div class="spacer"><b>' + v.name + '</b><small>' + v.sub + ' – ' + v.len + '</small></div>' +
+            (native ? '<button class="icon-btn play" data-play="' + v.id + '" aria-label="گوهداریکرن">' + icon('play') + '</button>' : '') + '</div>';
+        }).join('') + '</div>' +
+        (native && st && st.playing ? '<div class="row" style="margin-top:10px"><button class="btn" id="adStop">' + icon('close') + 'راوەستاندنا بانگێ</button></div>' : '') +
         '<p class="note small">دەمێ مۆبایل ل سەر بێدەنگ (Silent) یان «نەبێزارکرن» (Do Not Disturb) بیت، ب تنێ ئاگەهداری دهێت، بێ دەنگێ بانگێ.</p>';
       var allow = $('#adAllow', box);
       if (allow) allow.addEventListener('click', function () { window.PawanNative.requestNotifications(); });
-      var play = $('#adPlay', box);
-      if (play) play.addEventListener('click', function () { window.PawanNative.previewAdhan(); setTimeout(paint, 700); });
       var stop = $('#adStop', box);
       if (stop) stop.addEventListener('click', function () { window.PawanNative.stopAdhan(); setTimeout(paint, 500); });
     }
     box.addEventListener('click', function (e) {
+      var pl = e.target.closest('[data-play]');
+      if (pl) { window.PawanNative.previewAdhan(pl.dataset.play); setTimeout(paint, 700); return; }
+      var vo = e.target.closest('[data-voice]');
+      if (vo) { P.setSetting('voice', vo.dataset.voice); paint(); return; }
       var b = e.target.closest('.seg.sm button'); if (!b) return;
       var modes = Object.assign({}, s.adhan); modes[b.parentNode.dataset.k] = b.dataset.v;
       P.setSetting('adhan', modes);

@@ -27,7 +27,7 @@
     theme: 'auto', trans: 't1', arSize: 27, trSize: 16, showTr: true, clock: 12,
     city: 'duhok', lat: 36.8669, lng: 42.9503, place: 'دهۆک',
     method: 'MWL', asr: 'shafii', adj: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
-    adhan: { fajr: 'adhan', dhuhr: 'adhan', asr: 'adhan', maghrib: 'adhan', isha: 'adhan' }
+    adhan: { fajr: 'adhan', dhuhr: 'adhan', asr: 'adhan', maghrib: 'adhan', isha: 'adhan' }, voice: 'v1'
   };
   P.settings = Object.assign({}, DEFAULTS, P.load('settings', {}));
   P.settings.adj = Object.assign({}, DEFAULTS.adj, P.settings.adj || {});
@@ -36,7 +36,7 @@
     P.settings[k] = v; P.save('settings', P.settings);
     if (k === 'theme') P.applyTheme();
     if (k === 'arSize' || k === 'trSize') P.applySizes();
-    if (['lat', 'lng', 'place', 'method', 'asr', 'adj', 'adhan'].indexOf(k) > -1) P.syncAdhan();
+    if (['lat', 'lng', 'place', 'method', 'asr', 'adj', 'adhan', 'voice'].indexOf(k) > -1) P.syncAdhan();
   };
 
   // ---------- adhan (Android app only) ----------
@@ -45,7 +45,7 @@
     if (!P.hasNative()) return null;
     var s = P.settings;
     try {
-      return JSON.parse(window.PawanNative.setAdhanConfig(JSON.stringify({ lat: s.lat, lng: s.lng, place: s.place, method: s.method, asr: s.asr, adj: s.adj, modes: s.adhan })));
+      return JSON.parse(window.PawanNative.setAdhanConfig(JSON.stringify({ lat: s.lat, lng: s.lng, place: s.place, method: s.method, asr: s.asr, adj: s.adj, modes: s.adhan, voice: s.voice })));
     } catch (e) { return null; }
   };
   P.adhanStatus = function () {

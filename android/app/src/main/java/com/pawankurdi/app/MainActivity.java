@@ -233,8 +233,9 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void previewAdhan() {
-            Intent s = new Intent(MainActivity.this, AdhanService.class).setAction(AdhanService.ACTION_PREVIEW);
+        public void previewAdhan(String voice) {
+            Intent s = new Intent(MainActivity.this, AdhanService.class).setAction(AdhanService.ACTION_PREVIEW)
+                    .putExtra(Adhan.EXTRA_VOICE, voice);
             if (Build.VERSION.SDK_INT >= 26) startForegroundService(s); else startService(s);
         }
 
