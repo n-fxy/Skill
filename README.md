@@ -7,7 +7,7 @@ session that has this repository selected.
 | skill | style |
 |---|---|
 | `mishkat-montage` — مِشكاة | Islamic style: manuscript paper, lapis and night skies, girih lattices, gold Qur'an verses, Naskh subtitles. No music. |
-| `royale-montage` — کلاش ڕۆیاڵ | Clash Royale gaming style: gold/white game lettering that pops in word by word, reward icons, falling coins and cards, info cards, word pills, game sound effects. Kurdish, Arabic, English. |
+| `royale-montage` — کلاش ڕۆیاڵ | Clash Royale gaming style: gold/white game lettering that pops in word by word, real game items (chests, Pass Royale, emotes, cards…), falling coins and cards, info cards, word pills, game sound effects. Kurdish, Arabic, English. |
 
 ## Mishkat Montage — مِشكاة
 
@@ -28,9 +28,11 @@ file — and say:
 
 > کلیپەکێ کلاش ڕۆیالێ ژ ڤێ چێکە
 
-Everything visual is drawn by code (no game assets): gold treasury / royal-blue /
-purple / sunburst backgrounds, chests, coins, crowns, trophies, gems and gifts,
-reward cards with headers, counting numbers and coin bursts. See
+On screen are real Clash Royale items from the bundled pack (`assets/cr`: chests,
+lucky chests, Pass Royale, gold, wild cards, tower skins, emotes, cards, characters —
+used as unofficial fan content under Supercell's Fan Content Policy), on animated
+gold / royal-blue / purple / sunburst backgrounds, with reward cards, counting numbers
+and coin bursts. More items can be fetched with `scripts/fetch_cr_assets.py`. See
 `.claude/skills/royale-montage/SKILL.md` and `examples/giveaway_ku.json`.
 
 ## Use them in every session (without selecting this repo)

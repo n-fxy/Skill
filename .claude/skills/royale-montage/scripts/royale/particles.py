@@ -7,10 +7,20 @@ import random
 
 from PIL import Image, ImageFilter
 
-from .icons import icon
+from .icons import cr_manifest, cr_names, icon
 from .util import place
 
-TILE_INNERS = ["crown", "gem", "star", "chest", "gift", "coin", "trophy", "gem:green", "chest:purple"]
+
+def tile_pool():
+    """Floating items: Clash Royale cards and emotes from the pack (drawn cards if the pack is missing)."""
+    cards, emotes = cr_names("card"), cr_names("emote")
+    if cards or emotes:
+        return cards * 2 + emotes
+    return ["draw:card:crown", "draw:card:gem", "draw:card:star", "draw:card:chest", "draw:card:gift"]
+
+
+COIN = "gold" if "gold" in cr_manifest() else "draw:coin"
+GEM = "gem_icon" if "gem_icon" in cr_manifest() else "draw:gem:green"
 
 
 class Particles:
@@ -24,6 +34,7 @@ class Particles:
     def __init__(self, W, H, u, seed=7, density=1.0):
         self.W, self.H, self.u = W, H, u
         rnd = random.Random(seed)
+        pool = tile_pool()
         self.items = {k: [] for k in self.LAYERS}
         self.spr = {}
         for layer, (n, (s0, s1), (v0, v1), blur, alpha) in self.LAYERS.items():
@@ -35,7 +46,7 @@ class Particles:
                 if layer == "near":   # keep big blurred ones at the edges
                     x = rnd.uniform(0.0, 0.16) if i % 2 == 0 else rnd.uniform(0.84, 1.0)
                 self.items[layer].append(dict(
-                    kind=kind, inner=rnd.choice(TILE_INNERS), size=size, x=x, y0=rnd.random(),
+                    kind=kind, inner=rnd.choice(pool), size=size, x=x, y0=rnd.random(),
                     v=rnd.uniform(v0, v1) * u, sway=rnd.uniform(6, 26) * u, sw=rnd.uniform(0.4, 1.3),
                     ph=rnd.uniform(0, 6.28), rot0=rnd.uniform(-40, 40), om=rnd.uniform(-55, 55),
                     spin=rnd.uniform(2.0, 5.0), blur=blur * u, alpha=alpha))
@@ -44,9 +55,9 @@ class Particles:
         key = (it["kind"], it["inner"] if it["kind"] == "tile" else "", int(it["size"]), round(it["blur"], 1))
         if key not in self.spr:
             if it["kind"] == "coin":
-                im = icon("coin", int(it["size"]))
+                im = icon(COIN, int(it["size"]))
             else:
-                im = icon(f"card:{it['inner']}", int(it["size"]))
+                im = icon(it["inner"], int(it["size"] * (0.9 if it["inner"].startswith("emote") else 1.0)))
             if it["blur"] > 0.5:
                 pad = int(it["blur"] * 3)
                 big = Image.new("RGBA", (im.width + 2 * pad, im.height + 2 * pad), (0, 0, 0, 0))
@@ -87,8 +98,8 @@ class Burst:
             sp = rnd.uniform(700, 1500) * u * power
             self.parts.append(dict(vx=math.cos(a) * sp, vy=math.sin(a) * sp, s=rnd.uniform(0.6, 1.2),
                                    spin=rnd.uniform(4, 9), ph=rnd.uniform(0, 6), kind="coin" if i % 4 else "gem"))
-        self.coin = icon("coin", int(size * u))
-        self.gem = icon("gem", int(size * u * 0.9))
+        self.coin = icon(COIN, int(size * u))
+        self.gem = icon(GEM, int(size * u * 0.8))
 
     def draw(self, img, dt):
         if dt < 0 or dt > 1.6:

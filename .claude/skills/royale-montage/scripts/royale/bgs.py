@@ -7,7 +7,7 @@ import subprocess
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
-from .icons import icon
+from .icons import cr_manifest, icon
 from .util import radial, vgrad
 
 
@@ -46,7 +46,7 @@ def make_bg(kind, W, H, u, seed=5):
         _bokeh(img, rnd, 18, 60 * u, 120 * u, [(255, 196, 80)], 30 * u, (25, 60))
         # heaps of gold at the bottom
         heap = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        coin = icon("coin", int(70 * u))
+        coin = icon("gold" if "gold" in cr_manifest() else "draw:coin", int(70 * u))
         for i in range(260):
             x = rnd.uniform(-0.05, 1.05) * w
             y = h * (0.80 + 0.22 * rnd.random() ** 0.7)
@@ -61,7 +61,7 @@ def make_bg(kind, W, H, u, seed=5):
                             (0, int(h * 0.1)))
         # faint crown pattern
         pat = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        cr = icon("crown", int(90 * u)).copy()
+        cr = icon("draw:crown", int(90 * u)).copy()
         cr.putalpha(cr.getchannel("A").point(lambda v: int(v * 0.10)))
         for j, y in enumerate(range(0, h, int(190 * u))):
             for x in range(-int(95 * u) * (j % 2), w, int(190 * u)):

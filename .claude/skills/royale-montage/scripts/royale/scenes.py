@@ -220,6 +220,9 @@ class HypeScene(Captioned):
         self.icon_w = float(sp.get("icon_size", 0.44)) * self.W
         self.icon_at = float(sp.get("icon_at", 0.0))
         self.ic = icon(self.icon_name, int(self.icon_w), self.ctx.base_dir) if self.icon_name else None
+        if self.ic is not None and self.ic.width > self.ic.height * 1.35:   # wide items (Pass Royale, renders)
+            k = min(1.4, (self.ic.width / self.ic.height) ** 0.5 / 1.05)
+            self.ic = icon(self.icon_name, int(self.icon_w * k), self.ctx.base_dir)
         self.glow = radial(int(self.icon_w * 1.9), int(self.icon_w * 1.9), (255, 214, 90), 1.6, 170)
         self.burst = Burst(self.W / 2, self.icon_y * self.H, self.u, seed=int(self.start * 10) % 97) \
             if (self.ic is not None and sp.get("burst", True)) else None
@@ -572,7 +575,7 @@ class OutroScene(Scene):
                           (im.height - d2) // 2 + d2))
         else:
             im = vgrad(d2, d2, [(70, 60, 150), (40, 30, 100), (20, 16, 60)]).convert("RGBA")
-            ic = icon("crown", int(d2 * 0.62))
+            ic = icon(self.spec.get("avatar_icon", "tower_king_blue"), int(d2 * 0.72))
             im.alpha_composite(ic, ((d2 - ic.width) // 2, (d2 - ic.height) // 2 - int(d2 * 0.04)))
         mk3 = Image.new("L", (d2 * 2, d2 * 2), 0)
         ImageDraw.Draw(mk3).ellipse((0, 0, d2 * 2 - 1, d2 * 2 - 1), fill=255)

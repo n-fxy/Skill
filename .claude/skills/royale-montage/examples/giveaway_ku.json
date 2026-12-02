@@ -19,7 +19,7 @@
    "type": "hype",
    "start": 0.0,
    "bg": "vault",
-   "icon": "badge",
+   "icon": "pass_royale",
    "lines": [
     "15 پاس",
     "ڕۆیاڵ"
@@ -29,7 +29,7 @@
    "type": "hype",
    "start": 1.62,
    "bg": "vault",
-   "icon": "coins",
+   "icon": "gold_crate_big",
    "lines": [
     "پتر_ژ 4 ملیۆن",
     "زێڕ"
@@ -39,7 +39,7 @@
    "type": "hype",
    "start": 3.12,
    "bg": "purple",
-   "icon": "chest:purple",
+   "icon": "lucky_chest_magic",
    "lines": [
     "800 سندوقێن",
     "بەختێ"
@@ -49,7 +49,7 @@
    "type": "hype",
    "start": 4.72,
    "bg": "arena",
-   "icon": "gift:purple",
+   "icon": "emote_king_laugh",
    "lines": [
     "پتر_ژ 200",
     "ئیمۆت"
@@ -59,7 +59,7 @@
    "type": "hype",
    "start": 6.34,
    "bg": "vault",
-   "icon": "crown",
+   "icon": "tower_fortress",
    "lines": [
     "100 سکینێن",
     "تاوەری",
@@ -70,7 +70,7 @@
    "type": "hype",
    "start": 8.32,
    "bg": "rays",
-   "icon": "chest:gold",
+   "icon": "chest_legendary",
    "transition": "zoom",
    "lines": [
     "مەزنترین",
@@ -82,7 +82,8 @@
    "type": "hype",
    "start": 11.0,
    "bg": "arena",
-   "icon": "trophy",
+   "icon": "chr_mega_knight",
+   "icon_size": 0.5,
    "lines": [
     "400+",
     "سەرکەفتی"
@@ -98,17 +99,17 @@
     "subtitle": "20 سەرکەفتی",
     "items": [
      {
-      "icon": "chest",
+      "icon": "gold_crate_big",
       "top": "5 سەرکەفتی",
       "label": "300,000"
      },
      {
-      "icon": "chest:purple",
+      "icon": "gold_crate",
       "top": "5 سەرکەفتی",
       "label": "250,000"
      },
      {
-      "icon": "chest:blue",
+      "icon": "gold_crate_small",
       "top": "10 سەرکەفتی",
       "label": "150,000"
      }
@@ -129,17 +130,17 @@
     "subtitle": "60 ئیمۆت",
     "items": [
      {
-      "icon": "gift",
+      "icon": "emote_hog_flex",
       "top": "20x",
       "label": "لایک"
      },
      {
-      "icon": "star",
+      "icon": "emote_princess_shush",
       "top": "20x",
       "label": "شێر"
      },
      {
-      "icon": "gem",
+      "icon": "emote_goblin_cry",
       "top": "20x",
       "label": "کۆمێنت"
      }
@@ -160,19 +161,19 @@
     "accent": "gold",
     "items": [
      {
-      "icon": "card:star",
+      "icon": "wild_legendary",
       "label": "لایک"
      },
      {
-      "icon": "card:gift",
+      "icon": "wild_epic",
       "label": "شێر"
      },
      {
-      "icon": "card:gem",
+      "icon": "wild_rare",
       "label": "کۆمێنت"
      },
      {
-      "icon": "card:crown",
+      "icon": "wild_champion",
       "label": "تاگ"
      }
     ],
@@ -187,7 +188,7 @@
    "bg": "rays",
    "value": 1000,
    "suffix": "+",
-   "icon": "chest:gold",
+   "icon": "chest_kinglegendary",
    "lines": [
     "هەمی خەلات"
    ]
@@ -196,7 +197,7 @@
    "type": "hype",
    "start": 28.1,
    "bg": "vault",
-   "icon": "star",
+   "icon": "emote_king_gg",
    "header": "پۆستێ پینکری",
    "lines": [
     "ل پرۆفایلێ",

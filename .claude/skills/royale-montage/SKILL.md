@@ -8,8 +8,9 @@ description: >-
   "کلیپەکێ وەک ڤێ چێکە", "giveaway video", "make a gaming video from this voice-over"),
   or asks for "the Clash Royale style" / "the royale skill". Produces a fully animated
   video: game-title lettering (gold + white, thick dark outline, 3D extrude) whose words
-  pop in as they are spoken, floating reward icons (chests, coins, crowns, trophies, gems,
-  gifts), falling gold coins and reward cards, reward/info cards with headers, word-by-word
+  pop in as they are spoken, real Clash Royale items (chests, lucky chests, Pass Royale,
+  gold, wild cards, tower skins, emotes, cards, characters) from a bundled asset pack,
+  falling gold coins, cards and emotes, reward/info cards with headers, word-by-word
   subtitles in dark pills, counting numbers, coin bursts, whip-slide transitions, game-UI
   sound effects and an outro with the user's account name.
 ---
@@ -18,9 +19,10 @@ description: >-
 
 A procedural motion-graphics engine (Python + PIL + ffmpeg) that turns a narrated clip
 into a fast, colourful, Clash Royale–style gaming video. You write a scene plan (JSON)
-from the narration; the engine renders everything. All icons and backgrounds are drawn
-by code (original artwork, no game assets). The user's own gameplay footage, screenshots
-and posters can be used as backgrounds and panels.
+from the narration; the engine renders everything. Items on screen are real Clash
+Royale images from the bundled pack (`assets/cr`, fan-content use); backgrounds are
+drawn by code. The user's own gameplay footage, screenshots and posters can be used as
+backgrounds and panels.
 
 Skill root: the folder containing this file (call it `$SK`). Scripts are in `$SK/scripts`.
 
@@ -83,17 +85,17 @@ correct. Send the video to the user.
   "subtitles": {"enabled": true, "mode": "word", "size": 62, "y": 0.75},
   "particles": 1.0,
   "scenes": [
-    {"type": "hype", "start": 0.0, "bg": "vault", "icon": "badge", "lines": ["15 پاس", "ڕۆیاڵ"]},
-    {"type": "hype", "start": 1.6, "icon": "coins", "lines": ["پتر_ژ 4 ملیۆن", "زێڕ"]},
-    {"type": "hype", "start": 8.3, "bg": "rays", "icon": "chest:gold", "transition": "zoom",
+    {"type": "hype", "start": 0.0, "bg": "vault", "icon": "pass_royale", "lines": ["15 پاس", "ڕۆیاڵ"]},
+    {"type": "hype", "start": 1.6, "icon": "gold_crate_big", "lines": ["پتر_ژ 4 ملیۆن", "زێڕ"]},
+    {"type": "hype", "start": 8.3, "bg": "rays", "icon": "chest_legendary", "transition": "zoom",
      "lines": ["مەزنترین", "گیڤئەوەی", "کلاش ڕۆیاڵێ"]},
     {"type": "panel", "start": 13.9, "header": "چاوا بەشدار ببی؟",
      "card": {"title": "4,250,000 زێڕ", "subtitle": "20 سەرکەفتی",
-              "items": [{"icon": "chest", "top": "5 سەرکەفتی", "label": "300,000"},
-                        {"icon": "chest:purple", "top": "5 سەرکەفتی", "label": "250,000"}],
+              "items": [{"icon": "gold_crate_big", "top": "5 سەرکەفتی", "label": "300,000"},
+                        {"icon": "gold_crate", "top": "5 سەرکەفتی", "label": "250,000"}],
               "footer": {"title": "چاوا بەشدار ببی؟", "text": "کۆمێنتەکێ بنڤیسە و 2 هەڤالان تاگ بکە"}}},
     {"type": "panel", "start": 17.0, "header": "پۆستێ گیڤئەوەی", "image": "poster.jpg"},
-    {"type": "count", "start": 24.4, "value": 1000, "suffix": "+", "icon": "chest:gold", "lines": ["هەمی خەلات"]},
+    {"type": "count", "start": 24.4, "value": 1000, "suffix": "+", "icon": "chest_kinglegendary", "lines": ["هەمی خەلات"]},
     {"type": "clip", "start": 26.0, "bg": "footage", "header": "ل پرۆفایلێ من"},
     {"type": "outro", "start": 30.5}
   ]
@@ -108,9 +110,9 @@ appended automatically after the voice when `meta.account` is set.
 |---|---|---|
 | `hype` (`prize`) | prize lists, hooks, announcements, punch lines | `icon`, `lines` (1–3), `header`, `icon_y` (0.29), `icon_size` (0.44 W), `icon_at`, `burst` (coin burst, default on), `y` (caption centre) |
 | `panel` (`card`) | "how to enter", rules, tasks, reward tables, screenshots | `header`, and either `image` (user screenshot/poster, framed) or `card` (built info card: `title`, `subtitle`, `items` [`icon`, `top`, `label`, `at`, `pal`], `footer` {`title`, `text`}, `accent` green/gold/blue/red); subtitles on |
-| `count` (`number`) | big numbers (gold, trophies, winners) | `value`, `from`, `count` (s), `prefix`, `suffix`, `decimals`, `icon` (default coins), `lines` |
+| `count` (`number`) | big numbers (gold, trophies, winners) | `value`, `from`, `count` (s), `prefix`, `suffix`, `decimals`, `icon` (default gold crate), `lines` |
 | `clip` (`footage`) | the user's gameplay at full screen | `header`, `lines`; subtitles on unless `lines` given |
-| `outro` | closing | from `meta`: `account`, `handle`, `logo`, `tagline`, `cta` (default «فۆلۆو بکە!») |
+| `outro` | closing | from `meta`: `account`, `handle`, `logo`, `tagline`, `cta` (default «فۆلۆو بکە!»); `avatar_icon` when there is no logo (default `tower_king_blue`) |
 
 Common fields: `bg` (`vault` warm gold treasury · `arena` royal blue · `purple` magic ·
 `dark` · `rays` turning sunburst · `footage` · or an image path), `video` (per-scene
@@ -121,10 +123,43 @@ source clip are inpainted away), `blur`, `dim`, `zoom`, `transition` (`slide` de
 (false to hide coins/cards). With `meta.source_video` set, scenes default to `bg: footage`
 (panels blur and dim it).
 
-Icons: `chest` (`:wood` `:purple` `:blue` `:gold`), `coins`, `coin`, `crown`, `trophy`,
-`gem` (`:purple` `:green` `:red` `:blue`), `gift` (`:red` `:purple` `:blue` `:green`),
-`badge` (gold crown badge), `star`, `card:<icon>` (reward card), or a PNG path (the
-user's own transparent image).
+### Icons = real Clash Royale items (asset pack)
+
+`assets/cr/` holds ~150 Clash Royale game images (list + sizes in `assets/cr/manifest.json`).
+Use them by name for `icon`, card `items[].icon`, `avatar_icon` (outro). Floating particles
+are the game's gold coins, cards and emotes; bursts throw gold and gems.
+
+| group | names |
+|---|---|
+| rewards | `pass_royale` (gold ticket), `pass_royale_logo`, `gold` (coin, small), `gold_crate_small` · `gold_crate` · `gold_crate_big` (piles of gold — use these for "X gold"), `magic_coin`, `gem_icon` (small), `golden_elixir`, `book_of_books`, `evo_shard`, `banner_token`, `lucky_drop`, `trophy`, `goblin_trophy`, `wild_common` `wild_rare` `wild_epic` `wild_legendary` `wild_champion` `wild_elite`, `token_common` `token_rare` `token_epic` `token_legendary` |
+| chests | `lucky_chest`, `lucky_chest_magic`, `lucky_chest_frost`, `lucky_chest_phantom`, `lucky_chest_triple`, `chest_wooden`, `chest_silver`, `chest_gold`, `chest_magical`, `chest_giant`, `chest_epic`, `chest_legendary`, `chest_supermagical`, `chest_lightning`, `chest_megalightning`, `chest_king`, `chest_kinglegendary`, `chest_kings`, `chest_crown`, `chest_royalwild`, `chest_fortune` |
+| tower skins | `tower_crown`, `tower_king_blue`, `tower_king_red`, `tower_princess`, `tower_fortress`, `tower_furnace`, `tower_bouncy_bastille`, `tower_camouflage`, `tower_lunar_lantern`, `tower_shark_tank`, `tower_clashmas`, `tower_rock`, `tower_logendary`, `tower_barebones` |
+| emotes | `emote_king_laugh` (Hi Hi Hi Ha), `emote_king_gg`, `emote_king_clap`, `emote_king_rocket`, `emote_king_cry`, `emote_king_scream`, `emote_king_angry` (GRRR), `emote_king_lol`, `emote_baby_dragon_yawn`, `emote_barbarian_scream`, `emote_goblin_cry`, `emote_hog_flex`, `emote_hog_kiss`, `emote_mega_knight_thumbs`, `emote_pekka_balloons`, `emote_princess_shush`, `emote_skeleton_dance` |
+| cards | `card_<name>`: knight, archers, giant, musketeer, mini_pekka, fireball, arrows, hog_rider, valkyrie, baby_dragon, prince, witch, skeleton_army, pekka, balloon, wizard, golem, goblin_barrel, mega_knight, electro_wizard, princess, miner, the_log, ice_wizard, lava_hound, sparky, inferno_dragon, royal_giant, zap, goblin_gang, bandit, night_witch, lumberjack, magic_archer, ram_rider, royal_ghost, golden_knight, archer_queen, skeleton_king, mighty_miner, monk, little_prince, goblinstein, boss_bandit, electro_giant, firecracker |
+| characters | `chr_<name>` (3D renders): knight, archers, giant, musketeer, mini_pekka, hog_rider, valkyrie, baby_dragon, prince, witch, pekka, wizard, mega_knight, electro_wizard, princess, miner, royal_giant, bandit, goblins, barbarians, bowler, ice_spirit, lumberjack, night_witch, magic_archer |
+
+Short aliases also work: `chest`, `chest:wood|purple|gold|blue|legendary`, `coins` (gold
+crate), `coin`, `crown`/`badge`/`pass` (Pass Royale), `trophy`, `gift` (lucky drop),
+`lucky`, `card:<name>`. `draw:<icon>` gives the old code-drawn icons (`draw:chest`,
+`draw:gem:green`, `draw:star`, …); `gem` and `star` are drawn (the game's gem icon is tiny).
+A PNG path uses the user's own image (screenshots of new emotes/skins they own).
+
+Missing item (a new card, emote, skin, arena)? Fetch it into the pack, then use its name:
+
+```bash
+python3 $SK/scripts/fetch_cr_assets.py --search "hog rider emote"        # find wiki file names
+python3 $SK/scripts/fetch_cr_assets.py --wiki "Hog_Rider_Think.png" --as emote_hog_think --kind emote
+python3 $SK/scripts/fetch_cr_assets.py --card goblin_machine              # card art (RoyaleAPI)
+python3 $SK/scripts/fetch_cr_assets.py --card goblin_machine --chr        # 3D render, if it exists
+python3 $SK/scripts/fetch_cr_assets.py --pack                             # rebuild the whole pack
+```
+
+Sources: clashroyale.fandom.com (file API) and RoyaleAPI's asset repo/CDN. The images
+are Supercell's and are used under Supercell's Fan Content Policy: the videos are
+unofficial fan content. Remind the user (once) to put this line in the post caption:
+"This content is not affiliated with, endorsed, sponsored, or specifically approved by
+Supercell and Supercell is not responsible for it." Never use another creator's videos,
+logo or handle.
 
 ## Captions (how the words are timed)
 
@@ -143,12 +178,13 @@ user's own transparent image).
 
 ## Directing the edit (from the reference style)
 
-- **Hook / prize list:** one `hype` scene per spoken phrase, 1.3–2.5 s each, a fitting
-  icon per prize (pass → `badge`, gold → `coins`, chests → `chest:*`, emotes → `gift` or
-  `star`, skins/tower → `crown`, winners → `trophy`, gems → `gem`). Alternate `vault`,
-  `purple`, `arena` backgrounds (or the user's footage).
+- **Hook / prize list:** one `hype` scene per spoken phrase, 1.3–2.5 s each, the real
+  item for each prize (Pass Royale → `pass_royale`, gold → `gold_crate_big`, lucky chests
+  → `lucky_chest*`, emotes → an `emote_*`, tower skins → a `tower_*`, wild cards →
+  `wild_*`, a card or troop → `card_*` / `chr_*`, winners → `trophy` or `chr_*`).
+  Alternate `vault`, `purple`, `arena` backgrounds (or the user's footage).
 - **Big announcement** ("biggest giveaway", "new update"): `hype` with `bg: rays`,
-  `chest:gold`, `transition: zoom`.
+  `chest_legendary` / `chest_kinglegendary` / a `chr_*` render, `transition: zoom`.
 - **Explanations, rules, tasks, how to enter:** `panel` scenes with a short gold header
   (≤ 3 words) and a built `card` (or the user's screenshot); change panel when the
   narration moves to the next task.
@@ -165,7 +201,8 @@ user's own transparent image).
 | lettering | Noto Kufi Arabic Black (Kurdish/Arabic) and Lilita One (Latin, digits): vertical gold gradient `#FFF8A0 → #FFDC32 → #FFAC00 → #EC7400` or white→ice-blue, dark purple-black outline (`#1A0E26`), 3D extrude, glossy band, soft drop shadow |
 | motion | words pop with a back-ease (scale 0.35→1, small rise) on the spoken beat; icons pop + wobble, then bob; coin bursts; panels pop and float; slide transitions with motion blur |
 | backgrounds | warm gold treasury with bokeh and coin heaps, royal-blue arena with crown pattern, magic purple, turning sunburst rays, or the user's footage (vivid grade; blurred + dimmed behind panels) |
-| particles | falling, spinning gold coins and floating reward cards in three depth layers (big blurred ones only at the edges) |
+| items | real Clash Royale images (assets/cr) with a warm glow, popping in with a wobble, then bobbing |
+| particles | falling, spinning game gold coins plus floating cards and emotes in three depth layers (big blurred ones only at the edges); bursts of gold and gems |
 | cards | navy panel, gold rim, gold title, white sub-labels, icons in a grid (right-to-left for Kurdish/Arabic), footer box with a green outline |
 | subtitles | white Kufi in a dark rounded pill at 75 % height, keywords gold |
 | sound | voice + synthesized pops, whooshes, coin clinks, ticks, sparkle; optional user music ducked under speech; −14 LUFS |
@@ -182,3 +219,4 @@ user's own transparent image).
 - Slow machine → `--res 720` for drafts.
 
 Fonts (Noto Kufi Arabic, Lilita One) are under the SIL Open Font License (see `assets/fonts`).
+Game images in `assets/cr` © Supercell, used under its Fan Content Policy (see `assets/cr/NOTICE.txt`).

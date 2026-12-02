@@ -1,10 +1,15 @@
-"""Procedural cartoon icons (thick dark outline, cel shading, gloss).
+"""Icons: Clash Royale game images from the asset pack (assets/cr, see manifest.json),
+plus procedural cartoon icons as a fallback (prefix "draw:").
 
-icon("chest", 420)          -> RGBA sprite (cached)
-names: chest[:wood|purple|gold|blue], coins, coin, crown, trophy, gem[:purple|green|red|blue],
-       gift[:red|purple|blue], badge, star, card[:<inner icon>], or a path to a PNG/JPG.
-All original artwork drawn with PIL - no game assets.
+icon("chest_legendary", 420)  -> RGBA sprite (cached)
+  CR pack names: chest_*, lucky_chest*, pass_royale, gold, gold_crate*, magic_coin, wild_*,
+                 token_*, tower_*, emote_*, card_<card>, chr_<character>, trophy, ... (manifest.json)
+  generic aliases: chest[:wood|purple|gold|blue], coins, coin, crown, badge, trophy, gift, gem, star,
+                   card:<card> -> CR images where the pack has a good one
+  draw:<name>  -> procedural icon (chest, coins, coin, crown, trophy, star, gem, gift, badge, card)
+  a path to a PNG/JPG -> the user's own image
 """
+import json
 import os
 
 import numpy as np
@@ -382,7 +387,7 @@ def ic_badge(S):
     return p.out()
 
 
-def ic_card(S, inner="crown", frame="gold"):
+def ic_card(S, inner="draw:crown", frame="gold"):
     p = Painter(S, aspect=1.2)
     fr = GOLD if frame == "gold" else [(240, 244, 255), (176, 190, 220), (110, 120, 160)]
     outer = p.m_rrect((0.06, 0.05, 0.94, 0.95), 0.10)
@@ -393,10 +398,59 @@ def ic_card(S, inner="crown", frame="gold"):
     p.grad(inn, [tuple(min(255, int(v * 0.8)) for v in bg[1]), bg[2], tuple(int(v * 0.6) for v in bg[2])])
     p.color(p.m_ell((0.1, 0.1, 0.9, 0.6)).filter(ImageFilter.GaussianBlur(0.08 * p.D)), (255, 255, 255), 0.18)
     im = p.out()
-    ic = icon(inner, int(S * 0.62))
+    ic = icon(inner if inner.startswith("draw:") else "draw:" + inner, int(S * 0.62))
     out = im.copy()
     out.alpha_composite(ic, ((im.width - ic.width) // 2, (im.height - ic.height) // 2))
     return out
+
+
+CR_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "cr"))
+_CR = None
+ALIASES = {
+    "chest": "chest_magical", "chest:wood": "chest_wooden", "chest:purple": "chest_magical",
+    "chest:gold": "chest_gold", "chest:blue": "chest_giant", "chest:legendary": "chest_legendary",
+    "coins": "gold_crate", "coin": "magic_coin", "crown": "pass_royale", "badge": "pass_royale",
+    "pass": "pass_royale", "trophy": "trophy", "gift": "lucky_drop", "lucky": "lucky_chest",
+    "gem": "draw:gem:green", "star": "draw:star",
+}
+
+
+def cr_manifest():
+    global _CR
+    if _CR is None:
+        p = os.path.join(CR_DIR, "manifest.json")
+        _CR = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+    return _CR
+
+
+def cr_names(kind=None):
+    return sorted(n for n, v in cr_manifest().items() if kind is None or v.get("kind") == kind)
+
+
+def resolve(name):
+    """Generic/alias name -> CR pack name, 'draw:<icon>' or the name itself."""
+    if name in cr_manifest() or name.startswith("draw:"):
+        return name
+    if name.startswith("card:"):
+        key = "card_" + name[5:].replace("-", "_")
+        if key in cr_manifest():
+            return key
+        return "draw:" + name if name[5:].partition(":")[0] in ICONS else "draw:card:crown"
+    a = ALIASES.get(name)
+    if a and (a.startswith("draw:") or a in cr_manifest()):
+        return a
+    nm = name.partition(":")[0]
+    return "draw:" + name if nm in ICONS else name
+
+
+def load_cr(name, size):
+    im = Image.open(os.path.join(CR_DIR, cr_manifest()[name]["file"])).convert("RGBA")
+    s = size / max(im.width, im.height)
+    s = min(s, 3.0)                        # never blow small game icons up into mush
+    im = im.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.LANCZOS)
+    if s > 1.3:
+        im = im.filter(ImageFilter.UnsharpMask(2, 60, 2))
+    return im
 
 
 ICONS = {"coin": ic_coin, "coins": ic_coins, "chest": ic_chest, "crown": ic_crown, "trophy": ic_trophy,
@@ -420,11 +474,15 @@ def icon(name, size, base_dir=None):
     path = name if os.path.isabs(name) or base_dir is None else os.path.join(base_dir, name)
     if os.path.splitext(name)[1].lower() in (".png", ".jpg", ".jpeg", ".webp") and os.path.exists(path):
         im = load_image_icon(path, size)
+    elif resolve(name) in cr_manifest():
+        im = load_cr(resolve(name), size)
     else:
-        nm, _, var = name.partition(":")
+        r = resolve(name)
+        nm, _, var = (r[5:] if r.startswith("draw:") else r).partition(":")
         fn = ICONS.get(nm)
         if fn is None:
-            raise ValueError(f"unknown icon '{name}'. Built-in: {', '.join(ICONS)}")
+            raise ValueError(f"unknown icon '{name}'. CR pack: see assets/cr/manifest.json; "
+                             f"drawn: {', '.join('draw:' + k for k in ICONS)}")
         S = int(size)
         im = fn(S, var) if var else fn(S)
         s = size / max(im.width, im.height)

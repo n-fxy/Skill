@@ -1,0 +1,1038 @@
+{
+ "banner_token": {
+  "file": "banner_token.png",
+  "kind": "reward",
+  "w": 512,
+  "h": 277,
+  "src": "wiki:Banner_Token.png"
+ },
+ "book_of_books": {
+  "file": "book_of_books.png",
+  "kind": "reward",
+  "w": 511,
+  "h": 511,
+  "src": "wiki:Book_of_Books.png"
+ },
+ "card_archer_queen": {
+  "file": "card_archer_queen.png",
+  "kind": "card",
+  "w": 128,
+  "h": 180,
+  "src": "rapi:cards-150/archer-queen.png"
+ },
+ "card_archers": {
+  "file": "card_archers.png",
+  "kind": "card",
+  "w": 131,
+  "h": 161,
+  "src": "rapi:cards-150/archers.png"
+ },
+ "card_arrows": {
+  "file": "card_arrows.png",
+  "kind": "card",
+  "w": 131,
+  "h": 161,
+  "src": "rapi:cards-150/arrows.png"
+ },
+ "card_baby_dragon": {
+  "file": "card_baby_dragon.png",
+  "kind": "card",
+  "w": 137,
+  "h": 166,
+  "src": "rapi:cards-150/baby-dragon.png"
+ },
+ "card_balloon": {
+  "file": "card_balloon.png",
+  "kind": "card",
+  "w": 137,
+  "h": 166,
+  "src": "rapi:cards-150/balloon.png"
+ },
+ "card_bandit": {
+  "file": "card_bandit.png",
+  "kind": "card",
+  "w": 136,
+  "h": 176,
+  "src": "rapi:cards-150/bandit.png"
+ },
+ "card_boss_bandit": {
+  "file": "card_boss_bandit.png",
+  "kind": "card",
+  "w": 128,
+  "h": 180,
+  "src": "rapi:cards-150/boss-bandit.png"
+ },
+ "card_electro_giant": {
+  "file": "card_electro_giant.png",
+  "kind": "card",
+  "w": 137,
+  "h": 166,
+  "src": "rapi:cards-150/electro-giant.png"
+ },
+ "card_electro_wizard": {
+  "file": "card_electro_wizard.png",
+  "kind": "card",
+  "w": 136,
+  "h": 176,
+  "src": "rapi:cards-150/electro-wizard.png"
+ },
+ "card_fireball": {
+  "file": "card_fireball.png",
+  "kind": "card",
+  "w": 137,
+  "h": 166,
+  "src": "rapi:cards-150/fireball.png"
+ },
+ "card_firecracker": {
+  "file": "card_firecracker.png",
+  "kind": "card",
+  "w": 131,
+  "h": 161,
+  "src": "rapi:cards-150/firecracker.png"
+ },
+ "card_giant": {
+  "file": "card_giant.png",
+  "kind": "card",
+  "w": 137,
+  "h": 166,
+  "src": "rapi:cards-150/giant.png"
+ },
+ "card_goblin_barrel": {
+  "file": "card_goblin_barrel.png",
+  "kind": "card",
+  "w": 137,
+  "h": 166,
+  "src": "rapi:cards-150/goblin-barrel.png"
+ },
+ "card_goblin_gang": {
+  "file": "card_goblin_gang.png",
+  "kind": "card",
+  "w": 131,
+  "h": 161,
+  "src": "rapi:cards-150/goblin-gang.png"
+ },
+ "card_goblinstein": {
+  "file": "card_goblinstein.png",
+  "kind": "card",
+  "w": 128,
+  "h": 180,
+  "src": "rapi:cards-150/goblinstein.png"
+ },
+ "card_golden_knight": {
+  "file": "card_golden_knight.png",
+  "kind": "card",
+  "w": 128,
+  "h": 180,
+  "src": "rapi:cards-150/golden-knight.png"
+ },
+ "card_golem": {
+  "file": "card_golem.png",
+  "kind": "card",
+  "w": 137,
+  "h": 166,
+  "src": "rapi:cards-150/golem.png"
+ },
+ "card_hog_rider": {
+  "file": "card_hog_rider.png",
+  "kind": "card",
+  "w": 137,
+  "h": 166,
+  "src": "rapi:cards-150/hog-rider.png"
+ },
+ "card_ice_wizard": {
+  "file": "card_ice_wizard.png",
+  "kind": "card",
+  "w": 136,
+  "h": 176,
+  "src": "rapi:cards-150/ice-wizard.png"
+ },
+ "card_inferno_dragon": {
+  "file": "card_inferno_dragon.png",
+  "kind": "card",
+  "w": 136,
+  "h": 176,
+  "src": "rapi:cards-150/inferno-dragon.png"
+ },
+ "card_knight": {
+  "file": "card_knight.png",
+  "kind": "card",
+  "w": 131,
+  "h": 161,
+  "src": "rapi:cards-150/knight.png"
+ },
+ "card_lava_hound": {
+  "file": "card_lava_hound.png",
+  "kind": "card",
+  "w": 136,
+  "h": 176,
+  "src": "rapi:cards-150/lava-hound.png"
+ },
+ "card_little_prince": {
+  "file": "card_little_prince.png",
+  "kind": "card",
+  "w": 128,
+  "h": 180,
+  "src": "rapi:cards-150/little-prince.png"
+ },
+ "card_lumberjack": {
+  "file": "card_lumberjack.png",
+  "kind": "card",
+  "w": 136,
+  "h": 176,
+  "src": "rapi:cards-150/lumberjack.png"
+ },
+ "card_magic_archer": {
+  "file": "card_magic_archer.png",
+  "kind": "card",
+  "w": 136,
+  "h": 176,
+  "src": "rapi:cards-150/magic-archer.png"
+ },
+ "card_mega_knight": {
+  "file": "card_mega_knight.png",
+  "kind": "card",
+  "w": 136,
+  "h": 176,
+  "src": "rapi:cards-150/mega-knight.png"
+ },
+ "card_mighty_miner": {
+  "file": "card_mighty_miner.png",
+  "kind": "card",
+  "w": 128,
+  "h": 180,
+  "src": "rapi:cards-150/mighty-miner.png"
+ },
+ "card_miner": {
+  "file": "card_miner.png",
+  "kind": "card",
+  "w": 136,
+  "h": 176,
+  "src": "rapi:cards-150/miner.png"
+ },
+ "card_mini_pekka": {
+  "file": "card_mini_pekka.png",
+  "kind": "card",
+  "w": 137,
+  "h": 166,
+  "src": "rapi:cards-150/mini-pekka.png"
+ },
+ "card_monk": {
+  "file": "card_monk.png",
+  "kind": "card",
+  "w": 128,
+  "h": 180,
+  "src": "rapi:cards-150/monk.png"
+ },
+ "card_musketeer": {
+  "file": "card_musketeer.png",
+  "kind": "card",
+  "w": 137,
+  "h": 166,
+  "src": "rapi:cards-150/musketeer.png"
+ },
+ "card_night_witch": {
+  "file": "card_night_witch.png",
+  "kind": "card",
+  "w": 136,
+  "h": 176,
+  "src": "rapi:cards-150/night-witch.png"
+ },
+ "card_pekka": {
+  "file": "card_pekka.png",
+  "kind": "card",
+  "w": 137,
+  "h": 166,
+  "src": "rapi:cards-150/pekka.png"
+ },
+ "card_prince": {
+  "file": "card_prince.png",
+  "kind": "card",
+  "w": 137,
+  "h": 166,
+  "src": "rapi:cards-150/prince.png"
+ },
+ "card_princess": {
+  "file": "card_princess.png",
+  "kind": "card",
+  "w": 136,
+  "h": 176,
+  "src": "rapi:cards-150/princess.png"
+ },
+ "card_ram_rider": {
+  "file": "card_ram_rider.png",
+  "kind": "card",
+  "w": 136,
+  "h": 176,
+  "src": "rapi:cards-150/ram-rider.png"
+ },
+ "card_royal_ghost": {
+  "file": "card_royal_ghost.png",
+  "kind": "card",
+  "w": 136,
+  "h": 176,
+  "src": "rapi:cards-150/royal-ghost.png"
+ },
+ "card_royal_giant": {
+  "file": "card_royal_giant.png",
+  "kind": "card",
+  "w": 131,
+  "h": 161,
+  "src": "rapi:cards-150/royal-giant.png"
+ },
+ "card_skeleton_army": {
+  "file": "card_skeleton_army.png",
+  "kind": "card",
+  "w": 137,
+  "h": 166,
+  "src": "rapi:cards-150/skeleton-army.png"
+ },
+ "card_skeleton_king": {
+  "file": "card_skeleton_king.png",
+  "kind": "card",
+  "w": 128,
+  "h": 180,
+  "src": "rapi:cards-150/skeleton-king.png"
+ },
+ "card_sparky": {
+  "file": "card_sparky.png",
+  "kind": "card",
+  "w": 136,
+  "h": 176,
+  "src": "rapi:cards-150/sparky.png"
+ },
+ "card_the_log": {
+  "file": "card_the_log.png",
+  "kind": "card",
+  "w": 136,
+  "h": 176,
+  "src": "rapi:cards-150/the-log.png"
+ },
+ "card_valkyrie": {
+  "file": "card_valkyrie.png",
+  "kind": "card",
+  "w": 137,
+  "h": 166,
+  "src": "rapi:cards-150/valkyrie.png"
+ },
+ "card_witch": {
+  "file": "card_witch.png",
+  "kind": "card",
+  "w": 137,
+  "h": 166,
+  "src": "rapi:cards-150/witch.png"
+ },
+ "card_wizard": {
+  "file": "card_wizard.png",
+  "kind": "card",
+  "w": 137,
+  "h": 166,
+  "src": "rapi:cards-150/wizard.png"
+ },
+ "card_zap": {
+  "file": "card_zap.png",
+  "kind": "card",
+  "w": 131,
+  "h": 161,
+  "src": "rapi:cards-150/zap.png"
+ },
+ "chest_crown": {
+  "file": "chest_crown.png",
+  "kind": "chest",
+  "w": 250,
+  "h": 210,
+  "src": "wiki:Crown_Chest.png"
+ },
+ "chest_epic": {
+  "file": "chest_epic.png",
+  "kind": "chest",
+  "w": 164,
+  "h": 179,
+  "src": "rapi:chests/chest-epic.png"
+ },
+ "chest_fortune": {
+  "file": "chest_fortune.png",
+  "kind": "chest",
+  "w": 159,
+  "h": 157,
+  "src": "rapi:chests/chest-fortune.png"
+ },
+ "chest_giant": {
+  "file": "chest_giant.png",
+  "kind": "chest",
+  "w": 164,
+  "h": 160,
+  "src": "rapi:chests/chest-giant.png"
+ },
+ "chest_gold": {
+  "file": "chest_gold.png",
+  "kind": "chest",
+  "w": 165,
+  "h": 148,
+  "src": "rapi:chests/chest-gold.png"
+ },
+ "chest_king": {
+  "file": "chest_king.png",
+  "kind": "chest",
+  "w": 194,
+  "h": 177,
+  "src": "rapi:chests/chest-king.png"
+ },
+ "chest_kinglegendary": {
+  "file": "chest_kinglegendary.png",
+  "kind": "chest",
+  "w": 196,
+  "h": 174,
+  "src": "rapi:chests/chest-kinglegendary.png"
+ },
+ "chest_kings": {
+  "file": "chest_kings.png",
+  "kind": "chest",
+  "w": 512,
+  "h": 457,
+  "src": "wiki:King's_Chest.png"
+ },
+ "chest_legendary": {
+  "file": "chest_legendary.png",
+  "kind": "chest",
+  "w": 182,
+  "h": 186,
+  "src": "rapi:chests/chest-legendary.png"
+ },
+ "chest_lightning": {
+  "file": "chest_lightning.png",
+  "kind": "chest",
+  "w": 149,
+  "h": 132,
+  "src": "rapi:chests/chest-lightning.png"
+ },
+ "chest_magical": {
+  "file": "chest_magical.png",
+  "kind": "chest",
+  "w": 192,
+  "h": 169,
+  "src": "rapi:chests/chest-magical.png"
+ },
+ "chest_megalightning": {
+  "file": "chest_megalightning.png",
+  "kind": "chest",
+  "w": 186,
+  "h": 190,
+  "src": "rapi:chests/chest-megalightning.png"
+ },
+ "chest_royalwild": {
+  "file": "chest_royalwild.png",
+  "kind": "chest",
+  "w": 128,
+  "h": 121,
+  "src": "rapi:chests/chest-royalwild.png"
+ },
+ "chest_silver": {
+  "file": "chest_silver.png",
+  "kind": "chest",
+  "w": 197,
+  "h": 184,
+  "src": "rapi:chests/chest-silver.png"
+ },
+ "chest_supermagical": {
+  "file": "chest_supermagical.png",
+  "kind": "chest",
+  "w": 177,
+  "h": 191,
+  "src": "rapi:chests/chest-supermagical.png"
+ },
+ "chest_wooden": {
+  "file": "chest_wooden.png",
+  "kind": "chest",
+  "w": 171,
+  "h": 133,
+  "src": "rapi:chests/chest-wooden.png"
+ },
+ "chr_archers": {
+  "file": "chr_archers.png",
+  "kind": "character",
+  "w": 512,
+  "h": 476,
+  "src": "rapi:chr/archers.png"
+ },
+ "chr_baby_dragon": {
+  "file": "chr_baby_dragon.png",
+  "kind": "character",
+  "w": 437,
+  "h": 512,
+  "src": "rapi:chr/baby_dragon.png"
+ },
+ "chr_bandit": {
+  "file": "chr_bandit.png",
+  "kind": "character",
+  "w": 512,
+  "h": 390,
+  "src": "rapi:chr/bandit.png"
+ },
+ "chr_barbarians": {
+  "file": "chr_barbarians.png",
+  "kind": "character",
+  "w": 512,
+  "h": 471,
+  "src": "rapi:chr/barbarians.png"
+ },
+ "chr_bowler": {
+  "file": "chr_bowler.png",
+  "kind": "character",
+  "w": 512,
+  "h": 491,
+  "src": "rapi:chr/bowler.png"
+ },
+ "chr_electro_wizard": {
+  "file": "chr_electro_wizard.png",
+  "kind": "character",
+  "w": 512,
+  "h": 347,
+  "src": "rapi:chr/electro_wizard.png"
+ },
+ "chr_giant": {
+  "file": "chr_giant.png",
+  "kind": "character",
+  "w": 512,
+  "h": 366,
+  "src": "rapi:chr/giant.png"
+ },
+ "chr_goblins": {
+  "file": "chr_goblins.png",
+  "kind": "character",
+  "w": 512,
+  "h": 431,
+  "src": "rapi:chr/goblins.png"
+ },
+ "chr_hog_rider": {
+  "file": "chr_hog_rider.png",
+  "kind": "character",
+  "w": 442,
+  "h": 512,
+  "src": "rapi:chr/hog_rider.png"
+ },
+ "chr_ice_spirit": {
+  "file": "chr_ice_spirit.png",
+  "kind": "character",
+  "w": 512,
+  "h": 482,
+  "src": "rapi:chr/ice_spirit.png"
+ },
+ "chr_knight": {
+  "file": "chr_knight.png",
+  "kind": "character",
+  "w": 440,
+  "h": 512,
+  "src": "rapi:chr/knight.png"
+ },
+ "chr_lumberjack": {
+  "file": "chr_lumberjack.png",
+  "kind": "character",
+  "w": 511,
+  "h": 374,
+  "src": "rapi:chr/lumberjack.png"
+ },
+ "chr_magic_archer": {
+  "file": "chr_magic_archer.png",
+  "kind": "character",
+  "w": 512,
+  "h": 446,
+  "src": "rapi:chr/magic_archer.png"
+ },
+ "chr_mega_knight": {
+  "file": "chr_mega_knight.png",
+  "kind": "character",
+  "w": 512,
+  "h": 381,
+  "src": "rapi:chr/mega_knight.png"
+ },
+ "chr_miner": {
+  "file": "chr_miner.png",
+  "kind": "character",
+  "w": 512,
+  "h": 478,
+  "src": "rapi:chr/miner.png"
+ },
+ "chr_mini_pekka": {
+  "file": "chr_mini_pekka.png",
+  "kind": "character",
+  "w": 511,
+  "h": 421,
+  "src": "rapi:chr/mini_pekka.png"
+ },
+ "chr_musketeer": {
+  "file": "chr_musketeer.png",
+  "kind": "character",
+  "w": 440,
+  "h": 511,
+  "src": "rapi:chr/musketeer.png"
+ },
+ "chr_night_witch": {
+  "file": "chr_night_witch.png",
+  "kind": "character",
+  "w": 512,
+  "h": 351,
+  "src": "rapi:chr/night_witch.png"
+ },
+ "chr_pekka": {
+  "file": "chr_pekka.png",
+  "kind": "character",
+  "w": 512,
+  "h": 378,
+  "src": "rapi:chr/pekka.png"
+ },
+ "chr_prince": {
+  "file": "chr_prince.png",
+  "kind": "character",
+  "w": 411,
+  "h": 512,
+  "src": "rapi:chr/prince.png"
+ },
+ "chr_princess": {
+  "file": "chr_princess.png",
+  "kind": "character",
+  "w": 394,
+  "h": 512,
+  "src": "rapi:chr/princess.png"
+ },
+ "chr_royal_giant": {
+  "file": "chr_royal_giant.png",
+  "kind": "character",
+  "w": 512,
+  "h": 344,
+  "src": "rapi:chr/royal_giant.png"
+ },
+ "chr_valkyrie": {
+  "file": "chr_valkyrie.png",
+  "kind": "character",
+  "w": 512,
+  "h": 406,
+  "src": "rapi:chr/valkyrie.png"
+ },
+ "chr_witch": {
+  "file": "chr_witch.png",
+  "kind": "character",
+  "w": 511,
+  "h": 427,
+  "src": "rapi:chr/witch.png"
+ },
+ "chr_wizard": {
+  "file": "chr_wizard.png",
+  "kind": "character",
+  "w": 419,
+  "h": 512,
+  "src": "rapi:chr/wizard.png"
+ },
+ "emote_baby_dragon_yawn": {
+  "file": "emote_baby_dragon_yawn.png",
+  "kind": "emote",
+  "w": 512,
+  "h": 368,
+  "src": "wiki:Baby_Dragon_Evo_Cute_Yawn_Emote.png"
+ },
+ "emote_barbarian_scream": {
+  "file": "emote_barbarian_scream.png",
+  "kind": "emote",
+  "w": 211,
+  "h": 185,
+  "src": "wiki:Barbarian_Scream.png"
+ },
+ "emote_goblin_cry": {
+  "file": "emote_goblin_cry.png",
+  "kind": "emote",
+  "w": 164,
+  "h": 121,
+  "src": "wiki:Goblin_Boohoo.png"
+ },
+ "emote_hog_flex": {
+  "file": "emote_hog_flex.png",
+  "kind": "emote",
+  "w": 194,
+  "h": 137,
+  "src": "wiki:Hog_Rider_Flex.png"
+ },
+ "emote_hog_kiss": {
+  "file": "emote_hog_kiss.png",
+  "kind": "emote",
+  "w": 230,
+  "h": 210,
+  "src": "wiki:Hog_Rider_Kiss.png"
+ },
+ "emote_king_angry": {
+  "file": "emote_king_angry.png",
+  "kind": "emote",
+  "w": 500,
+  "h": 343,
+  "src": "wiki:King_Grrr.png"
+ },
+ "emote_king_clap": {
+  "file": "emote_king_clap.png",
+  "kind": "emote",
+  "w": 198,
+  "h": 201,
+  "src": "wiki:King_Clap.png"
+ },
+ "emote_king_cry": {
+  "file": "emote_king_cry.png",
+  "kind": "emote",
+  "w": 485,
+  "h": 487,
+  "src": "wiki:King_Share_Cry.png"
+ },
+ "emote_king_gg": {
+  "file": "emote_king_gg.png",
+  "kind": "emote",
+  "w": 512,
+  "h": 352,
+  "src": "wiki:King_GG.png"
+ },
+ "emote_king_laugh": {
+  "file": "emote_king_laugh.png",
+  "kind": "emote",
+  "w": 439,
+  "h": 366,
+  "src": "wiki:King_Hi_hi_hi_Ha.png"
+ },
+ "emote_king_lol": {
+  "file": "emote_king_lol.png",
+  "kind": "emote",
+  "w": 512,
+  "h": 358,
+  "src": "wiki:King_L0L.png"
+ },
+ "emote_king_rocket": {
+  "file": "emote_king_rocket.png",
+  "kind": "emote",
+  "w": 472,
+  "h": 476,
+  "src": "wiki:King_Rocket_Ride.png"
+ },
+ "emote_king_scream": {
+  "file": "emote_king_scream.png",
+  "kind": "emote",
+  "w": 472,
+  "h": 476,
+  "src": "wiki:King_Classic_Icon_Scream.png"
+ },
+ "emote_mega_knight_thumbs": {
+  "file": "emote_mega_knight_thumbs.png",
+  "kind": "emote",
+  "w": 289,
+  "h": 197,
+  "src": "wiki:Mega_Knight_Thumbs_Up.png"
+ },
+ "emote_pekka_balloons": {
+  "file": "emote_pekka_balloons.png",
+  "kind": "emote",
+  "w": 244,
+  "h": 190,
+  "src": "wiki:PEKKA_with_Balloons.png"
+ },
+ "emote_princess_shush": {
+  "file": "emote_princess_shush.png",
+  "kind": "emote",
+  "w": 462,
+  "h": 502,
+  "src": "wiki:Princess_Shush.png"
+ },
+ "emote_skeleton_dance": {
+  "file": "emote_skeleton_dance.png",
+  "kind": "emote",
+  "w": 242,
+  "h": 182,
+  "src": "wiki:Skeleton_Dancing.png"
+ },
+ "evo_shard": {
+  "file": "evo_shard.png",
+  "kind": "reward",
+  "w": 512,
+  "h": 498,
+  "src": "wiki:PEKKAEvoShard.png"
+ },
+ "gem_icon": {
+  "file": "gem_icon.png",
+  "kind": "reward",
+  "w": 33,
+  "h": 41,
+  "src": "wiki:Gem.png"
+ },
+ "goblin_trophy": {
+  "file": "goblin_trophy.png",
+  "kind": "reward",
+  "w": 139,
+  "h": 137,
+  "src": "wiki:Goblin_Trophy.png"
+ },
+ "gold": {
+  "file": "gold.png",
+  "kind": "reward",
+  "w": 61,
+  "h": 67,
+  "src": "wiki:Gold.png"
+ },
+ "gold_crate": {
+  "file": "gold_crate.png",
+  "kind": "reward",
+  "w": 148,
+  "h": 177,
+  "src": "rapi:chests/chest-plentifulgoldcrate.png"
+ },
+ "gold_crate_big": {
+  "file": "gold_crate_big.png",
+  "kind": "reward",
+  "w": 152,
+  "h": 178,
+  "src": "rapi:chests/chest-overflowgoldcrate.png"
+ },
+ "gold_crate_small": {
+  "file": "gold_crate_small.png",
+  "kind": "reward",
+  "w": 148,
+  "h": 174,
+  "src": "rapi:chests/chest-goldcrate.png"
+ },
+ "golden_elixir": {
+  "file": "golden_elixir.png",
+  "kind": "reward",
+  "w": 186,
+  "h": 210,
+  "src": "wiki:Golden_Elixir.png"
+ },
+ "lucky_chest": {
+  "file": "lucky_chest.png",
+  "kind": "chest",
+  "w": 512,
+  "h": 392,
+  "src": "wiki:Common_Lucky_Chest.png"
+ },
+ "lucky_chest_frost": {
+  "file": "lucky_chest_frost.png",
+  "kind": "chest",
+  "w": 512,
+  "h": 466,
+  "src": "wiki:Frostfire_Lucky_Chest.png"
+ },
+ "lucky_chest_magic": {
+  "file": "lucky_chest_magic.png",
+  "kind": "chest",
+  "w": 511,
+  "h": 395,
+  "src": "wiki:Magic_Lucky_Chest.png"
+ },
+ "lucky_chest_phantom": {
+  "file": "lucky_chest_phantom.png",
+  "kind": "chest",
+  "w": 511,
+  "h": 453,
+  "src": "wiki:Phantom_Lucky_Chest.png"
+ },
+ "lucky_chest_triple": {
+  "file": "lucky_chest_triple.png",
+  "kind": "chest",
+  "w": 511,
+  "h": 489,
+  "src": "wiki:Triple_Threat_Lucky_Chest.png"
+ },
+ "lucky_drop": {
+  "file": "lucky_drop.png",
+  "kind": "reward",
+  "w": 511,
+  "h": 466,
+  "src": "wiki:Lucky_Drop.png"
+ },
+ "magic_coin": {
+  "file": "magic_coin.png",
+  "kind": "reward",
+  "w": 356,
+  "h": 512,
+  "src": "wiki:Magic_Coin.png"
+ },
+ "pass_royale": {
+  "file": "pass_royale.png",
+  "kind": "reward",
+  "w": 512,
+  "h": 250,
+  "src": "wiki:Pass_Royale_Crown_Solo.png"
+ },
+ "pass_royale_logo": {
+  "file": "pass_royale_logo.png",
+  "kind": "reward",
+  "w": 512,
+  "h": 225,
+  "src": "wiki:Pass_Royale_Icon.png"
+ },
+ "token_common": {
+  "file": "token_common.png",
+  "kind": "reward",
+  "w": 142,
+  "h": 150,
+  "src": "rapi:trade-tokens/tt-common.png"
+ },
+ "token_epic": {
+  "file": "token_epic.png",
+  "kind": "reward",
+  "w": 142,
+  "h": 150,
+  "src": "rapi:trade-tokens/tt-epic.png"
+ },
+ "token_legendary": {
+  "file": "token_legendary.png",
+  "kind": "reward",
+  "w": 149,
+  "h": 158,
+  "src": "rapi:trade-tokens/tt-legendary.png"
+ },
+ "token_rare": {
+  "file": "token_rare.png",
+  "kind": "reward",
+  "w": 143,
+  "h": 150,
+  "src": "rapi:trade-tokens/tt-rare.png"
+ },
+ "tower_barebones": {
+  "file": "tower_barebones.png",
+  "kind": "tower",
+  "w": 387,
+  "h": 307,
+  "src": "wiki:Barebones_Tower.png"
+ },
+ "tower_bouncy_bastille": {
+  "file": "tower_bouncy_bastille.png",
+  "kind": "tower",
+  "w": 382,
+  "h": 323,
+  "src": "wiki:Bouncy_Bastille_Tower.png"
+ },
+ "tower_camouflage": {
+  "file": "tower_camouflage.png",
+  "kind": "tower",
+  "w": 512,
+  "h": 420,
+  "src": "wiki:Camouflage_Castle_Tower.png"
+ },
+ "tower_clashmas": {
+  "file": "tower_clashmas.png",
+  "kind": "tower",
+  "w": 497,
+  "h": 413,
+  "src": "wiki:Clashmas_Tower.png"
+ },
+ "tower_crown": {
+  "file": "tower_crown.png",
+  "kind": "tower",
+  "w": 347,
+  "h": 329,
+  "src": "wiki:Crown_Tower_Skin.png"
+ },
+ "tower_fortress": {
+  "file": "tower_fortress.png",
+  "kind": "tower",
+  "w": 512,
+  "h": 455,
+  "src": "wiki:Fortress_Tower.png"
+ },
+ "tower_furnace": {
+  "file": "tower_furnace.png",
+  "kind": "tower",
+  "w": 511,
+  "h": 443,
+  "src": "wiki:Furnace_Tower.png"
+ },
+ "tower_king_blue": {
+  "file": "tower_king_blue.png",
+  "kind": "tower",
+  "w": 199,
+  "h": 240,
+  "src": "wiki:King_Tower_Blue.png"
+ },
+ "tower_king_red": {
+  "file": "tower_king_red.png",
+  "kind": "tower",
+  "w": 196,
+  "h": 275,
+  "src": "wiki:King_Tower_Red.png"
+ },
+ "tower_logendary": {
+  "file": "tower_logendary.png",
+  "kind": "tower",
+  "w": 398,
+  "h": 367,
+  "src": "wiki:Log-endary_Tower.png"
+ },
+ "tower_lunar_lantern": {
+  "file": "tower_lunar_lantern.png",
+  "kind": "tower",
+  "w": 512,
+  "h": 473,
+  "src": "wiki:Lunar_Lantern_Tower.png"
+ },
+ "tower_princess": {
+  "file": "tower_princess.png",
+  "kind": "tower",
+  "w": 170,
+  "h": 206,
+  "src": "wiki:Princesstower.png"
+ },
+ "tower_rock": {
+  "file": "tower_rock.png",
+  "kind": "tower",
+  "w": 386,
+  "h": 386,
+  "src": "wiki:Rock_Tower.png"
+ },
+ "tower_shark_tank": {
+  "file": "tower_shark_tank.png",
+  "kind": "tower",
+  "w": 512,
+  "h": 468,
+  "src": "wiki:Shark_Tank_Tower.png"
+ },
+ "trophy": {
+  "file": "trophy.png",
+  "kind": "reward",
+  "w": 98,
+  "h": 103,
+  "src": "wiki:Trophy.png"
+ },
+ "wild_champion": {
+  "file": "wild_champion.png",
+  "kind": "reward",
+  "w": 463,
+  "h": 512,
+  "src": "wiki:Champion_Wild_Card.png"
+ },
+ "wild_common": {
+  "file": "wild_common.png",
+  "kind": "reward",
+  "w": 506,
+  "h": 512,
+  "src": "wiki:Common_Wild_Card.png"
+ },
+ "wild_elite": {
+  "file": "wild_elite.png",
+  "kind": "reward",
+  "w": 512,
+  "h": 512,
+  "src": "wiki:Elite_Wild_Card.png"
+ },
+ "wild_epic": {
+  "file": "wild_epic.png",
+  "kind": "reward",
+  "w": 506,
+  "h": 512,
+  "src": "wiki:Epic_Wild_Card.png"
+ },
+ "wild_legendary": {
+  "file": "wild_legendary.png",
+  "kind": "reward",
+  "w": 470,
+  "h": 512,
+  "src": "wiki:Legendary_Wild_Card.png"
+ },
+ "wild_rare": {
+  "file": "wild_rare.png",
+  "kind": "reward",
+  "w": 506,
+  "h": 512,
+  "src": "wiki:Rare_Wild_Card.png"
+ }
+}
