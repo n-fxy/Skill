@@ -248,7 +248,7 @@ class HypeScene(Captioned):
     def sfx(self):
         ev = []
         if self.ic is not None:
-            ev.append((self.icon_at, "coin", 1.0))
+            ev.append((self.icon_at, "chest" if "chest" in str(self.icon_name) else "coin", 1.0))
         for at in self.word_events:
             ev.append((at - self.start, "pop", 0.8))
         return ev
@@ -310,7 +310,7 @@ class PanelScene(Scene):
 
     def sfx(self):
         ev = [(0.0, "pop", 0.6)] if self.header else []
-        return ev + [(t - self.start, "pop", 0.45) for t in self.item_events]
+        return ev + [(t - self.start, "item", 0.8) for t in self.item_events]
 
 
 def frame_image(im, u):

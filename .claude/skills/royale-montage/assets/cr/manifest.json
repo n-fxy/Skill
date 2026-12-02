@@ -622,6 +622,13 @@
   "h": 512,
   "src": "rapi:chr/wizard.png"
  },
+ "cr_party_king": {
+  "file": "cr_party_king.png",
+  "kind": "promo",
+  "w": 450,
+  "h": 512,
+  "src": "user:party.jpg"
+ },
  "emote_baby_dragon_yawn": {
   "file": "emote_baby_dragon_yawn.png",
   "kind": "emote",
@@ -783,6 +790,13 @@
   "h": 178,
   "src": "rapi:chests/chest-overflowgoldcrate.png"
  },
+ "gold_crate_logo": {
+  "file": "gold_crate_logo.png",
+  "kind": "reward",
+  "w": 201,
+  "h": 207,
+  "src": "user:gold.jpg"
+ },
  "gold_crate_small": {
   "file": "gold_crate_small.png",
   "kind": "reward",
@@ -859,6 +873,13 @@
   "w": 512,
   "h": 225,
   "src": "wiki:Pass_Royale_Icon.png"
+ },
+ "pass_royale_ticket": {
+  "file": "pass_royale_ticket.png",
+  "kind": "reward",
+  "w": 446,
+  "h": 187,
+  "src": "user:pass.jpg"
  },
  "token_common": {
   "file": "token_common.png",
@@ -950,6 +971,13 @@
   "w": 196,
   "h": 275,
   "src": "wiki:King_Tower_Red.png"
+ },
+ "tower_lion_pair": {
+  "file": "tower_lion_pair.png",
+  "kind": "tower",
+  "w": 512,
+  "h": 264,
+  "src": "user:towers.jpg"
  },
  "tower_logendary": {
   "file": "tower_logendary.png",

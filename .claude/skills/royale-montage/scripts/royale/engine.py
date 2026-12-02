@@ -54,14 +54,17 @@ class Timeline:
         self.audio_dur = max(0.0, probe_duration(self.audio) - self.audio_from) if self.audio else 0.0
 
         specs = sorted([dict(s) for s in plan["scenes"]], key=lambda s: float(s["start"]))
+        words_end = max([float(w.get("e", w["s"])) for w in wl], default=0.0)
+        content_end = max(self.audio_dur, words_end + 0.3,
+                          float(specs[-1].get("end", float(specs[-1]["start"]) + 2.2)) if specs else 0.0)
         if meta.get("account") and not any(s.get("type") == "outro" for s in specs) and plan.get("auto_outro", True):
-            st = max(self.audio_dur, float(specs[-1].get("end", specs[-1]["start"]))) if specs else self.audio_dur
+            st = content_end
             specs.append({"type": "outro", "start": st + 0.1, "end": st + 3.4})
         for i, s in enumerate(specs):
             if i + 1 < len(specs):
                 s["end"] = float(specs[i + 1]["start"])
         last = specs[-1]
-        self.total = max(float(last.get("end", 0)), self.audio_dur + 0.4)
+        self.total = max(float(last.get("end", 0)), self.audio_dur + 0.4, content_end)
         if last.get("type") == "outro":
             self.total = max(self.total, float(last["start"]) + 3.2)
         last["end"] = self.total
@@ -186,9 +189,11 @@ def render(plan_path, out_path, res=None, fps=None, workers=None, sfx_on=True, s
         procs.append(pr)
     wav = os.path.join(tmpdir, "mix.wav")
     meta = tl.plan.get("meta", {})
-    music = tl.ctx.path(meta.get("music")) if meta.get("music") else None
+    music = meta.get("music", None if tl.audio else "cr:battle")
+    if music and not str(music).startswith("cr:") and music != "none":
+        music = tl.ctx.path(music)
     build_mix(tl.audio, tl.sfx_events(), tl.total, wav, sfx_on=sfx_on, sfx_level=sfx_level, music=music,
-              music_db=float(meta.get("music_db", -17)), voice_from=tl.audio_from)
+              music_db=float(meta["music_db"]) if "music_db" in meta else None, voice_from=tl.audio_from)
     for pr in procs:
         pr.join()
         if pr.exitcode != 0:

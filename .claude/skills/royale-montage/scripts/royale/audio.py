@@ -1,19 +1,33 @@
-"""Audio: narration + synthesized game-UI sound effects + optional music (ducked).
+"""Audio: narration + Clash Royale game sounds + optional music (ducked under the voice).
 
-SFX are synthesized (no samples):
+SFX come from assets/cr_audio (sfx_<kind>.ogg, the game's own UI sounds); any kind without
+a file is synthesized:
   pop     - short bubbly blip (caption words, panel items)
   whoosh  - fast airy swipe (slide transitions)
   coin    - bright metallic clink + shimmer (icons, rewards)
   tick    - tiny click (counting numbers)
   sparkle - rising glitter (outro)
-Music: only a file the user supplies (meta.music); it is looped and ducked under the voice.
+Music: meta.music = a file the user supplies, or "cr:battle" / "cr:menu" / "cr:loop" (game music
+in assets/cr_audio); looped, ducked under the voice. With no voice the music is the main bed.
 """
 import json
+import os
 import subprocess
 
 import numpy as np
 
 SR = 48000
+CR_AUDIO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "cr_audio"))
+FALLBACK = {"item": "pop", "chest": "coin", "big": "coin"}
+
+
+def music_path(m):
+    if not m or m == "none":
+        return None
+    if m.startswith("cr:"):
+        p = os.path.join(CR_AUDIO, f"music_{m[3:]}.ogg")
+        return p if os.path.exists(p) else None
+    return m
 
 
 def _norm(x, peak=1.0):
@@ -28,6 +42,16 @@ def _band(x, lo, hi):
 
 
 def sfx(kind, seed=0):
+    p = os.path.join(CR_AUDIO, f"sfx_{kind}.ogg")
+    if os.path.exists(p):
+        x = decode(p)
+        return x / (np.max(np.abs(x)) + 1e-9)
+    if kind in FALLBACK:
+        return sfx(FALLBACK[kind], seed)
+    return synth(kind, seed)
+
+
+def synth(kind, seed=0):
     rng = np.random.default_rng(seed)
     if kind == "pop":
         d = 0.13
@@ -88,7 +112,8 @@ def sfx(kind, seed=0):
     raise ValueError(kind)
 
 
-GAIN_DB = {"pop": -26, "whoosh": -24, "coin": -24, "tick": -34, "sparkle": -28}
+GAIN_DB = {"pop": -27, "whoosh": -24, "coin": -26, "tick": -32, "sparkle": -27, "item": -27, "chest": -24,
+           "big": -25}
 
 
 def decode(path, sr=SR):
@@ -103,7 +128,7 @@ def write_wav(path, x, sr=SR):
                    input=pcm.tobytes(), check=True)
 
 
-def build_mix(voice_path, events, total, out_wav, sfx_on=True, sfx_level=0.0, music=None, music_db=-17.0,
+def build_mix(voice_path, events, total, out_wav, sfx_on=True, sfx_level=0.0, music=None, music_db=None,
               voice_from=0.0):
     n = int(total * SR) + SR
     mix = np.zeros((n, 2), np.float32)
@@ -117,6 +142,9 @@ def build_mix(voice_path, events, total, out_wav, sfx_on=True, sfx_level=0.0, mu
     fr = mono[: len(mono) // 2400 * 2400].reshape(-1, 2400)
     rms = np.sqrt((fr ** 2).mean(1)) if len(fr) else np.array([0.05])
     ref = np.percentile(rms, 90) if np.any(rms > 1e-4) else 0.08
+    music = music_path(music)
+    if music_db is None:
+        music_db = -17.0 if v is not None else -4.0
     if music:
         m = decode(music)
         if len(m):
@@ -125,7 +153,7 @@ def build_mix(voice_path, events, total, out_wav, sfx_on=True, sfx_level=0.0, mu
             m_rms = np.sqrt((m ** 2).mean()) + 1e-9
             m = m / m_rms * ref * 10 ** (music_db / 20) * 3.0
             # duck under speech (envelope of the voice)
-            env = np.repeat((rms > ref * 0.25).astype(np.float32), 2400)
+            env = np.repeat((rms > ref * 0.25).astype(np.float32), 2400) if v is not None else np.zeros(n)
             env = np.pad(env, (0, max(0, n - len(env))))[:n]
             k = int(SR * 0.25)
             env = np.convolve(env, np.ones(k) / k, mode="same")

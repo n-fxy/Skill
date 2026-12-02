@@ -28,14 +28,16 @@ Skill root: the folder containing this file (call it `$SK`). Scripts are in `$SK
 
 ## What to collect before editing (ask once, briefly, in the user's language)
 
-1. **The voice-over** (audio or a video with narration). Required.
+1. **The voice-over** (audio or a video with narration) — or none: the user may want a
+   video **without a voice** (captions + game music only). Then ask only for the text.
 2. **The narration text** — Whisper has no Kurdish, so for Kurdish always ask for the
    script (or read it from burned-in subtitles). `*word*` marks a keyword (gold).
 3. **Account name + @handle** for the outro (and optional logo image). Never use another
    creator's name, handle or logo.
 4. Optional: the user's **gameplay clips** (background footage), **images** (screenshots,
-   giveaway posters, card/emote images they own), a **music** file (it is ducked under the
-   voice). Without footage the engine uses its own animated backgrounds.
+   giveaway posters, promo art of items — cut them out with `cutout.py`, see below), a
+   **music** file. Without footage the engine uses its own animated backgrounds; without
+   music it can use the game's music (`cr:battle`, `cr:menu`, `cr:loop`).
 
 Content rule: prizes, numbers, dates and giveaway rules come only from the user's
 narration/script. Never invent them, and never present another creator's giveaway as the
@@ -51,7 +53,8 @@ W=work_<name>; mkdir -p $W
 # 1. Inspect: voice.wav, info.json (speech segments, pauses), contact.jpg
 python3 $SK/scripts/prep.py INPUT.mp4 -o $W
 
-# 2. Word timings (pick one)
+# 2. Word timings (pick one). No voice? write chunks.json with the pace you want
+#    ([{"s":0,"e":1.5,"text":"..."}, ...], ~2.5 words/s) and use --chunks without --audio.
 python3 $SK/scripts/align.py --audio $W/voice.wav --text script.txt -o $W/words.json      # Kurdish: user's script
 python3 $SK/scripts/align.py --audio $W/voice.wav --chunks chunks.json -o $W/words.json   # known phrase times
 python3 $SK/scripts/align.py --audio $W/voice.wav --srt subs.srt -o $W/words.json
@@ -66,7 +69,21 @@ python3 $SK/scripts/render.py $W/plan.json --stills 4.2,15.6 --res 1080
 # 5. Render (≈ 3 s of compute per second of video on 4 cores; run in background)
 python3 $SK/scripts/render.py $W/plan.json -o $W/final.mp4
 #    flags: --res 720 (draft) · --no-sfx · --sfx-level -4 · --from/--to
+
+# GIF (only if the user asks for a GIF; silent, ~0.5 MB per second at 360 px)
+ffmpeg -i $W/final.mp4 -vf "fps=12,scale=360:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=200:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" $W/final.gif
 ```
+
+User pictures of items (promo art, screenshots with a plain or patterned background):
+cut the item out and, if it is a reusable game item, add it to the pack:
+
+```bash
+python3 $SK/scripts/cutout.py pic.jpg -o $W/item.png                       # then "icon": "item.png"
+python3 $SK/scripts/cutout.py pic.jpg -o $W/item.png --add-to-pack tower_lion_pair --kind tower
+#   --tol 38 for busy/gradient backgrounds · --erase x0,y0,x1,y1 (fractions) to drop a logo or
+#   watermark in a corner · --split to save each object separately
+```
+Look at the result on a coloured background before using it.
 
 Then sample 6–10 frames of the final video (ffmpeg -ss) and check: Kurdish shaped and
 in the right order, nothing cut at the edges, captions not hidden by panels, account name
@@ -78,7 +95,7 @@ correct. Send the video to the user.
 {
   "meta": {"account": "ناڤێ پەیجێ", "handle": "page_name", "logo": null, "lang": "ku",
            "source_video": "gameplay.mp4", "clean_text": null,
-           "music": null, "music_db": -17, "tagline": null, "cta": null},
+           "music": "cr:battle", "tagline": null, "cta": null},
   "audio": "voice.wav",
   "words": "words.json",
   "keywords": ["زێڕ"],
@@ -101,6 +118,11 @@ correct. Send the video to the user.
   ]
 }
 ```
+
+`audio` may be left out (no voice): the video is then timed by `words.json` and the
+scenes, and the music defaults to `cr:battle` (set `"music": "none"` for silence).
+`music`: a file, `cr:battle` (game battle loop), `cr:menu`, `cr:loop`, or `none`;
+`music_db` overrides the level (default −17 under a voice, −4 without).
 
 Scenes are sorted and made contiguous (each ends where the next starts). Times are
 absolute seconds on the voice timeline. Paths are relative to plan.json. An outro is
@@ -131,6 +153,7 @@ are the game's gold coins, cards and emotes; bursts throw gold and gems.
 
 | group | names |
 |---|---|
+| from the user | `pass_royale_ticket` (ticket with "PASS ROYALE"), `gold_crate_logo` (gold crate + CR badge), `cr_party_king` (party barrel tower + King + Clash Royale logo — for "Clash Royale" / big announcements), `tower_lion_pair` (golden lion tower skin, princess + king) |
 | rewards | `pass_royale` (gold ticket), `pass_royale_logo`, `gold` (coin, small), `gold_crate_small` · `gold_crate` · `gold_crate_big` (piles of gold — use these for "X gold"), `magic_coin`, `gem_icon` (small), `golden_elixir`, `book_of_books`, `evo_shard`, `banner_token`, `lucky_drop`, `trophy`, `goblin_trophy`, `wild_common` `wild_rare` `wild_epic` `wild_legendary` `wild_champion` `wild_elite`, `token_common` `token_rare` `token_epic` `token_legendary` |
 | chests | `lucky_chest`, `lucky_chest_magic`, `lucky_chest_frost`, `lucky_chest_phantom`, `lucky_chest_triple`, `chest_wooden`, `chest_silver`, `chest_gold`, `chest_magical`, `chest_giant`, `chest_epic`, `chest_legendary`, `chest_supermagical`, `chest_lightning`, `chest_megalightning`, `chest_king`, `chest_kinglegendary`, `chest_kings`, `chest_crown`, `chest_royalwild`, `chest_fortune` |
 | tower skins | `tower_crown`, `tower_king_blue`, `tower_king_red`, `tower_princess`, `tower_fortress`, `tower_furnace`, `tower_bouncy_bastille`, `tower_camouflage`, `tower_lunar_lantern`, `tower_shark_tank`, `tower_clashmas`, `tower_rock`, `tower_logendary`, `tower_barebones` |
@@ -205,7 +228,7 @@ logo or handle.
 | particles | falling, spinning game gold coins plus floating cards and emotes in three depth layers (big blurred ones only at the edges); bursts of gold and gems |
 | cards | navy panel, gold rim, gold title, white sub-labels, icons in a grid (right-to-left for Kurdish/Arabic), footer box with a green outline |
 | subtitles | white Kufi in a dark rounded pill at 75 % height, keywords gold |
-| sound | voice + synthesized pops, whooshes, coin clinks, ticks, sparkle; optional user music ducked under speech; −14 LUFS |
+| sound | voice + the game's own UI sounds (assets/cr_audio: click pops, card fly-in, swipe, gold, chest land, count, achievement) with synthesized fallbacks; game music or the user's music, ducked under speech; −14 LUFS |
 
 ## Troubleshooting
 

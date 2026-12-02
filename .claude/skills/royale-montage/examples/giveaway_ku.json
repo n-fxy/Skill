@@ -4,9 +4,9 @@
   "handle": "page_name",
   "lang": "ku",
   "width": 1080,
-  "fps": 30
+  "fps": 30,
+  "music": "cr:battle"
  },
- "audio": "voice.wav",
  "words": "words.json",
  "subtitles": {
   "enabled": true,
@@ -19,7 +19,7 @@
    "type": "hype",
    "start": 0.0,
    "bg": "vault",
-   "icon": "pass_royale",
+   "icon": "pass_royale_ticket",
    "lines": [
     "15 پاس",
     "ڕۆیاڵ"
@@ -29,7 +29,7 @@
    "type": "hype",
    "start": 1.62,
    "bg": "vault",
-   "icon": "gold_crate_big",
+   "icon": "gold_crate_logo",
    "lines": [
     "پتر_ژ 4 ملیۆن",
     "زێڕ"
@@ -59,24 +59,27 @@
    "type": "hype",
    "start": 6.34,
    "bg": "vault",
-   "icon": "tower_fortress",
+   "icon": "tower_lion_pair",
    "lines": [
     "100 سکینێن",
     "تاوەری",
     "و گەلەک پتر"
-   ]
+   ],
+   "icon_size": 0.62
   },
   {
    "type": "hype",
    "start": 8.32,
    "bg": "rays",
-   "icon": "chest_legendary",
+   "icon": "cr_party_king",
    "transition": "zoom",
    "lines": [
     "مەزنترین",
     "گیڤئەوەیا",
     "کلاش ڕۆیاڵێ"
-   ]
+   ],
+   "icon_size": 0.6,
+   "icon_y": 0.27
   },
   {
    "type": "hype",
