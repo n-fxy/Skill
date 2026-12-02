@@ -110,7 +110,7 @@ shaped correctly, account name correct. Send the video to the user.
 3. **Keep what the speaker actually says.** Dialect forms stay (e.g. بێژتن, ناکن, بت),
    Arabic quotations exactly as he says them (e.g. «لَمْ يُصِبْهُ», not a textbook
    variant). Single Arabic words used inside a Kurdish sentence are spelled in Kurdish
-   letters, keeping the Arabic hamza and doubled letters (فكأنما → «فەکەئەننەما», the
+   letters, keeping doubled letters but no extra hamza (فكأنما → «فەکەننەما», the
    owner's choice); only whole quotations go in
    Arabic script. For every changed or unclear span, run `score.py`. If it's still unclear,
    ask the owner for that one word. Use the word the owner gives, and remove a line
