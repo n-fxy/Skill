@@ -8,7 +8,8 @@ import unicodedata
 from PIL import Image, ImageDraw, ImageFilter
 
 from .bgs import ProcBG, VideoReader, soft_bg, vivid
-from .icons import icon
+from .anim import EMOTE_PARTS, AnimatedIcon
+from .icons import cr_manifest, icon, resolve
 from .particles import Burst
 from .style import C, is_rtl
 from .text import TitleLines, fit_size, plain, place_text, sprite
@@ -76,6 +77,27 @@ class Ctx:
             out.append(tm)
             last = tm
         return out
+
+
+def is_emote(name):
+    r = resolve(str(name)) if name else ""
+    return r.startswith("emote_") or cr_manifest().get(r, {}).get("kind") == "emote"
+
+
+def make_anim(name, sprite, spec, strength=1.0):
+    mode = spec.get("anim") or ("emote" if is_emote(name) else "float")
+    if mode != "emote":
+        return None
+    part = spec.get("part", EMOTE_PARTS.get(resolve(str(name))))
+    return AnimatedIcon(sprite, "emote", part, strength)
+
+
+def place_anim(img, anim, t, cx, cy, sc, alpha, rot, u):
+    spr, sx, sy, r2, dy = anim.frame(t)
+    w, h = max(1, int(spr.width * sc * sx)), max(1, int(spr.height * sc * sy))
+    spr = spr.resize((w, h), Image.BILINEAR)
+    # squash keeps the bottom on the ground
+    place(img, spr, cx, cy + dy * u + (spr.height - spr.height / max(0.5, sy)) / 2, 1.0, alpha, rot=rot + r2)
 
 
 def split_words(text):
@@ -224,6 +246,7 @@ class HypeScene(Captioned):
             k = min(1.4, (self.ic.width / self.ic.height) ** 0.5 / 1.05)
             self.ic = icon(self.icon_name, int(self.icon_w * k), self.ctx.base_dir)
         self.glow = radial(int(self.icon_w * 1.9), int(self.icon_w * 1.9), (255, 214, 90), 1.6, 170)
+        self.anim = make_anim(self.icon_name, self.ic, sp) if self.ic is not None else None
         self.burst = Burst(self.W / 2, self.icon_y * self.H, self.u, seed=int(self.start * 10) % 97) \
             if (self.ic is not None and sp.get("burst", True)) else None
         self.build_lines(sp.get("lines", []), 0.60 if self.ic is not None else 0.50)
@@ -238,7 +261,14 @@ class HypeScene(Captioned):
                 rot = (1 - p) * -14 + math.sin(tl * 1.7) * 3
                 cx, cy = self.W / 2, self.icon_y * self.H + bob
                 place(img, self.glow, cx, cy, 0.6 + 0.4 * p, 0.75 * clamp01(dt / 0.2))
-                place(img, self.ic, cx, cy, 0.2 + 0.8 * p, clamp01(dt / 0.06), rot=rot)
+                if self.anim is not None and self.anim.has_intro:   # plays its own in-game entrance
+                    place_anim(img, self.anim, dt, cx, self.icon_y * self.H, 1.0, 1.0, 0.0, self.u)
+                elif self.anim is not None:          # emotes: hop, squash, wiggle, moving part
+                    cy = self.icon_y * self.H
+                    place_anim(img, self.anim, max(0.0, dt - 0.3), cx, cy, 0.2 + 0.8 * p, clamp01(dt / 0.06),
+                               (1 - p) * -14, self.u)
+                else:
+                    place(img, self.ic, cx, cy, 0.2 + 0.8 * p, clamp01(dt / 0.06), rot=rot)
                 if self.burst:
                     self.burst.draw(img, dt - 0.05)
         if self.header:
@@ -376,8 +406,9 @@ class InfoCard:
             lab = sprite(it["label"], int(42 * u), it.get("pal", "gold")) if it.get("label") else None
             cellh = (top.height + int(6 * u) if top else 0) + ics + (int(58 * u) if lab else 0)
             rowh = max(rowh, cellh)
-            self.cells.append(dict(r=r, cx=x0 + colw / 2, top=top, lab=lab, box=ics,
-                                   ic=icon(it.get("icon", "chest"), ics, ctx.base_dir), at=it.get("at")))
+            ic = icon(it.get("icon", "chest"), ics, ctx.base_dir)
+            self.cells.append(dict(r=r, cx=x0 + colw / 2, top=top, lab=lab, box=ics, ic=ic, at=it.get("at"),
+                                   anim=make_anim(it.get("icon", "chest"), ic, it, 0.6)))
         self.rowh = rowh + int(18 * u)
         y = self.grid_y + self.rowh * nrow
         fh = 0
@@ -452,7 +483,10 @@ class InfoCard:
                 place(lay, c["top"], x, y + c["top"].height / 2, 1.0, a)
                 y += c["top"].height + int(6 * u)
             # icons centred in a common square box, so labels line up across the row
-            place(lay, c["ic"], x, y + c["box"] / 2, 0.3 + 0.7 * p, a)
+            if c["anim"] is not None:
+                place_anim(lay, c["anim"], max(0.0, dt - 0.3), x, y + c["box"] / 2, 0.3 + 0.7 * p, a, 0.0, u)
+            else:
+                place(lay, c["ic"], x, y + c["box"] / 2, 0.3 + 0.7 * p, a)
             y += c["box"]
             if c["lab"] is not None:
                 place_text(lay, c["lab"], x, y + int(26 * u), 0.5 + 0.5 * p, a)

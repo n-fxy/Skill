@@ -1,22 +1,117 @@
 {
- "meta": {"lang": "ku", "width": 1080, "fps": 30, "music": "cr:battle"},
+ "meta": {
+  "lang": "ku",
+  "width": 1080,
+  "fps": 30,
+  "music": "cr:battle"
+ },
  "words": "words.json",
- "subtitles": {"enabled": true, "mode": "word", "size": 62, "y": 0.75},
+ "subtitles": {
+  "enabled": true,
+  "mode": "word",
+  "size": 62,
+  "y": 0.75
+ },
  "scenes": [
-  {"type": "hype", "start": 0.0, "bg": "rays", "icon": "cr_party_king", "icon_size": 0.62, "icon_y": 0.28,
-   "lines": ["گیڤئەوەیا", "کلاش ڕۆیاڵێ"]},
-  {"type": "hype", "start": 2.6, "bg": "vault", "icon": "pass_royale_ticket", "lines": ["3 پاس", "ڕۆیاڵ"]},
-  {"type": "hype", "start": 5.0, "bg": "purple", "icon": "gold_crate_logo", "icon_size": 0.46, "lines": ["10 سندوقێن", "زێڕی"]},
-  {"type": "hype", "start": 7.4, "bg": "arena", "icon": "tower_lion_pair", "icon_size": 0.64, "lines": ["10 سکینێن", "تاوەری"]},
-  {"type": "count", "start": 9.8, "bg": "rays", "transition": "zoom", "value": 23, "count": 1.0, "icon": "lucky_drop",
-   "lines": ["خەلات", "بۆ هەوە!"]},
-  {"type": "panel", "start": 12.4, "bg": "vault", "header": "خەلاتێن گیڤئەوەیێ",
-   "card": {"title": "23 خەلات", "accent": "green",
-            "items": [{"icon": "pass_royale_ticket", "top": "پاس ڕۆیاڵ", "label": "x3"},
-                      {"icon": "gold_crate_logo", "top": "سندوق", "label": "x10"},
-                      {"icon": "tower_lion_pair", "top": "تاوەر", "label": "x10"}],
-            "footer": {"title": "بەشدار بە!", "text": "شانسێ خۆ تاقی بکە"}}},
-  {"type": "hype", "start": 16.8, "bg": "arena", "icon": "emote_mega_knight_thumbs", "end": 19.6,
-   "lines": ["شانسێ_باش", "بۆ هەمیان!"]}
+  {
+   "type": "hype",
+   "start": 0.0,
+   "bg": "rays",
+   "icon": "cr_party_king",
+   "icon_size": 0.62,
+   "icon_y": 0.28,
+   "lines": [
+    "گیڤئەوەیا",
+    "کلاش ڕۆیاڵێ"
+   ]
+  },
+  {
+   "type": "hype",
+   "start": 2.6,
+   "bg": "vault",
+   "icon": "pass_royale_ticket",
+   "lines": [
+    "3 پاس",
+    "ڕۆیاڵ"
+   ]
+  },
+  {
+   "type": "hype",
+   "start": 5.0,
+   "bg": "purple",
+   "icon": "gold_crate_logo",
+   "icon_size": 0.46,
+   "lines": [
+    "10 سندوقێن",
+    "زێڕی"
+   ]
+  },
+  {
+   "type": "hype",
+   "start": 7.4,
+   "bg": "arena",
+   "icon": "tower_lion_pair",
+   "icon_size": 0.64,
+   "lines": [
+    "10 سکینێن",
+    "تاوەری"
+   ]
+  },
+  {
+   "type": "count",
+   "start": 9.8,
+   "bg": "rays",
+   "transition": "zoom",
+   "value": 23,
+   "count": 1.0,
+   "icon": "lucky_drop",
+   "lines": [
+    "خەلات",
+    "بۆ هەوە!"
+   ]
+  },
+  {
+   "type": "panel",
+   "start": 12.4,
+   "bg": "vault",
+   "header": "خەلاتێن گیڤئەوەیێ",
+   "card": {
+    "title": "23 خەلات",
+    "accent": "green",
+    "items": [
+     {
+      "icon": "pass_royale_ticket",
+      "top": "پاس ڕۆیاڵ",
+      "label": "x3"
+     },
+     {
+      "icon": "gold_crate_logo",
+      "top": "سندوق",
+      "label": "x10"
+     },
+     {
+      "icon": "tower_lion_pair",
+      "top": "تاوەر",
+      "label": "x10"
+     }
+    ],
+    "footer": {
+     "title": "بەشدار بە!",
+     "text": "شانسێ خۆ تاقی بکە"
+    }
+   }
+  },
+  {
+   "type": "hype",
+   "start": 16.8,
+   "bg": "arena",
+   "icon": "emote_mega_knight_thumbs",
+   "end": 19.6,
+   "lines": [
+    "شانسێ_باش",
+    "بۆ هەمیان!"
+   ],
+   "icon_at": 0.2
+  }
  ]
 }

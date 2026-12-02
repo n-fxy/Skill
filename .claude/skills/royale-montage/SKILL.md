@@ -161,6 +161,15 @@ are the game's gold coins, cards and emotes; bursts throw gold and gems.
 | cards | `card_<name>`: knight, archers, giant, musketeer, mini_pekka, fireball, arrows, hog_rider, valkyrie, baby_dragon, prince, witch, skeleton_army, pekka, balloon, wizard, golem, goblin_barrel, mega_knight, electro_wizard, princess, miner, the_log, ice_wizard, lava_hound, sparky, inferno_dragon, royal_giant, zap, goblin_gang, bandit, night_witch, lumberjack, magic_archer, ram_rider, royal_ghost, golden_knight, archer_queen, skeleton_king, mighty_miner, monk, little_prince, goblinstein, boss_bandit, electro_giant, firecracker |
 | characters | `chr_<name>` (3D renders): knight, archers, giant, musketeer, mini_pekka, hog_rider, valkyrie, baby_dragon, prince, witch, pekka, wizard, mega_knight, electro_wizard, princess, miner, royal_giant, bandit, goblins, barbarians, bowler, ice_spirit, lumberjack, night_witch, magic_archer |
 
+**Emotes move.** Any `emote_*` icon is animated automatically (hop, squash-and-stretch,
+wiggle). Emotes listed in `scripts/royale/anim.py` → `EMOTE_PARTS` also move a part and play
+the game's entrance: `emote_mega_knight_thumbs` (empty bubble pops → Mega Knight pops in →
+the thumbs-up hand pumps and the pink lines flash, as in the game) and `emote_hog_flex`.
+To animate another emote the same way, add an entry (moving part as `poly` + `pivot`,
+`angle`, `period`, and `intro` with the bubble box) after looking at the emote on a grid;
+a screen recording of the emote in the game is the best guide to its motion. Per scene:
+`"anim": "float"` turns it off, `"part": {...}` overrides the moving part.
+
 Short aliases also work: `chest`, `chest:wood|purple|gold|blue|legendary`, `coins` (gold
 crate), `coin`, `crown`/`badge`/`pass` (Pass Royale), `trophy`, `gift` (lucky drop),
 `lucky`, `card:<name>`. `draw:<icon>` gives the old code-drawn icons (`draw:chest`,
