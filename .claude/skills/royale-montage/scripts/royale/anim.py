@@ -127,6 +127,21 @@ def split_lines(sprite, inside=None):
     return Image.fromarray(rest), Image.fromarray(lay), (xs.mean(), ys.max())
 
 
+class SequenceIcon:
+    """An emote animated from a game recording: plays its frames in a loop (with a short pop-in)."""
+
+    def __init__(self, frames, fps, pop=0.22):
+        self.frames, self.fps, self.pop = frames, fps, pop
+        self.sprite = frames[-1]
+
+    has_intro = True
+
+    def frame(self, t):
+        i = int(max(0.0, t) * self.fps) % len(self.frames)
+        s = ease_back(t / self.pop, 2.0) if t < self.pop else 1.0
+        return self.frames[i], max(0.05, s), max(0.05, s), 0.0, 0.0
+
+
 class AnimatedIcon:
     """frame(t) -> (sprite, sx, sy, rot, dy_px_at_1080) for local time t since the icon appeared."""
 

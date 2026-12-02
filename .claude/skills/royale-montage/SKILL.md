@@ -161,6 +161,20 @@ are the game's gold coins, cards and emotes; bursts throw gold and gems.
 | cards | `card_<name>`: knight, archers, giant, musketeer, mini_pekka, fireball, arrows, hog_rider, valkyrie, baby_dragon, prince, witch, skeleton_army, pekka, balloon, wizard, golem, goblin_barrel, mega_knight, electro_wizard, princess, miner, the_log, ice_wizard, lava_hound, sparky, inferno_dragon, royal_giant, zap, goblin_gang, bandit, night_witch, lumberjack, magic_archer, ram_rider, royal_ghost, golden_knight, archer_queen, skeleton_king, mighty_miner, monk, little_prince, goblinstein, boss_bandit, electro_giant, firecracker |
 | characters | `chr_<name>` (3D renders): knight, archers, giant, musketeer, mini_pekka, hog_rider, valkyrie, baby_dragon, prince, witch, pekka, wizard, mega_knight, electro_wizard, princess, miner, royal_giant, bandit, goblins, barbarians, bowler, ice_spirit, lumberjack, night_witch, magic_archer |
 
+**Real emote animations from a screen recording.** If the user sends a recording of an
+emote playing in the game (Collection → Emotes, the emote selected), build its animation
+and use the emote as usual — the engine then plays the recorded motion, coloured:
+
+```bash
+ffmpeg -ss 1 -i rec.mp4 -frames:v 1 frame.png          # find the emote tile (x, y, w, h) on a frame
+python3 $SK/scripts/emote_from_recording.py rec.mp4 --box 0,1195,300,214 \
+    --name emote_mega_knight_thumbs_anim --preview $W/emote.jpg    # LOOK at the preview
+```
+Emotes not owned are grey in the Collection; the script keys out the blue tile, finds one
+loop (it starts on the empty bubble) and re-colours by region (skin, blue sleeves, pink
+impact lines; `--colors skin=#…,sleeve=#…,lines=#…`, `--gray` to keep grey). The pack has
+`emote_mega_knight_thumbs_anim` (4 s loop). Give the scene ≥ 4 s so the whole move plays.
+
 **Emotes move.** Any `emote_*` icon is animated automatically (hop, squash-and-stretch,
 wiggle). Emotes listed in `scripts/royale/anim.py` → `EMOTE_PARTS` also move a part and play
 the game's entrance: `emote_mega_knight_thumbs` (empty bubble pops → Mega Knight pops in →

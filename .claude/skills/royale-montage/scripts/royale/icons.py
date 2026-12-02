@@ -443,7 +443,38 @@ def resolve(name):
     return "draw:" + name if nm in ICONS else name
 
 
+def anim_name(name):
+    """The animated version of an emote, if the pack has one (from emote_from_recording.py)."""
+    r = resolve(name) if name else ""
+    for cand in (r, r + "_anim"):
+        if cr_manifest().get(cand, {}).get("kind") == "emote_anim":
+            return cand
+    return None
+
+
+_SEQ = {}
+
+
+def load_sequence(name, size):
+    """All frames of an animated emote, scaled so the longer side = size. -> (frames, fps)"""
+    key = (name, int(size))
+    if key not in _SEQ:
+        from PIL import ImageSequence
+        meta = cr_manifest()[name]
+        src = Image.open(os.path.join(CR_DIR, meta["file"]))
+        frames = []
+        for fr in ImageSequence.Iterator(src):
+            im = fr.convert("RGBA")
+            s = min(3.0, size / max(im.width, im.height))
+            frames.append(im.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.LANCZOS))
+        _SEQ[key] = (frames, float(meta.get("fps", 30)))
+    return _SEQ[key]
+
+
 def load_cr(name, size):
+    if cr_manifest()[name].get("kind") == "emote_anim":      # static use: the last (final pose) frame
+        frames, _ = load_sequence(name, size)
+        return frames[-1]
     im = Image.open(os.path.join(CR_DIR, cr_manifest()[name]["file"])).convert("RGBA")
     s = size / max(im.width, im.height)
     s = min(s, 3.0)                        # never blow small game icons up into mush

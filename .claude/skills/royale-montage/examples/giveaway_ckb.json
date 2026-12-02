@@ -106,12 +106,13 @@
    "start": 16.8,
    "bg": "arena",
    "icon": "emote_mega_knight_thumbs",
-   "end": 19.6,
+   "end": 21.4,
    "lines": [
     "بەختی_باش",
     "بۆ هەمووان!"
    ],
-   "icon_at": 0.2
+   "icon_at": 0.15,
+   "icon_size": 0.62
   }
  ]
 }

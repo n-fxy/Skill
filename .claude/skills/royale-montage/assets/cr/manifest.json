@@ -727,6 +727,15 @@
   "h": 197,
   "src": "wiki:Mega_Knight_Thumbs_Up.png"
  },
+ "emote_mega_knight_thumbs_anim": {
+  "file": "../cr_anim/emote_mega_knight_thumbs_anim.webp",
+  "kind": "emote_anim",
+  "w": 716,
+  "h": 499,
+  "fps": 30,
+  "frames": 120,
+  "src": "recording:rec.mp4"
+ },
  "emote_pekka_balloons": {
   "file": "emote_pekka_balloons.png",
   "kind": "emote",

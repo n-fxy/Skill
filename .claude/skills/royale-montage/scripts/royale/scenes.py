@@ -8,8 +8,8 @@ import unicodedata
 from PIL import Image, ImageDraw, ImageFilter
 
 from .bgs import ProcBG, VideoReader, soft_bg, vivid
-from .anim import EMOTE_PARTS, AnimatedIcon
-from .icons import cr_manifest, icon, resolve
+from .anim import EMOTE_PARTS, AnimatedIcon, SequenceIcon
+from .icons import anim_name, cr_manifest, icon, load_sequence, resolve
 from .particles import Burst
 from .style import C, is_rtl
 from .text import TitleLines, fit_size, plain, place_text, sprite
@@ -81,13 +81,17 @@ class Ctx:
 
 def is_emote(name):
     r = resolve(str(name)) if name else ""
-    return r.startswith("emote_") or cr_manifest().get(r, {}).get("kind") == "emote"
+    return r.startswith("emote_") or cr_manifest().get(r, {}).get("kind") in ("emote", "emote_anim")
 
 
 def make_anim(name, sprite, spec, strength=1.0):
     mode = spec.get("anim") or ("emote" if is_emote(name) else "float")
     if mode != "emote":
         return None
+    seq = anim_name(str(name))
+    if seq:                                    # real in-game animation (from a screen recording)
+        frames, fps = load_sequence(seq, max(sprite.width, sprite.height))
+        return SequenceIcon(frames, fps)
     part = spec.get("part", EMOTE_PARTS.get(resolve(str(name))))
     return AnimatedIcon(sprite, "emote", part, strength)
 
