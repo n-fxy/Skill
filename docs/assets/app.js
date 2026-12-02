@@ -308,8 +308,19 @@
         links.forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-nav') === en.target.id); });
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    ['home', 'clips', 'books', 'about'].forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+    ['home', 'clips', 'books', 'app', 'about'].forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
   }
+
+  // ئەپ: کارتا مۆبایلا سەردانکەری ل پێشیێ و دیار
+  (function () {
+    var box = $('#apps'); if (!box) return;
+    var ua = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var os = ios ? 'ios' : /Android/i.test(ua) ? 'android' : '';
+    if (ios) box.classList.add('ios');
+    var card = os && box.querySelector('[data-os="' + os + '"]');
+    if (card) card.classList.add('mine');
+  })();
 
   // ---------- دەستپێک ----------
   fillSite();

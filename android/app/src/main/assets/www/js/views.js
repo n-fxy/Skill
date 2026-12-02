@@ -28,7 +28,7 @@
         '<div class="name" id="hName"></div><div class="left" id="hLeft"></div></a>' +
         '<div class="mini-times" id="hMini"></div>' +
       '</section>' +
-      '<div class="wrap"><div id="hWarn"></div><div id="hContinue"></div><div id="hEvent"></div><div id="hDaily"></div>' +
+      '<div class="wrap"><div id="hInstall"></div><div id="hWarn"></div><div id="hContinue"></div><div id="hEvent"></div><div id="hDaily"></div>' +
         '<div class="tiles">' +
           '<a class="tile" href="#/azkar">' + icon('hands') + 'زکر</a>' +
           '<a class="tile" href="#/tasbih">' + icon('beads') + 'تەسبیح</a>' +
@@ -51,6 +51,7 @@
     }
     tick();
     var timer = setInterval(tick, 20000);
+    if (P.installHint) P.installHint($('#hInstall', el));
     // something on the phone may stop the adhan: point to the fix
     if (P.adhanProblems && P.adhanProblems(P.adhanStatus())) {
       $('#hWarn', el).innerHTML = '<a class="card event warn" href="#/prayer?fix=1">' + icon('mosque') +
@@ -508,22 +509,50 @@
       };
       nativeOn = !!N.startCompass(s.lat, s.lng);
     }
+    var check = null;
+    function noCompassLater() {
+      check = setTimeout(function () {
+        if (!got) state.textContent = 'قیبلەنامە ل سەر ڤێ مۆبایلێ ناهێتە دیتن. ب ڤی دەرەجەیی (' + kn(Math.round(bearing)) + '°) ژ باکوورێ ب ئاراستەیا میلێن دەمژمێرێ بزڤڕە.';
+      }, 3000);
+    }
     if (!nativeOn) {
-      // browsers / old phones: the web compass (magnetic north)
+      // browsers and iPhone: the web compass reads magnetic north; add the declination for true north
       evt = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+      var decl = P.declination ? P.declination(s.lat, s.lng) : 0;
       var onOrient = function (e) {
         var h = null;
-        if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
+        if (typeof e.webkitCompassHeading === 'number' && e.webkitCompassHeading >= 0) h = e.webkitCompassHeading;
         else if (e.absolute && typeof e.alpha === 'number') h = 360 - e.alpha;
         if (h == null) return;
-        var ang = (screen.orientation && screen.orientation.angle) || 0;
-        update((h + ang + 360) % 360, -1, e.beta || 0, e.gamma || 0);
+        var ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+        update((h + decl + ang + 720) % 360, -1, e.beta || 0, e.gamma || 0);
       };
-      window.addEventListener(evt, onOrient);
+      var startWeb = function () {
+        window.addEventListener(evt, onOrient);
+        if (decl) $('#qDecl', el).textContent = 'جوداهیا باکوورا موگناتیسی و یا راستەقینە (' + kn(Math.abs(decl).toFixed(1)).replace('.', '٫') + '°) هاتە راستکرن.';
+        noCompassLater();
+      };
+      var DOE = window.DeviceOrientationEvent;
+      if (DOE && typeof DOE.requestPermission === 'function') {
+        // iPhone: the compass may only start after the user taps and allows it
+        evt = 'deviceorientation';
+        state.innerHTML = '<button class="btn btn-primary" id="qAllow">' + icon('compass') + 'ڤەکرنا قیبلەنامێ</button>';
+        $('#qAllow', el).addEventListener('click', function () {
+          DOE.requestPermission().then(function (r) {
+            if (r === 'granted') {
+              state.textContent = 'مۆبایلێ ب ئاسۆیی بگرە و هێدی بزڤڕینە تا کەعبە بگەهیتە سەری.';
+              startWeb();
+            } else {
+              state.textContent = 'رێ ب قیبلەنامێ نەهاتە دان. پاوانێ دووبارە ڤەکە و «Allow» هەلبژێرە.';
+            }
+          }, function () { state.textContent = 'قیبلەنامە ڤەنەبوو. پاوانێ دووبارە ڤەکە و دووبارە بکە.'; });
+        });
+      } else {
+        startWeb();
+      }
+    } else {
+      noCompassLater();
     }
-    var check = setTimeout(function () {
-      if (!got) state.textContent = 'قیبلەنامە ل سەر ڤێ مۆبایلێ ناهێتە دیتن. ب ڤی دەرەجەیی (' + kn(Math.round(bearing)) + '°) ژ باکوورێ ب ئاراستەیا میلێن دەمژمێرێ بزڤڕە.';
-    }, 3000);
     return function () {
       clearTimeout(check);
       if (nativeOn) { try { N.stopCompass(); } catch (e) {} P.onHeading = null; }
@@ -589,7 +618,7 @@
           '<div class="ayah" style="border:0;padding:8px 0 0"><div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<span class="num">۝' + kn(1) + '</span></div><div class="tr">بەناوی خوای بەخشندەی میهرەبان</div></div></div>' +
         (P.socialHtml() ? '<div class="card"><h2>' + icon('share') + 'پەیجێن مە</h2>' + P.socialHtml() + '</div>' : '') +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('4.0') + '</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('4.1') + '</p>' +
           '<p>دەقێ قورئانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
           '<p>تەفسیرا ئاسان: بورهان محەمەد ئەمین. وەرگێڕانا بامۆکی: محەمەد ساڵح بامۆکی، ژ QuranEnc (ناڤەندا رەوواد).</p>' +
           '<p>دەمێن بانگێ ب حسابکرنا ستێرناسی دهێنە دیتن و بێ ئینتەرنێت دئیشن.</p>' +

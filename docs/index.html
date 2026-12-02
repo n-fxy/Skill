@@ -48,6 +48,7 @@
         <a href="#home" data-nav="home">سەرەکی</a>
         <a href="#clips" data-nav="clips">کلیپ</a>
         <a href="#books" data-nav="books">کتێب</a>
+        <a href="#app" data-nav="app">ئەپ</a>
         <a href="#about" data-nav="about">دەربارە</a>
       </nav>
       <button class="icon-btn" id="themeBtn" type="button" aria-label="گوهۆڕینا رەنگی">
@@ -111,6 +112,45 @@
       <div class="grid grid-books" id="bookGrid"></div>
       <p class="empty" id="bookEmpty" hidden></p>
       <div class="more"><button class="btn btn-line" id="bookMore" type="button" hidden>زێدەتر نیشان بدە</button></div>
+    </section>
+
+    <section class="section" id="app">
+      <header class="sec-head">
+        <svg class="sec-orn" aria-hidden="true"><use href="#i-star"/></svg>
+        <div>
+          <h2>ئەپا پاوان</h2>
+          <p>قورئان، دەمێن بانگێ، بانگ، قیبلە، تەسبیح و زکر ب کوردی</p>
+        </div>
+      </header>
+      <div class="apps" id="apps">
+        <article class="app-card" data-os="android">
+          <div class="app-top">
+            <img src="app/icons/icon-192.png" alt="" width="56" height="56" loading="lazy">
+            <div><h3>ئەندرۆید</h3><p class="app-meta">سامسونگ و هەمی مۆبایلێن ئەندرۆیدێ</p></div>
+          </div>
+          <p>بانگ ب خۆ ل دەمێ نڤێژێ دهێت، تەنانەت دەمێ مۆبایل گرتی بیت.</p>
+          <a class="btn btn-gold" href="download/pawan.apk" download="pawan.apk"><svg><use href="#i-download"/></svg>دابەزاندنا ئەپێ</a>
+          <p class="app-meta">ڤەرژن <span data-apk="version">٤٫١</span> – <span data-apk="size">١١</span> MB</p>
+          <ol class="steps">
+            <li>فایلی دابەزینە و ڤەکە.</li>
+            <li>ئەگەر مۆبایل پرسیار کر، رێ بدە <b>Install unknown apps</b>.</li>
+            <li>ل <b>Install</b> بدە.</li>
+          </ol>
+        </article>
+        <article class="app-card" data-os="ios">
+          <div class="app-top">
+            <img src="app/icons/icon-192.png" alt="" width="56" height="56" loading="lazy">
+            <div><h3>ئایفۆن</h3><p class="app-meta">ب Safari، بێی App Store</p></div>
+          </div>
+          <p>هەمان ئەپ و هەمان دیزاین. بانگ دهێت دەمێ پاوان ڤەکری بیت.</p>
+          <a class="btn btn-gold" href="app/"><svg><use href="#i-external"/></svg>ڤەکرنا ئەپێ</a>
+          <ol class="steps">
+            <li>ئەپێ ب <b>Safari</b> ڤەکە.</li>
+            <li>ل خوارێ ل دوگمەیا <b>Share</b> بدە (چوارگۆشە ب تیرەکێ بەرەڤ سەری).</li>
+            <li><b>Add to Home Screen</b> هەلبژێرە، پاشی <b>Add</b>.</li>
+          </ol>
+        </article>
+      </div>
     </section>
 
     <section class="section" id="about">

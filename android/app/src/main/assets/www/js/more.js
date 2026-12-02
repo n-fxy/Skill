@@ -81,7 +81,12 @@
     var s = P.settings, poll = null;
     function paint() {
       var st = P.adhanStatus(), native = P.hasNative(), N = window.PawanNative, status, loud = s.loud !== false;
-      if (!native || !st) {
+      var W = !native && P.webAudio, canPlay = native || !!W;
+      if (W) {
+        var nx = P.nextPrayer(new Date());
+        status = '<p class="note ok">بانگا بێت: <b>' + nx.p.name + '</b> – ' + P.fmtTime(nx.at) + '</p>' +
+          '<p class="note small" style="margin-top:0">ل سەر ئایفۆنێ، بانگ ب تنێ دهێت دەمێ پاوان ڤەکری بیت و شاشە هەلکری بیت.</p>';
+      } else if (!native || !st) {
         status = '<p class="note">بانگ ب تنێ ل سەر مۆبایلێ د ئەپێ پاوان دا دئیشیت.</p>';
       } else if (st.next) {
         status = '<p class="note ok">بانگا بێت: <b>' + nameOf(st.next) + '</b> – ' + P.fmtTime(new Date(st.at)) + '</p>';
@@ -92,9 +97,9 @@
       var testing = testAt && Date.now() < testAt + 5 * 60000;
       box.innerHTML = '<h2>' + icon('mosque') + 'بانگ و ئاگەهداری</h2>' + status +
         (native && st ? checks(st) + (tip ? '<p class="note small">' + tip + '</p>' : '') : '') +
-        '<div class="lrow"><span>بانگ ب دەنگ بهێت، تەنانەت دەمێ مۆبایل ل سەر لەرزینێ یان بێدەنگیێ بیت</span>' +
+        (native ? '<div class="lrow"><span>بانگ ب دەنگ بهێت، تەنانەت دەمێ مۆبایل ل سەر لەرزینێ یان بێدەنگیێ بیت</span>' +
           '<div class="seg sm" data-loud><button data-v="1" aria-pressed="' + loud + '">بەلێ</button>' +
-          '<button data-v="0" aria-pressed="' + !loud + '">نە</button></div></div>' +
+          '<button data-v="0" aria-pressed="' + !loud + '">نە</button></div></div>' : '') +
         '<div class="arows">' + FIVE.map(function (k) {
           var m = s.adhan[k] || 'adhan';
           return '<div class="arow"><span>' + nameOf(k) + '</span><div class="seg sm" data-k="' + k + '">' +
@@ -107,16 +112,16 @@
           return '<div class="voice' + (on ? ' on' : '') + '" data-voice="' + v.id + '">' +
             '<span class="radio"></span><div class="spacer"><b>' + esc(v.name) + '</b><small>' + esc(v.sub) + ' – ' + v.len + '</small></div>' +
             (v.custom ? '<button class="icon-btn del" data-del="' + v.id + '" aria-label="ژێبرن">' + icon('close') + '</button>' : '') +
-            (native ? '<button class="icon-btn play" data-play="' + v.id + '" aria-label="گوهداریکرن">' + icon('play') + '</button>' : '') + '</div>';
+            (canPlay ? '<button class="icon-btn play" data-play="' + v.id + '" aria-label="گوهداریکرن">' + icon('play') + '</button>' : '') + '</div>';
         }).join('') + '</div>' +
         (native && N.pickAdhanFile ? '<button class="btn add-voice" id="adAdd">+ زێدەکرنا بانگەکێ ژ مۆبایلا خۆ</button>' : '') +
         (native && N.testAdhan ? '<div class="test-box">' +
           (testing ? '<p class="note ok">تاقیکرن: بانگ دێ ل <b>' + P.fmtTime(new Date(testAt)) + '</b> هێت. ئەپێ بگرە و شاشێ ڤەمرینە، و چاڤەرێ بە.</p>' : '') +
           '<button class="btn wide" id="adTest">' + icon('play') + 'تاقیکرنا بانگێ پشتی ١ خولەکێ</button>' +
           '<p class="note small">بۆ کو بزانی بانگ ل سەر مۆبایلا تە دهێت: دوگمێ بکە، ئەپێ بگرە و شاشێ ڤەمرینە. پشتی خولەکەکێ دڤێت بانگ بهێت.</p></div>' : '') +
-        (native && st && st.playing ? '<div class="row" style="margin-top:10px"><button class="btn" id="adStop">' + icon('close') + 'راوەستاندنا بانگێ</button></div>' : '');
+        ((native && st && st.playing) || (W && W.playing()) ? '<div class="row" style="margin-top:10px"><button class="btn" id="adStop">' + icon('close') + 'راوەستاندنا بانگێ</button></div>' : '');
       var stop = $('#adStop', box);
-      if (stop) stop.addEventListener('click', function () { window.PawanNative.stopAdhan(); setTimeout(paint, 500); });
+      if (stop) stop.addEventListener('click', function () { if (W) W.stop(); else window.PawanNative.stopAdhan(); setTimeout(paint, 500); });
     }
     box.addEventListener('click', function (e) {
       var N = window.PawanNative;
@@ -145,7 +150,10 @@
         return;
       }
       var pl = e.target.closest('[data-play]');
-      if (pl) { N.previewAdhan(pl.dataset.play); setTimeout(paint, 700); return; }
+      if (pl) {
+        if (P.hasNative()) N.previewAdhan(pl.dataset.play); else if (P.webAudio) P.webAudio.play(pl.dataset.play, null);
+        setTimeout(paint, 700); return;
+      }
       var vo = e.target.closest('[data-voice]');
       if (vo) { P.setSetting('voiceChosen', true); P.setSetting('voice', vo.dataset.voice); paint(); return; }
       var b = e.target.closest('.seg.sm button'); if (!b) return;

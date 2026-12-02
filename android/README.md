@@ -52,6 +52,14 @@
   Uses `USE_EXACT_ALARM`; for Google Play this needs the alarm-app declaration, or switch to
   `SCHEDULE_EXACT_ALARM` and ask the user for the "Alarms & reminders" permission.
 
+Website and iPhone: `python3 android/tools/build_web.py` publishes the same screens to `docs/app/`
+(pawankurdi.pages.dev/app, for iPhone via Safari → Add to Home Screen, and any browser) and the
+signed APK to `docs/download/pawan.apk` (linked from the site's «ئەپ» section). Run it after changing
+`www/` or `res/raw/` and after a release build. In the browser, `js/web.js` adds an offline service
+worker, the recordings as .m4a, the adhan while the app is open (browsers cannot wake a closed page),
+the iPhone compass permission and true north via `js/decl.js` (WMM2025 declination grid); inside the
+Android app it does nothing.
+
 Data sources: Quran text © Tanzil (tanzil.net, verbatim); Tafsiri Asan by Burhan Muhammad-Amin
 (via Tanzil/alquran.cloud); Bamoki translation by Muhammad Salih Bamoki (QuranEnc, Rowwad
 Translation Center). Fonts: Amiri Quran, Noto Naskh Arabic, Reem Kufi (SIL Open Font License).
