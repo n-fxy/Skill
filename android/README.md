@@ -66,7 +66,7 @@ Translation Center). Fonts: Amiri Quran, Noto Naskh Arabic, Reem Kufi (SIL Open 
 Adhan audio (`res/raw/`, all from Wikimedia Commons, silence-trimmed and loudness-matched):
 `adhan.ogg` — "Azan.ogg" by Andrewler, CC BY-SA 4.0, cut before the closing dua;
 `adhan_fakhri.ogg` — "Call to prayer by Sabah Fakhry.mp3", public domain;
-`adhan_madinah.ogg` / `adhan_madinah_short.ogg` — Madinah adhan supplied by the app owner (the short one
+`adhan_madinah.ogg` / `adhan_madinah_short.ogg` — Madinah adhan supplied by the app owner, with the video's opening sound cut off (the short one
 is the opening takbir pair joined in the pause to the closing takbir pair, faded out there).
 The CC BY-SA edits are shared under the same licence.
 `adhan_raad.ogg` — Raad Kurdi adhan, file supplied by the app owner for use in the app (trimmed and loudness-matched).
