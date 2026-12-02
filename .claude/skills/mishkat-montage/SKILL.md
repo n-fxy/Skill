@@ -126,7 +126,12 @@ shaped correctly, account name correct. Send the video to the user.
 8. **Cover:** deliver an Instagram cover with every video (`cover.py`). Title = the
    topic in Badini, the main icon (plus up to two side icons), the key phrase, and an
    optional Arabic line.
-9. **Working with the owner:** keep messages short and few questions. Send a contact
+9. **No push-in zoom.** The page frame, background and logo stay fixed for the whole
+   scene; only icons, text and ornaments move (house.py sets `zoom` to 0 unless a
+   scene asks for it).
+10. **Cut stray words.** If the clip starts or ends mid-sentence (a leftover fragment
+   from the previous sentence), cut it from the audio and shift all times.
+11. **Working with the owner:** keep messages short and few questions. Send a contact
    sheet, then the video. When you need something (text, one word), ask for exactly
    that.
 
@@ -238,7 +243,7 @@ fractions of the frame).
 | branding | logo in a gold ring at the top right of every scene; outro with logo medallion, account name, social rows |
 | ornaments | shamsa sunburst, khatam star, mihrab arch + mishkat lamp, hexagonal cartouches, star-row ornaments (**no straight divider lines**) |
 | transitions | mihrab-arch iris with gold rim, rotating 8-point star iris, RTL page turn, golden light bloom, dissolve |
-| motion | slow push-in on every scene, ink-wipe reveals right-to-left, gentle lamp swing, counting numbers |
+| motion | frame and background stay still (no push-in); ink-wipe reveals right-to-left, gentle lamp swing, counting numbers, icons pop in on their word |
 | sound | narration only + soft synthesized whoosh (pans right→left), paper rustle, low stamp thud, air swell; **no music**; loudness −14 LUFS |
 
 Do not reintroduce the reference videos' look: no beige cloudy parchment with

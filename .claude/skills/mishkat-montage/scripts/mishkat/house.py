@@ -1066,6 +1066,20 @@ class PlateSubtitles(_subs.Subtitles):
 
 _engine.Subtitles = PlateSubtitles
 
+# ------------------------------------------------------------ no push-in: the frame stays put
+# The owner wants the page frame, background and logo to stay fixed; only the
+# elements animate. A scene can still opt in with an explicit "zoom".
+_orig_scene_init = S.Scene.__init__
+
+
+def _scene_init_no_zoom(self, spec, ctx):
+    _orig_scene_init(self, spec, ctx)
+    if "zoom" not in spec:
+        self.zoom = 0.0
+
+
+S.Scene.__init__ = _scene_init_no_zoom
+
 # ------------------------------------------------------------ logo watermark on every scene
 _WM = {}
 
