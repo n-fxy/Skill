@@ -66,6 +66,7 @@
     var N = window.PawanNative; if (!N || !N.setSystemColors) return;
     var hero = document.querySelector('.hero'), tabs = document.getElementById('tabs');
     var top = hero ? '#24519f' : '#1f4796';
+    if (document.getElementById('splash')) { try { N.setSystemColors('#163a80', '#0b1d45'); } catch (e) {} return; }
     var reading = document.body.classList.contains('reading');
     var bottom = hex(getComputedStyle(reading ? document.body : tabs).backgroundColor) || '#ffffff';
     try { N.setSystemColors(top, bottom); } catch (e) {}

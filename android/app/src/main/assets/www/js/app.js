@@ -54,6 +54,19 @@
   P.applySizes();
   render();
 
+  // opening animation: plays once per start, tap to skip
+  var splash = $('#splash');
+  if (splash) {
+    var gone = false;
+    var hide = function () {
+      if (gone) return; gone = true;
+      splash.classList.add('out');
+      setTimeout(function () { splash.remove(); P.syncSystemColors(); }, 600);
+    };
+    splash.addEventListener('click', hide);
+    setTimeout(hide, 2500);
+  }
+
   // adhan: hand the settings to the Android app and ask once for notification permission
   var st = P.syncAdhan();
   if (st && !st.notify && !P.load('askedNotify', false)) {
