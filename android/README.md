@@ -9,7 +9,10 @@
 - **قیبلە:** قیبلەنامە ب ئامرازێ قیبلەنامێ یێ مۆبایلێ.
 - **تەسبیح:** ٨ زکر، و ئارمانجێن ٣٣، ٩٩، ١٠٠ یان بێ سنوور.
 - **بانگ:** سێ بانگبێژ بۆ هەلبژارتنێ (ب گوهداریکرنا پێشوەخت). ل دەمێ هەر نڤێژەکێ بانگ ب دەنگ دهێت، تەنانەت دەمێ ئەپ گرتی بیت ژی، دگەل دوگمەیا «راوەستاندن».
-  بۆ هەر نڤێژەکێ: بانگ، ب تنێ ئاگەهداری، یان نە. دەمێ مۆبایل ل سەر بێدەنگ یان «نەبێزارکرن» بیت، ب تنێ ئاگەهداری دهێت.
+  بۆ هەر نڤێژەکێ: بانگ، ب تنێ ئاگەهداری، یان نە. ب شێوەیێ بنەڕەت بانگ ب دەنگ دهێت تەنانەت دەمێ مۆبایل ل سەر
+  لەرزین، بێدەنگ یان «نەبێزارکرن» بیت (دشێی ڤێ بگوهۆڕی).
+  ل سەر پەرێ بانگێ، پشکنینا مۆبایلێ دیار دبیت (ئاگەهداری، باتری، دەنگێ ئالارمێ) دگەل دوگمەیێن چاککرنێ،
+  و دوگمەیا **«تاقیکرنا بانگێ پشتی ١ خولەکێ»** دا بزانی بانگ ل سەر مۆبایلا تە دهێت.
 - **زکر و دوعا:** حصن المسلم (١٣٢ بەش)، ب ژماردنێ.
 - **ناڤێن خودێ (٩٩)**، **رۆژێن پیرۆز** (رەمەزان، جەژن، عەرەفە...) و **خشتەیا مانگانە یا دەمێن بانگێ**.
 
@@ -41,6 +44,11 @@
 - Adhan: `PrayerCalc.java` (same maths as prayer.js, verified identical), `Adhan.java` (settings from the
   screens, next exact alarm, notifications), `AdhanReceiver` (fires at prayer time), `AdhanService`
   (foreground playback with a stop action), `BootReceiver` (re-arms after reboot/update/time change).
+  Alarms use `setAlarmClock` (survives Doze and aggressive battery savers; shows the alarm icon). The
+  adhan plays on the alarm stream also on vibrate/silent/DND unless the user turns "loud" off, and also
+  without notification permission (an in-app bar offers "stop"). Bridge: `testAdhan()` arms a one-off
+  test alarm in 60 s through the same receiver; `adhanStatus()` reports notifications, battery
+  optimisation, ringer, DND and alarm volume; `openSystemSettings("battery"|"exact"|…)`.
   Uses `USE_EXACT_ALARM`; for Google Play this needs the alarm-app declaration, or switch to
   `SCHEDULE_EXACT_ALARM` and ask the user for the "Alarms & reminders" permission.
 

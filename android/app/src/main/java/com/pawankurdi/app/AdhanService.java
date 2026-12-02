@@ -36,8 +36,8 @@ public class AdhanService extends Service {
         Intent stop = new Intent(this, AdhanService.class).setAction(ACTION_STOP);
         PendingIntent stopPi = PendingIntent.getService(this, 3, stop, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b = Adhan.builder(this, Adhan.CH_ADHAN)
-                .setContentTitle(preview ? "گوهداریکرنا بانگێ" : "بانگا " + Adhan.name(key))
-                .setContentText(preview ? "پاوان" : "دەمێ نڤێژا " + Adhan.name(key) + " هات · " + Adhan.fmt(at))
+                .setContentTitle(preview ? "گوهداریکرنا بانگێ" : Adhan.title(key))
+                .setContentText(preview ? "پاوان" : Adhan.text(key, at))
                 .setOngoing(true)
                 .setDeleteIntent(stopPi)
                 .addAction(new Notification.Action.Builder(null, "راوەستاندن", stopPi).build());

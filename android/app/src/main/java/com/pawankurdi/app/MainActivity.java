@@ -216,6 +216,21 @@ public class MainActivity extends Activity {
                 o.put("notify", notificationsAllowed());
                 o.put("exact", Adhan.canExact(MainActivity.this));
                 o.put("playing", AdhanService.playing);
+                o.put("loud", Adhan.loud(Adhan.config(MainActivity.this)));
+                android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+                o.put("battery", Build.VERSION.SDK_INT < 23 || pm == null || pm.isIgnoringBatteryOptimizations(getPackageName()));
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+                if (am != null) {
+                    int r = am.getRingerMode();
+                    o.put("ringer", r == android.media.AudioManager.RINGER_MODE_NORMAL ? "normal"
+                            : r == android.media.AudioManager.RINGER_MODE_VIBRATE ? "vibrate" : "silent");
+                    o.put("alarmVol", am.getStreamVolume(android.media.AudioManager.STREAM_ALARM));
+                    o.put("alarmMax", am.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM));
+                }
+                android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                o.put("dnd", Build.VERSION.SDK_INT >= 23 && nm != null
+                        && nm.getCurrentInterruptionFilter() > android.app.NotificationManager.INTERRUPTION_FILTER_ALL);
+                o.put("maker", Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.toLowerCase(Locale.ROOT));
                 long[] nx = Adhan.next(MainActivity.this, System.currentTimeMillis() + 2000);
                 if (nx != null) { o.put("next", PrayerCalc.KEYS[(int) nx[0]]); o.put("at", nx[1]); }
                 return o.toString();
@@ -232,6 +247,43 @@ public class MainActivity extends Activity {
                 } else if (!notificationsAllowed()) {
                     openAppSettings();
                 }
+            });
+        }
+
+        /** A test adhan in one minute, through the same alarm as a real prayer. Returns its time. */
+        @JavascriptInterface
+        public long testAdhan() {
+            return Adhan.test(MainActivity.this, 60000L);
+        }
+
+        @JavascriptInterface
+        public boolean adhanPlaying() {
+            return AdhanService.playing;
+        }
+
+        /** "battery": let the app run in the background; "exact": exact alarms; anything else: app info. */
+        @JavascriptInterface
+        public void openSystemSettings(String which) {
+            runOnUiThread(() -> {
+                String pkg = "package:" + getPackageName();
+                try {
+                    if ("battery".equals(which) && Build.VERSION.SDK_INT >= 23) {
+                        android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+                        if (pm != null && !pm.isIgnoringBatteryOptimizations(getPackageName())) {
+                            @SuppressLint("BatteryLife")
+                            Intent i = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse(pkg));
+                            startActivity(i);
+                            return;
+                        }
+                    }
+                    if ("exact".equals(which) && Build.VERSION.SDK_INT >= 31) {
+                        startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse(pkg)));
+                        return;
+                    }
+                } catch (ActivityNotFoundException ignored) {
+                    // fall back to the app's info page
+                }
+                openAppSettings();
             });
         }
 
@@ -508,6 +560,7 @@ public class MainActivity extends Activity {
     }
 
     @SuppressWarnings("deprecation")
+    @SuppressLint("GestureBackNavigation") // Android 13+ goes through the dispatcher registered in onCreate
     @Override
     public void onBackPressed() {
         handleBack(); // Android 12 and older; newer versions use the dispatcher above

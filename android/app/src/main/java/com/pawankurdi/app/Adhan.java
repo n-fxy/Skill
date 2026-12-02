@@ -38,8 +38,17 @@ final class Adhan {
             case "asr": return "ئێڤار";
             case "maghrib": return "مەغرەب";
             case "isha": return "عیشا";
+            case "test": return "تاقیکرن";
             default: return "";
         }
+    }
+
+    static String title(String key) {
+        return "test".equals(key) ? "تاقیکرنا بانگێ" : "بانگا " + name(key);
+    }
+
+    static String text(String key, long at) {
+        return "test".equals(key) ? "بانگ ل سەر ڤێ مۆبایلێ کار دکەت ✓" : "دەمێ نڤێژا " + name(key) + " هات · " + fmt(at);
     }
 
     static final String EXTRA_VOICE = "voice";
@@ -103,6 +112,11 @@ final class Adhan {
         }
     }
 
+    /** Play the adhan even when the phone is on vibrate, silent or Do Not Disturb (on by default). */
+    static boolean loud(JSONObject cfg) {
+        return cfg.optBoolean("loud", true);
+    }
+
     static String mode(JSONObject cfg, String key) {
         JSONObject modes = cfg.optJSONObject("modes");
         return modes == null ? "adhan" : modes.optString(key, "adhan");
@@ -151,13 +165,37 @@ final class Adhan {
         }
         i.putExtra(EXTRA_KEY, PrayerCalc.KEYS[(int) nx[0]]).putExtra(EXTRA_AT, nx[1]);
         PendingIntent pi = PendingIntent.getBroadcast(c, 1, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        if (am == null) return nx;
-        if (canExact(c)) {
-            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nx[1], pi);
-        } else {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nx[1], pi);
-        }
+        if (am != null) set(c, am, nx[1], pi);
         return nx;
+    }
+
+    /**
+     * An alarm-clock alarm: the strongest kind Android has. It wakes the phone from deep sleep
+     * on time and is allowed to start the adhan player, also on phones that save battery hard.
+     */
+    private static void set(Context c, AlarmManager am, long at, PendingIntent pi) {
+        if (canExact(c)) {
+            try {
+                Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                PendingIntent show = PendingIntent.getActivity(c, 4, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, show), pi);
+                return;
+            } catch (SecurityException e) {
+                // fall through to the weaker alarm
+            }
+        }
+        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+    }
+
+    /** A one-off test adhan in `delayMs`, through exactly the same path as a real prayer. */
+    static long test(Context c, long delayMs) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        long at = System.currentTimeMillis() + delayMs;
+        Intent i = new Intent(c, AdhanReceiver.class).setAction(ACTION_FIRE)
+                .putExtra(EXTRA_KEY, "test").putExtra(EXTRA_AT, at);
+        PendingIntent pi = PendingIntent.getBroadcast(c, 5, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        if (am != null) set(c, am, at, pi);
+        return at;
     }
 
     static boolean canExact(Context c) {
@@ -207,8 +245,8 @@ final class Adhan {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         Notification.Builder b = builder(c, CH_NOTIFY)
-                .setContentTitle("بانگا " + name(key))
-                .setContentText("دەمێ نڤێژا " + name(key) + " هات · " + fmt(at))
+                .setContentTitle(title(key))
+                .setContentText(text(key, at))
                 .setAutoCancel(true);
         if (Build.VERSION.SDK_INT < 26) b.setDefaults(Notification.DEFAULT_ALL);
         nm.notify(NOTIF_ID, b.build());

@@ -67,6 +67,20 @@
     setTimeout(hide, 2500);
   }
 
+  // while an adhan plays: a bar on every screen to stop it (works even with notifications off)
+  if (P.hasNative() && window.PawanNative.adhanPlaying) {
+    var abar = document.createElement('div');
+    abar.className = 'adhan-bar'; abar.hidden = true; abar.setAttribute('role', 'status');
+    abar.innerHTML = P.icon('mosque') + '<span class="spacer">بانگ دهێتە خواندن</span>' +
+      '<button class="btn" type="button">' + P.icon('close') + 'راوەستاندن</button>';
+    document.body.appendChild(abar);
+    abar.querySelector('button').addEventListener('click', function () { window.PawanNative.stopAdhan(); abar.hidden = true; });
+    var checkBar = function () { try { abar.hidden = !window.PawanNative.adhanPlaying(); } catch (e) {} };
+    setInterval(function () { if (!document.hidden) checkBar(); }, 1500);
+    document.addEventListener('visibilitychange', checkBar);
+    checkBar();
+  }
+
   // adhan: hand the settings to the Android app and ask once for notification permission
   var st = P.syncAdhan();
   if (st && !st.notify && !P.load('askedNotify', false)) {

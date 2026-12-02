@@ -40,21 +40,60 @@
     return list;
   }
 
+  // things that stop the adhan from sounding on a real phone, each with a fix button
+  function chk(ok, text, fix) {
+    return '<div class="chk ' + (ok ? 'ok' : 'bad') + '"><i>' + (ok ? '✓' : '!') + '</i><span>' + text + '</span>' +
+      (fix ? '<button class="btn btn-primary sm" data-fix="' + fix[0] + '">' + fix[1] + '</button>' : '') + '</div>';
+  }
+  P.adhanProblems = function (st) {
+    return !!st && (!st.notify || st.battery === false || st.exact === false || st.alarmVol === 0);
+  };
+  function checks(st) {
+    var s = P.settings, out = [];
+    out.push(st.notify ? chk(true, 'ئاگەهداری ڤەکرینە')
+      : chk(false, 'ئاگەهداری گرتینە، دوگمەیا راوەستاندنا بانگێ دیار نابیت', ['notify', 'ڤەکرن']));
+    if (st.battery !== undefined) {
+      out.push(st.battery ? chk(true, 'باتری: پاوان ب ئازادی کار دکەت')
+        : chk(false, 'باتری: مۆبایل دشێت پاوانێ بنڤینیت و بانگ نەهێت', ['battery', 'چارەسەرکرن']));
+    }
+    if (st.exact === false) out.push(chk(false, 'رێ ب ئالارمێن ب دەم نەهاتیە دان', ['exact', 'رێدان']));
+    if (st.alarmVol === 0) out.push(chk(false, 'دەنگێ ئالارمێ (Alarm) ل سەر سفرێ یە، ژ دوگمەیێن دەنگی یان رێکخستنێن دەنگی بلند بکە'));
+    var quiet = st.dnd ? 'نەبێزارکرن (Do Not Disturb)' : st.ringer === 'vibrate' ? 'لەرزینێ' : st.ringer === 'silent' ? 'بێدەنگیێ' : '';
+    if (quiet) {
+      out.push(s.loud !== false ? chk(true, 'مۆبایل ل سەر ' + quiet + ' یە، بەلێ بانگ دێ هەر ب دەنگ هێت')
+        : chk(false, 'مۆبایل ل سەر ' + quiet + ' یە، ب تنێ ئاگەهداری دێ هێت'));
+    }
+    return '<div class="chks">' + out.join('') + '</div>';
+  }
+  // phones that put apps to sleep even after the battery permission
+  function makerTip(st) {
+    var m = st.maker || '';
+    if (m.indexOf('samsung') > -1) return 'ل سەر سامسونگێ ژی: Settings ← Battery ← Background usage limits ← Never sleeping apps، و پاوانێ زێدە بکە.';
+    if (/xiaomi|redmi|poco/.test(m)) return 'ل سەر شاومی ژی: زانیاریێن ئەپی ← Autostart ڤەکە، و Battery saver ← No restrictions.';
+    if (/huawei|honor/.test(m)) return 'ل سەر هواوی ژی: Settings ← Battery ← App launch ← پاوان ← Manage manually، و هەر سێ ڤەکە.';
+    if (/oppo|realme|vivo|oneplus/.test(m)) return 'ل سەر ڤێ مۆبایلێ ژی: زانیاریێن ئەپی ← Battery ← Allow background activity ڤەکە.';
+    return '';
+  }
+
+  var testAt = 0; // when the one-minute test adhan is due
   P.adhanCard = function (box) {
     var s = P.settings, poll = null;
     function paint() {
-      var st = P.adhanStatus(), native = P.hasNative(), status;
-      if (!native) {
+      var st = P.adhanStatus(), native = P.hasNative(), N = window.PawanNative, status, loud = s.loud !== false;
+      if (!native || !st) {
         status = '<p class="note">بانگ ب تنێ ل سەر مۆبایلێ د ئەپێ پاوان دا دئیشیت.</p>';
-      } else if (st && !st.notify) {
-        status = '<p class="note warn">بۆ کو بانگ بهێت، دڤێت رێ ب ئاگەهداریان بدەی.</p>' +
-          '<button class="btn btn-primary" id="adAllow">' + icon('mosque') + 'رێدان بۆ ئاگەهداریان</button>';
-      } else if (st && st.next) {
+      } else if (st.next) {
         status = '<p class="note ok">بانگا بێت: <b>' + nameOf(st.next) + '</b> – ' + P.fmtTime(new Date(st.at)) + '</p>';
       } else {
         status = '<p class="note">هەمی بانگ ڤەمراندینە.</p>';
       }
+      var tip = st ? makerTip(st) : '';
+      var testing = testAt && Date.now() < testAt + 5 * 60000;
       box.innerHTML = '<h2>' + icon('mosque') + 'بانگ و ئاگەهداری</h2>' + status +
+        (native && st ? checks(st) + (tip ? '<p class="note small">' + tip + '</p>' : '') : '') +
+        '<div class="lrow"><span>بانگ ب دەنگ بهێت، تەنانەت دەمێ مۆبایل ل سەر لەرزینێ یان بێدەنگیێ بیت</span>' +
+          '<div class="seg sm" data-loud><button data-v="1" aria-pressed="' + loud + '">بەلێ</button>' +
+          '<button data-v="0" aria-pressed="' + !loud + '">نە</button></div></div>' +
         '<div class="arows">' + FIVE.map(function (k) {
           var m = s.adhan[k] || 'adhan';
           return '<div class="arow"><span>' + nameOf(k) + '</span><div class="seg sm" data-k="' + k + '">' +
@@ -63,42 +102,57 @@
             '<button data-v="off" aria-pressed="' + (m === 'off') + '">نە</button></div></div>';
         }).join('') + '</div>' +
         '<div class="label">بانگبێژ</div><div class="voices">' + allVoices().map(function (v) {
-          var on = (s.voice || 'v1') === v.id;
+          var on = (s.voice || 'raad') === v.id;
           return '<div class="voice' + (on ? ' on' : '') + '" data-voice="' + v.id + '">' +
             '<span class="radio"></span><div class="spacer"><b>' + esc(v.name) + '</b><small>' + esc(v.sub) + ' – ' + v.len + '</small></div>' +
             (v.custom ? '<button class="icon-btn del" data-del="' + v.id + '" aria-label="ژێبرن">' + icon('close') + '</button>' : '') +
             (native ? '<button class="icon-btn play" data-play="' + v.id + '" aria-label="گوهداریکرن">' + icon('play') + '</button>' : '') + '</div>';
         }).join('') + '</div>' +
-        (native && window.PawanNative.pickAdhanFile ? '<button class="btn add-voice" id="adAdd">+ زێدەکرنا بانگەکێ ژ مۆبایلا خۆ</button>' : '') +
-        (native && st && st.playing ? '<div class="row" style="margin-top:10px"><button class="btn" id="adStop">' + icon('close') + 'راوەستاندنا بانگێ</button></div>' : '') +
-        '<p class="note small">دەمێ مۆبایل ل سەر بێدەنگ (Silent) یان «نەبێزارکرن» (Do Not Disturb) بیت، ب تنێ ئاگەهداری دهێت، بێ دەنگێ بانگێ.</p>';
-      var allow = $('#adAllow', box);
-      if (allow) allow.addEventListener('click', function () { window.PawanNative.requestNotifications(); });
+        (native && N.pickAdhanFile ? '<button class="btn add-voice" id="adAdd">+ زێدەکرنا بانگەکێ ژ مۆبایلا خۆ</button>' : '') +
+        (native && N.testAdhan ? '<div class="test-box">' +
+          (testing ? '<p class="note ok">تاقیکرن: بانگ دێ ل <b>' + P.fmtTime(new Date(testAt)) + '</b> هێت. ئەپێ بگرە و شاشێ ڤەمرینە، و چاڤەرێ بە.</p>' : '') +
+          '<button class="btn wide" id="adTest">' + icon('play') + 'تاقیکرنا بانگێ پشتی ١ خولەکێ</button>' +
+          '<p class="note small">بۆ کو بزانی بانگ ل سەر مۆبایلا تە دهێت: دوگمێ بکە، ئەپێ بگرە و شاشێ ڤەمرینە. پشتی خولەکەکێ دڤێت بانگ بهێت.</p></div>' : '') +
+        (native && st && st.playing ? '<div class="row" style="margin-top:10px"><button class="btn" id="adStop">' + icon('close') + 'راوەستاندنا بانگێ</button></div>' : '');
       var stop = $('#adStop', box);
       if (stop) stop.addEventListener('click', function () { window.PawanNative.stopAdhan(); setTimeout(paint, 500); });
     }
     box.addEventListener('click', function (e) {
-      if (e.target.closest('#adAdd')) { window.PawanNative.pickAdhanFile(); return; }
+      var N = window.PawanNative;
+      if (e.target.closest('#adAdd')) { N.pickAdhanFile(); return; }
+      if (e.target.closest('#adTest')) {
+        P.syncAdhan();
+        testAt = N.testAdhan();
+        P.toast('باشە! نوکە ئەپێ بگرە و شاشێ ڤەمرینە، پشتی ١ خولەکێ بانگ دێ هێت', 4500);
+        paint();
+        return;
+      }
+      var fix = e.target.closest('[data-fix]');
+      if (fix) {
+        if (fix.dataset.fix === 'notify') N.requestNotifications(); else N.openSystemSettings(fix.dataset.fix);
+        return;
+      }
       var del = e.target.closest('[data-del]');
       if (del) {
         e.stopPropagation();
         var id = del.dataset.del;
         P.confirm('ئەڤ بانگە ژێببەی؟', 'بەلێ، ژێببە', function () {
-          window.PawanNative.deleteVoice(id);
-          if (s.voice === id) P.setSetting('voice', 'v1');
+          N.deleteVoice(id);
+          if (s.voice === id) P.setSetting('voice', 'raad');
           paint();
         });
         return;
       }
       var pl = e.target.closest('[data-play]');
-      if (pl) { window.PawanNative.previewAdhan(pl.dataset.play); setTimeout(paint, 700); return; }
+      if (pl) { N.previewAdhan(pl.dataset.play); setTimeout(paint, 700); return; }
       var vo = e.target.closest('[data-voice]');
       if (vo) { P.setSetting('voiceChosen', true); P.setSetting('voice', vo.dataset.voice); paint(); return; }
       var b = e.target.closest('.seg.sm button'); if (!b) return;
+      if (b.parentNode.hasAttribute('data-loud')) { P.setSetting('loud', b.dataset.v === '1'); paint(); return; }
       var modes = Object.assign({}, s.adhan); modes[b.parentNode.dataset.k] = b.dataset.v;
       P.setSetting('adhan', modes);
       if (b.dataset.v !== 'off' && P.hasNative()) {
-        var st = P.adhanStatus(); if (st && !st.notify) window.PawanNative.requestNotifications();
+        var st = P.adhanStatus(); if (st && !st.notify) N.requestNotifications();
       }
       paint();
     });

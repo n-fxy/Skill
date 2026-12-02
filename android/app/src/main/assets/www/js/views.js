@@ -28,7 +28,7 @@
         '<div class="name" id="hName"></div><div class="left" id="hLeft"></div></a>' +
         '<div class="mini-times" id="hMini"></div>' +
       '</section>' +
-      '<div class="wrap"><div id="hContinue"></div><div id="hEvent"></div><div id="hDaily"></div>' +
+      '<div class="wrap"><div id="hWarn"></div><div id="hContinue"></div><div id="hEvent"></div><div id="hDaily"></div>' +
         '<div class="tiles">' +
           '<a class="tile" href="#/azkar">' + icon('hands') + 'زکر</a>' +
           '<a class="tile" href="#/tasbih">' + icon('beads') + 'تەسبیح</a>' +
@@ -51,6 +51,12 @@
     }
     tick();
     var timer = setInterval(tick, 20000);
+    // something on the phone may stop the adhan: point to the fix
+    if (P.adhanProblems && P.adhanProblems(P.adhanStatus())) {
+      $('#hWarn', el).innerHTML = '<a class="card event warn" href="#/prayer?fix=1">' + icon('mosque') +
+        '<div class="spacer"><b>بانگ دبیت ل سەر ڤێ مۆبایلێ نەهێت</b><div class="muted">رێکخستنەکا مۆبایلێ رێگرە، ب دوو خولەکان چاک دبیت</div></div>' +
+        '<span class="days">چاککرن</span></a>';
+    }
     var nextEv = P.upcomingEvents ? P.upcomingEvents(new Date(), 400)[0] : null;
     if (nextEv) $('#hEvent', el).innerHTML = '<a class="card event" href="#/calendar">' + icon('calendar') +
       '<div class="spacer"><b>' + esc(nextEv.name) + '</b><div class="muted">' + (nextEv.night ? 'ئێڤارا ' : '') + esc(P.gregorian(nextEv.date)) + '</div></div>' +
@@ -316,7 +322,7 @@
   // =====================================================================
   // PRAYER TIMES
   // =====================================================================
-  V.prayer = function (el) {
+  V.prayer = function (el, params) {
     var s = P.settings, day = new Date(), timer;
     el.innerHTML = bar('دەمێن بانگێ') +
       '<div class="wrap">' +
@@ -380,6 +386,7 @@
     $('#pChange', el).addEventListener('click', function () { P.citySheet(render); });
     renderAdj(); render();
     var stopAdhanCard = P.adhanCard($('#pAdhan', el));
+    if (params && params.fix) setTimeout(function () { $('#pAdhan', el).scrollIntoView({ block: 'start' }); }, 50);
     timer = setInterval(render, 60000);
     return function () { clearInterval(timer); stopAdhanCard(); };
   };
@@ -582,7 +589,7 @@
           '<div class="ayah" style="border:0;padding:8px 0 0"><div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<span class="num">۝' + kn(1) + '</span></div><div class="tr">بەناوی خوای بەخشندەی میهرەبان</div></div></div>' +
         (P.socialHtml() ? '<div class="card"><h2>' + icon('share') + 'پەیجێن مە</h2>' + P.socialHtml() + '</div>' : '') +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('3.6') + '</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('3.7') + '</p>' +
           '<p>دەقێ قورئانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
           '<p>تەفسیرا ئاسان: بورهان محەمەد ئەمین. وەرگێڕانا بامۆکی: محەمەد ساڵح بامۆکی، ژ QuranEnc (ناڤەندا رەوواد).</p>' +
           '<p>دەمێن بانگێ ب حسابکرنا ستێرناسی دهێنە دیتن و بێ ئینتەرنێت دئیشن.</p>' +
