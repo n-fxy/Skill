@@ -535,7 +535,7 @@
           '<div class="label">قەبارێ وەرگێڕانێ</div><input class="range" id="sTs" type="range" min="13" max="24" value="' + s.trSize + '">' +
           '<div class="ayah" style="border:0;padding:8px 0 0"><div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<span class="num">۝' + kn(1) + '</span></div><div class="tr">بەناوی خوای بەخشندەی میهرەبان</div></div></div>' +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('3.1') + '</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('3.2') + '</p>' +
           '<p>دەقێ قورئانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
           '<p>تەفسیرا ئاسان: بورهان محەمەد ئەمین. وەرگێڕانا بامۆکی: محەمەد ساڵح بامۆکی، ژ QuranEnc (ناڤەندا رەوواد).</p>' +
           '<p>دەمێن بانگێ ب حسابکرنا ستێرناسی دهێنە دیتن و بێ ئینتەرنێت دئیشن.</p>' +

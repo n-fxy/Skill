@@ -316,6 +316,8 @@ body.reading .view { padding-bottom: 24px; }
 .voice.on .radio { border-color: var(--gold); background: radial-gradient(circle, var(--gold) 45%, transparent 50%); }
 .voice .play { background: var(--blue); color: #fff; width: 38px; height: 38px; }
 .voice .play svg { width: 18px; height: 18px; margin-left: 2px; }
+.voice .del { width: 34px; height: 34px; color: var(--muted); }
+.add-voice { width: 100%; margin-top: 10px; border-style: dashed; color: var(--blue); }
 /* ---------- more ---------- */
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .tile.big { justify-items: start; padding: 16px; gap: 4px; text-align: start; }

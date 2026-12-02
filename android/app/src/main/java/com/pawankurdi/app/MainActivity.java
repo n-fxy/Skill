@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
     private static final int BLUE = 0xFF1F4796;
     private static final int REQ_LOCATION = 7;
     private static final int REQ_NOTIFY = 8;
+    private static final int REQ_PICK_ADHAN = 9;
 
     private LinearLayout root;
     private View topBar, bottomBar;
@@ -239,6 +240,38 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 26) startForegroundService(s); else startService(s);
         }
 
+        /** Opens the phone's file picker to choose an audio file to use as an adhan. */
+        @JavascriptInterface
+        public void pickAdhanFile() {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*");
+                try { startActivityForResult(i, REQ_PICK_ADHAN); } catch (ActivityNotFoundException e) {
+                    toastScreens("ئەپەکێ هەلبژارتنا فایلان ل سەر ڤێ مۆبایلێ نینە");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String customVoices() {
+            return Adhan.customVoices(MainActivity.this).toString();
+        }
+
+        @JavascriptInterface
+        public void deleteVoice(String id) {
+            org.json.JSONArray l = Adhan.customVoices(MainActivity.this), keep = new org.json.JSONArray();
+            for (int i = 0; i < l.length(); i++) {
+                org.json.JSONObject o = l.optJSONObject(i);
+                if (o == null) continue;
+                if (id.equals(o.optString("id"))) {
+                    //noinspection ResultOfMethodCallIgnored
+                    new java.io.File(o.optString("file")).delete();
+                } else {
+                    keep.put(o);
+                }
+            }
+            Adhan.saveCustomVoices(MainActivity.this, keep);
+        }
+
         @JavascriptInterface
         public void stopAdhan() {
             startService(new Intent(MainActivity.this, AdhanService.class).setAction(AdhanService.ACTION_STOP));
@@ -289,6 +322,75 @@ public class MainActivity extends Activity {
             startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     Uri.parse("package:" + getPackageName())));
         } catch (ActivityNotFoundException ignored) { }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_PICK_ADHAN || resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        final Uri uri = data.getData();
+        new Thread(() -> {
+            String msg = importAdhan(uri);
+            runOnUiThread(() -> { toastScreens(msg); notifyScreens(); });
+        }).start();
+    }
+
+    /** Copies the chosen audio into the app, checks it plays, and adds it to the list. */
+    private String importAdhan(Uri uri) {
+        String name = "بانگ";
+        try (android.database.Cursor c = getContentResolver().query(uri, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst()) name = c.getString(0);
+        } catch (Exception ignored) { }
+        String ext = name.contains(".") ? name.substring(name.lastIndexOf('.')).toLowerCase(Locale.ROOT) : ".mp3";
+        if (ext.length() > 6) ext = ".mp3";
+        String id = "c" + System.currentTimeMillis();
+        java.io.File dir = new java.io.File(getFilesDir(), "adhans");
+        //noinspection ResultOfMethodCallIgnored
+        dir.mkdirs();
+        java.io.File out = new java.io.File(dir, id + ext);
+        try (InputStream in = getContentResolver().openInputStream(uri);
+             java.io.OutputStream os = new java.io.FileOutputStream(out)) {
+            if (in == null) throw new IOException("no stream");
+            byte[] buf = new byte[65536];
+            long total = 0;
+            for (int n; (n = in.read(buf)) > 0; ) {
+                total += n;
+                if (total > 40L * 1024 * 1024) throw new IOException("too big");
+                os.write(buf, 0, n);
+            }
+        } catch (IOException e) {
+            //noinspection ResultOfMethodCallIgnored
+            out.delete();
+            return "نەشیا فایل بهێتە زێدەکرن";
+        }
+        long ms = 0;
+        android.media.MediaMetadataRetriever r = new android.media.MediaMetadataRetriever();
+        try {
+            r.setDataSource(out.getAbsolutePath());
+            String d = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION);
+            ms = d == null ? 0 : Long.parseLong(d);
+        } catch (Exception ignored) {
+        } finally {
+            try { r.release(); } catch (Exception ignored) { }
+        }
+        if (ms <= 0) {
+            //noinspection ResultOfMethodCallIgnored
+            out.delete();
+            return "ئەڤ فایلە دەنگەکێ دروست نینە";
+        }
+        String label = name.contains(".") ? name.substring(0, name.lastIndexOf('.')) : name;
+        try {
+            org.json.JSONArray l = Adhan.customVoices(this);
+            l.put(new org.json.JSONObject().put("id", id).put("name", label).put("file", out.getAbsolutePath()).put("ms", ms));
+            Adhan.saveCustomVoices(this, l);
+        } catch (org.json.JSONException e) {
+            return "نەشیا فایل بهێتە زێدەکرن";
+        }
+        return "بانگ هاتە زێدەکرن ✓";
+    }
+
+    private void toastScreens(String msg) {
+        if (web != null) web.evaluateJavascript("window.Pawan && Pawan.toast(" + org.json.JSONObject.quote(msg) + ", 3000)", null);
     }
 
     /** Lets the screens refresh after a permission answer or when the app comes back. */

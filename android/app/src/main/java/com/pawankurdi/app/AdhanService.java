@@ -48,11 +48,11 @@ public class AdhanService extends Service {
             startForeground(Adhan.NOTIF_ID, n);
         }
         String voice = preview ? intent.getStringExtra(Adhan.EXTRA_VOICE) : Adhan.voice(Adhan.config(this));
-        play(preview, Adhan.voiceRes(voice));
+        play(preview, Adhan.voiceRes(voice), Adhan.customFile(this, voice));
         return START_NOT_STICKY;
     }
 
-    private void play(boolean preview, int res) {
+    private void play(boolean preview, int res, java.io.File custom) {
         release();
         try {
             player = new MediaPlayer();
@@ -60,9 +60,13 @@ public class AdhanService extends Service {
                     .setUsage(preview ? AudioAttributes.USAGE_MEDIA : AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build());
-            android.content.res.AssetFileDescriptor afd = getResources().openRawResourceFd(res);
-            player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-            afd.close();
+            if (custom != null) {
+                player.setDataSource(custom.getAbsolutePath());
+            } else {
+                android.content.res.AssetFileDescriptor afd = getResources().openRawResourceFd(res);
+                player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+                afd.close();
+            }
             player.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
             player.setOnCompletionListener(mp -> finish());
             player.setOnErrorListener((mp, what, extra) -> { finish(); return true; });

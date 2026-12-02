@@ -51,6 +51,33 @@ final class Adhan {
         return R.raw.adhan;
     }
 
+    /** Recordings the user added from the phone: [{"id","name","file","ms"}]. */
+    static org.json.JSONArray customVoices(Context c) {
+        try {
+            return new org.json.JSONArray(prefs(c).getString("custom", "[]"));
+        } catch (Exception e) {
+            return new org.json.JSONArray();
+        }
+    }
+
+    static void saveCustomVoices(Context c, org.json.JSONArray list) {
+        prefs(c).edit().putString("custom", list.toString()).apply();
+    }
+
+    /** The file of a user-added voice, or null when the id is built in or missing. */
+    static java.io.File customFile(Context c, String id) {
+        if (id == null || !id.startsWith("c")) return null;
+        org.json.JSONArray l = customVoices(c);
+        for (int i = 0; i < l.length(); i++) {
+            JSONObject o = l.optJSONObject(i);
+            if (o != null && id.equals(o.optString("id"))) {
+                java.io.File f = new java.io.File(o.optString("file"));
+                return f.isFile() ? f : null;
+            }
+        }
+        return null;
+    }
+
     static String voice(JSONObject cfg) {
         return cfg.optString("voice", "v1");
     }

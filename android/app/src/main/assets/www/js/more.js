@@ -23,6 +23,20 @@
   ];
   function nameOf(k) { return P.PRAYERS.filter(function (p) { return p.key === k; })[0].name; }
 
+  // built-in voices plus the recordings the user added on this phone
+  function allVoices() {
+    var list = P.VOICES.slice();
+    if (P.hasNative() && window.PawanNative.customVoices) {
+      try {
+        JSON.parse(window.PawanNative.customVoices()).forEach(function (c) {
+          var sec = Math.round((c.ms || 0) / 1000);
+          list.push({ id: c.id, name: c.name, sub: 'ژ مۆبایلا تە', len: kn(Math.floor(sec / 60)) + ':' + kn(('0' + sec % 60).slice(-2)), custom: true });
+        });
+      } catch (e) {}
+    }
+    return list;
+  }
+
   P.adhanCard = function (box) {
     var s = P.settings, poll = null;
     function paint() {
@@ -45,12 +59,14 @@
             '<button data-v="notify" aria-pressed="' + (m === 'notify') + '">ئاگەهداری</button>' +
             '<button data-v="off" aria-pressed="' + (m === 'off') + '">نە</button></div></div>';
         }).join('') + '</div>' +
-        '<div class="label">بانگبێژ</div><div class="voices">' + P.VOICES.map(function (v) {
+        '<div class="label">بانگبێژ</div><div class="voices">' + allVoices().map(function (v) {
           var on = (s.voice || 'v1') === v.id;
           return '<div class="voice' + (on ? ' on' : '') + '" data-voice="' + v.id + '">' +
-            '<span class="radio"></span><div class="spacer"><b>' + v.name + '</b><small>' + v.sub + ' – ' + v.len + '</small></div>' +
+            '<span class="radio"></span><div class="spacer"><b>' + esc(v.name) + '</b><small>' + esc(v.sub) + ' – ' + v.len + '</small></div>' +
+            (v.custom ? '<button class="icon-btn del" data-del="' + v.id + '" aria-label="ژێبرن">' + icon('close') + '</button>' : '') +
             (native ? '<button class="icon-btn play" data-play="' + v.id + '" aria-label="گوهداریکرن">' + icon('play') + '</button>' : '') + '</div>';
         }).join('') + '</div>' +
+        (native && window.PawanNative.pickAdhanFile ? '<button class="btn add-voice" id="adAdd">+ زێدەکرنا بانگەکێ ژ مۆبایلا خۆ</button>' : '') +
         (native && st && st.playing ? '<div class="row" style="margin-top:10px"><button class="btn" id="adStop">' + icon('close') + 'راوەستاندنا بانگێ</button></div>' : '') +
         '<p class="note small">دەمێ مۆبایل ل سەر بێدەنگ (Silent) یان «نەبێزارکرن» (Do Not Disturb) بیت، ب تنێ ئاگەهداری دهێت، بێ دەنگێ بانگێ.</p>';
       var allow = $('#adAllow', box);
@@ -59,6 +75,18 @@
       if (stop) stop.addEventListener('click', function () { window.PawanNative.stopAdhan(); setTimeout(paint, 500); });
     }
     box.addEventListener('click', function (e) {
+      if (e.target.closest('#adAdd')) { window.PawanNative.pickAdhanFile(); return; }
+      var del = e.target.closest('[data-del]');
+      if (del) {
+        e.stopPropagation();
+        var id = del.dataset.del;
+        P.confirm('ئەڤ بانگە ژێببەی؟', 'بەلێ، ژێببە', function () {
+          window.PawanNative.deleteVoice(id);
+          if (s.voice === id) P.setSetting('voice', 'v1');
+          paint();
+        });
+        return;
+      }
       var pl = e.target.closest('[data-play]');
       if (pl) { window.PawanNative.previewAdhan(pl.dataset.play); setTimeout(paint, 700); return; }
       var vo = e.target.closest('[data-voice]');

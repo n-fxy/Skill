@@ -127,6 +127,14 @@
     sh.hidden = false; bd.hidden = false;
     if (onReady) onReady(sh);
   };
+  P.confirm = function (text, yesLabel, onYes) {
+    P.openSheet('<h3>' + P.esc(text) + '</h3><div class="row" style="gap:10px">' +
+      '<button class="btn btn-primary" data-yes style="flex:1">' + P.esc(yesLabel) + '</button>' +
+      '<button class="btn" data-no style="flex:1">نە</button></div>', function (sh) {
+      P.$('[data-yes]', sh).addEventListener('click', function () { P.closeSheet(); onYes(); });
+      P.$('[data-no]', sh).addEventListener('click', P.closeSheet);
+    });
+  };
   P.closeSheet = function () {
     var sh = P.$('#sheet');
     if (sh.hidden) return false;
