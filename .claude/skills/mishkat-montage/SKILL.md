@@ -193,11 +193,12 @@ Scene types (all fields optional except those in the example):
 | `image` | a still the user gave | arch window, Ken Burns, warm grade |
 | `outro` | closing | account name, `@handle`, optional `logo`, `tagline`; `social` rows (instagram / tiktok / youtube + handle) replace the plain handle; `end` to lengthen; fades to lapis |
 | `icon` | a thing the speaker names | gold-rimmed medallion with `icon` + Kufi `label`; `strike_at` draws a red slash; `label_size` |
-| `pair` | two things said together | two medallions (first on the right); `items` [{icon, label}], `item_at` absolute times; optional `heading` |
+| `pair` | two things said together | two medallions (first on the right); `items` [{icon, label, strike_at}], `item_at` absolute times; optional `heading` |
 | `lamp` / `lamps` / `khatam` / `crescent` / `arcade` / `mandala` / `girih` / `medallion` | bridges without a concrete noun | ornamental; optional gold `text` caption (`text_role`, `size`, `text_y`, `text_at`); `crescent` takes `mosque_y` (0.64 with subtitles); `medallion` takes `logo` |
 
 Icons (`house.ICONS`): tasbih, heart, quran, sun, moon, shield, bolt, storm, lantern,
-mountain, drone, cannon. `hadith`/`quote` and `verse` accept `lines` (explicit line
+mountain, drone, cannon, flag (battle standard), swords. In a `pair`, each item may
+have its own `strike_at`. `hadith`/`quote` and `verse` accept `lines` (explicit line
 breaks; `text` must equal the lines joined by spaces). `"watermark": false` hides the
 logo on one scene.
 

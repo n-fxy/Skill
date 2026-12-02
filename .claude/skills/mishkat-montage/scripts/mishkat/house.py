@@ -609,7 +609,58 @@ def icon_cannon(s, u):
     return orn.premul_resize(img, (int(s), int(s)))
 
 
-ICONS = {"tasbih": icon_tasbih, "heart": icon_heart, "quran": icon_quran, "sun": icon_sun, "moon": icon_moon,
+def icon_flag(s, u):
+    """Battle standard: wooden pole with a gold finial and a waving banner."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    w = max(1, int(2 * u * SS))
+    px = n * 0.30
+    d.rounded_rectangle([px - n * 0.022, n * 0.14, px + n * 0.022, n * 0.90], radius=n * 0.02,
+                        fill=(132, 86, 44, 255), outline=(78, 48, 22, 255), width=w)
+    d.polygon(orn.star_pts(px, n * 0.12, n * 0.05, n * 0.022, 8), fill=C["gold"] + (255,))
+    top, bot = n * 0.18, n * 0.52
+    pts_top, pts_bot = [], []
+    for i in range(41):
+        f = i / 40
+        x = px + n * 0.02 + f * n * 0.52
+        wave = math.sin(f * math.pi * 1.6) * n * 0.035
+        pts_top.append((x, top + wave + f * n * 0.03))
+        pts_bot.append((x, bot + wave - f * n * 0.03))
+    banner = pts_top + pts_bot[::-1]
+    m = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(m).polygon(banner, fill=255)
+    img.alpha_composite(orn.fill_mask(m, orn.gradient_img(n, n, [(0, (190, 44, 36)), (1, (120, 22, 20))], "v")))
+    d = ImageDraw.Draw(img)
+    d.line(pts_top, fill=C["gold"] + (255,), width=w)
+    d.line(pts_bot, fill=C["gold"] + (255,), width=w)
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_swords(s, u):
+    """Two crossed swords (curved blades, gold hilts)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    w = max(1, int(2 * u * SS))
+
+    def sword(flip):
+        lay = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        blade = [(n * 0.20, n * 0.78), (n * 0.24, n * 0.74), (n * 0.70, n * 0.22), (n * 0.84, n * 0.12),
+                 (n * 0.76, n * 0.27), (n * 0.27, n * 0.81)]
+        d.polygon(blade, fill=(214, 220, 228, 255), outline=(90, 96, 108, 255), width=w)
+        d.line([(n * 0.25, n * 0.77), (n * 0.77, n * 0.20)], fill=(160, 168, 180, 255), width=w)
+        d.line([(n * 0.12, n * 0.70), (n * 0.30, n * 0.88)], fill=C["gold"] + (255,), width=max(1, int(7 * u * SS)))
+        d.line([(n * 0.20, n * 0.80), (n * 0.10, n * 0.90)], fill=(78, 48, 22, 255), width=max(1, int(9 * u * SS)))
+        d.ellipse([n * 0.06, n * 0.88, n * 0.12, n * 0.94], fill=C["gold"] + (255,))
+        return lay.transpose(Image.FLIP_LEFT_RIGHT) if flip else lay
+
+    img.alpha_composite(sword(False))
+    img.alpha_composite(sword(True))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+ICONS = {"flag": icon_flag, "swords": icon_swords, "tasbih": icon_tasbih, "heart": icon_heart, "quran": icon_quran, "sun": icon_sun, "moon": icon_moon,
          "shield": icon_shield, "bolt": icon_bolt, "storm": icon_storm, "lantern": icon_lantern,
          "mountain": icon_mountain, "drone": icon_drone, "cannon": icon_cannon}
 
@@ -688,6 +739,16 @@ class PairScene(A.Ambient):
             place(img, self.medal, x, yy, s, ease_out(p))
             pi = prog(t, t0 + 0.25, t0 + 0.8)
             place(img, ic, x, yy, (0.6 + 0.4 * ease_back(pi)) * s, ease_out(pi))
+            sa = (self.spec.get("items", [])[k] or {}).get("strike_at")
+            if sa is not None:
+                ps = ease_out(prog(t, float(sa) - self.start, float(sa) - self.start + 0.3))
+                if ps > 0:
+                    d = ImageDraw.Draw(img)
+                    R = self.R * 0.78
+                    x0, y0 = x + R * 0.72, yy - R * 0.72
+                    x1, y1 = x0 + (x - R * 0.72 - x0) * ps, y0 + (yy + R * 0.72 - y0) * ps
+                    d.line([(x0 + 3 * u, y0 + 5 * u), (x1 + 3 * u, y1 + 5 * u)], fill=(0, 0, 0, 90), width=int(16 * u))
+                    d.line([(x0, y0), (x1, y1)], fill=C["rubric"] + (255,), width=int(15 * u))
             r = lab.reveal(ease_io(prog(t, t0 + 0.6, t0 + 1.3)), soft=60 * u)
             if r is not None:
                 place(img, r, x, yy + self.R + 30 * u + lab.h / 2)
