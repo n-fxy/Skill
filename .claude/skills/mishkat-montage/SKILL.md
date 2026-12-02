@@ -208,7 +208,7 @@ Scene types (all fields optional except those in the example):
 | `lamp` / `lamps` / `khatam` / `crescent` / `arcade` / `mandala` / `girih` / `medallion` | bridges without a concrete noun | ornamental; optional gold `text` caption (`text_role`, `size`, `text_y`, `text_at`); `crescent` takes `mosque_y` (0.64 with subtitles); `medallion` takes `logo` |
 
 Icons (`house.ICONS`): tasbih, heart, quran, sun, moon, shield, bolt, storm, lantern,
-mountain, drone, cannon, flag (battle standard), swords. In a `pair`, each item may
+mountain, drone, cannon, flag (battle standard), swords, helmet (warrior), armor (breastplate). In a `pair`, each item may
 have its own `strike_at`. `hadith`/`quote` and `verse` accept `lines` (explicit line
 breaks; `text` must equal the lines joined by spaces). `"watermark": false` hides the
 logo on one scene.

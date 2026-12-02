@@ -660,7 +660,80 @@ def icon_swords(s, u):
     return orn.premul_resize(img, (int(s), int(s)))
 
 
-ICONS = {"flag": icon_flag, "swords": icon_swords, "tasbih": icon_tasbih, "heart": icon_heart, "quran": icon_quran, "sun": icon_sun, "moon": icon_moon,
+def _steel(n):
+    return orn.gradient_img(n, n, [(0, (226, 230, 236)), (0.5, (150, 158, 170)), (1, (92, 100, 112))], "v")
+
+
+def icon_helmet(s, u):
+    """Warrior's helmet (dome, spike, nasal bar, mail curtain), front view."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    w = max(1, int(2 * u * SS))
+    edge = (60, 64, 72, 255)
+    # mail curtain (aventail) behind
+    mail = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(mail).rounded_rectangle([n * 0.24, n * 0.46, n * 0.76, n * 0.86], radius=n * 0.12, fill=255)
+    tex = Image.new("RGB", (n, n), (120, 128, 140))
+    dt = ImageDraw.Draw(tex)
+    step = max(4, int(n * 0.035))
+    for yy in range(0, n, step):
+        for xx in range((yy // step % 2) * step // 2, n, step):
+            dt.ellipse([xx, yy, xx + step * 0.7, yy + step * 0.7], outline=(70, 76, 86), width=max(1, step // 5))
+    img.alpha_composite(orn.fill_mask(mail, tex))
+    # face opening
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([n * 0.36, n * 0.50, n * 0.64, n * 0.74], radius=n * 0.08, fill=(30, 34, 42, 255))
+    # dome
+    dome = Image.new("L", (n, n), 0)
+    dd = ImageDraw.Draw(dome)
+    dd.pieslice([n * 0.22, n * 0.16, n * 0.78, n * 0.80], 180, 360, fill=255)
+    dd.polygon([(n * 0.44, n * 0.20), (n * 0.50, n * 0.06), (n * 0.56, n * 0.20)], fill=255)
+    img.alpha_composite(orn.fill_mask(dome, _steel(n)))
+    d = ImageDraw.Draw(img)
+    d.arc([n * 0.22, n * 0.16, n * 0.78, n * 0.80], 180, 360, fill=edge, width=w)
+    d.line([(n * 0.50, n * 0.08), (n * 0.50, n * 0.47)], fill=(110, 116, 126, 255), width=w)
+    # gold brow band and nasal bar
+    d.rounded_rectangle([n * 0.21, n * 0.44, n * 0.79, n * 0.51], radius=n * 0.02, fill=C["gold"] + (255,), outline=C["gold_dark"] + (255,), width=w)
+    d.rounded_rectangle([n * 0.475, n * 0.47, n * 0.525, n * 0.68], radius=n * 0.02, fill=C["gold"] + (255,), outline=C["gold_dark"] + (255,), width=w)
+    for fx in (0.30, 0.40, 0.60, 0.70):
+        r = n * 0.012
+        d.ellipse([n * fx - r, n * 0.475 - r, n * fx + r, n * 0.475 + r], fill=C["gold_dark"] + (255,))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_armor(s, u):
+    """Breastplate (cuirass) with shoulder guards and gold trim, front view."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    w = max(1, int(2 * u * SS))
+    edge = (60, 64, 72, 255)
+    body = [(n * 0.30, n * 0.22), (n * 0.40, n * 0.28), (n * 0.50, n * 0.30), (n * 0.60, n * 0.28), (n * 0.70, n * 0.22),
+            (n * 0.76, n * 0.40), (n * 0.72, n * 0.62), (n * 0.66, n * 0.84), (n * 0.50, n * 0.90), (n * 0.34, n * 0.84),
+            (n * 0.28, n * 0.62), (n * 0.24, n * 0.40)]
+    m = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(m).polygon(body, fill=255)
+    img.alpha_composite(orn.fill_mask(m, _steel(n)))
+    d = ImageDraw.Draw(img)
+    d.polygon(body, outline=edge, width=w)
+    # neck opening
+    d.chord([n * 0.38, n * 0.16, n * 0.62, n * 0.36], 0, 180, fill=(246, 236, 212, 255), outline=edge, width=w)
+    # shoulder guards
+    for side in (-1, 1):
+        cx, cy, rx, ry = n * (0.5 + side * 0.215), n * 0.30, n * 0.13, n * 0.10
+        box = [cx - rx, cy - ry, cx + rx, cy + ry]
+        d.pieslice(box, 180, 360, fill=(170, 178, 190, 255), outline=edge, width=w)
+        d.arc(box, 180, 360, fill=C["gold"] + (255,), width=max(1, int(4 * u * SS)))
+        d.line([(cx - rx, cy), (cx + rx, cy)], fill=edge, width=w)
+    # central ridge, chest muscles, gold belt
+    d.line([(n * 0.50, n * 0.32), (n * 0.50, n * 0.86)], fill=(110, 116, 126, 255), width=w)
+    d.arc([n * 0.30, n * 0.34, n * 0.50, n * 0.56], 20, 160, fill=(110, 116, 126, 255), width=w)
+    d.arc([n * 0.50, n * 0.34, n * 0.70, n * 0.56], 20, 160, fill=(110, 116, 126, 255), width=w)
+    d.rounded_rectangle([n * 0.31, n * 0.64, n * 0.69, n * 0.70], radius=n * 0.02, fill=C["gold"] + (255,), outline=C["gold_dark"] + (255,), width=w)
+    d.polygon(orn.star_pts(n * 0.50, n * 0.67, n * 0.045, n * 0.02, 8), fill=C["gold_pale"] + (255,))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+ICONS = {"helmet": icon_helmet, "armor": icon_armor, "flag": icon_flag, "swords": icon_swords, "tasbih": icon_tasbih, "heart": icon_heart, "quran": icon_quran, "sun": icon_sun, "moon": icon_moon,
          "shield": icon_shield, "bolt": icon_bolt, "storm": icon_storm, "lantern": icon_lantern,
          "mountain": icon_mountain, "drone": icon_drone, "cannon": icon_cannon}
 
