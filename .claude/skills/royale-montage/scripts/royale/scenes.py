@@ -376,7 +376,7 @@ class InfoCard:
             lab = sprite(it["label"], int(42 * u), it.get("pal", "gold")) if it.get("label") else None
             cellh = (top.height + int(6 * u) if top else 0) + ics + (int(58 * u) if lab else 0)
             rowh = max(rowh, cellh)
-            self.cells.append(dict(r=r, cx=x0 + colw / 2, top=top, lab=lab,
+            self.cells.append(dict(r=r, cx=x0 + colw / 2, top=top, lab=lab, box=ics,
                                    ic=icon(it.get("icon", "chest"), ics, ctx.base_dir), at=it.get("at")))
         self.rowh = rowh + int(18 * u)
         y = self.grid_y + self.rowh * nrow
@@ -451,8 +451,9 @@ class InfoCard:
             if c["top"] is not None:
                 place(lay, c["top"], x, y + c["top"].height / 2, 1.0, a)
                 y += c["top"].height + int(6 * u)
-            place(lay, c["ic"], x, y + c["ic"].height / 2, 0.3 + 0.7 * p, a)
-            y += c["ic"].height
+            # icons centred in a common square box, so labels line up across the row
+            place(lay, c["ic"], x, y + c["box"] / 2, 0.3 + 0.7 * p, a)
+            y += c["box"]
             if c["lab"] is not None:
                 place_text(lay, c["lab"], x, y + int(26 * u), 0.5 + 0.5 * p, a)
         return lay

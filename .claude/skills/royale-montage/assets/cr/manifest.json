@@ -671,13 +671,6 @@
   "h": 343,
   "src": "wiki:King_Grrr.png"
  },
- "emote_king_clap": {
-  "file": "emote_king_clap.png",
-  "kind": "emote",
-  "w": 198,
-  "h": 201,
-  "src": "wiki:King_Clap.png"
- },
  "emote_king_cry": {
   "file": "emote_king_cry.png",
   "kind": "emote",
@@ -719,6 +712,13 @@
   "w": 472,
   "h": 476,
   "src": "wiki:King_Classic_Icon_Scream.png"
+ },
+ "emote_king_think": {
+  "file": "emote_king_think.png",
+  "kind": "emote",
+  "w": 198,
+  "h": 201,
+  "src": "wiki:King_Clap.png"
  },
  "emote_mega_knight_thumbs": {
   "file": "emote_mega_knight_thumbs.png",

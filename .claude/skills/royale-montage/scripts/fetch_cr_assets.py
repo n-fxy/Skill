@@ -99,7 +99,7 @@ PACK = {
     # emotes
     "emote_king_laugh": ("emote", "wiki:King_Hi_hi_hi_Ha.png"),
     "emote_king_gg": ("emote", "wiki:King_GG.png"),
-    "emote_king_clap": ("emote", "wiki:King_Clap.png"),
+    "emote_king_think": ("emote", "wiki:King_Clap.png"),
     "emote_king_rocket": ("emote", "wiki:King_Rocket_Ride.png"),
     "emote_king_cry": ("emote", "wiki:King_Share_Cry.png"),
     "emote_king_scream": ("emote", "wiki:King_Classic_Icon_Scream.png"),

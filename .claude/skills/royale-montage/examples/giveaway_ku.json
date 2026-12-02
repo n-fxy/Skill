@@ -1,211 +1,22 @@
 {
- "meta": {
-  "account": "ناڤێ پەیجا تە",
-  "handle": "page_name",
-  "lang": "ku",
-  "width": 1080,
-  "fps": 30,
-  "music": "cr:battle"
- },
+ "meta": {"lang": "ku", "width": 1080, "fps": 30, "music": "cr:battle"},
  "words": "words.json",
- "subtitles": {
-  "enabled": true,
-  "mode": "word",
-  "size": 62,
-  "y": 0.75
- },
+ "subtitles": {"enabled": true, "mode": "word", "size": 62, "y": 0.75},
  "scenes": [
-  {
-   "type": "hype",
-   "start": 0.0,
-   "bg": "vault",
-   "icon": "pass_royale_ticket",
-   "lines": [
-    "15 پاس",
-    "ڕۆیاڵ"
-   ]
-  },
-  {
-   "type": "hype",
-   "start": 1.62,
-   "bg": "vault",
-   "icon": "gold_crate_logo",
-   "lines": [
-    "پتر_ژ 4 ملیۆن",
-    "زێڕ"
-   ]
-  },
-  {
-   "type": "hype",
-   "start": 3.12,
-   "bg": "purple",
-   "icon": "lucky_chest_magic",
-   "lines": [
-    "800 سندوقێن",
-    "بەختێ"
-   ]
-  },
-  {
-   "type": "hype",
-   "start": 4.72,
-   "bg": "arena",
-   "icon": "emote_king_laugh",
-   "lines": [
-    "پتر_ژ 200",
-    "ئیمۆت"
-   ]
-  },
-  {
-   "type": "hype",
-   "start": 6.34,
-   "bg": "vault",
-   "icon": "tower_lion_pair",
-   "lines": [
-    "100 سکینێن",
-    "تاوەری",
-    "و گەلەک پتر"
-   ],
-   "icon_size": 0.62
-  },
-  {
-   "type": "hype",
-   "start": 8.32,
-   "bg": "rays",
-   "icon": "cr_party_king",
-   "transition": "zoom",
-   "lines": [
-    "مەزنترین",
-    "گیڤئەوەیا",
-    "کلاش ڕۆیاڵێ"
-   ],
-   "icon_size": 0.6,
-   "icon_y": 0.27
-  },
-  {
-   "type": "hype",
-   "start": 11.0,
-   "bg": "arena",
-   "icon": "chr_mega_knight",
-   "icon_size": 0.5,
-   "lines": [
-    "400+",
-    "سەرکەفتی"
-   ]
-  },
-  {
-   "type": "panel",
-   "start": 13.9,
-   "bg": "vault",
-   "header": "چاوا بەشدار ببی؟",
-   "card": {
-    "title": "4,250,000 زێڕ",
-    "subtitle": "20 سەرکەفتی",
-    "items": [
-     {
-      "icon": "gold_crate_big",
-      "top": "5 سەرکەفتی",
-      "label": "300,000"
-     },
-     {
-      "icon": "gold_crate",
-      "top": "5 سەرکەفتی",
-      "label": "250,000"
-     },
-     {
-      "icon": "gold_crate_small",
-      "top": "10 سەرکەفتی",
-      "label": "150,000"
-     }
-    ],
-    "footer": {
-     "title": "چاوا بەشدار ببی؟",
-     "text": "کۆمێنتەکێ بنڤیسە و 2 هەڤالان تاگ بکە"
-    }
-   }
-  },
-  {
-   "type": "panel",
-   "start": 17.0,
-   "bg": "purple",
-   "header": "کارێن بچووک",
-   "card": {
-    "title": "گیڤئەوەیا ئیمۆتان",
-    "subtitle": "60 ئیمۆت",
-    "items": [
-     {
-      "icon": "emote_hog_flex",
-      "top": "20x",
-      "label": "لایک"
-     },
-     {
-      "icon": "emote_princess_shush",
-      "top": "20x",
-      "label": "شێر"
-     },
-     {
-      "icon": "emote_goblin_cry",
-      "top": "20x",
-      "label": "کۆمێنت"
-     }
-    ],
-    "footer": {
-     "title": "کارێ تە",
-     "text": "بێژە بۆچی دێکا تە یا باشترینە"
-    }
-   }
-  },
-  {
-   "type": "panel",
-   "start": 21.5,
-   "bg": "arena",
-   "header": "کارێ تە",
-   "card": {
-    "title": "هەمی کار",
-    "accent": "gold",
-    "items": [
-     {
-      "icon": "wild_legendary",
-      "label": "لایک"
-     },
-     {
-      "icon": "wild_epic",
-      "label": "شێر"
-     },
-     {
-      "icon": "wild_rare",
-      "label": "کۆمێنت"
-     },
-     {
-      "icon": "wild_champion",
-      "label": "تاگ"
-     }
-    ],
-    "footer": {
-     "text": "ل بن هەر گیڤئەوەیەکێ"
-    }
-   }
-  },
-  {
-   "type": "count",
-   "start": 24.45,
-   "bg": "rays",
-   "value": 1000,
-   "suffix": "+",
-   "icon": "chest_kinglegendary",
-   "lines": [
-    "هەمی خەلات"
-   ]
-  },
-  {
-   "type": "hype",
-   "start": 28.1,
-   "bg": "vault",
-   "icon": "emote_king_gg",
-   "header": "پۆستێ پینکری",
-   "lines": [
-    "ل پرۆفایلێ",
-    "ئینستاگرامێ"
-   ]
-  }
+  {"type": "hype", "start": 0.0, "bg": "rays", "icon": "cr_party_king", "icon_size": 0.62, "icon_y": 0.28,
+   "lines": ["گیڤئەوەیا", "کلاش ڕۆیاڵێ"]},
+  {"type": "hype", "start": 2.6, "bg": "vault", "icon": "pass_royale_ticket", "lines": ["3 پاس", "ڕۆیاڵ"]},
+  {"type": "hype", "start": 5.0, "bg": "purple", "icon": "gold_crate_logo", "icon_size": 0.46, "lines": ["10 سندوقێن", "زێڕی"]},
+  {"type": "hype", "start": 7.4, "bg": "arena", "icon": "tower_lion_pair", "icon_size": 0.64, "lines": ["10 سکینێن", "تاوەری"]},
+  {"type": "count", "start": 9.8, "bg": "rays", "transition": "zoom", "value": 23, "count": 1.0, "icon": "lucky_drop",
+   "lines": ["خەلات", "بۆ هەوە!"]},
+  {"type": "panel", "start": 12.4, "bg": "vault", "header": "خەلاتێن گیڤئەوەیێ",
+   "card": {"title": "23 خەلات", "accent": "green",
+            "items": [{"icon": "pass_royale_ticket", "top": "پاس ڕۆیاڵ", "label": "x3"},
+                      {"icon": "gold_crate_logo", "top": "سندوق", "label": "x10"},
+                      {"icon": "tower_lion_pair", "top": "تاوەر", "label": "x10"}],
+            "footer": {"title": "بەشدار بە!", "text": "شانسێ خۆ تاقی بکە"}}},
+  {"type": "hype", "start": 16.8, "bg": "arena", "icon": "emote_mega_knight_thumbs", "end": 19.6,
+   "lines": ["شانسێ_باش", "بۆ هەمیان!"]}
  ]
 }

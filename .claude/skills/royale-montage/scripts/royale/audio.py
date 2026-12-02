@@ -190,5 +190,7 @@ def build_mix(voice_path, events, total, out_wav, sfx_on=True, sfx_level=0.0, mu
               ).format(**js)
     except Exception:
         af = "loudnorm=I=-14:TP=-1.5:LRA=11"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af", af, "-ar", str(SR), out_wav], check=True)
+    # limiter after loudness normalisation: keeps true peaks below -1.5 dBFS after AAC encoding
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af", af + ",alimiter=limit=0.80:level=false",
+                    "-ar", str(SR), out_wav], check=True)
     return out_wav
