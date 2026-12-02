@@ -51,7 +51,8 @@ Adhan audio (`res/raw/`, all from Wikimedia Commons, silence-trimmed and loudnes
 `adhan.ogg` — "Azan.ogg" by Andrewler, CC BY-SA 4.0, cut before the closing dua;
 `adhan_fakhri.ogg` — "Call to prayer by Sabah Fakhry.mp3", public domain;
 `adhan_azeez.ogg` — "The Adhan - Muslim Call to Prayer - Aaqib Azeez.mp3", CC BY-SA 4.0.
-The CC BY-SA edits are shared under the same licence. Adhkar: Hisn al-Muslim by
+The CC BY-SA edits are shared under the same licence.
+`adhan_raad.ogg` — Raad Kurdi adhan, file supplied by the app owner for use in the app (trimmed and loudness-matched). Adhkar: Hisn al-Muslim by
 Sa'eed Al-Qahtani, data from Islamic Pro Azkar API (MIT).
 
 ```sh

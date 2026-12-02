@@ -17,6 +17,7 @@
   var FIVE = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
   // muezzin recordings bundled in the app (res/raw); ids must match Adhan.voiceRes in Java
   P.VOICES = [
+    { id: 'raad', name: 'رعد کوردی', sub: 'بانگا هێدی و درێژ', len: '٤:٣٨' },
     { id: 'v1', name: 'بانگا مزگەفتێ', sub: 'دەنگێ نەرم و درێژ', len: '٢:٣٨' },
     { id: 'fakhri', name: 'صباح فخری', sub: 'ب ئاوازا حەلەبێ', len: '٢:٣٧' },
     { id: 'azeez', name: 'عاقب عەزیز', sub: 'بانگا کورت و خێرا', len: '١:٢٥' }
@@ -90,7 +91,7 @@
       var pl = e.target.closest('[data-play]');
       if (pl) { window.PawanNative.previewAdhan(pl.dataset.play); setTimeout(paint, 700); return; }
       var vo = e.target.closest('[data-voice]');
-      if (vo) { P.setSetting('voice', vo.dataset.voice); paint(); return; }
+      if (vo) { P.setSetting('voiceChosen', true); P.setSetting('voice', vo.dataset.voice); paint(); return; }
       var b = e.target.closest('.seg.sm button'); if (!b) return;
       var modes = Object.assign({}, s.adhan); modes[b.parentNode.dataset.k] = b.dataset.v;
       P.setSetting('adhan', modes);

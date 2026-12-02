@@ -27,11 +27,13 @@
     theme: 'auto', trans: 't1', arSize: 27, trSize: 16, showTr: true, clock: 12,
     city: 'duhok', lat: 36.8669, lng: 42.9503, place: 'دهۆک',
     method: 'MWL', asr: 'shafii', adj: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
-    adhan: { fajr: 'adhan', dhuhr: 'adhan', asr: 'adhan', maghrib: 'adhan', isha: 'adhan' }, voice: 'v1'
+    adhan: { fajr: 'adhan', dhuhr: 'adhan', asr: 'adhan', maghrib: 'adhan', isha: 'adhan' }, voice: 'raad'
   };
   P.settings = Object.assign({}, DEFAULTS, P.load('settings', {}));
   P.settings.adj = Object.assign({}, DEFAULTS.adj, P.settings.adj || {});
   P.settings.adhan = Object.assign({}, DEFAULTS.adhan, P.settings.adhan || {});
+  // Raad Kurdi became the default voice in 3.3; keep any voice the user picked on purpose
+  if (!P.settings.voiceChosen && P.settings.voice === 'v1') P.settings.voice = 'raad';
   P.setSetting = function (k, v) {
     P.settings[k] = v; P.save('settings', P.settings);
     if (k === 'theme') P.applyTheme();
