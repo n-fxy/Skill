@@ -1,0 +1,207 @@
+{
+ "meta": {
+  "account": "ناڤێ پەیجا تە",
+  "handle": "page_name",
+  "lang": "ku",
+  "width": 1080,
+  "fps": 30
+ },
+ "audio": "voice.wav",
+ "words": "words.json",
+ "subtitles": {
+  "enabled": true,
+  "mode": "word",
+  "size": 62,
+  "y": 0.75
+ },
+ "scenes": [
+  {
+   "type": "hype",
+   "start": 0.0,
+   "bg": "vault",
+   "icon": "badge",
+   "lines": [
+    "15 پاس",
+    "ڕۆیاڵ"
+   ]
+  },
+  {
+   "type": "hype",
+   "start": 1.62,
+   "bg": "vault",
+   "icon": "coins",
+   "lines": [
+    "پتر_ژ 4 ملیۆن",
+    "زێڕ"
+   ]
+  },
+  {
+   "type": "hype",
+   "start": 3.12,
+   "bg": "purple",
+   "icon": "chest:purple",
+   "lines": [
+    "800 سندوقێن",
+    "بەختێ"
+   ]
+  },
+  {
+   "type": "hype",
+   "start": 4.72,
+   "bg": "arena",
+   "icon": "gift:purple",
+   "lines": [
+    "پتر_ژ 200",
+    "ئیمۆت"
+   ]
+  },
+  {
+   "type": "hype",
+   "start": 6.34,
+   "bg": "vault",
+   "icon": "crown",
+   "lines": [
+    "100 سکینێن",
+    "تاوەری",
+    "و گەلەک پتر"
+   ]
+  },
+  {
+   "type": "hype",
+   "start": 8.32,
+   "bg": "rays",
+   "icon": "chest:gold",
+   "transition": "zoom",
+   "lines": [
+    "مەزنترین",
+    "گیڤئەوەیا",
+    "کلاش ڕۆیاڵێ"
+   ]
+  },
+  {
+   "type": "hype",
+   "start": 11.0,
+   "bg": "arena",
+   "icon": "trophy",
+   "lines": [
+    "400+",
+    "سەرکەفتی"
+   ]
+  },
+  {
+   "type": "panel",
+   "start": 13.9,
+   "bg": "vault",
+   "header": "چاوا بەشدار ببی؟",
+   "card": {
+    "title": "4,250,000 زێڕ",
+    "subtitle": "20 سەرکەفتی",
+    "items": [
+     {
+      "icon": "chest",
+      "top": "5 سەرکەفتی",
+      "label": "300,000"
+     },
+     {
+      "icon": "chest:purple",
+      "top": "5 سەرکەفتی",
+      "label": "250,000"
+     },
+     {
+      "icon": "chest:blue",
+      "top": "10 سەرکەفتی",
+      "label": "150,000"
+     }
+    ],
+    "footer": {
+     "title": "چاوا بەشدار ببی؟",
+     "text": "کۆمێنتەکێ بنڤیسە و 2 هەڤالان تاگ بکە"
+    }
+   }
+  },
+  {
+   "type": "panel",
+   "start": 17.0,
+   "bg": "purple",
+   "header": "کارێن بچووک",
+   "card": {
+    "title": "گیڤئەوەیا ئیمۆتان",
+    "subtitle": "60 ئیمۆت",
+    "items": [
+     {
+      "icon": "gift",
+      "top": "20x",
+      "label": "لایک"
+     },
+     {
+      "icon": "star",
+      "top": "20x",
+      "label": "شێر"
+     },
+     {
+      "icon": "gem",
+      "top": "20x",
+      "label": "کۆمێنت"
+     }
+    ],
+    "footer": {
+     "title": "کارێ تە",
+     "text": "بێژە بۆچی دێکا تە یا باشترینە"
+    }
+   }
+  },
+  {
+   "type": "panel",
+   "start": 21.5,
+   "bg": "arena",
+   "header": "کارێ تە",
+   "card": {
+    "title": "هەمی کار",
+    "accent": "gold",
+    "items": [
+     {
+      "icon": "card:star",
+      "label": "لایک"
+     },
+     {
+      "icon": "card:gift",
+      "label": "شێر"
+     },
+     {
+      "icon": "card:gem",
+      "label": "کۆمێنت"
+     },
+     {
+      "icon": "card:crown",
+      "label": "تاگ"
+     }
+    ],
+    "footer": {
+     "text": "ل بن هەر گیڤئەوەیەکێ"
+    }
+   }
+  },
+  {
+   "type": "count",
+   "start": 24.45,
+   "bg": "rays",
+   "value": 1000,
+   "suffix": "+",
+   "icon": "chest:gold",
+   "lines": [
+    "هەمی خەلات"
+   ]
+  },
+  {
+   "type": "hype",
+   "start": 28.1,
+   "bg": "vault",
+   "icon": "star",
+   "header": "پۆستێ پینکری",
+   "lines": [
+    "ل پرۆفایلێ",
+    "ئینستاگرامێ"
+   ]
+  }
+ ]
+}

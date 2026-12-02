@@ -1,14 +1,17 @@
-# Mishkat Montage — مِشكاة
+# Montage skills
 
-Claude Code skill for Islamic-style vertical video editing (Reels / TikTok / Shorts).
+Claude Code skills for vertical video editing (Reels / TikTok / Shorts). Each skill
+lives in `.claude/skills/<name>/` and Claude Code loads it automatically in any
+session that has this repository selected.
 
-The skill lives in `.claude/skills/mishkat-montage/`. Claude Code loads it
-automatically in any session that has this repository selected.
+| skill | style |
+|---|---|
+| `mishkat-montage` — مِشكاة | Islamic style: manuscript paper, lapis and night skies, girih lattices, gold Qur'an verses, Naskh subtitles. No music. |
+| `royale-montage` — کلاش ڕۆیاڵ | Clash Royale gaming style: gold/white game lettering that pops in word by word, reward icons, falling coins and cards, info cards, word pills, game sound effects. Kurdish, Arabic, English. |
 
-## Usage
+## Mishkat Montage — مِشكاة
 
-Start a Claude Code session with this repository, send a narrated clip plus the
-account name (and the narration text for Kurdish), and say:
+Send a narrated clip plus the account name (and the narration text for Kurdish), and say:
 
 > منتج عليه
 
@@ -17,9 +20,23 @@ girih star lattices, shamsa medallions, mihrab-arch name cards with a hanging
 lamp, gold Qur'an verses, illuminated quote cards, word-by-word Naskh subtitles,
 Islamic-geometry transitions. No music.
 
-## Use it in every session (without selecting this repo)
+## Royale Montage — کلاش ڕۆیاڵ
 
-Upload `.claude/skills/mishkat-montage` as a zip in claude.ai → Settings → Skills.
+Send the voice-over (audio or video), the Kurdish script, the account name and
+@handle — optionally your own gameplay clips, screenshots, a logo and a music
+file — and say:
 
-Fonts (Amiri, Amiri Quran, Aref Ruqaa, Noto Naskh Arabic, Reem Kufi) are under
-the SIL Open Font License.
+> کلیپەکێ کلاش ڕۆیالێ ژ ڤێ چێکە
+
+Everything visual is drawn by code (no game assets): gold treasury / royal-blue /
+purple / sunburst backgrounds, chests, coins, crowns, trophies, gems and gifts,
+reward cards with headers, counting numbers and coin bursts. See
+`.claude/skills/royale-montage/SKILL.md` and `examples/giveaway_ku.json`.
+
+## Use them in every session (without selecting this repo)
+
+Upload a skill folder (e.g. `.claude/skills/royale-montage`) as a zip in
+claude.ai → Settings → Skills.
+
+Fonts (Amiri, Amiri Quran, Aref Ruqaa, Noto Naskh Arabic, Reem Kufi, Noto Kufi
+Arabic, Lilita One) are under the SIL Open Font License.
