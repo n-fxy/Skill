@@ -221,6 +221,13 @@ body.reading .view { padding-bottom: 24px; }
 .qibla-deg { font: 700 30px var(--f-ui); color: var(--gold-ink); }
 .qibla-hint { text-align: center; color: var(--muted); font-size: 14.5px; max-width: 34ch; }
 .qibla-ok { color: #1f8a4c; font: 600 16px var(--f-ui); }
+.compass .ring { transition: stroke .2s, fill .2s; }
+.compass.aligned .ring { stroke: #1f8a4c; stroke-width: 6; fill: rgba(31, 138, 76, .08); }
+.qwarn { margin-top: 4px; padding: 8px 12px; border-radius: 12px; background: #fdf0e6; color: #a14a12; font: 500 13.5px/1.7 var(--f-ui); text-align: center; }
+:root[data-theme="dark"] .qwarn { background: #3a2412; color: #f4b98a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .qwarn { background: #3a2412; color: #f4b98a; } }
+.qtips p { margin: 0 0 6px; font: 400 14px/1.8 var(--f-ui); color: var(--ink-2); }
+#qGps svg { width: 18px; height: 18px; }
 
 /* ---------- tasbih ---------- */
 .dhikr { text-align: center; font: 400 34px/1.7 var(--f-quran); color: var(--ink); min-height: 2em; }
@@ -262,6 +269,9 @@ body.reading .view { padding-bottom: 24px; }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .about p { margin: 0 0 8px; font-size: 14.5px; color: var(--ink-2); }
+.social { display: flex; flex-wrap: wrap; gap: 8px; }
+.soc { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); font: 600 14.5px var(--f-ui); }
+.soc i { width: 10px; height: 10px; border-radius: 50%; }
 /* ---------- opening animation ---------- */
 .splash {
   position: fixed; inset: 0; z-index: 100; overflow: hidden; display: grid; place-items: center;

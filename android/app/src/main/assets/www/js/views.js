@@ -431,51 +431,97 @@
     };
     el.innerHTML = bar('قیبلە') +
       '<div class="wrap"><div class="card"><div class="compass-wrap">' +
-        '<div class="compass"><span class="fixed"></span>' +
+        '<div class="compass" id="qBox"><span class="fixed"></span>' +
           '<svg class="dial" id="qDial" viewBox="0 0 300 300" style="color:var(--ink)">' +
-            '<circle cx="150" cy="150" r="146" fill="var(--surface-2)" stroke="var(--line)" stroke-width="2"/>' + ticks +
+            '<circle cx="150" cy="150" r="146" fill="var(--surface-2)" stroke="var(--line)" stroke-width="2" class="ring"/>' + ticks +
             label('باکوور', 0) + label('رۆژهەلات', 90) + label('باشوور', 180) + label('رۆژئاڤا', 270) +
-            '<g transform="rotate(' + bearing.toFixed(1) + ' 150 150)">' +
+            '<g transform="rotate(' + bearing.toFixed(2) + ' 150 150)">' +
               '<line x1="150" y1="150" x2="150" y2="62" stroke="var(--gold)" stroke-width="5" stroke-linecap="round"/>' +
               '<use href="#i-kaaba" x="128" y="38" width="44" height="44"/></g>' +
             '<circle cx="150" cy="150" r="9" fill="var(--blue)"/>' +
           '</svg></div>' +
-        '<div class="qibla-deg">' + kn(Math.round(bearing)) + '°</div>' +
+        '<div class="qibla-deg">' + kn(bearing.toFixed(1)).replace('.', '٫') + '°</div>' +
+        '<div class="muted" style="font:500 13px var(--f-ui);margin-top:-6px">ژ باکوورا راستەقینە</div>' +
         '<div id="qState" class="qibla-hint">مۆبایلێ ب ئاسۆیی بگرە و هێدی بزڤڕینە تا کەعبە بگەهیتە سەری.</div>' +
+        '<div id="qWarn" class="qwarn" hidden></div>' +
       '</div></div>' +
       '<div class="card"><div class="row">' + icon('pin') + '<div class="spacer"><b style="font:600 16px var(--f-ui)">' + esc(s.place) + '</b>' +
         '<div class="muted" style="font:400 13.5px var(--f-ui)">دویراهیا مەککەهێ: ' + kn(Math.round(km).toLocaleString('en').replace(/,/g, '٬')) + ' کم</div></div>' +
-        '<button class="btn" id="qCity">گوهۆڕین</button></div></div>' +
-      '<p class="muted" style="font-size:13.5px;text-align:center;margin:0">ئەگەر ئاراستە دروست نەبیت، مۆبایلێ وەک ژمارا ٨ ل هەوایێ بزڤڕینە دا قیبلەنامە رێک ببیت.</p></div>';
+        '<button class="btn" id="qGps">' + icon('gps') + 'GPS</button><button class="btn" id="qCity">گوهۆڕین</button></div>' +
+        '<div class="muted" id="qDecl" style="font:400 12.5px var(--f-ui);margin-top:8px"></div></div>' +
+      '<div class="card qtips"><h2>' + icon('compass') + 'بۆ ئاراستەیەکا دروست</h2>' +
+        '<p>١. مۆبایلێ ب ئاسۆیی ل سەر دەستی یان ل سەر مێزێ دانە.</p>' +
+        '<p>٢. ژ ئاسن، موگناتیس، کۆمپیوتەر و ئۆتۆمبێلێ دویر بە.</p>' +
+        '<p>٣. ئەگەر ئاراستە دروست نەبیت، مۆبایلێ وەک ژمارا ٨ ل هەوایێ بزڤڕینە دا قیبلەنامە رێک ببیت.</p>' +
+        '<p>٤. بۆ جهەکێ دروستتر، ل سەر GPS بدە.</p></div></div>';
     $('#qCity', el).addEventListener('click', function () { P.citySheet(function () { P.rerender(); }); });
+    $('#qGps', el).addEventListener('click', function () {
+      if (!navigator.geolocation) { P.toast('GPS ل ڤێرێ نینە'); return; }
+      P.toast('جهێ تە دهێتە دیتن…', 8000);
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        P.setSetting('city', 'gps'); P.setSetting('place', 'جهێ من');
+        P.setSetting('lat', pos.coords.latitude); P.setSetting('lng', pos.coords.longitude);
+        P.toast('جهێ تە هاتە دیتن ✓'); P.rerender();
+      }, function () { P.toast('نەشیا جهێ تە بزانم. GPS ڤەکە و رێ بدە ئەپێ.', 5000); },
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+    });
 
-    var dial = $('#qDial', el), state = $('#qState', el), heading = null, got = false, aligned = false;
-    function onOrient(e) {
-      var h = null;
-      if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
-      else if (e.absolute && typeof e.alpha === 'number') h = 360 - e.alpha;
-      if (h == null) return;
+    var box = $('#qBox', el), dial = $('#qDial', el), state = $('#qState', el), warn = $('#qWarn', el);
+    var heading = null, shown = 0, got = false, aligned = false;
+    var wrap = function (d) { return ((d % 360) + 540) % 360 - 180; };
+    // h: degrees from true north; acc: magnetometer accuracy (-1 unknown, 0-3); pitch/roll: tilt
+    function update(h, acc, pitch, roll) {
       got = true;
-      var ang = (screen.orientation && screen.orientation.angle) || 0;
-      h = (h + ang + 360) % 360;
-      if (heading == null) heading = h;
-      var diff = ((h - heading + 540) % 360) - 180;
-      heading = (heading + diff * 0.25 + 360) % 360;
-      dial.style.transform = 'rotate(' + (-heading).toFixed(1) + 'deg)';
-      var off = Math.abs(((bearing - heading + 540) % 360) - 180);
-      if (off < 5) {
-        if (!aligned) { aligned = true; P.vibrate(60); }
+      heading = heading == null ? h : (heading + wrap(h - heading) * 0.25 + 360) % 360;
+      shown += wrap(-heading - shown);                // never spin the long way round 0°/360°
+      dial.style.transform = 'rotate(' + shown.toFixed(1) + 'deg)';
+      var diff = wrap(bearing - heading), off = Math.abs(diff);
+      var flat = !(Math.abs(pitch) > 35 || Math.abs(roll) > 35);
+      if (!flat) {
+        aligned = false; box.classList.remove('aligned');
+        state.className = 'qibla-hint'; state.textContent = 'مۆبایلێ ب ئاسۆیی بگرە، نە ب پێڤە.';
+      } else if (off < 3) {
+        if (!aligned) { aligned = true; P.vibrate([40, 40, 40]); }
+        box.classList.add('aligned');
         state.className = 'qibla-ok'; state.textContent = 'تو بەرەڤ قیبلێ ی ✓';
       } else {
-        aligned = false; state.className = 'qibla-hint'; state.textContent = 'بزڤڕە: ' + kn(Math.round(off)) + '° مایە';
+        aligned = false; box.classList.remove('aligned');
+        state.className = 'qibla-hint';
+        state.textContent = (diff > 0 ? 'بزڤڕە بەرەڤ دەستێ راستێ ↻ ' : 'بزڤڕە بەرەڤ دەستێ چەپێ ↺ ') + kn(Math.round(off)) + '°';
       }
+      var msg = acc >= 0 && acc < 2 ? 'قیبلەنامە پێدڤی ب رێکخستنێ یە: مۆبایلێ چەند جاران وەک ژمارا ٨ بزڤڕینە.' : '';
+      warn.hidden = !msg; warn.textContent = msg;
     }
-    var evt = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
-    window.addEventListener(evt, onOrient);
+
+    var N = window.PawanNative, nativeOn = false, evt = null;
+    if (N && N.startCompass) {
+      P.onHeading = function (h, acc, pitch, roll, decl) {
+        update(h, acc, pitch, roll);
+        $('#qDecl', el).textContent = 'جوداهیا باکوورا موگناتیسی و یا راستەقینە (' + kn(Math.abs(decl).toFixed(1)).replace('.', '٫') + '°) هاتە راستکرن.';
+      };
+      nativeOn = !!N.startCompass(s.lat, s.lng);
+    }
+    if (!nativeOn) {
+      // browsers / old phones: the web compass (magnetic north)
+      evt = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+      var onOrient = function (e) {
+        var h = null;
+        if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
+        else if (e.absolute && typeof e.alpha === 'number') h = 360 - e.alpha;
+        if (h == null) return;
+        var ang = (screen.orientation && screen.orientation.angle) || 0;
+        update((h + ang + 360) % 360, -1, e.beta || 0, e.gamma || 0);
+      };
+      window.addEventListener(evt, onOrient);
+    }
     var check = setTimeout(function () {
       if (!got) state.textContent = 'قیبلەنامە ل سەر ڤێ مۆبایلێ ناهێتە دیتن. ب ڤی دەرەجەیی (' + kn(Math.round(bearing)) + '°) ژ باکوورێ ب ئاراستەیا میلێن دەمژمێرێ بزڤڕە.';
     }, 3000);
-    return function () { window.removeEventListener(evt, onOrient); clearTimeout(check); };
+    return function () {
+      clearTimeout(check);
+      if (nativeOn) { try { N.stopCompass(); } catch (e) {} P.onHeading = null; }
+      if (evt) window.removeEventListener(evt, onOrient);
+    };
   };
 
   // =====================================================================
@@ -534,8 +580,9 @@
           '<div class="label">قەبارێ نڤیسینا عەرەبی</div><input class="range" id="sAr" type="range" min="20" max="42" value="' + s.arSize + '">' +
           '<div class="label">قەبارێ وەرگێڕانێ</div><input class="range" id="sTs" type="range" min="13" max="24" value="' + s.trSize + '">' +
           '<div class="ayah" style="border:0;padding:8px 0 0"><div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<span class="num">۝' + kn(1) + '</span></div><div class="tr">بەناوی خوای بەخشندەی میهرەبان</div></div></div>' +
+        (P.socialHtml() ? '<div class="card"><h2>' + icon('share') + 'پەیجێن مە</h2>' + P.socialHtml() + '</div>' : '') +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('3.4') + '</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('3.5') + '</p>' +
           '<p>دەقێ قورئانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
           '<p>تەفسیرا ئاسان: بورهان محەمەد ئەمین. وەرگێڕانا بامۆکی: محەمەد ساڵح بامۆکی، ژ QuranEnc (ناڤەندا رەوواد).</p>' +
           '<p>دەمێن بانگێ ب حسابکرنا ستێرناسی دهێنە دیتن و بێ ئینتەرنێت دئیشن.</p>' +

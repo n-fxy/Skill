@@ -57,6 +57,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private int rendererLosses;
     private View crashScreen;
+    private Compass compass;
+    private boolean compassWanted;
     private String pendingGeoOrigin;
     private GeolocationPermissions.Callback pendingGeoCallback;
 
@@ -238,6 +240,33 @@ public class MainActivity extends Activity {
             Intent s = new Intent(MainActivity.this, AdhanService.class).setAction(AdhanService.ACTION_PREVIEW)
                     .putExtra(Adhan.EXTRA_VOICE, voice);
             if (Build.VERSION.SDK_INT >= 26) startForegroundService(s); else startService(s);
+        }
+
+        /** Starts the Qibla compass; headings arrive as Pawan.onHeading(...). false = no compass sensor. */
+        @JavascriptInterface
+        public boolean startCompass(double lat, double lng) {
+            final boolean[] ok = {false};
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(() -> {
+                if (compass == null) {
+                    compass = new Compass(MainActivity.this, getWindowManager().getDefaultDisplay(),
+                            (h, acc, pitch, roll, decl) -> {
+                                if (web != null) web.evaluateJavascript(String.format(Locale.ROOT,
+                                        "window.Pawan&&Pawan.onHeading&&Pawan.onHeading(%.1f,%d,%.1f,%.1f,%.2f)",
+                                        h, acc, pitch, roll, decl), null);
+                            });
+                }
+                ok[0] = compass.start(lat, lng);
+                compassWanted = ok[0];
+                done.countDown();
+            });
+            try { done.await(2, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) { }
+            return ok[0];
+        }
+
+        @JavascriptInterface
+        public void stopCompass() {
+            runOnUiThread(() -> { if (compass != null) compass.stop(); compassWanted = false; });
         }
 
         /** Opens the phone's file picker to choose an audio file to use as an adhan. */
@@ -531,6 +560,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        if (compass != null) compass.stop(); // no sensors while the app is in the background
         if (web != null) web.onPause();
         super.onPause();
     }
@@ -538,6 +568,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (compass != null && compassWanted) compass.resume();
         if (web != null) web.onResume();
         notifyScreens();
     }

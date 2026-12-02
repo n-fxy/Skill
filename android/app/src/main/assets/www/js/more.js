@@ -124,7 +124,8 @@
     ];
     el.innerHTML = bar('زێدەتر') + '<div class="wrap"><div class="grid2">' + tiles.map(function (t) {
       return '<a class="tile big" href="' + t[0] + '">' + icon(t[1]) + '<b>' + t[2] + '</b><small>' + t[3] + '</small></a>';
-    }).join('') + '</div></div>';
+    }).join('') + '</div>' +
+      (P.socialHtml() ? '<div class="card"><h2>' + icon('share') + 'پەیجێن مە</h2>' + P.socialHtml() + '</div>' : '') + '</div>';
   };
 
   // =====================================================================

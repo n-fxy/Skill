@@ -78,6 +78,27 @@
     document.documentElement.style.setProperty('--tr-size', P.settings.trSize + 'px');
   };
 
+  // ---------- "our pages": fill in the links (empty ones are hidden) ----------
+  P.SOCIAL = [
+    ['facebook', 'فەیسبووک', '#1877f2', ''],
+    ['instagram', 'ئینستاگرام', '#e1306c', ''],
+    ['tiktok', 'تیکتۆک', '#111111', ''],
+    ['youtube', 'یوتیوب', '#e62117', ''],
+    ['telegram', 'تێلێگرام', '#2aa3df', ''],
+    ['whatsapp', 'واتسئاپ', '#25d366', '']
+  ];
+  P.socialHtml = function () {
+    var on = P.SOCIAL.filter(function (x) { return x[3]; });
+    if (!on.length) return '';
+    return '<div class="social">' + on.map(function (x) {
+      return '<a class="soc" href="#" data-url="' + P.esc(x[3]) + '"><i style="background:' + x[2] + '"></i>' + x[1] + '</a>';
+    }).join('') + '</div>';
+  };
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.soc[data-url]');
+    if (a) { e.preventDefault(); P.openExternal(a.getAttribute('data-url')); }
+  });
+
   // ---------- dates ----------
   P.MONTHS = ['کانوونا دووێ', 'شوبات', 'ئادار', 'نیسان', 'گولان', 'حزیران', 'تیرمەه', 'تەباخ', 'ئەیلوول', 'چریا ئێکێ', 'چریا دووێ', 'کانوونا ئێکێ'];
   P.DAYS = ['یەکشەمب', 'دووشەمب', 'سێشەمب', 'چارشەمب', 'پێنجشەمب', 'ئەینی', 'شەمبی'];
