@@ -47,6 +47,7 @@ public class AdhanService extends Service {
         } else {
             startForeground(Adhan.NOTIF_ID, n);
         }
+        ReciteService.pauseIfPlaying(this); // the adhan is not read over the Quran
         String voice = preview ? intent.getStringExtra(Adhan.EXTRA_VOICE) : Adhan.voice(Adhan.config(this));
         play(preview, Adhan.voiceResFor(voice, key), Adhan.customFile(this, voice));
         return START_NOT_STICKY;

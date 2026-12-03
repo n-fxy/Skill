@@ -88,7 +88,7 @@ public class MainActivity extends Activity {
         }
 
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) {
-            web.loadUrl(HOME);
+            web.loadUrl(HOME + route(getIntent()));
         }
     }
 
@@ -285,6 +285,49 @@ public class MainActivity extends Activity {
                 }
                 openAppSettings();
             });
+        }
+
+        /** Starts a recitation: {"base","rid","name","surah","ms","auto","names":[114 names]}. */
+        @JavascriptInterface
+        public void recPlay(String json) {
+            try {
+                org.json.JSONObject o = new org.json.JSONObject(json);
+                org.json.JSONArray a = o.optJSONArray("names");
+                String[] names = new String[a == null ? 0 : a.length()];
+                for (int i = 0; i < names.length; i++) names[i] = a.optString(i);
+                String base = o.optString("base");
+                if (!base.startsWith("https://")) return;
+                Intent s = new Intent(MainActivity.this, ReciteService.class).setAction(ReciteService.ACTION_PLAY)
+                        .putExtra("base", base).putExtra("rid", o.optString("rid")).putExtra("name", o.optString("name"))
+                        .putExtra("surah", o.optInt("surah", 1)).putExtra("ms", o.optInt("ms", 0))
+                        .putExtra("auto", o.optBoolean("auto", true)).putExtra("names", names);
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(s); else startService(s);
+            } catch (org.json.JSONException | RuntimeException ignored) {
+                // nothing starts; the screen sees an inactive state
+            }
+        }
+
+        /** "toggle", "pause", "resume", "stop" or "seek" (with ms). */
+        @JavascriptInterface
+        public void recCmd(String action, int ms) {
+            if (!ReciteService.active) return;
+            try {
+                startService(new Intent(MainActivity.this, ReciteService.class).setAction(action).putExtra("ms", ms));
+            } catch (RuntimeException ignored) { }
+        }
+
+        /** {"active","playing","buffering","failed","surah","pos","rid"} */
+        @JavascriptInterface
+        public String recState() {
+            try {
+                return new org.json.JSONObject()
+                        .put("active", ReciteService.active).put("playing", ReciteService.playing)
+                        .put("buffering", ReciteService.buffering).put("failed", ReciteService.failed)
+                        .put("surah", ReciteService.surah).put("pos", ReciteService.position())
+                        .put("rid", ReciteService.reciterId).toString();
+            } catch (org.json.JSONException e) {
+                return "{}";
+            }
         }
 
         @JavascriptInterface
@@ -603,6 +646,20 @@ public class MainActivity extends Activity {
 
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
+    /** "#/surah/N" when opened from the recitation notification, else "". */
+    private static String route(Intent i) {
+        String r = i == null ? null : i.getStringExtra("route");
+        return r != null && r.matches("#/surah/\\d{1,3}") ? r : "";
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String r = route(intent);
+        if (!r.isEmpty() && web != null) web.evaluateJavascript("location.hash='" + r + "'", null);
     }
 
     @Override

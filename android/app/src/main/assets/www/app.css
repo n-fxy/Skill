@@ -403,3 +403,30 @@ table.month tr.on td { background: var(--gold-soft); font-weight: 700; }
 
 .about a { color: var(--blue); text-decoration: underline; }
 #pAdhan { scroll-margin-top: 64px; }
+/* listening to the Quran */
+.rec-bar {
+  position: fixed; inset-inline: 10px; bottom: calc(var(--tabs-h) + 10px); z-index: 54; display: flex; align-items: center; gap: 4px;
+  padding: 6px; border-radius: 18px; background: var(--blue); color: #fff; box-shadow: var(--shadow);
+}
+.rec-bar[hidden] { display: none; }
+body.reading .rec-bar { bottom: calc(10px + var(--sab)); }
+.rec-bar button { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: none; border: 0; }
+.rec-bar button svg { width: 22px; height: 22px; }
+.rec-bar .rb-play { width: 44px; height: 44px; background: #fff; color: var(--blue); }
+.rec-bar .rb-info { flex: 1; min-width: 0; width: auto; height: auto; border-radius: 12px; display: block; padding: 2px 6px; text-align: start; }
+.rec-bar .rb-info b { display: block; font: 600 14.5px/1.4 var(--f-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rec-bar .rb-info small { display: block; font: 500 12px/1.4 var(--f-ui); opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rec-bar .spin { width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid currentColor; border-top-color: transparent; animation: rec-spin .8s linear infinite; }
+@keyframes rec-spin { to { transform: rotate(360deg); } }
+body.rec-on .view { padding-bottom: calc(var(--tabs-h) + 84px); }
+body.rec-on.reading .view { padding-bottom: calc(84px + var(--sab)); }
+.ayah.playing { background: var(--gold-soft); box-shadow: inset -4px 0 0 var(--gold); }
+.sheet h3 svg { width: 20px; height: 20px; color: var(--gold-ink); vertical-align: -3px; }
+.sheet .reciters .act { padding: 10px 14px; }
+.sheet .reciters .act[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-soft); }
+.sheet .reciters .tag { font: 600 12px var(--f-ui); color: var(--gold-ink); background: var(--chip); border-radius: 8px; padding: 2px 8px; }
+.sheet .reciters .ok { color: var(--gold-ink); }
+.reciter-pick { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 14px; margin: 2px 0 6px; border-radius: 14px;
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); font: 500 15.5px var(--f-ui); text-align: start; }
+.reciter-pick svg { width: 20px; height: 20px; color: var(--gold-ink); }
+.reciter-pick .spacer { flex: 1; }

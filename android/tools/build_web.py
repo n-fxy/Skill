@@ -130,11 +130,12 @@ def write_sw():
     files = [p for p in OUT.rglob('*') if p.is_file() and p.name != 'sw.js']
     quran = sorted((p for p in files if '/data/q/' in p.as_posix()), key=lambda p: int(p.stem))
     audio = [p for p in files if p.parent == AUDIO]
-    shell = [p for p in files if p not in quran and p not in audio]
+    lazy = [p for p in files if '/data/rec/' in p.as_posix()]  # reciters' ayah timings: fetched when listened to
+    shell = [p for p in files if p not in quran and p not in audio and p not in lazy]
     rel = lambda p: p.relative_to(OUT).as_posix()
     core = ['./'] + [rel(p) for p in sorted(shell)]
     (OUT / 'sw.js').write_text(SW % {
-        'shell': digest(shell), 'data': digest(quran), 'audio': digest(audio),
+        'shell': digest(shell), 'data': digest(quran + lazy), 'audio': digest(audio),
         'core': json.dumps(core, ensure_ascii=False), 'quran': json.dumps([rel(p) for p in quran])})
     print('sw.js:', len(core), 'core files,', len(quran), 'surahs,', len(audio), 'recordings')
 
