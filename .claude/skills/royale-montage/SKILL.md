@@ -223,8 +223,13 @@ logo or handle.
 - Keep captions short: 1–3 words per line, numbers in Latin digits (`4`, `800`, `400+`),
   the noun or punch word on the white line.
 - Bottom subtitles (`panel`, `clip`): the current word in a dark pill (`mode: "word"`, as
-  in the reference) or 2–3-word chunks with the current word gold (`mode: "chunk"`).
+  in the reference) or the whole phrase with the word being spoken in gold (`mode: "chunk"`,
+  `max_words` 4, `y` 0.80) — the user prefers **chunk mode in every scene** (set `"subs": true`
+  on each scene) so everything said is subtitled. Mark phrase starts with `"br": true` in
+  words.json (or `|` in the script) so phrases split where the speaker pauses.
   `*keyword*` words are gold.
+- Timing must match the voice exactly: prefer real word times (a recogniser for en/ar, or a
+  TTS app's word highlight) over `align.py` spreading; check a few stills against the audio.
 
 ## Directing the edit (from the reference style)
 

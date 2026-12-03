@@ -81,33 +81,39 @@ class Subtitles:
         comp(img, canvas, cx - canvas.width / 2, cy - canvas.height / 2, alpha * clamp01((t - w["s"]) / 0.05 + 0.3))
 
     def _draw_chunk(self, img, t, alpha):
+        """The whole phrase is shown at once; the word being spoken is gold."""
         ch = None
         for c in self.chunks:
-            if c[0]["s"] <= t < c[-1]["e"] + 0.35:
+            if c[0]["s"] - 0.05 <= t < c[-1]["e"] + 0.35:
                 ch = c
         if ch is None:
             return
-        shown = [w for w in ch if w["s"] <= t]
+        cur = None
+        for w in ch:
+            if w["s"] <= t:
+                cur = w
         rtl = any(is_rtl(w["w"]) for w in ch)
         sprs = []
         for w in ch:
-            cur = w is shown[-1]
-            col = C["gold"] if (cur or w["k"]) else (255, 255, 255)
-            sprs.append(plain(w["w"], self.size, col, stroke=max(2, int(self.size * 0.06))))
-        gap = int(self.size * 0.3)
+            col = C["gold"] if w is cur else (255, 255, 255)
+            sprs.append(plain(w["w"].strip(STRIP) or w["w"], self.size, col, stroke=max(2, int(self.size * 0.06))))
+        gap = int(self.size * 0.32)
         total = sum(s.width for s in sprs) + gap * (len(sprs) - 1)
-        pw, ph = int(total + self.size * 1.0), int(self.size * 1.62)
+        pw, ph = int(total + self.size * 1.1), int(self.size * 1.62)
         canvas = self.pill(pw, ph).copy()
-        x = pw - self.size * 0.5 if rtl else self.size * 0.5
-        for w, s in zip(ch, sprs):
+        x = pw - self.size * 0.55 if rtl else self.size * 0.55
+        for w, sp in zip(ch, sprs):
             if rtl:
-                x -= s.width
+                x -= sp.width
                 pos = x
                 x -= gap
             else:
                 pos = x
-                x += s.width + gap
-            if w in shown:
-                canvas.alpha_composite(s, (int(pos), (ph - s.height) // 2))
+                x += sp.width + gap
+            canvas.alpha_composite(sp, (int(pos), (ph - sp.height) // 2 - int(self.size * 0.04)))
+        q = ease_back(clamp01((t - ch[0]["s"] + 0.05) / 0.16), 1.8)
+        sc = 0.85 + 0.15 * q
+        if abs(sc - 1) > 0.01:
+            canvas = canvas.resize((max(1, int(pw * sc)), max(1, int(ph * sc))), Image.BILINEAR)
         cx, cy = self.W / 2, self.y * self.H
-        comp(img, canvas, cx - pw / 2, cy - ph / 2, alpha)
+        comp(img, canvas, cx - canvas.width / 2, cy - canvas.height / 2, alpha * clamp01(q * 3))
