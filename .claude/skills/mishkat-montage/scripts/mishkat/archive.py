@@ -526,8 +526,148 @@ def _tr_ink(a, b, p):
     return Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGB")
 
 
+# --- "old times" transitions (owner: like the things of the Prophet's era ﷺ) ---------
+# doors:  an old Madinah wooden double door (brass studs, carved khatam) closes, then opens
+# scroll: a parchment scroll unrolls top -> bottom, the next scene is on the unrolled sheet
+# sand:   a desert-sand gust blows right -> left with the next scene behind the sand front
+def _door_leaves(W, H):
+    key = ("doors", W, H)
+    if key in _TCACHE:
+        return _TCACHE[key]
+    rng = np.random.default_rng(21)
+    lw = W // 2 + 2
+    base = np.zeros((H, lw, 3), np.float32)
+    base[...] = (96, 60, 32)
+    grain = bgs._smooth(H, lw, max(4, W // 60), rng)
+    streak = np.repeat(rng.normal(0, 1, (1, lw)), H, 0)
+    streak = np.convolve(streak[0], np.ones(5) / 5, mode="same")[None, :]
+    base *= (0.82 + 0.25 * grain[..., None]) * (1 + 0.05 * streak[..., None])
+    for k in range(1, 4):                                   # plank seams
+        x = int(lw * k / 4)
+        base[:, x - 1:x + 1] *= 0.55
+    leaf = Image.fromarray(base.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    d = ImageDraw.Draw(leaf)
+    m = int(W * 0.035)
+    d.rectangle([m, m, lw - m, H - m], outline=(52, 30, 14, 255), width=max(2, W // 180))
+    d.rectangle([m * 2, m * 2, lw - m * 2, H - m * 2], outline=(150, 108, 50, 255), width=max(1, W // 400))
+    stud_r = max(2, W // 160)
+    for yy in np.linspace(m * 3, H - m * 3, 14):           # brass studs along the edges
+        for xx in (m * 1.5, lw - m * 1.5):
+            d.ellipse([xx - stud_r, yy - stud_r, xx + stud_r, yy + stud_r], fill=(198, 156, 78, 255),
+                      outline=(90, 62, 24, 255))
+    cx, cy, r = lw / 2, H * 0.42, lw * 0.30                 # carved khatam
+    d.polygon(orn.star_pts(cx, cy, r, r * 0.74, 8, rot=math.pi / 8), outline=(190, 146, 70, 255), width=max(2, W // 200))
+    d.polygon(orn.star_pts(cx, cy, r * 0.62, r * 0.46, 8, rot=math.pi / 8), fill=(70, 42, 20, 255),
+              outline=(190, 146, 70, 255), width=max(1, W // 300))
+    for yy in (H * 0.18, H * 0.72):                         # iron bands
+        d.rectangle([m, yy - H * 0.008, lw - m, yy + H * 0.008], fill=(46, 40, 36, 255))
+        for xx in np.linspace(m * 2, lw - m * 2, 7):
+            d.ellipse([xx - stud_r, yy - stud_r, xx + stud_r, yy + stud_r], fill=(120, 110, 98, 255))
+    left = leaf
+    right = leaf.transpose(Image.FLIP_LEFT_RIGHT)
+    dr = ImageDraw.Draw(right)                              # ring handle on the right leaf, near the seam
+    hx, hy, hr = W * 0.06, H * 0.55, W * 0.035
+    dr.ellipse([hx - hr, hy - hr, hx + hr, hy + hr], outline=(160, 124, 60, 255), width=max(2, W // 220))
+    _TCACHE[key] = (left, right)
+    return left, right
+
+
+def _tr_doors(a, b, p):
+    W, H = a.size
+    left, right = _door_leaves(W, H)
+    if p < 0.42:
+        base, c = a, ease_io(p / 0.42)          # closing over the old scene
+    elif p < 0.58:
+        base, c = a, 1.0                        # shut
+    else:
+        base, c = b, 1 - ease_io((p - 0.58) / 0.42)   # opening onto the new scene
+    out = base.convert("RGBA")
+    if c > 0.002:
+        lw = max(1, int(left.width * c))        # leaf foreshortened towards its hinge
+        shade = int(90 * (1 - c))
+        lv = left.resize((lw, H), Image.BILINEAR)
+        rv = right.resize((lw, H), Image.BILINEAR)
+        if shade:
+            dark = Image.new("RGBA", (lw, H), (0, 0, 0, shade))
+            lv.alpha_composite(dark)
+            rv.alpha_composite(dark)
+        sh = Image.new("RGBA", out.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rectangle([0, 0, lw + 18, H], fill=(0, 0, 0, int(90 * c)))
+        ImageDraw.Draw(sh).rectangle([W - lw - 18, 0, W, H], fill=(0, 0, 0, int(90 * c)))
+        out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+        out.alpha_composite(lv, (0, 0))
+        out.alpha_composite(rv, (W - lw, 0))
+    return out.convert("RGB")
+
+
+def _tr_scroll(a, b, p):
+    W, H = a.size
+    e = ease_io(p)
+    yb = int((H + 120) * e) - 60                 # unrolled edge
+    out = a.copy()
+    if yb > 0:
+        out.paste(b.crop((0, 0, W, min(H, yb))), (0, 0))
+    rh = max(24, int(H * 0.045))                 # the rolled paper + wooden rod at the edge
+    y0 = yb - rh // 2
+    roll = np.zeros((rh, W, 3), np.float32)
+    prof = np.sin(np.linspace(0, math.pi, rh))[:, None, None]
+    roll[...] = np.array([232, 214, 176], np.float32)[None, None, :] * (0.55 + 0.45 * prof)
+    roll *= (0.92 + 0.08 * np.random.default_rng(3).random((1, W)))[..., None]
+    rimg = Image.fromarray(roll.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    dr = ImageDraw.Draw(rimg)
+    dr.line([(0, rh // 2), (W, rh // 2)], fill=(150, 110, 60, 120), width=1)
+    o = out.convert("RGBA")
+    shadow = Image.new("RGBA", (W, rh), (0, 0, 0, 110))
+    o.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(10)), (0, max(0, y0 + rh // 2)))
+    if -rh < y0 < H:
+        o.alpha_composite(rimg, (0, y0))
+        d = ImageDraw.Draw(o)
+        kr = int(rh * 0.62)
+        for x in (int(W * 0.04), int(W * 0.96)):          # rod knobs
+            d.ellipse([x - kr // 2, yb - kr, x + kr // 2, yb + kr], fill=(110, 70, 34, 255), outline=(60, 34, 14, 255),
+                      width=2)
+            d.ellipse([x - kr // 5, yb - kr // 2, x + kr // 5, yb - kr // 6], fill=(214, 170, 90, 255))
+    return o.convert("RGB")
+
+
+def _tr_sand(a, b, p):
+    W, H = a.size
+    e = ease_io(p)
+    key = ("sand", W, H)
+    if key not in _TCACHE:
+        rng = np.random.default_rng(7)
+        j = np.convolve(rng.normal(0, 1, H), np.ones(41) / 41, mode="same")
+        grain = rng.random((H, W)).astype(np.float32)
+        parts = rng.random((2200, 4)).astype(np.float32)
+        _TCACHE[key] = (j / (np.abs(j).max() + 1e-6) * W * 0.06, grain, parts)
+    j, grain, parts = _TCACHE[key]
+    front = W * (1.15 - 1.35 * e) + j
+    xx = np.arange(W, dtype=np.float32)[None, :]
+    dist = xx - front[:, None]
+    A = np.asarray(a).astype(np.float32)
+    B = np.asarray(b).astype(np.float32)
+    m = np.clip((dist + (grain - 0.5) * W * 0.05) / (W * 0.02), 0, 1)[..., None]
+    out = A * (1 - m) + B * m
+    haze = np.exp(-((dist + W * 0.03) / (W * 0.09)) ** 2)[..., None] * math.sin(math.pi * p)
+    out = out + haze * (np.array([214, 178, 120], np.float32) - out) * 0.55
+    img = Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    if 0 < p < 1:
+        lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        for px, py, pr, pa in parts:            # wind-blown grains around the front
+            y = py * H
+            fx = front[min(H - 1, int(y))]
+            x = fx + (px - 0.35) * W * 0.35
+            L = (4 + 14 * pr) * W / 1080 * (1 + 2 * math.sin(math.pi * p))
+            col = (232, 200, 140, int(90 + 140 * pa)) if pr > 0.5 else (196, 150, 86, int(70 + 120 * pa))
+            d.line([(x, y), (x + L, y - L * 0.08)], fill=col, width=max(1, int(W / 900)))
+        img.alpha_composite(lay)
+    return img.convert("RGB")
+
+
 _orig_apply = _trans.apply
-_NEW_TR = {"tear": _tr_tear, "sweep": _tr_sweep, "ink": _tr_ink}
+_NEW_TR = {"tear": _tr_tear, "sweep": _tr_sweep, "ink": _tr_ink,
+           "doors": _tr_doors, "scroll": _tr_scroll, "sand": _tr_sand}
 
 
 def _apply(kind, a, b, p):
@@ -536,7 +676,8 @@ def _apply(kind, a, b, p):
 
 
 _trans.apply = _apply
-CYCLE = ("tear", "sweep", "ink")
+CYCLE = ("scroll", "sand", "doors")           # "old times" set; tear/sweep/ink stay available
+TDUR = {"doors": 1.2, "scroll": 0.9, "sand": 0.9}
 
 
 def make_scene(spec, ctx):
@@ -546,7 +687,8 @@ def make_scene(spec, ctx):
         i = getattr(ctx, "_tr_i", -1) + 1
         ctx._tr_i = i
         if spec.get("transition") in (None, "auto", "dissolve", "page"):
-            spec = dict(spec, transition=CYCLE[i % len(CYCLE)], tdur=spec.get("tdur", 0.7))
+            kind = CYCLE[i % len(CYCLE)]
+            spec = dict(spec, transition=kind, tdur=spec.get("tdur", TDUR.get(kind, 0.8)))
     if ctx.meta.get("style") == "archive" and spec.get("type") in ARCHIVE_TYPES and not spec.get("classic"):
         return ARCHIVE_TYPES[spec["type"]](spec, ctx)
     return S.make_scene(spec, ctx)

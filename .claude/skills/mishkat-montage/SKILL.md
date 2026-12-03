@@ -111,10 +111,11 @@ shaped correctly, account name correct. Send the video to the user.
    seal after the reveal. Subtitles go plain (cream Kufi, dark shadow, gold keywords) on
    the board's darkened bottom. Optional `heading` (big gold title at the top, e.g. the
    speaker's key phrase) on `icon`/`pair`. **Transitions** (owner: "a nice effect between
-   sections"): `tear` (the next page shows from behind a torn paper edge moving right to
-   left), `sweep` (a diagonal band of gold light), `ink` (the next scene spreads like ink
-   with a gold rim). The archive style rotates them automatically on every cut (leave
-   `transition` unset); they are mask-based, so the board frame and the logo never move. Inspired by an editorial-collage reference the owner liked, but never copy
+   sections, from the old times, like the era of our Prophet ﷺ"): the archive style rotates
+   `scroll` (a parchment scroll unrolls top to bottom), `sand` (a desert-sand gust right to
+   left) and `doors` (an old Madinah wooden double door with brass studs and a carved khatam
+   closes, then opens) on every cut; leave `transition` unset. Also available: `tear`,
+   `sweep` (gold light), `ink`. The board frame and the logo never move. Inspired by an editorial-collage reference the owner liked, but never copy
    it: no statues, no people, no rubber stamps, no polaroids; use Islamic marks (wax
    seals, cartouches, red-ink manuscript strokes, girih). The older lapis/gold medallion
    look is still available (omit `style`, or `"classic": true` on one scene).
