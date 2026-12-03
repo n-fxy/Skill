@@ -93,7 +93,8 @@
   // =====================================================================
   V.quran = function (el, params) {
     var tab = params.tab === 'juz' ? 'juz' : params.tab === 'bm' ? 'bm' : 'sura';
-    el.innerHTML = bar('قورئانا پیرۆز') +
+    el.innerHTML = bar('قورئانا پیرۆز', { actions: P.dl && P.dl.supported ?
+        '<a class="icon-btn" href="#/downloads" aria-label="دابەزاندنا قورئانێ بۆ بێ ئینتەرنێت">' + icon('download') + '</a>' : '' }) +
       '<div class="wrap">' +
         '<label class="field">' + icon('search') + '<input id="qf" type="search" placeholder="ناڤ یان ژمارا سوورەتێ، یان پەیڤەک ژ ئایەتان…" enterkeyhint="search"></label>' +
         '<button class="btn btn-primary" id="qft" hidden>' + icon('search') + '<span></span></button>' +
@@ -663,16 +664,17 @@
           '<div class="label">وەرگێڕان</div><div class="seg" id="sTr"><button data-v="t3">بادینی</button><button data-v="t1">تەفسیرا ئاسان</button><button data-v="t2">بامۆکی</button><button data-v="none">بێ وەرگێڕان</button></div>' +
           '<div class="label">قارئ (گوهداریکرنا قورئانێ)</div><button class="act reciter-pick" id="sRec" type="button">' + icon('listen') + '<span class="spacer"></span>' + icon('chev') + '</button>' +
           '<div class="lrow"><span>پشتی سوورەتێ، سوورەتا پشتی ب خۆ دهێتە خواندن</span><div class="seg" id="sRecAuto"><button data-v="1">بەلێ</button><button data-v="0">نە</button></div></div>' +
+          (P.dl && P.dl.supported ? '<a class="act reciter-pick" href="#/downloads">' + icon('download') + '<span>دابەزاندن بۆ گوهداریکرنا بێ ئینتەرنێت</span><span class="spacer"></span>' + icon('chev') + '</a>' : '') +
           '<div class="label">قەبارێ نڤیسینا عەرەبی</div><input class="range" id="sAr" type="range" min="20" max="42" value="' + s.arSize + '">' +
           '<div class="label">قەبارێ وەرگێڕانێ</div><input class="range" id="sTs" type="range" min="13" max="24" value="' + s.trSize + '">' +
           '<div class="ayah" style="border:0;padding:8px 0 0"><div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<span class="num">۝' + kn(1) + '</span></div><div class="tr">ب ناڤێ خودایێ دلۆڤان و پڕ دلۆڤان</div></div></div>' +
         (P.socialHtml() ? '<div class="card"><h2>' + icon('share') + 'پەیجێن مە</h2>' + P.socialHtml() + '</div>' : '') +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('4.7') + '</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('4.8') + '</p>' +
           '<p>دەقێ قورئانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
           '<p>وەرگێڕانا بادینی: د. ئیسماعیل سگێری، ژ QuranEnc.com (ڤەرژن ' + kn('1.0.0') + '). پەیڤ وەک خۆ نە و چ تشت لێ نەهاتییە گوهۆڕین.</p>' +
           '<p>تەفسیرا ئاسان: بورهان محەمەد ئەمین. وەرگێڕانا بامۆکی: محەمەد ساڵح بامۆکی، ژ QuranEnc (ناڤەندا رەوواد).</p>' +
-          '<p>دەنگێ قارئان و دەمێن ئایەتان: mp3quran.net (ب ئینتەرنێتێ).</p>' +
+          '<p>دەنگێ قارئان و دەمێن ئایەتان: mp3quran.net (ب ئینتەرنێتێ، یان ژ سوورەتێن تە دابەزاندین).</p>' +
           '<p>دەمێن بانگێ ب حسابکرنا ستێرناسی دهێنە دیتن و بێ ئینتەرنێت دئیشن.</p>' +
           '<p>بانگا رعد کوردی، بانگا مەککەهێ و بانگا مەدینێ: فایلێن خودانێ ئەپی. دەنگێن دی ژ Wikimedia Commons: «بانگا مزگەفتێ» ژ Andrewler (CC BY-SA 4.0، دوعایا دوماهیێ هاتییە ژێبرن)؛ صباح فخری (Public domain). دەنگ ب تنێ هاتینە کورتکرن و وەکهەڤکرن.</p>' +
           '<p>زکر و دوعا: «حصن المسلم» یا سەعید ئەلقەحطانی، ژ Islamic Pro Azkar API (MIT).</p>' +

@@ -18,8 +18,13 @@ import android.media.MediaMetadata;
 import android.media.MediaPlayer;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.PowerManager;
 
 import java.io.File;
@@ -47,6 +52,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     private static volatile ReciteService self;
 
     private MediaPlayer player;
+    private final Handler main = new Handler(Looper.getMainLooper());
     private boolean prepared, focusHeld, pausedByFocus;
     private int pendingSeek;
     private String base = "", reciterName = "";
@@ -114,6 +120,15 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
 
     private static String str(String s) { return s == null ? "" : s; }
 
+    private boolean online() {
+        ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        if (cm == null) return true;
+        Network n = cm.getActiveNetwork();
+        if (n == null) return false;
+        NetworkCapabilities c = cm.getNetworkCapabilities(n);
+        return c == null || c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+    }
+
     private void play(int s, int ms) {
         releasePlayer();
         surah = Math.max(1, Math.min(114, s));
@@ -121,6 +136,13 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
         failed = false;
         buffering = true;
         playing = true;
+        File saved = DownloadService.file(this, reciterId, surah);
+        if (!saved.isFile() && !online()) {
+            // not downloaded and no internet: say so now instead of letting the player try for half a minute
+            failed = true;
+            finish();
+            return;
+        }
         try {
             player = new MediaPlayer();
             player.setAudioAttributes(new AudioAttributes.Builder()
@@ -128,7 +150,6 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                     .build());
             player.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
-            File saved = DownloadService.file(this, reciterId, surah);
             if (saved.isFile()) {
                 // downloaded for listening without internet
                 try (FileInputStream in = new FileInputStream(saved)) { player.setDataSource(in.getFD()); }
@@ -153,6 +174,10 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
                 return false;
             });
             player.prepareAsync();
+            final MediaPlayer mine = player;
+            main.postDelayed(() -> {
+                if (player == mine && !prepared && active) { failed = true; finish(); }
+            }, 45000);
         } catch (Exception e) {
             failed = true;
             finish();
@@ -349,6 +374,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
 
     @Override
     public void onDestroy() {
+        main.removeCallbacksAndMessages(null);
         if (active) finish();
         session.release();
         if (self == this) self = null;

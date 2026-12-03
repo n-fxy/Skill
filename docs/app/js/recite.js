@@ -1,4 +1,4 @@
-/* Listening to the Quran: 13 reciters from mp3quran.net, one surah file at a time. data/rec/<id>.json holds
+/* Listening to the Quran: 17 reciters from mp3quran.net, one surah file at a time (or the copy saved by js/downloads.js). data/rec/<id>.json holds
    when each ayah starts in those files, so the screen can follow the ayah being read and start from any ayah.
    In the Android app a native service plays (also with the screen off); on the web an <audio> element does. */
 (function () {
@@ -10,6 +10,11 @@
   P.RECITERS = [
     { id: 'raad', name: 'رەعد محەمەد کوردی', dir: 'raad-kurdi/r1/', kurd: true },
     { id: 'alafasy', name: 'مشاری ڕاشد العفاسی', dir: 'mishary-alafasy/r1/' },
+    { id: 'maher', name: 'ماهر المعیقلی – مرتل', dir: 'maher-muaiqly/r1/' },
+    { id: 'maher2', name: 'ماهر المعیقلی – مجود', dir: 'maher-muaiqly/r3/' },
+    { id: 'alijaber', name: 'علی جابر', dir: 'ali-jaber/r1/' },
+    { id: 'ayyub', name: 'محمد أیوب', dir: 'muhammad-ayyub/r1/' },
+    { id: 'bukhatir', name: 'صلاح بو خاطر', dir: 'salah-bukhatir/r1/' },
     { id: 'abdulbasit', name: 'عبدالباسط عبدالصمد', dir: 'abdulbasit-abdulsamad/r3/' },
     { id: 'husary', name: 'محمود خلیل الحصری', dir: 'mahmoud-husary/r1/' },
     { id: 'minshawi', name: 'محمد صدیق المنشاوی', dir: 'muhammad-minshawi/r1/' },
@@ -27,18 +32,20 @@
   };
 
   // ---------- ayah timings ----------
-  var TABLE = {}, LOADING = {};
+  var TABLE = {}, SIZES = {}, LOADING = {};
   function loadTimes(rid) {
     if (rid in TABLE) return Promise.resolve(TABLE[rid]);
     if (!LOADING[rid]) {
       LOADING[rid] = fetch('data/rec/' + rid + '.json')
         .then(function (r) { if (!r.ok) throw new Error('rec'); return r.json(); })
-        .then(function (d) { TABLE[rid] = d.t; return d.t; })
+        .then(function (d) { TABLE[rid] = d.t; SIZES[rid] = d.s || null; return d.t; })
         .catch(function () { return null; })
         .then(function (t) { delete LOADING[rid]; return t; });
     }
     return LOADING[rid];
   }
+  /** File size of each surah (bytes), for the downloads screen. */
+  P.recSizes = function (rid) { return loadTimes(rid).then(function () { return SIZES[rid] || null; }); };
   function startsOf(rid, surah) { var t = TABLE[rid]; return t ? t[surah - 1] || null : null; }
   /** Where an ayah starts in its surah file (ms); null when not known yet. */
   function msOf(rid, surah, ayah) {
@@ -72,10 +79,11 @@
     if (!s.active && !s.failed && st.active && Date.now() - startedAt < 6000) return;
     if (s.rid && s.rid !== st.rid) { st.rid = s.rid; loadTimes(s.rid).then(emit); }
     var a = s.active ? ayahAt(st.rid, s.surah, s.pos) : 0;
-    if (s.active && !a && s.surah === st.surah) a = st.ayah;
+    // until the timings are here keep the ayah asked for; a surah without timings shows none
+    if (s.active && !a && s.surah === st.surah && !TABLE[st.rid]) a = st.ayah;
     var changed = s.active !== st.active || s.playing !== st.playing || s.buffering !== st.buffering ||
       s.surah !== st.surah || a !== st.ayah;
-    if (s.failed && st.active && !s.active) P.toast('دەنگ نەهات. ئینتەرنێتا خۆ بپشکنە.', 5000);
+    if (s.failed && st.active && !s.active) P.toast('دەنگ نەهات. ئینتەرنێتێ بپشکنە، یان سوورەتێ بۆ بێ ئینتەرنێت دابەزینە.', 5000);
     st.active = s.active; st.playing = s.playing; st.buffering = s.buffering; st.surah = s.surah; st.ayah = a;
     if (!s.active) poll(false);
     if (changed) emit();
@@ -110,7 +118,7 @@
     });
     au.addEventListener('error', function () {
       if (!au.getAttribute('src')) return;
-      P.toast('دەنگ نەهات. ئینتەرنێتا خۆ بپشکنە.', 5000); P.rec.stop();
+      P.toast('دەنگ نەهات. ئینتەرنێتێ بپشکنە، یان سوورەتێ بۆ بێ ئینتەرنێت دابەزینە.', 5000); P.rec.stop();
     });
     return au;
   }
@@ -140,7 +148,8 @@
         // the phone only lets a tap start sound, so this starts now and finds the ayah afterwards
         var a = audio();
         pendingMs = ms || 0;
-        a.src = url + ('00' + surah).slice(-3) + '.mp3';
+        // a surah saved for offline listening is answered by sw.js from the browser's storage
+        a.src = url + ('00' + surah).slice(-3) + '.mp3' + (P.dl && P.dl.isSaved(r.id, surah) ? '?saved=1' : '');
         var pr = a.play(); if (pr && pr.catch) pr.catch(function () {});
         if (ms === null) loadTimes(r.id).then(function () { var m = msOf(r.id, surah, ayah); if (m && st.surah === surah) webSeek(m); });
       }
@@ -181,9 +190,13 @@
     P.openSheet('<h3>' + icon('listen') + ' قارئ</h3><div class="acts reciters">' + P.RECITERS.map(function (r) {
       return '<button class="act" data-r="' + r.id + '" aria-pressed="' + (r.id === cur) + '">' + icon('listen') +
         '<span class="spacer">' + esc(r.name) + '</span>' + (r.kurd ? '<span class="tag">کورد</span>' : '') +
+        (P.dl && P.dl.count(r.id) ? '<span class="tag saved">' + icon('download') + kn(P.dl.count(r.id)) + '</span>' : '') +
         (r.id === cur ? '<b class="ok">✓</b>' : '') + '</button>';
-    }).join('') + '</div><p class="note small">دەنگ ژ ئینتەرنێتێ دهێت (mp3quran.net).</p>', function (sh) {
+    }).join('') + '</div><p class="note small">دەنگ ژ ئینتەرنێتێ دهێت (mp3quran.net)، یان ژ سوورەتێن تە دابەزاندین.</p>' +
+      (P.dl && P.dl.supported && !/^#\/downloads/.test(location.hash) ?
+        '<a class="act" href="#/downloads">' + icon('download') + '<span class="spacer">دابەزاندن بۆ گوهداریکرنا بێ ئینتەرنێت</span>' + icon('chev') + '</a>' : ''), function (sh) {
       sh.addEventListener('click', function (e) {
+        if (e.target.closest('a[href]')) { P.closeSheet(); return; }
         var b = e.target.closest('[data-r]'); if (!b) return;
         var changed = b.dataset.r !== P.settings.reciter;
         P.setSetting('reciter', b.dataset.r); P.save('recPicked', true);

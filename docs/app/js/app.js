@@ -5,7 +5,7 @@
   var view = $('#view'), cleanup = null, current = null, depth = 0;
 
   var TAB_OF = { home: 'home', quran: 'quran', surah: 'quran', search: 'quran', prayer: 'prayer', qibla: 'qibla',
-    more: 'more', tasbih: 'more', azkar: 'more', names: 'more', calendar: 'more', month: 'more' };
+    downloads: 'quran', more: 'more', tasbih: 'more', azkar: 'more', names: 'more', calendar: 'more', month: 'more' };
 
   function parse() {
     var h = location.hash.replace(/^#\/?/, ''), q = {}, parts = h.split('?');
