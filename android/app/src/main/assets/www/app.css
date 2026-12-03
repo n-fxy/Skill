@@ -405,7 +405,7 @@ table.month tr.on td { background: var(--gold-soft); font-weight: 700; }
 #pAdhan { scroll-margin-top: 64px; }
 /* listening to the Quran */
 .rec-bar {
-  position: fixed; inset-inline: 10px; bottom: calc(var(--tabs-h) + 10px); z-index: 54; display: flex; align-items: center; gap: 4px;
+  position: fixed; inset-inline: 10px; bottom: calc(var(--tabs-h) + 10px); z-index: 40; display: flex; align-items: center; gap: 4px;
   padding: 6px; border-radius: 18px; background: var(--blue); color: #fff; box-shadow: var(--shadow);
 }
 .rec-bar[hidden] { display: none; }

@@ -18,10 +18,15 @@ import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-# (id in the app, mp3quran "read" id, folder on cdn.mp3quran.net/audio/)
+# (id in the app, mp3quran "read" id for the ayah timings or None when it has none, folder on cdn.mp3quran.net/audio/)
 RECITERS = [
     ('raad', 221, 'raad-kurdi/r1'),
     ('alafasy', 123, 'mishary-alafasy/r1'),
+    ('maher', None, 'maher-muaiqly/r1'),  # murattal: mp3quran has no timings for it
+    ('maher2', 133, 'maher-muaiqly/r3'),  # mujawwad
+    ('alijaber', 76, 'ali-jaber/r1'),
+    ('ayyub', 109, 'muhammad-ayyub/r1'),
+    ('bukhatir', 46, 'salah-bukhatir/r1'),
     ('abdulbasit', 53, 'abdulbasit-abdulsamad/r3'),
     ('husary', 118, 'mahmoud-husary/r1'),
     ('minshawi', 112, 'muhammad-minshawi/r1'),
@@ -66,7 +71,7 @@ def main():
     counts = [s['c'] for s in json.loads((ROOT / 'data/index.json').read_text())['surahs']]
     with ThreadPoolExecutor(16) as pool:
         for key, read, folder in RECITERS:
-            times = list(pool.map(lambda s: timing(cache, read, s), range(1, 115)))
+            times = list(pool.map(lambda s: timing(cache, read, s), range(1, 115))) if read else [[]] * 114
             sizes = list(pool.map(lambda s: size(folder, s), range(1, 115)))
             t, missing = [], []
             for s, d in enumerate(times, 1):
@@ -77,7 +82,7 @@ def main():
                 if not ok:
                     missing.append(s)
             (OUT / f'{key}.json').write_text(json.dumps({'t': t, 's': sizes}, separators=(',', ':')))
-            print(f'{key}: {sum(sizes) / 1e9:.2f} GB, surahs without timing: {missing}')
+            print(f'{key}: {sum(sizes) / 1e9:.2f} GB, surahs without timing: {"all" if not read else missing}')
 
 
 if __name__ == '__main__':

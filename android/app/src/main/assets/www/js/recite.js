@@ -1,4 +1,4 @@
-/* Listening to the Quran: 12 reciters from mp3quran.net, one surah file at a time (or the copy saved by js/downloads.js). data/rec/<id>.json holds
+/* Listening to the Quran: 17 reciters from mp3quran.net, one surah file at a time (or the copy saved by js/downloads.js). data/rec/<id>.json holds
    when each ayah starts in those files, so the screen can follow the ayah being read and start from any ayah.
    In the Android app a native service plays (also with the screen off); on the web an <audio> element does. */
 (function () {
@@ -10,6 +10,11 @@
   P.RECITERS = [
     { id: 'raad', name: 'رەعد محەمەد کوردی', dir: 'raad-kurdi/r1/', kurd: true },
     { id: 'alafasy', name: 'مشاری ڕاشد العفاسی', dir: 'mishary-alafasy/r1/' },
+    { id: 'maher', name: 'ماهر المعیقلی – مرتل', dir: 'maher-muaiqly/r1/' },
+    { id: 'maher2', name: 'ماهر المعیقلی – مجود', dir: 'maher-muaiqly/r3/' },
+    { id: 'alijaber', name: 'علی جابر', dir: 'ali-jaber/r1/' },
+    { id: 'ayyub', name: 'محمد أیوب', dir: 'muhammad-ayyub/r1/' },
+    { id: 'bukhatir', name: 'صلاح بو خاطر', dir: 'salah-bukhatir/r1/' },
     { id: 'abdulbasit', name: 'عبدالباسط عبدالصمد', dir: 'abdulbasit-abdulsamad/r3/' },
     { id: 'husary', name: 'محمود خلیل الحصری', dir: 'mahmoud-husary/r1/' },
     { id: 'minshawi', name: 'محمد صدیق المنشاوی', dir: 'muhammad-minshawi/r1/' },
@@ -74,7 +79,8 @@
     if (!s.active && !s.failed && st.active && Date.now() - startedAt < 6000) return;
     if (s.rid && s.rid !== st.rid) { st.rid = s.rid; loadTimes(s.rid).then(emit); }
     var a = s.active ? ayahAt(st.rid, s.surah, s.pos) : 0;
-    if (s.active && !a && s.surah === st.surah) a = st.ayah;
+    // until the timings are here keep the ayah asked for; a surah without timings shows none
+    if (s.active && !a && s.surah === st.surah && !TABLE[st.rid]) a = st.ayah;
     var changed = s.active !== st.active || s.playing !== st.playing || s.buffering !== st.buffering ||
       s.surah !== st.surah || a !== st.ayah;
     if (s.failed && st.active && !s.active) P.toast('دەنگ نەهات. ئینتەرنێتێ بپشکنە، یان سوورەتێ بۆ بێ ئینتەرنێت دابەزینە.', 5000);
