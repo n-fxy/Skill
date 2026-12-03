@@ -112,14 +112,16 @@ shaped correctly, account name correct. Send the video to the user.
    the board's darkened bottom. Optional `heading` (big gold title at the top, e.g. the
    speaker's key phrase) on `icon`/`pair`. **Transitions** (owner: "a nice effect between
    sections, from the old times, like the era of our Prophet ﷺ", then "too many, and the
-   door/tent/lamp are heavy"): the archive style rotates only three light ones on every cut
-   (leave `transition` unset): `scroll` (a parchment scroll unrolls top to bottom), `sand`
-   (a desert-sand gust right to left), `palm` (date-palm fronds sweep across), 0.8 s each.
-   Heavy ones exist but only when the owner asks: `doors` (old Madinah double door),
-   `tent` (Bedouin tent panels), `lamp` (clay oil lamp in the dark). The order is
+   door/tent/lamp are heavy", then "keep dust and fronds only sometimes, the rest like
+   before"): on every cut (leave `transition` unset) the archive style mostly uses `tear`
+   (torn paper edge), `sweep` (gold light) and `ink` (spreading ink, gold rim), 0.7 s, and
+   now and then (about one cut in four) an accent: `sand` (desert-sand gust) or `palm`
+   (date-palm fronds). Only when the owner asks: `scroll`, `doors` (old Madinah double
+   door), `tent` (Bedouin tent panels), `lamp` (clay oil lamp in the dark). The order is
    shuffled per clip (seeded by the clip, so every render worker agrees) and reshuffled for
    each new round, never the same cut twice in a row: no two clips share the same order
-   (owner's rule). `meta.transitions` limits the pool; `meta.seed` gives a new order. Also available: `tear`,
+   (owner's rule). `meta.transitions` sets the main pool, `meta.accent_transitions` the
+   occasional ones; `meta.seed` gives a new order. Also available: `tear`,
    `sweep` (gold light), `ink`. The board frame and the logo never move. Inspired by an editorial-collage reference the owner liked, but never copy
    it: no statues, no people, no rubber stamps, no polaroids; use Islamic marks (wax
    seals, cartouches, red-ink manuscript strokes, girih). The older lapis/gold medallion

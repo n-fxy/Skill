@@ -830,9 +830,12 @@ def _apply(kind, a, b, p):
 
 
 _trans.apply = _apply
-# Owner: few, light effects. doors/tent/lamp are "heavy" (cover the screen, long): only on request.
-CYCLE = ("scroll", "sand", "palm")
-TDUR = {"doors": 1.2, "tent": 1.2, "lamp": 1.2, "scroll": 0.8, "sand": 0.8, "palm": 0.8}
+# Owner: mostly the earlier effects (tear, gold sweep, ink); desert sand and palm fronds only
+# now and then (about one cut in four). doors/tent/lamp/scroll: only on request.
+CYCLE = ("tear", "sweep", "ink")
+ACCENTS = ("sand", "palm")
+TDUR = {"doors": 1.2, "tent": 1.2, "lamp": 1.2, "scroll": 0.8, "sand": 0.8, "palm": 0.8,
+        "tear": 0.7, "sweep": 0.7, "ink": 0.7}
 
 
 def _transition_for(ctx, i):
@@ -844,13 +847,16 @@ def _transition_for(ctx, i):
     if seq is None:
         import zlib
         pool = list(ctx.meta.get("transitions") or CYCLE)
+        accents = list(ctx.meta.get("accent_transitions", ACCENTS))
         key = f"{os.path.basename(str(ctx.meta.get('audio_path', '')))}|{ctx.meta.get('seed', '')}"
         rng = np.random.default_rng(zlib.crc32(key.encode("utf-8")))
         seq = []
         while len(seq) < 400:
             bag = list(rng.permutation(pool))
-            if seq and len(pool) > 1 and bag[0] == seq[-1]:
-                bag[0], bag[-1] = bag[-1], bag[0]
+            if accents and rng.random() < 0.85:          # one accent somewhere in this round
+                bag.insert(int(rng.integers(1, len(bag) + 1)), str(rng.choice(accents)))
+            if seq and len(bag) > 1 and bag[0] == seq[-1]:
+                bag[0], bag[1] = bag[1], bag[0]
             seq.extend(bag)
         ctx._tr_seq = seq
     return str(seq[i % len(seq)])
