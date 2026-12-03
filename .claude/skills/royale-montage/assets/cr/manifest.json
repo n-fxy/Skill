@@ -629,6 +629,13 @@
   "h": 512,
   "src": "user:party.jpg"
  },
+ "emote_archer_headband": {
+  "file": "emote_archer_headband.png",
+  "kind": "emote",
+  "w": 204,
+  "h": 170,
+  "src": "user:archer.png"
+ },
  "emote_baby_dragon_yawn": {
   "file": "emote_baby_dragon_yawn.png",
   "kind": "emote",
@@ -650,6 +657,13 @@
   "h": 121,
   "src": "wiki:Goblin_Boohoo.png"
  },
+ "emote_goblin_grinch": {
+  "file": "emote_goblin_grinch.png",
+  "kind": "emote",
+  "w": 184,
+  "h": 142,
+  "src": "wiki:Goblin_Grinch.png"
+ },
  "emote_hog_flex": {
   "file": "emote_hog_flex.png",
   "kind": "emote",
@@ -664,12 +678,33 @@
   "h": 210,
   "src": "wiki:Hog_Rider_Kiss.png"
  },
+ "emote_hog_santa": {
+  "file": "emote_hog_santa.png",
+  "kind": "emote",
+  "w": 251,
+  "h": 190,
+  "src": "wiki:Hog_Rider_Santa_Sack.png"
+ },
  "emote_king_angry": {
   "file": "emote_king_angry.png",
   "kind": "emote",
   "w": 500,
   "h": 343,
   "src": "wiki:King_Grrr.png"
+ },
+ "emote_king_chess": {
+  "file": "emote_king_chess.png",
+  "kind": "emote",
+  "w": 512,
+  "h": 398,
+  "src": "user:kingchess_t6.png"
+ },
+ "emote_king_chess_piece": {
+  "file": "emote_king_chess_piece.png",
+  "kind": "emote",
+  "w": 239,
+  "h": 207,
+  "src": "wiki:King_Chess_Crush.png"
  },
  "emote_king_cry": {
   "file": "emote_king_cry.png",
@@ -798,6 +833,13 @@
   "w": 152,
   "h": 178,
   "src": "rapi:chests/chest-overflowgoldcrate.png"
+ },
+ "gold_crate_hd": {
+  "file": "gold_crate_hd.png",
+  "kind": "reward",
+  "w": 436,
+  "h": 512,
+  "src": "user:gold.png"
  },
  "gold_crate_logo": {
   "file": "gold_crate_logo.png",
@@ -953,6 +995,13 @@
   "h": 329,
   "src": "wiki:Crown_Tower_Skin.png"
  },
+ "tower_crystal_pair": {
+  "file": "tower_crystal_pair.png",
+  "kind": "tower",
+  "w": 512,
+  "h": 302,
+  "src": "user:crystal.jpg"
+ },
  "tower_fortress": {
   "file": "tower_fortress.png",
   "kind": "tower",
@@ -1022,6 +1071,13 @@
   "w": 512,
   "h": 468,
   "src": "wiki:Shark_Tank_Tower.png"
+ },
+ "tower_snowman": {
+  "file": "tower_snowman.png",
+  "kind": "tower",
+  "w": 383,
+  "h": 331,
+  "src": "wiki:Freezey_the_Snowman_Tower.png"
  },
  "trophy": {
   "file": "trophy.png",

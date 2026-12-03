@@ -53,6 +53,10 @@ W=work_<name>; mkdir -p $W
 # 1. Inspect: voice.wav, info.json (speech segments, pauses), contact.jpg
 python3 $SK/scripts/prep.py INPUT.mp4 -o $W
 
+# 2b. Voice made with a text-to-speech app and sent as a SCREEN RECORDING of the app?
+#    Read the script off the screen (crop + upscale a frame), and take the phrase times from
+#    the app's moving word highlight (track its colour box per frame, a new box = a new word),
+#    or from the pauses in info.json (one phrase per speech segment). Then --chunks.
 # 2. Word timings (pick one). No voice? write chunks.json with the pace you want
 #    ([{"s":0,"e":1.5,"text":"..."}, ...], ~2.5 words/s) and use --chunks without --audio.
 python3 $SK/scripts/align.py --audio $W/voice.wav --text script.txt -o $W/words.json      # Kurdish: user's script
@@ -153,7 +157,7 @@ are the game's gold coins, cards and emotes; bursts throw gold and gems.
 
 | group | names |
 |---|---|
-| from the user | `pass_royale_ticket` (ticket with "PASS ROYALE"), `gold_crate_logo` (gold crate + CR badge), `cr_party_king` (party barrel tower + King + Clash Royale logo — for "Clash Royale" / big announcements), `tower_lion_pair` (golden lion tower skin, princess + king) |
+| from the user | `pass_royale_ticket` (ticket with "PASS ROYALE" — also for the Diamond Pass), `gold_crate_logo` (gold crate + CR badge), `gold_crate_hd` (big gold crate), `cr_party_king` (party barrel tower + King + Clash Royale logo — for "Clash Royale" / big announcements), `tower_lion_pair` (golden lion tower skin), `tower_crystal_pair` (purple crystal tower skin), `tower_snowman` (Freezey the Snowman), `emote_king_chess` (King sweeping pawns), `emote_archer_headband`, `emote_hog_santa`, `emote_goblin_grinch`, `emote_king_chess_piece` |
 | rewards | `pass_royale` (gold ticket), `pass_royale_logo`, `gold` (coin, small), `gold_crate_small` · `gold_crate` · `gold_crate_big` (piles of gold — use these for "X gold"), `magic_coin`, `gem_icon` (small), `golden_elixir`, `book_of_books`, `evo_shard`, `banner_token`, `lucky_drop`, `trophy`, `goblin_trophy`, `wild_common` `wild_rare` `wild_epic` `wild_legendary` `wild_champion` `wild_elite`, `token_common` `token_rare` `token_epic` `token_legendary` |
 | chests | `lucky_chest`, `lucky_chest_magic`, `lucky_chest_frost`, `lucky_chest_phantom`, `lucky_chest_triple`, `chest_wooden`, `chest_silver`, `chest_gold`, `chest_magical`, `chest_giant`, `chest_epic`, `chest_legendary`, `chest_supermagical`, `chest_lightning`, `chest_megalightning`, `chest_king`, `chest_kinglegendary`, `chest_kings`, `chest_crown`, `chest_royalwild`, `chest_fortune` |
 | tower skins | `tower_crown`, `tower_king_blue`, `tower_king_red`, `tower_princess`, `tower_fortress`, `tower_furnace`, `tower_bouncy_bastille`, `tower_camouflage`, `tower_lunar_lantern`, `tower_shark_tank`, `tower_clashmas`, `tower_rock`, `tower_logendary`, `tower_barebones` |

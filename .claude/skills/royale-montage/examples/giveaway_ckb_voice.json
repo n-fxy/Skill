@@ -1,0 +1,33 @@
+{
+ "meta": {"lang": "ckb", "width": 1080, "fps": 30, "music": "cr:battle"},
+ "audio": "voice.wav",
+ "words": "words.json",
+ "subtitles": {"enabled": true, "mode": "word", "size": 62, "y": 0.75},
+ "scenes": [
+  {"type": "hype", "start": 0.0, "bg": "rays", "icon": "cr_party_king", "icon_size": 0.62, "icon_y": 0.28,
+   "lines": ["گەورەترین", "خەڵات!"]},
+  {"type": "hype", "start": 2.95, "bg": "vault", "icon": "pass_royale_ticket", "lines": ["دایمۆند", "پاسێک"]},
+  {"type": "hype", "start": 4.7, "bg": "arena", "icon": "tower_crystal_pair", "icon_size": 0.64,
+   "lines": ["چەندین تاوەری", "شاز و جوان"]},
+  {"type": "panel", "start": 6.75, "bg": "purple", "header": "هەر یەکەیان 3 دانە",
+   "card": {"title": "تاوەرەکان", "accent": "blue",
+            "items": [{"icon": "tower_snowman", "label": "x3"},
+                      {"icon": "tower_crystal_pair", "label": "x3"},
+                      {"icon": "tower_lion_pair", "label": "x3"}]}},
+  {"type": "count", "start": 10.2, "bg": "rays", "transition": "zoom", "value": 300000, "count": 1.2,
+   "icon": "gold_crate_hd", "lines": ["گۆڵدی", "زەرد"]},
+  {"type": "hype", "start": 12.05, "bg": "vault", "icon": "lucky_chest_magic", "lines": ["چەندین", "سنوق"]},
+  {"type": "panel", "start": 13.25, "bg": "purple", "header": "ئیمۆتی جوان و شاز",
+   "card": {"title": "چەندین ئیمۆت", "accent": "gold",
+            "items": [{"icon": "emote_king_chess"}, {"icon": "emote_archer_headband"},
+                      {"icon": "emote_goblin_grinch"}, {"icon": "emote_hog_santa"}]}},
+  {"type": "panel", "start": 15.7, "bg": "arena", "header": "مەرجەکان زۆر ئاسانن",
+   "card": {"accent": "green",
+            "items": [{"icon": "emote_mega_knight_thumbs", "label": "لایک"},
+                      {"icon": "emote_king_laugh", "label": "کۆمێنت"},
+                      {"icon": "emote_hog_santa", "label": "فۆڵۆ"}],
+            "footer": {"title": "بەشداربە!", "text": "لایک و کۆمێنتی پۆستەکانم بکە و فۆڵۆم بکە"}}},
+  {"type": "hype", "start": 20.7, "bg": "vault", "icon": "emote_mega_knight_thumbs", "icon_at": 0.1,
+   "icon_size": 0.62, "end": 25.2, "lines": ["فۆڵۆشم", "بکە!"]}
+ ]
+}

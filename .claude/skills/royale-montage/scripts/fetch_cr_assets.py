@@ -114,6 +114,10 @@ PACK = {
     "emote_pekka_balloons": ("emote", "wiki:PEKKA_with_Balloons.png"),
     "emote_princess_shush": ("emote", "wiki:Princess_Shush.png"),
     "emote_skeleton_dance": ("emote", "wiki:Skeleton_Dancing.png"),
+    "emote_goblin_grinch": ("emote", "wiki:Goblin_Grinch.png"),
+    "emote_hog_santa": ("emote", "wiki:Hog_Rider_Santa_Sack.png"),
+    "emote_king_chess_piece": ("emote", "wiki:King_Chess_Crush.png"),
+    "tower_snowman": ("tower", "wiki:Freezey_the_Snowman_Tower.png"),
 }
 CARDS = ["knight", "archers", "giant", "musketeer", "mini_pekka", "fireball", "arrows", "hog_rider", "valkyrie",
          "baby_dragon", "prince", "witch", "skeleton_army", "pekka", "balloon", "wizard", "golem", "goblin_barrel",
