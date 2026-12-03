@@ -39,7 +39,7 @@ def main():
     W, H, u = 1080, 1920, 1.0
     place = S.place
     bg = spec.get("bg", "lapis")
-    dark = bg != "paper"
+    dark = bg not in ("paper", "archive")
     img = bgs.get_bg(bg, W, H, u, os.path.join(base, ".mishkat_cache")).convert("RGBA")
     if dark:
         place(img, orn.glow(620, (255, 205, 120), 0.35), W / 2, 1000)

@@ -99,6 +99,22 @@ shaped correctly, account name correct. Send the video to the user.
 
 ## House rules (from the channel owner; they override the defaults below)
 
+0. **Default look: "Archive" (کاغەزا کەڤن), for every video.** Set `meta.style` to
+   `"archive"` and leave `bg` unset (or `"archive"`) on all scenes except the outro
+   (lapis). This gives a warm aged-manuscript board (gold flecks, faint girih watermark,
+   dark edges); `icon`/`pair` become vintage cut-out cards that drop in and get pinned,
+   with a hanging red cartouche tag for the label; `strike_at` becomes a red-ink brush X;
+   `circle_at` draws a red-ink circle around a card; `seal`/`seal_at` stamps a red wax
+   seal; `name` becomes a manuscript leaf (name in ink, epithet in red ink) with the
+   portrait as a pinned photo; `quote`/`hadith` become a letter with a headpiece and a wax
+   seal after the reveal. Subtitles go plain (cream Kufi, dark shadow, gold keywords) on
+   the board's darkened bottom. Optional `heading` (big ink title at the top, e.g. the
+   speaker's key phrase) on `icon`/`pair`. Transitions: `dissolve`, `page` for letters
+   and names. Inspired by an editorial-collage reference the owner liked, but never copy
+   it: no statues, no people, no rubber stamps, no polaroids; use Islamic marks (wax
+   seals, cartouches, red-ink manuscript strokes, girih). The older lapis/gold medallion
+   look is still available (omit `style`, or `"classic": true` on one scene).
+
 1. **Everything on screen follows the speech.** For each concrete thing the speaker
    names (the dhikr, morning/evening, the heart, protection, calamity, a drone, a
    cannon…) show an `icon` medallion, or a `pair` for two things said together, with
@@ -118,7 +134,8 @@ shaped correctly, account name correct. Send the video to the user.
    Arabic script. For every changed or unclear span, run `score.py`. If it's still unclear,
    ask the owner for that one word. Use the word the owner gives, and remove a line
    when he says remove.
-4. **Subtitle look:** bold Kufi on the gold-framed plate, size 70, `y` 0.77,
+4. **Subtitle look** (classic look; the archive look uses plain subtitles, rule 0):
+   bold Kufi on the gold-framed plate, size 70, `y` 0.77,
    `max_words` 6, lines broken at phrase boundaries; keywords gold (dark) / red ink
    (paper) with an underline.
 5. **Colours:** the original palette (lapis, ivory paper, night). The owner rejected

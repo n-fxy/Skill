@@ -1079,7 +1079,6 @@ S.TYPES["outro"] = OutroSocial
 
 
 # ------------------------------------------------------------ subtitles on an illuminated plate
-from . import engine as _engine  # noqa: E402  (house is imported at the end of engine.py)
 from . import subs as _subs  # noqa: E402
 
 
@@ -1137,7 +1136,6 @@ class PlateSubtitles(_subs.Subtitles):
         super().draw(img, t, theme)
 
 
-_engine.Subtitles = PlateSubtitles
 
 # ------------------------------------------------------------ no push-in: the frame stays put
 # The owner wants the page frame, background and logo to stay fixed; only the
@@ -1202,3 +1200,7 @@ def _render_with_wm(self, t):
 
 
 S.Scene.render = _render_with_wm
+
+# wire into the engine last, so importing house first (e.g. cover.py) has no cycle
+from . import engine as _engine  # noqa: E402
+_engine.Subtitles = PlateSubtitles

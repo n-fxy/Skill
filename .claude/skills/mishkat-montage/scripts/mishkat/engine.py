@@ -222,3 +222,4 @@ def stills(plan_path, times, out_dir, res=None):
 
 # channel house style: extra scenes, icons, plate subtitles, logo watermark, social outro
 from . import house  # noqa: E402,F401
+from . import archive  # noqa: E402,F401  "archive" house style (meta style: archive)

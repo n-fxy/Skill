@@ -1,0 +1,466 @@
+""""Archive" house style (کاغەزا کەڤن), the channel default since 2026-12.
+
+A warm aged-manuscript board (gold flecks, faint girih watermark, dark edges) on which
+vintage cut-outs drop in and get pinned, labelled with hanging cartouche tags, marked
+with red-ink brush strokes (cross-outs, circles, arrows) and sealed with red wax.
+Subtitles are plain (no plate): cream Kufi with a dark shadow, keywords gold.
+
+Enabled with meta "style": "archive" (the default in house plans). Scene types that
+change look: icon, pair, name/person, quote/hadith. Other types keep their own look and
+can use bg "archive" too. Without "style": "archive" nothing here changes a render.
+"""
+import math
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+
+from . import bgs, house, orn, style
+from . import scenes as S
+
+place, prog, comp = S.place, S.prog, S.comp
+ease_out, ease_back, ease_io = S.ease_out, S.ease_back, S.ease_io
+SS = orn.SS
+INK = (46, 30, 18)
+RED = (150, 32, 26)
+CREAM = (250, 240, 216)
+BRASS = (176, 132, 58)
+
+
+# ---------------------------------------------------------------- background
+def archive_bg(w, h, u=1.0, seed=3):
+    rng = np.random.default_rng(seed)
+    d = bgs._radial(w, h, w / 2, h * 0.42, w * 0.70, h * 0.55)
+    t = np.clip(d, 0, 1.4)[..., None] / 1.4
+    inner = np.array([234, 216, 178], np.float32)
+    outer = np.array([112, 84, 52], np.float32)
+    base = inner * (1 - t ** 1.4) + outer * t ** 1.4
+    for cell, amp in ((420, 22), (160, 12), (60, 6)):
+        base *= (1 - amp / 255 * bgs._smooth(h, w, max(8, int(cell * u)), rng))[..., None]
+    base += rng.normal(0, 3.0, (h, w, 1)).astype(np.float32)
+    img = Image.fromarray(base.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    dr = ImageDraw.Draw(img)
+    for _ in range(int(900 * w / 1080)):
+        x, y = rng.random() * w, rng.random() * h
+        a, L = rng.random() * math.pi, (6 + rng.random() * 18) * u
+        dr.line([(x, y), (x + L * math.cos(a), y + L * math.sin(a))], fill=(120, 92, 60, 28), width=1)
+    for _ in range(int(140 * w / 1080)):
+        x, y, r = rng.random() * w, rng.random() * h, (0.6 + rng.random() * 1.6) * u
+        dr.ellipse([x - r, y - r, x + r, y + r], fill=(214, 172, 86, 120))
+    img.alpha_composite(orn.tile_overlay(w, h, orn.girih_tile(int(170 * u), 1.3 * u, (110, 78, 40)), 0.05))
+    yy = np.linspace(0, 1, h)[:, None]
+    shade = np.clip((yy - 0.62) / 0.38, 0, 1) ** 1.3 * 120
+    band = Image.new("RGBA", (w, h), (30, 18, 8, 0))
+    band.putalpha(Image.fromarray(np.repeat(shade, w, 1).astype(np.uint8)))
+    img.alpha_composite(band)
+    g = orn.glow(int(700 * u), (255, 226, 170), 0.35)
+    img.alpha_composite(g, (int(-260 * u), int(-320 * u)))
+    fr = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    df = ImageDraw.Draw(fr)
+    for m, a_ in ((34, 150), (42, 90)):
+        mm = m * u
+        df.rectangle([mm, mm, w - mm, h - mm], outline=(110, 70, 36, a_), width=max(1, int((2 if m == 34 else 1) * u)))
+    star = orn.star_sprite(13 * u, u, (150, 104, 48))
+    for (x, y) in ((34 * u, 34 * u), (w - 34 * u, 34 * u), (34 * u, h - 34 * u), (w - 34 * u, h - 34 * u)):
+        fr.alpha_composite(star, (int(x - star.width / 2), int(y - star.height / 2)))
+    img.alpha_composite(fr)
+    return img.convert("RGB")
+
+
+bgs.BG_FUNCS["archive"] = archive_bg
+style.BG_THEME["archive"] = "archive"   # light paper, but cream subtitles on the dark bottom band
+
+
+# ---------------------------------------------------------------- collage helpers
+def vintage(sprite, sat=0.75, tint=(1.0, 0.94, 0.82), seed=1):
+    rgb = ImageEnhance.Color(sprite.convert("RGB")).enhance(sat)
+    a = np.asarray(rgb).astype(np.float32) * np.array(tint, np.float32)
+    a += np.random.default_rng(seed).normal(0, 4, a.shape[:2])[..., None]
+    out = Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    out.putalpha(sprite.getchannel("A"))
+    return out
+
+
+def deckled_card(w, h, seed=0, color=(244, 232, 204), u=1.0):
+    w, h = int(w), int(h)
+    rng = np.random.default_rng(seed)
+    m = Image.new("L", (w, h), 0)
+    pts, e = [], 4 * u
+    for side in range(4):
+        for i in range(40):
+            f, j = i / 40, rng.normal(0, 2.2 * u)
+            pts.append([(f * w, e + j), (w - e + j, f * h), (w - f * w, h - e + j), (e + j, h - f * h)][side])
+    ImageDraw.Draw(m).polygon(pts, fill=255)
+    tex = np.zeros((h, w, 4), np.float32)
+    tex[..., :3] = color
+    tex[..., :3] *= (1 - 0.06 * bgs._smooth(h, w, max(8, int(80 * u)), rng))[..., None]
+    tex[..., 3] = 255
+    card = Image.fromarray(tex.clip(0, 255).astype(np.uint8), "RGBA")
+    card.putalpha(m)
+    return card
+
+
+def pin_sprite(u):
+    s = int(30 * u)
+    img = Image.new("RGBA", (s * SS, s * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    c, r = s * SS / 2, 11 * u * SS
+    d.ellipse([c - r, c - r, c + r, c + r], fill=BRASS + (255,), outline=(96, 66, 24, 255), width=max(1, int(2 * u * SS)))
+    d.ellipse([c - r * 0.5, c - r * 0.65, c + r * 0.1, c - r * 0.1], fill=(244, 214, 140, 255))
+    return orn.premul_resize(img, (s, s))
+
+
+def wax_seal(r, text=None, seed=0, u=1.0):
+    n = int(2 * r + 20 * u)
+    rng = np.random.default_rng(seed)
+    img = Image.new("RGBA", (n * 4, n * 4), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    c = n * 2
+    pts = []
+    for i in range(48):
+        a = 2 * math.pi * i / 48
+        rr = r * 4 * (1 + 0.07 * math.sin(a * 5 + rng.random()) + rng.normal(0, 0.02))
+        pts.append((c + rr * math.cos(a), c + rr * math.sin(a)))
+    d.polygon(pts, fill=(140, 28, 24, 255))
+    d.ellipse([c - r * 3.0, c - r * 3.0, c + r * 3.0, c + r * 3.0], fill=(118, 20, 18, 255))
+    d.polygon(orn.star_pts(c, c, r * 2.5, r * 1.9, 8, rot=math.pi / 8), outline=(190, 70, 56, 255), width=8)
+    img = orn.premul_resize(img, (n, n))
+    place(img, orn.glow(int(r * 0.9), (255, 160, 140), 0.25), n * 0.38, n * 0.36)
+    if text:
+        tb = S.TextBlock([text], "label_bold", r * 0.5, (238, 200, 170))
+        place(img, tb.img, n / 2, n / 2)
+    return img
+
+
+def hanging_tag(text, size, u, fill=(116, 32, 26)):
+    tb = S.TextBlock([text], "label_bold", size, CREAM, shadow=(3 * u, 0, 2 * u, (0, 0, 0), 0.5))
+    car = orn.cartouche(tb.w + 90 * u, size * 1.9, fill, u=u)
+    place(car, tb.img, car.width / 2, car.height / 2 + 2 * u)
+    return car
+
+
+def rot_sprite(sp, deg):
+    return sp.rotate(deg, resample=Image.BICUBIC, expand=True) if abs(deg) > 0.05 else sp
+
+
+def brush_partial(img, p0, p1, width, p, seed=0, color=RED, passes=5):
+    """Red-ink brush stroke from p0 towards p1, drawn up to fraction p."""
+    if p <= 0:
+        return
+    rng = np.random.default_rng(seed)
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    q = (p0[0] + (p1[0] - p0[0]) * p, p0[1] + (p1[1] - p0[1]) * p)
+    for k in range(passes):
+        j = [rng.normal(0, width * 0.12) for _ in range(4)]
+        d.line([(p0[0] + j[0], p0[1] + j[1]), (q[0] + j[2], q[1] + j[3])], fill=color + (int(140 + 20 * k),),
+               width=max(1, int(width * (0.55 + 0.1 * k))))
+    img.alpha_composite(lay.filter(ImageFilter.GaussianBlur(0.8)))
+
+
+def red_x(img, cx, cy, r, p, u, seed=0):
+    brush_partial(img, (cx - r, cy - r), (cx + r, cy + r), 26 * u, min(1, p * 2), seed)
+    brush_partial(img, (cx + r, cy - r * 0.9), (cx - r * 0.95, cy + r), 26 * u, max(0, p * 2 - 1), seed + 1)
+
+
+def red_ellipse(img, cx, cy, rx, ry, p, u, seed=0):
+    if p <= 0:
+        return
+    rng = np.random.default_rng(seed)
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    n = max(2, int(80 * p))
+    for k in range(3):
+        pts = []
+        for i in range(n):
+            a = -0.4 + 2 * math.pi * 1.08 * (i / 79)
+            rr = 1 + rng.normal(0, 0.012)
+            pts.append((cx + rx * rr * math.cos(a), cy + ry * rr * math.sin(a)))
+        d.line(pts, fill=RED + (170,), width=max(1, int((9 - k * 2) * u)))
+    img.alpha_composite(lay.filter(ImageFilter.GaussianBlur(0.6)))
+
+
+def drop_in(img, sprite, cx, cy, p, u, rot=0.0, shadow_op=0.55):
+    """A cut-out settling onto the board: scales from 1.08, shadow lengthens as it lands."""
+    if p <= 0:
+        return
+    e = ease_out(p)
+    s = 1.08 - 0.08 * e
+    sh = S.shadow_sprite(sprite, 18 * u, shadow_op)
+    place(img, sh, cx + (4 + 6 * e) * u, cy + (6 + 10 * e) * u, s, e, rot)
+    place(img, sprite, cx, cy, s, e, rot)
+
+
+class _Card:
+    """A vintage icon on a deckled paper card with a label tag; shared by icon and pair."""
+
+    def __init__(self, scene, icon, label, size, rot, seed):
+        u = scene.u
+        self.u, self.size, self.rot = u, size, rot
+        ic = vintage(house.ICONS[icon](size, u), seed=seed)
+        card = deckled_card(size * 1.14, size * 1.14, seed, u=u)
+        card.alpha_composite(ic, (int(size * 0.07), int(size * 0.07)))
+        self.card = card
+        self.tag = hanging_tag(label, 54 * u if size > 400 * u else 46 * u, u) if label else None
+        self.pin = pin_sprite(u)
+
+    def draw(self, img, cx, cy, t0, t, strike=None, circle=None, tag_side=-1):
+        u = self.u
+        p = prog(t, t0, t0 + 0.45)
+        if p <= 0:
+            return
+        drop_in(img, self.card, cx, cy, p, u, self.rot)
+        half = self.card.height / 2
+        place(img, self.pin, cx, cy - half + 26 * u, 1, ease_out(prog(t, t0 + 0.35, t0 + 0.5)))
+        if strike is not None:
+            red_x(img, cx, cy, self.size * 0.36, ease_io(prog(t, strike, strike + 0.4)), u, seed=7)
+        if circle is not None:
+            red_ellipse(img, cx, cy, self.size * 0.66, self.size * 0.62, ease_io(prog(t, circle, circle + 0.6)), u, seed=3)
+        if self.tag is not None:
+            pt = prog(t, t0 + 0.5, t0 + 1.4)
+            if pt > 0:
+                ax, ay = cx + tag_side * self.card.width * 0.30, cy + half - 34 * u
+                swing = 9 * math.exp(-4 * pt) * math.cos(9 * pt) - 4 * tag_side * -1
+                tx, ty = ax + tag_side * 30 * u, ay + 118 * u
+                d = ImageDraw.Draw(img)
+                d.line([(ax, ay), (tx, ty - self.tag.height / 2)], fill=(90, 60, 30, int(230 * ease_out(min(1, pt * 3)))),
+                       width=max(1, int(3 * u)))
+                place(img, self.pin, ax, ay, 1, ease_out(min(1, pt * 3)))
+                tg = rot_sprite(self.tag, swing)
+                place(img, S.shadow_sprite(tg, 8 * u, 0.45), tx + 5 * u, ty + 8 * u, 1, ease_out(min(1, pt * 2)))
+                place(img, tg, tx, ty, 1, ease_out(min(1, pt * 2)))
+
+
+def _heading(scene):
+    hd = scene.spec.get("heading")
+    if not hd:
+        return None
+    u = scene.u
+    return S.TextBlock([hd], "label_bold", float(scene.spec.get("heading_size", 110)) * u, INK,
+                       shadow=(3 * u, 0, 2 * u, (255, 240, 210), 0.5))
+
+
+def _draw_heading(scene, img, tb, t):
+    if tb is None:
+        return
+    u = scene.u
+    r = tb.reveal(ease_io(prog(t, 0.05, 0.8)), soft=70 * u)
+    if r is not None:
+        place(img, r, scene.W / 2, scene.H * 0.15)
+    place(img, orn.divider_reveal(scene._div, ease_out(prog(t, 0.6, 1.1))), scene.W / 2, scene.H * 0.15 + tb.h / 2 + 22 * u)
+
+
+class ArchiveIcon(S.Scene):
+    type = "icon"
+    default_bg = "archive"
+    default_transition = "dissolve"
+
+    def prepare(self):
+        u = self.u
+        seed = int(self.start * 10) % 97
+        rot = float(self.spec.get("rot", ((seed % 7) - 3) * 1.2))
+        self.cardobj = _Card(self, self.spec.get("icon", "shield"), self.spec.get("label"),
+                             float(self.spec.get("size", 500)) * u, rot, seed)
+        self.head = _heading(self)
+        self._div = orn.divider(420 * u, u, color=(140, 96, 44), center=(244, 232, 204))
+        self.seal = wax_seal(64 * u, self.spec.get("seal"), seed, u) if self.spec.get("seal") is not None else None
+
+    def draw(self, img, t):
+        W, H, u = self.W, self.H, self.u
+        _draw_heading(self, img, self.head, t)
+        cy = H * (0.43 if self.head else 0.40)
+        st = self.spec.get("strike_at")
+        ci = self.spec.get("circle_at")
+        self.cardobj.draw(img, W / 2, cy, 0.0, t, strike=None if st is None else float(st) - self.start,
+                          circle=None if ci is None else float(ci) - self.start)
+        if self.seal is not None:
+            ta = float(self.spec.get("seal_at", self.start + 1.0)) - self.start
+            ps = prog(t, ta, ta + 0.25)
+            if ps > 0:
+                x, y = W / 2 + self.cardobj.card.width * 0.36, cy + self.cardobj.card.height * 0.40
+                place(img, S.shadow_sprite(self.seal, 8 * u, 0.5), x + 5 * u, y + 8 * u, 1, ease_out(ps))
+                place(img, self.seal, x, y, 1.35 - 0.35 * ease_out(ps), ease_out(ps), -8)
+
+    def sfx(self):
+        out = [(0.0, "paper", 0.8)]
+        st = self.spec.get("strike_at")
+        if st is not None:
+            out.append((float(st) - self.start, "paper", 0.5))
+        if self.spec.get("seal") is not None:
+            out.append((float(self.spec.get("seal_at", self.start + 1.0)) - self.start, "thud", 0.8))
+        return out + super().sfx()
+
+
+class ArchivePair(S.Scene):
+    type = "pair"
+    default_bg = "archive"
+    default_transition = "dissolve"
+
+    def prepare(self):
+        u = self.u
+        seed = int(self.start * 10) % 97
+        self.cards = []
+        for k, it in enumerate(self.spec.get("items", [])[:2]):
+            rot = (-3.5 if k == 0 else 3.0) + ((seed + k) % 3 - 1)
+            self.cards.append((_Card(self, it["icon"], it.get("label"), 360 * u, rot, seed + k), it))
+        self.head = _heading(self)
+        self._div = orn.divider(420 * u, u, color=(140, 96, 44), center=(244, 232, 204))
+
+    def draw(self, img, t):
+        W, H = self.W, self.H
+        _draw_heading(self, img, self.head, t)
+        at = self.spec.get("item_at")
+        for k, (card, it) in enumerate(self.cards):
+            t0 = (float(at[k]) - self.start) if at else 0.3 + 0.5 * k
+            x = W * (0.70 if k == 0 else 0.30)
+            y = H * (0.41 if k == 0 else 0.47)
+            st = it.get("strike_at")
+            card.draw(img, x, y, t0, t, strike=None if st is None else float(st) - self.start,
+                      tag_side=-1 if k == 0 else 1)
+
+    def sfx(self):
+        at = self.spec.get("item_at") or []
+        out = [(max(0.0, float(a) - self.start), "paper", 0.7) for a in at] or [(0.0, "paper", 0.7)]
+        return out + super().sfx()
+
+
+class ArchiveName(S.Scene):
+    type = "name"
+    default_bg = "archive"
+    default_transition = "dissolve"
+
+    def prepare(self):
+        u = self.u
+        seed = int(self.start * 10) % 97
+        lw, lh = 780 * u, 560 * u
+        leaf = deckled_card(lw, lh, seed, u=u)
+        d = ImageDraw.Draw(leaf)
+        for k in range(6):
+            yy = lh * 0.62 + k * 30 * u
+            d.line([(80 * u, yy), (lw - 80 * u, yy)], fill=(120, 96, 70, 60), width=max(1, int(2 * u)))
+        nm = self.block(self.spec.get("name", ""), "title", 92 * u, lw - 120 * u, color=INK, max_lines=2, line_h=1.3,
+                        shadow=None)
+        place(leaf, nm.img, lw / 2, lh * 0.30)
+        ep = self.spec.get("epithet")
+        if ep:
+            tb = S.TextBlock([ep], "label_bold", 44 * u, RED)
+            place(leaf, tb.img, lw / 2, lh * 0.30 + nm.h / 2 + 40 * u)
+        note = self.spec.get("note")
+        if note:
+            tb = S.TextBlock([note], "body_bold", 36 * u, INK)
+            place(leaf, tb.img, lw / 2, lh * 0.80)
+        self.leaf = rot_sprite(leaf, float(self.spec.get("rot", 1.5)))
+        self.pin = pin_sprite(u)
+        self.photo = None
+        img = self.ctx.path(self.spec.get("image"))
+        if img:
+            try:
+                ph = S.grade(S.cover(Image.open(img).convert("RGB"), int(300 * u), int(300 * u))).convert("RGBA")
+                frame = deckled_card(330 * u, 360 * u, seed + 5, color=(250, 246, 236), u=u)
+                frame.alpha_composite(vintage(ph, 0.85, (1.0, 0.97, 0.9)), (int(15 * u), int(15 * u)))
+                self.photo = rot_sprite(frame, -5)
+            except OSError:
+                self.photo = None
+
+    def draw(self, img, t):
+        W, H, u = self.W, self.H, self.u
+        cy = H * 0.42
+        if self.photo is not None:
+            drop_in(img, self.photo, W / 2 + 160 * u, cy - 300 * u, prog(t, 0.0, 0.45), u, 0)
+            place(img, self.pin, W / 2 + 160 * u, cy - 460 * u, 1, ease_out(prog(t, 0.3, 0.45)))
+            drop_in(img, self.leaf, W / 2 - 30 * u, cy + 120 * u, prog(t, 0.25, 0.7), u, 0)
+            place(img, self.pin, W / 2 - 30 * u, cy + 120 * u - self.leaf.height / 2 + 26 * u, 1, ease_out(prog(t, 0.6, 0.75)))
+        else:
+            drop_in(img, self.leaf, W / 2, cy, prog(t, 0.0, 0.45), u, 0)
+            place(img, self.pin, W / 2, cy - self.leaf.height / 2 + 26 * u, 1, ease_out(prog(t, 0.35, 0.5)))
+
+    def sfx(self):
+        return [(0.0, "paper", 0.8)] + super().sfx()
+
+
+class ArchiveQuote(S.Scene):
+    type = "quote"
+    default_bg = "archive"
+    default_transition = "dissolve"
+
+    def prepare(self):
+        u = self.u
+        lines = self.spec.get("lines")
+        txt = self.spec.get("text", "")
+        role = self.spec.get("role", "body_bold")
+        size = float(self.spec.get("size", 70)) * u
+        if lines:
+            ls = list(lines)
+            ls[0], ls[-1] = "«" + ls[0], ls[-1] + "»"
+            while max(S.text_width(x, role, size) for x in ls) > 760 * u and size > 30 * u:
+                size *= 0.95
+            self.tb = S.TextBlock(ls, role, size, INK, line_h=1.7)
+        else:
+            self.tb = self.block("«" + txt + "»", role, size, 760 * u, color=INK, max_lines=6, line_h=1.7, shadow=None)
+        sp = self.spec.get("speaker")
+        self.hdr = orn.headpiece(560 * u, 86 * u, S.TextBlock([sp], "title", 46 * u, gold=True).img, u) if sp else None
+        src = self.spec.get("source")
+        self.src = S.TextBlock([src], "sub_reg", 32 * u, RED) if src else None
+        lw = 860 * u
+        lh = 120 * u + (self.hdr.height if self.hdr else 0) + self.tb.h + (self.src.h + 30 * u if self.src else 0) + 60 * u
+        self.letter = deckled_card(lw, lh, int(self.start) % 50, color=(246, 236, 210), u=u)
+        self.lw, self.lh = lw, lh
+        rv = self.spec.get("reveal")
+        self.r0, self.r1 = (rv[0] - self.start, rv[1] - self.start) if rv else (0.5, 3.0)
+        self.seal = wax_seal(78 * u, None, 4, u)
+        self.pin = pin_sprite(u)
+
+    def draw(self, img, t):
+        W, H, u = self.W, self.H, self.u
+        cx, cy = W / 2, H * 0.40
+        p = prog(t, 0, 0.45)
+        drop_in(img, self.letter, cx, cy, p, u, -1.2)
+        if p < 0.6:
+            return
+        top = cy - self.lh / 2 + 70 * u
+        if self.hdr is not None:
+            place(img, self.hdr, cx, top + self.hdr.height / 2, 1, ease_out(prog(t, 0.3, 0.7)))
+            top += self.hdr.height + 40 * u
+        r = self.tb.reveal(ease_io(prog(t, self.r0, self.r1)), soft=70 * u)
+        if r is not None:
+            place(img, r, cx, top + self.tb.h / 2)
+        if self.src is not None:
+            place(img, self.src.img, cx, top + self.tb.h + 30 * u + self.src.h / 2, 1, ease_out(prog(t, self.r1 - 0.2, self.r1 + 0.3)))
+        ps = prog(t, self.r1 + 0.1, self.r1 + 0.35)
+        if ps > 0:
+            x, y = cx + self.lw * 0.36, cy + self.lh * 0.42
+            place(img, S.shadow_sprite(self.seal, 8 * u, 0.5), x + 5 * u, y + 8 * u, 1, ease_out(ps))
+            place(img, self.seal, x, y, 1.35 - 0.35 * ease_out(ps), ease_out(ps), 10)
+
+    def _reveal_end(self):
+        rv = self.spec.get("reveal")
+        return (rv[1] - self.start) if rv else 3.0
+
+    def sfx(self):
+        return [(0.0, "paper", 1.0), (self._reveal_end() + 0.1, "thud", 0.8)] + super().sfx()
+
+
+ARCHIVE_TYPES = {"icon": ArchiveIcon, "pair": ArchivePair, "name": ArchiveName, "person": ArchiveName,
+                 "quote": ArchiveQuote, "hadith": ArchiveQuote}
+
+
+def make_scene(spec, ctx):
+    if ctx.meta.get("style") == "archive" and spec.get("type") in ARCHIVE_TYPES and not spec.get("classic"):
+        return ARCHIVE_TYPES[spec["type"]](spec, ctx)
+    return S.make_scene(spec, ctx)
+
+
+# subtitles: no plate on the archive board (the bottom of the board is darkened instead)
+_plate_draw = house.PlateSubtitles.draw
+
+
+def _subs_draw(self, img, t, theme):
+    if theme == "archive":
+        return _subs.Subtitles.draw(self, img, t, theme)
+    return _plate_draw(self, img, t, theme)
+
+
+from . import subs as _subs  # noqa: E402
+house.PlateSubtitles.draw = _subs_draw
+
+from . import engine as _engine  # noqa: E402  (archive is imported at the end of engine.py)
+_engine.make_scene = make_scene
