@@ -287,7 +287,8 @@ public class MainActivity extends Activity {
             });
         }
 
-        /** Starts a recitation: {"base","rid","name","surah","ms","auto","names":[114 names]}. */
+        /** Starts a recitation: {"base","rid","name","surah","ms","auto","names":[114 names],
+         *  "cues":{surah:[{"at","ayah","clips":[...]}]} for the audio tafsir, "by": who explains}. */
         @JavascriptInterface
         public void recPlay(String json) {
             try {
@@ -299,10 +300,13 @@ public class MainActivity extends Activity {
                 if (!base.startsWith("https://")) return;
                 // a failure from an earlier try must not look like this one failing before the service starts
                 ReciteService.failed = false;
-                Intent s =new Intent(MainActivity.this, ReciteService.class).setAction(ReciteService.ACTION_PLAY)
+                Intent s = new Intent(MainActivity.this, ReciteService.class).setAction(ReciteService.ACTION_PLAY)
                         .putExtra("base", base).putExtra("rid", o.optString("rid")).putExtra("name", o.optString("name"))
                         .putExtra("surah", o.optInt("surah", 1)).putExtra("ms", o.optInt("ms", 0))
-                        .putExtra("auto", o.optBoolean("auto", true)).putExtra("names", names);
+                        .putExtra("auto", o.optBoolean("auto", true)).putExtra("names", names)
+                        .putExtra("by", o.optString("by"));
+                org.json.JSONObject cues = o.optJSONObject("cues");
+                if (cues != null) s.putExtra("cues", cues.toString());
                 if (Build.VERSION.SDK_INT >= 26) startForegroundService(s); else startService(s);
             } catch (org.json.JSONException | RuntimeException ignored) {
                 // nothing starts; the screen sees an inactive state
@@ -371,7 +375,7 @@ public class MainActivity extends Activity {
             return DownloadService.delete(MainActivity.this, rid, surah);
         }
 
-        /** {"active","playing","buffering","failed","surah","pos","rid"} */
+        /** {"active","playing","buffering","failed","surah","pos","rid","taf"} */
         @JavascriptInterface
         public String recState() {
             try {
@@ -379,7 +383,7 @@ public class MainActivity extends Activity {
                         .put("active", ReciteService.active).put("playing", ReciteService.playing)
                         .put("buffering", ReciteService.buffering).put("failed", ReciteService.failed)
                         .put("surah", ReciteService.surah).put("pos", ReciteService.position())
-                        .put("rid", ReciteService.reciterId).toString();
+                        .put("rid", ReciteService.reciterId).put("taf", ReciteService.tafAyah).toString();
             } catch (org.json.JSONException e) {
                 return "{}";
             }

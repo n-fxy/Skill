@@ -1,9 +1,12 @@
 /* Listening to the Quran: 17 reciters from mp3quran.net, one surah file at a time (or the copy saved by js/downloads.js). data/rec/<id>.json holds
    when each ayah starts in those files, so the screen can follow the ayah being read and start from any ayah.
-   In the Android app a native service plays (also with the screen off); on the web an <audio> element does. */
+   The audio tafsir (data/tafsir.json, clips in tafsir/<surah>/): after the reciter reads an ayah, the reciter pauses
+   and Mamosta Tahsin Doski explains it, then the next ayah is read. His isti'adha is heard only with a reciter
+   who says it too.
+   In the Android app a native service plays (also with the screen off); on the web <audio> elements do. */
 (function () {
   'use strict';
-  var P = window.Pawan, Q = P.Q, $ = P.$, esc = P.esc, icon = P.icon, kn = P.kn;
+  var P = window.Pawan, Q = P.Q, $ = P.$, $$ = P.$$, esc = P.esc, icon = P.icon, kn = P.kn;
   var N = window.PawanNative, native = !!(P.hasNative() && N && N.recPlay);
   var CDN = 'https://cdn.mp3quran.net/audio/';
 
@@ -32,13 +35,13 @@
   };
 
   // ---------- ayah timings ----------
-  var TABLE = {}, SIZES = {}, LOADING = {};
+  var TABLE = {}, SIZES = {}, ISTI = {}, LOADING = {};
   function loadTimes(rid) {
     if (rid in TABLE) return Promise.resolve(TABLE[rid]);
     if (!LOADING[rid]) {
       LOADING[rid] = fetch('data/rec/' + rid + '.json')
         .then(function (r) { if (!r.ok) throw new Error('rec'); return r.json(); })
-        .then(function (d) { TABLE[rid] = d.t; SIZES[rid] = d.s || null; return d.t; })
+        .then(function (d) { TABLE[rid] = d.t; SIZES[rid] = d.s || null; ISTI[rid] = d.i || []; return d.t; })
         .catch(function () { return null; })
         .then(function (t) { delete LOADING[rid]; return t; });
     }
@@ -62,8 +65,40 @@
     return lo + 1;
   }
 
+  // ---------- the audio tafsir ----------
+  var TAF = null, tafLoading = null;
+  function loadTaf() {
+    if (TAF) return Promise.resolve(TAF);
+    return tafLoading || (tafLoading = fetch('data/tafsir.json')
+      .then(function (r) { if (!r.ok) throw new Error('taf'); return r.json(); })
+      .catch(function () { return { s: {} }; })
+      .then(function (d) { TAF = d; return d; }));
+  }
+  loadTaf();
+  P.tafAudio = { load: loadTaf, has: function (surah) { return !!(TAF && TAF.s[surah]); },
+    by: function () { return (TAF && TAF.by) || 'مامۆستا تەحسین ئیبراهیم دۆسکی'; } };
+  function tafOn() { return P.settings.recTaf !== false; }
+  /** Where the tafsir pauses this reciter's surah file: [{at: ms, or -1 at the end of the file; ayah: the ayah
+      explained, 0 for the opening; clips: [paths]}], or null when there is no tafsir for it (or no ayah timings). */
+  function cuesOf(rid, surah) {
+    var m = TAF && TAF.s[surah], s = startsOf(rid, surah);
+    if (!m || !s || !tafOn()) return null;
+    var dir = 'tafsir/' + ('00' + surah).slice(-3) + '/', out = [];
+    var ist = (ISTI[rid] || []).indexOf(surah) >= 0;
+    // the opening: his isti'adha after the reciter's, or (with a reciter who does not say it) the opening alone, first
+    var head = (ist && m.i ? ['i'] : []).concat(m.o ? ['0'] : []);
+    if (head.length) out.push({ at: ist ? s[0] : 0, ayah: 0, clips: head.map(function (k) { return dir + k + '.mp3'; }) });
+    m.a.forEach(function (k) { out.push({ at: k < s.length ? s[k] : -1, ayah: k, clips: [dir + k + '.mp3'] }); });
+    return out;
+  }
+  /** The cues still ahead when the file plays from ms. */
+  function cuesFrom(list, ms) {
+    return (list || []).filter(function (c) { return c.at < 0 || c.at > ms || (ms === 0 && c.at === 0); });
+  }
+
   // ---------- state shared with the screens ----------
-  var st = P.recState = { active: false, playing: false, buffering: false, surah: 0, ayah: 0, rid: '' };
+  // taf: the ayah being explained (0 = the opening), or -1 while the reciter reads
+  var st = P.recState = { active: false, playing: false, buffering: false, surah: 0, ayah: 0, rid: '', taf: -1 };
   var subs = [], startedAt = 0;
   P.onRec = function (fn) {
     subs.push(fn);
@@ -78,13 +113,14 @@
     // the service needs a moment to start: an early "not active" is not the end
     if (!s.active && !s.failed && st.active && Date.now() - startedAt < 6000) return;
     if (s.rid && s.rid !== st.rid) { st.rid = s.rid; loadTimes(s.rid).then(emit); }
-    var a = s.active ? ayahAt(st.rid, s.surah, s.pos) : 0;
+    var taf = s.active && s.taf >= 0 ? s.taf : -1;
+    var a = !s.active ? 0 : taf >= 0 ? taf : ayahAt(st.rid, s.surah, s.pos);
     // until the timings are here keep the ayah asked for; a surah without timings shows none
-    if (s.active && !a && s.surah === st.surah && !TABLE[st.rid]) a = st.ayah;
+    if (s.active && !a && taf < 0 && s.surah === st.surah && !TABLE[st.rid]) a = st.ayah;
     var changed = s.active !== st.active || s.playing !== st.playing || s.buffering !== st.buffering ||
-      s.surah !== st.surah || a !== st.ayah;
+      s.surah !== st.surah || a !== st.ayah || taf !== st.taf;
     if (s.failed && st.active && !s.active) P.toast('دەنگ نەهات. ئینتەرنێتێ بپشکنە، یان سوورەتێ بۆ بێ ئینتەرنێت دابەزینە.', 5000);
-    st.active = s.active; st.playing = s.playing; st.buffering = s.buffering; st.surah = s.surah; st.ayah = a;
+    st.active = s.active; st.playing = s.playing; st.buffering = s.buffering; st.surah = s.surah; st.ayah = a; st.taf = taf;
     if (!s.active) poll(false);
     if (changed) emit();
   }
@@ -101,20 +137,28 @@
     apply(s);
   }
 
-  // ---------- web: an <audio> element ----------
-  var au = null, pendingMs = 0;
+  // ---------- web: an <audio> element for the reciter, another for the tafsir ----------
+  var au = null, tf = null, pendingMs = 0;
+  // wantPlay: playing or paused, as the listener wants it; inTaf: as st.taf
+  var cues = [], inTaf = -1, clipQ = [], endAfterTaf = false, wantPlay = false, watchTimer = null;
+  function webUpd() {
+    if (!au || !au.getAttribute('src')) return; // stopped
+    var el = inTaf >= 0 ? tf : au;
+    apply({ active: true, playing: wantPlay, buffering: wantPlay && (el.readyState < 3 || el.paused), surah: st.surah,
+      pos: au.currentTime * 1000, rid: st.rid, taf: inTaf });
+  }
+  function playEl(el) { var pr = el.play(); if (pr && pr.catch) pr.catch(function () {}); }
   function audio() {
     if (au) return au;
     au = new Audio(); au.preload = 'auto';
-    var upd = function () {
-      if (!au.getAttribute('src')) return; // stopped
-      apply({ active: true, playing: !au.paused, buffering: au.readyState < 3 && !au.paused, surah: st.surah,
-        pos: au.currentTime * 1000, rid: st.rid });
-    };
     au.addEventListener('loadedmetadata', function () { if (pendingMs) { au.currentTime = pendingMs / 1000; pendingMs = 0; } });
-    ['timeupdate', 'playing', 'pause', 'waiting', 'seeked'].forEach(function (e) { au.addEventListener(e, upd); });
+    ['timeupdate', 'playing', 'waiting', 'seeked'].forEach(function (e) { au.addEventListener(e, webUpd); });
+    // paused from outside (headphones out, the phone's controls): follow it
+    au.addEventListener('pause', function () { if (inTaf < 0 && !au.ended && au.getAttribute('src')) wantPlay = false; webUpd(); });
+    au.addEventListener('play', function () { if (inTaf < 0) wantPlay = true; });
     au.addEventListener('ended', function () {
-      if (P.settings.recAuto !== false && st.surah < 114) P.rec.play(st.surah + 1, 1); else P.rec.stop();
+      if (cues[0] && cues[0].at < 0) { endAfterTaf = true; startCue(); return; }
+      surahEnded();
     });
     au.addEventListener('error', function () {
       if (!au.getAttribute('src')) return;
@@ -122,9 +166,63 @@
     });
     return au;
   }
+  function surahEnded() {
+    if (P.settings.recAuto !== false && st.surah < 114) P.rec.play(st.surah + 1, 1); else P.rec.stop();
+  }
+  function tafAudio() {
+    if (tf) return tf;
+    tf = new Audio(); tf.preload = 'auto';
+    ['playing', 'waiting', 'timeupdate'].forEach(function (e) { tf.addEventListener(e, webUpd); });
+    tf.addEventListener('pause', function () { if (inTaf >= 0 && !tf.ended && tf.getAttribute('src')) wantPlay = false; webUpd(); });
+    tf.addEventListener('play', function () { if (inTaf >= 0) wantPlay = true; });
+    tf.addEventListener('ended', function () { if (inTaf >= 0) nextClip(); });
+    tf.addEventListener('error', function () { if (inTaf >= 0 && tf.getAttribute('src')) nextClip(); });
+    return tf;
+  }
+  function quietTaf() { if (tf) { tf.pause(); tf.removeAttribute('src'); } }
+  /** Pauses the reciter where the next cue is and plays its clips. */
+  function startCue() {
+    var c = cues.shift(); if (!c) return;
+    inTaf = c.ayah; clipQ = c.clips.slice();
+    au.pause();
+    nextClip();
+  }
+  function nextClip() {
+    var c = clipQ.shift();
+    if (!c) { endTaf(); return; }
+    var t = tafAudio(); t.muted = false; t.src = c;
+    if (wantPlay) playEl(t);
+    webUpd();
+  }
+  function endTaf() {
+    inTaf = -1; clipQ = [];
+    quietTaf();
+    if (endAfterTaf) { endAfterTaf = false; surahEnded(); return; }
+    if (wantPlay) playEl(au);
+    webUpd();
+  }
+  // the reciter's position is watched closely near a cue, so it stops between the two ayahs
+  function watch() {
+    clearTimeout(watchTimer); watchTimer = null;
+    if (!au || !au.getAttribute('src') || !cues.length) return;
+    var c = cues[0], pos = au.currentTime * 1000, wait = 250;
+    if (inTaf < 0 && c.at >= 0 && !au.paused) {
+      if (pos >= c.at - 30) startCue(); else wait = Math.max(20, Math.min(250, (c.at - pos - 60) / (au.playbackRate || 1)));
+    }
+    watchTimer = setTimeout(watch, wait);
+  }
+  function setCues(list, ms) {
+    cues = cuesFrom(list, ms);
+    if (cues[0] && cues[0].at === 0 && ms === 0 && inTaf < 0) startCue(); // the opening comes before the reciter
+    watch();
+  }
   function webSeek(ms) {
     var a = audio();
+    if (inTaf >= 0 || endAfterTaf) { inTaf = -1; clipQ = []; endAfterTaf = false; quietTaf(); }
     if (a.readyState >= 1) a.currentTime = ms / 1000; else pendingMs = ms;
+    setCues(cuesOf(st.rid, st.surah), ms);
+    if (inTaf < 0 && wantPlay) playEl(a);
+    webUpd();
   }
 
   // ---------- commands ----------
@@ -139,19 +237,36 @@
       if (!Q.index) Q.loadIndex().then(emit);
       var url = CDN + r.dir, ms = msOf(r.id, surah, ayah);
       if (native) {
-        Promise.all([loadTimes(r.id), Q.loadIndex()]).then(function () {
+        Promise.all([loadTimes(r.id), Q.loadIndex(), loadTaf()]).then(function () {
+          // the tafsir's pauses for every surah that has one, so it goes on when the next surah starts by itself
+          var all = {};
+          Object.keys(TAF.s).forEach(function (k) { var c = cuesOf(r.id, +k); if (c) all[k] = c; });
           N.recPlay(JSON.stringify({ base: url, rid: r.id, name: r.name, surah: surah, ms: msOf(r.id, surah, ayah) || 0,
-            auto: P.settings.recAuto !== false, names: Q.index.surahs.map(function (x) { return Q.plainName(x.n); }) }));
+            auto: P.settings.recAuto !== false, names: Q.index.surahs.map(function (x) { return Q.plainName(x.n); }),
+            cues: all, by: P.tafAudio.by() }));
           poll(true);
+          tafNote(r.id, surah);
         });
       } else {
         // the phone only lets a tap start sound, so this starts now and finds the ayah afterwards
         var a = audio();
+        quietTaf(); inTaf = -1; clipQ = []; endAfterTaf = false; cues = []; wantPlay = true;
         pendingMs = ms || 0;
         // a surah saved for offline listening is answered by sw.js from the browser's storage
         a.src = url + ('00' + surah).slice(-3) + '.mp3' + (P.dl && P.dl.isSaved(r.id, surah) ? '?saved=1' : '');
-        var pr = a.play(); if (pr && pr.catch) pr.catch(function () {});
-        if (ms === null) loadTimes(r.id).then(function () { var m = msOf(r.id, surah, ayah); if (m && st.surah === surah) webSeek(m); });
+        playEl(a);
+        if (TAF && TAF.s[surah] && tafOn()) {
+          // Safari lets an <audio> make sound only after a tap started it: start the tafsir's one now, silently
+          var t = tafAudio(); t.muted = true; t.src = 'tafsir/' + ('00' + surah).slice(-3) + '/' + TAF.s[surah].a[0] + '.mp3';
+          var pr = t.play();
+          if (pr && pr.then) pr.then(function () { if (inTaf < 0) quietTaf(); t.muted = false; }, function () { t.muted = false; });
+        }
+        Promise.all([loadTimes(r.id), loadTaf()]).then(function () {
+          if (st.surah !== surah || st.rid !== r.id || !au.getAttribute('src')) return;
+          var m = msOf(r.id, surah, ayah) || 0;
+          if (ms === null && m) webSeek(m); else setCues(cuesOf(r.id, surah), m);
+          tafNote(r.id, surah);
+        });
       }
       if (ayah > 1 && TABLE[r.id] && !startsOf(r.id, surah)) P.toast('ل ڤێ سوورەتێ ژ دەستپێکێ دهێتە خواندن', 3500);
     },
@@ -159,23 +274,42 @@
       if (!st.active) return;
       st.playing = !st.playing; emit();
       if (native) N.recCmd('toggle', 0);
-      else if (au) { if (au.paused) { var pr = au.play(); if (pr && pr.catch) pr.catch(function () {}); } else au.pause(); }
+      else if (au) {
+        wantPlay = st.playing;
+        var el = inTaf >= 0 ? tafAudio() : au;
+        if (wantPlay) playEl(el); else el.pause();
+        webUpd();
+      }
     },
     pause: function () { if (st.active && st.playing) P.rec.toggle(); },
     stop: function () {
       if (native) N.recCmd('stop', 0);
-      else if (au) { au.pause(); au.removeAttribute('src'); au.load(); }
-      st.active = false; st.playing = false; st.buffering = false; st.ayah = 0;
+      else if (au) {
+        wantPlay = false; inTaf = -1; clipQ = []; cues = []; endAfterTaf = false; clearTimeout(watchTimer);
+        quietTaf();
+        au.pause(); au.removeAttribute('src'); au.load();
+      }
+      st.active = false; st.playing = false; st.buffering = false; st.ayah = 0; st.taf = -1;
       poll(false); emit();
     },
     /** Next (+1) or previous (-1) ayah. */
     step: function (d) {
       if (!st.active) return;
       var s = startsOf(st.rid, st.surah), a = st.ayah + d;
+      if (st.taf >= 0 && s) {
+        // during the tafsir of an ayah: back reads that ayah again, on goes to the next one (from the opening: ayah 1)
+        if (st.taf === 0 && d < 0) { P.rec.seek(0); return; }
+        a = d > 0 ? st.taf + 1 : st.taf;
+        if (a > s.length) { if (st.surah < 114) P.rec.play(st.surah + 1, 1); return; }
+        st.ayah = a; st.taf = -1; emit();
+        P.rec.seek(s[a - 1]);
+        return;
+      }
       if (!s || a > s.length) { if (d > 0 && st.surah < 114) P.rec.play(st.surah + 1, 1); else if (!s) P.rec.seek(0); return; }
       if (a < 1) { if (st.surah > 1 && startsOf(st.rid, st.surah - 1)) P.rec.play(st.surah - 1, startsOf(st.rid, st.surah - 1).length); else P.rec.seek(0); return; }
       st.ayah = a; emit();
-      P.rec.seek(a === 1 ? 0 : s[a - 1]);
+      // with the tafsir, ayah 1 starts after the opening
+      P.rec.seek(a === 1 && !cuesOf(st.rid, st.surah) ? 0 : s[a - 1]);
     },
     seek: function (ms) {
       if (native) N.recCmd('seek', ms); else webSeek(ms);
@@ -192,11 +326,12 @@
         '<span class="spacer">' + esc(r.name) + '</span>' + (r.kurd ? '<span class="tag">کورد</span>' : '') +
         (P.dl && P.dl.count(r.id) ? '<span class="tag saved">' + icon('download') + kn(P.dl.count(r.id)) + '</span>' : '') +
         (r.id === cur ? '<b class="ok">✓</b>' : '') + '</button>';
-    }).join('') + '</div><p class="note small">دەنگ ژ ئینتەرنێتێ دهێت (mp3quran.net)، یان ژ سوورەتێن تە دابەزاندین.</p>' +
+    }).join('') + '</div>' + tafRow() + '<p class="note small">دەنگ ژ ئینتەرنێتێ دهێت (mp3quran.net)، یان ژ سوورەتێن تە دابەزاندین.</p>' +
       (P.dl && P.dl.supported && !/^#\/downloads/.test(location.hash) ?
         '<a class="act" href="#/downloads">' + icon('download') + '<span class="spacer">دابەزاندن بۆ گوهداریکرنا بێ ئینتەرنێت</span>' + icon('chev') + '</a>' : ''), function (sh) {
       sh.addEventListener('click', function (e) {
         if (e.target.closest('a[href]')) { P.closeSheet(); return; }
+        if (tafClick(e, sh)) return;
         var b = e.target.closest('[data-r]'); if (!b) return;
         var changed = b.dataset.r !== P.settings.reciter;
         P.setSetting('reciter', b.dataset.r); P.save('recPicked', true);
@@ -206,6 +341,31 @@
       });
     });
   };
+
+  /** The switch for the audio tafsir, in the list of reciters and in the settings. */
+  function tafRow() {
+    var on = tafOn();
+    return '<div class="lrow taf-row"><span>تەفسیرا دەنگی ل دیڤ هەر ئایەتەکێ<small>' + esc(P.tafAudio.by()) +
+      ' – نوکە بۆ سوورەتا فاتیحە</small></span><div class="seg"><button type="button" data-taf="1" aria-pressed="' + on +
+      '">بەلێ</button><button type="button" data-taf="0" aria-pressed="' + !on + '">نە</button></div></div>';
+  }
+  function tafClick(e, box) {
+    var b = e.target.closest('[data-taf]'); if (!b) return false;
+    var on = b.dataset.taf === '1';
+    $$('[data-taf]', box).forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.taf === b.dataset.taf); });
+    if (on !== tafOn()) {
+      P.setSetting('recTaf', on);
+      if (st.active && P.tafAudio.has(st.surah)) P.rec.play(st.surah, st.ayah || 1);
+    }
+    return true;
+  }
+  P.tafRow = tafRow; P.tafClick = tafClick;
+  /** Says why the tafsir is not heard with this reciter, when the surah has one. */
+  function tafNote(rid, surah) {
+    if (TAF && TAF.s[surah] && tafOn() && !startsOf(rid, surah)) {
+      P.toast('ئەڤ قارئە دەمێن ئایەتان نینن، لەو تەفسیرا دەنگی ل گەل نائێت. قارئەکێ دی هەلبژێرە.', 5000);
+    }
+  }
 
   // ---------- a player bar on every screen ----------
   var bar = document.createElement('div');
@@ -225,8 +385,10 @@
       shown = key;
       $('.rb-play', bar).innerHTML = st.playing && st.buffering ? '<i class="spin"></i>' : icon(st.playing ? 'pause' : 'play');
     }
-    $('.rb-info b', bar).textContent = 'سوورەتا ' + Q.plainName(st.surah) + (st.ayah ? ' – ئایەتا ' + kn(st.ayah) : '');
-    $('.rb-info small', bar).textContent = P.reciter(st.rid).name;
+    $('.rb-info b', bar).textContent = 'سوورەتا ' + Q.plainName(st.surah) +
+      (st.taf === 0 ? ' – پێشەکی' : st.taf > 0 ? ' – تەفسیرا ئایەتا ' + kn(st.taf) : st.ayah ? ' – ئایەتا ' + kn(st.ayah) : '');
+    $('.rb-info small', bar).textContent = st.taf >= 0 ? P.tafAudio.by() : P.reciter(st.rid).name;
+    bar.classList.toggle('taf', st.taf >= 0);
   }
   $('.rb-play', bar).addEventListener('click', function () { P.rec.toggle(); });
   $('.rb-prev', bar).addEventListener('click', function () { P.rec.step(-1); });

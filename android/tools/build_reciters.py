@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Builds www/data/rec/<reciter>.json for the recitation player and the offline downloads.
 
-    {"t": [[start ms of each ayah] or null, ... 114], "s": [file size in bytes, ... 114]}
+    {"t": [[start ms of each ayah] or null, ... 114], "s": [file size in bytes, ... 114],
+     "i": [surahs whose file starts with the isti'adha]}
 
 Timings come from the mp3quran.net API (ayat_timing); a surah whose timings do not list every ayah once, in
 order, gets null (the player then shows no ayah for it). Sizes are the Content-Length of the surah files on
@@ -38,6 +39,35 @@ RECITERS = [
     ('qatami', 86, 'nasser-qatami/r1'),
     ('abbad', 81, 'fares-abbad/r1'),
 ]
+# Ayah starts checked against the audio itself. mp3quran's can be up to 1.2 s off (inside the long vowel that ends
+# the ayah before), and husary has none for al-Fatiha. Each start here sits just before the ayah's first sound, so
+# the audio tafsir can pause the reciter there, between two ayahs. {surah: {id: [start ms of each ayah]}}
+FIXED = {
+    1: {
+        'raad': [4160, 7230, 12980, 14840, 17020, 23030, 26060],
+        'alafasy': [6260, 12330, 17840, 22410, 26990, 33630, 39170],
+        'maher2': [7670, 14150, 20970, 26090, 31730, 38710, 45210],
+        'alijaber': [600, 8340, 15740, 20420, 25310, 33600, 39100],
+        'ayyub': [8050, 14620, 21180, 26100, 30920, 37880, 43790],
+        'bukhatir': [3720, 7580, 12650, 16940, 20680, 26800, 31470],
+        'abdulbasit': [5110, 9950, 15160, 19490, 23690, 29450, 34870],
+        'husary': [6400, 12350, 18080, 22580, 27380, 34190, 39670],
+        'minshawi': [7600, 12760, 18330, 22650, 26940, 33070, 38110],
+        'sudais': [3580, 6170, 10350, 11840, 14140, 18290, 21910],
+        'ghamdi': [3760, 6790, 12300, 16450, 20260, 25420, 29700],
+        'dosari': [300, 3350, 9020, 16270, 22460, 29390, 32140],
+        'shatri': [8060, 14370, 19530, 23520, 29450, 35770, 41300],
+        'ajmi': [3270, 6160, 10620, 14160, 17410, 22550, 26050],
+        'qatami': [500, 3580, 8050, 10780, 14200, 19510, 24860],
+        'abbad': [100, 5570, 10970, 15290, 19270, 25800, 30320],
+    },
+}
+# The reciters whose surah file starts with "a'udhu billahi mina sh-shaytani r-rajim", checked by ear for these
+# surahs: the audio tafsir then plays Mamosta Tahsin's own isti'adha too. {surah: [ids]}
+ISTI = {
+    1: ['raad', 'alafasy', 'maher', 'maher2', 'ayyub', 'bukhatir', 'abdulbasit', 'husary', 'minshawi', 'sudais', 'ghamdi',
+        'shatri', 'ajmi'],
+}
 ROOT = pathlib.Path(__file__).resolve().parents[1] / 'app/src/main/assets/www'
 OUT = ROOT / 'data/rec'
 UA = {'User-Agent': 'Mozilla/5.0 (pawan app data build)'}
@@ -78,10 +108,13 @@ def main():
                 d = [x for x in d if x.get('ayah', 0) >= 1]
                 st = [int(x['start_time']) for x in d]
                 ok = [x['ayah'] for x in d] == list(range(1, counts[s - 1] + 1)) and all(b >= a for a, b in zip(st, st[1:]))
+                if key in FIXED.get(s, {}):
+                    st, ok = FIXED[s][key], True
                 t.append(st if ok else None)
                 if not ok:
                     missing.append(s)
-            (OUT / f'{key}.json').write_text(json.dumps({'t': t, 's': sizes}, separators=(',', ':')))
+            out = {'t': t, 's': sizes, 'i': [s for s in sorted(ISTI) if key in ISTI[s]]}
+            (OUT / f'{key}.json').write_text(json.dumps(out, separators=(',', ':')))
             print(f'{key}: {sum(sizes) / 1e9:.2f} GB, surahs without timing: {"all" if not read else missing}')
 
 

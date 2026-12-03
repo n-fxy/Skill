@@ -10,6 +10,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
+import android.content.res.AssetFileDescriptor;
 import android.graphics.drawable.Icon;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
@@ -29,11 +30,19 @@ import android.os.PowerManager;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
+import java.util.ArrayDeque;
 import java.util.Locale;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 /**
  * Recitation of the Quran: plays one surah file at a time in the foreground, so it keeps playing with the screen
  * off: the copy saved by DownloadService when there is one, else streamed from mp3quran.net. The screens start it, send commands and read its state through MainActivity.
+ * With the audio tafsir the screens also send cues: where to pause the reciter (between two ayahs) and which of
+ * Mamosta Tahsin's clips (assets/www/tafsir/) to play there before the reciter goes on.
  */
 public class ReciteService extends Service implements AudioManager.OnAudioFocusChangeListener {
     static final String ACTION_PLAY = "play";
@@ -49,7 +58,11 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     static volatile boolean active, playing, buffering, failed;
     static volatile int surah;
     static volatile String reciterId = "";
+    /** The ayah whose tafsir is playing, 0 for the opening, -1 while the reciter reads. */
+    static volatile int tafAyah = -1;
     private static volatile ReciteService self;
+    private static final String SITE = "https://pawankurdi.pages.dev/app/";
+    private static final int AT_END = Integer.MAX_VALUE;
 
     private MediaPlayer player;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -61,6 +74,17 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     private MediaSession session;
     private AudioFocusRequest focusRequest;
     private BroadcastReceiver noisy;
+
+    // the audio tafsir
+    private JSONObject allCues = new JSONObject();
+    private int[] cueAt = new int[0], cueAyah = new int[0];
+    private String[][] cueClips = new String[0][];
+    private int cue;                     // the next one
+    private MediaPlayer taf;
+    private boolean tafPrepared, endAfterTaf;
+    private final ArrayDeque<String> clips = new ArrayDeque<>();
+    private String tafBy = "";
+    private final Runnable watch = this::watchCue;
 
     /** Position in the current surah file in ms, or -1. */
     static int position() {
@@ -99,6 +123,9 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
             String[] n = intent.getStringArrayExtra("names");
             if (n != null) names = n;
             autoNext = intent.getBooleanExtra("auto", true);
+            try { allCues = new JSONObject(str(intent.getStringExtra("cues")).isEmpty() ? "{}" : intent.getStringExtra("cues")); }
+            catch (JSONException e) { allCues = new JSONObject(); }
+            tafBy = str(intent.getStringExtra("by"));
             active = true;
             startForegroundNow();
             play(intent.getIntExtra("surah", 1), intent.getIntExtra("ms", 0));
@@ -131,8 +158,10 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
 
     private void play(int s, int ms) {
         releasePlayer();
+        stopTafsir();
         surah = Math.max(1, Math.min(114, s));
         pendingSeek = Math.max(0, ms);
+        loadCues(surah, pendingSeek);
         failed = false;
         buffering = true;
         playing = true;
@@ -158,14 +187,19 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
             }
             player.setOnPreparedListener(mp -> {
                 prepared = true;
+                int from = pendingSeek;
                 if (pendingSeek > 0) mp.seekTo(pendingSeek);
                 pendingSeek = 0;
-                buffering = false;
+                buffering = tafAyah >= 0 && !tafPrepared;
+                if (tafAyah >= 0) { update(); return; }  // the opening is playing: the reciter waits for it
+                if (from == 0 && cue < cueAt.length && cueAt[cue] == 0) { startCue(); return; }
                 if (playing && requestFocus()) mp.start(); else playing = false;
                 update();
+                watchSoon(0);
             });
             player.setOnCompletionListener(mp -> {
-                if (autoNext && surah < 114) play(surah + 1, 0); else finish();
+                if (cue < cueAt.length && cueAt[cue] == AT_END) { endAfterTaf = true; startCue(); return; }
+                surahDone();
             });
             player.setOnErrorListener((mp, what, extra) -> { failed = true; finish(); return true; });
             player.setOnInfoListener((mp, what, extra) -> {
@@ -174,6 +208,8 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
                 return false;
             });
             player.prepareAsync();
+            // the opening does not wait for the reciter's file
+            if (pendingSeek == 0 && cue < cueAt.length && cueAt[cue] == 0) startCue();
             final MediaPlayer mine = player;
             main.postDelayed(() -> {
                 if (player == mine && !prepared && active) { failed = true; finish(); }
@@ -187,30 +223,174 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
         update();
     }
 
+    private void surahDone() {
+        if (autoNext && surah < 114) play(surah + 1, 0); else finish();
+    }
+
     private void pause() {
         pausedByFocus = false;
         playing = false;
-        if (player != null && prepared) {
-            try { if (player.isPlaying()) player.pause(); } catch (IllegalStateException ignored) { }
+        MediaPlayer p = tafAyah >= 0 ? (tafPrepared ? taf : null) : (prepared ? player : null);
+        if (p != null) {
+            try { if (p.isPlaying()) p.pause(); } catch (IllegalStateException ignored) { }
         }
         update();
     }
 
     private void resume() {
-        if (player == null) return;
+        if (player == null && tafAyah < 0) return;
         playing = true;
-        if (prepared && requestFocus()) {
-            try { player.start(); } catch (IllegalStateException ignored) { }
+        MediaPlayer p = tafAyah >= 0 ? (tafPrepared ? taf : null) : (prepared ? player : null);
+        if (p != null && requestFocus()) {
+            try { p.start(); } catch (IllegalStateException ignored) { }
+        }
+        update();
+        watchSoon(0);
+    }
+
+    private void seek(int ms) {
+        ms = Math.max(0, ms);
+        boolean wasTaf = tafAyah >= 0 || endAfterTaf;
+        stopTafsir();
+        loadCues(surah, ms);
+        if (player != null && prepared) {
+            try { player.seekTo(ms); } catch (IllegalStateException ignored) { }
+            if (ms == 0 && cue < cueAt.length && cueAt[cue] == 0) { startCue(); return; }
+            if (wasTaf && playing && requestFocus()) {
+                try { player.start(); } catch (IllegalStateException ignored) { }
+            }
+        } else {
+            pendingSeek = ms;
+        }
+        update();
+        watchSoon(0);
+    }
+
+    // ---------- the audio tafsir ----------
+    /** The cues of a surah still ahead when its file plays from ms. */
+    private void loadCues(int s, int ms) {
+        JSONArray a = allCues.optJSONArray(String.valueOf(s));
+        int n = a == null ? 0 : a.length(), k = 0;
+        int[] at = new int[n], ayah = new int[n];
+        String[][] cl = new String[n][];
+        for (int i = 0; i < n; i++) {
+            JSONObject c = a.optJSONObject(i);
+            if (c == null) continue;
+            int t = c.optInt("at", -1);
+            t = t < 0 ? AT_END : t;
+            if (!(t > ms || (ms == 0 && t == 0))) continue;
+            JSONArray f = c.optJSONArray("clips");
+            String[] list = new String[f == null ? 0 : f.length()];
+            int m = 0;
+            for (int j = 0; j < list.length; j++) {
+                String path = f.optString(j);
+                if (path.matches("tafsir/\\d{3}/[0-9a-z]{1,8}\\.mp3")) list[m++] = path;
+            }
+            at[k] = t;
+            ayah[k] = c.optInt("ayah", 0);
+            cl[k] = java.util.Arrays.copyOf(list, m);
+            k++;
+        }
+        cueAt = java.util.Arrays.copyOf(at, k);
+        cueAyah = java.util.Arrays.copyOf(ayah, k);
+        cueClips = java.util.Arrays.copyOf(cl, k);
+        cue = 0;
+    }
+
+    /** Checks the reciter's position often enough to stop right between the two ayahs. */
+    private void watchSoon(int delay) {
+        main.removeCallbacks(watch);
+        if (active && cue < cueAt.length && cueAt[cue] != AT_END) main.postDelayed(watch, delay);
+    }
+
+    private void watchCue() {
+        if (!active || cue >= cueAt.length || cueAt[cue] == AT_END) return;
+        int wait = 250;
+        if (tafAyah < 0 && player != null && prepared && playing) {
+            int pos;
+            try { pos = player.getCurrentPosition(); } catch (IllegalStateException e) { pos = -1; }
+            if (pos >= 0 && pos >= cueAt[cue] - 30) { startCue(); return; }
+            if (pos >= 0) wait = Math.max(20, Math.min(250, cueAt[cue] - pos - 60));
+        }
+        main.postDelayed(watch, wait);
+    }
+
+    /** Pauses the reciter and plays the clips of the next cue. */
+    private void startCue() {
+        if (cue >= cueAt.length) return;
+        main.removeCallbacks(watch);
+        if (player != null && prepared) {
+            try { if (player.isPlaying()) player.pause(); } catch (IllegalStateException ignored) { }
+        }
+        tafAyah = cueAyah[cue];
+        clips.clear();
+        for (String c : cueClips[cue]) clips.add(c);
+        cue++;
+        nextClip();
+    }
+
+    private void releaseTaf() {
+        tafPrepared = false;
+        if (taf != null) {
+            try { taf.stop(); } catch (IllegalStateException ignored) { }
+            taf.release();
+            taf = null;
+        }
+    }
+
+    private void nextClip() {
+        releaseTaf();
+        String c = clips.poll();
+        if (c == null) { endTafsir(); return; }
+        try {
+            taf = new MediaPlayer();
+            taf.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build());
+            taf.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
+            try (AssetFileDescriptor fd = getAssets().openFd("www/" + c)) {
+                taf.setDataSource(fd);  // in the app
+            } catch (IOException notInApp) {
+                taf.setDataSource(SITE + c);
+            }
+            final MediaPlayer mine = taf;
+            buffering = true;
+            taf.setOnPreparedListener(mp -> {
+                tafPrepared = true;
+                buffering = false;
+                if (playing && requestFocus()) mp.start();
+                update();
+            });
+            taf.setOnCompletionListener(mp -> nextClip());
+            taf.setOnErrorListener((mp, what, extra) -> { if (taf == mine) nextClip(); return true; });
+            taf.prepareAsync();
+        } catch (IOException | RuntimeException e) {
+            main.post(this::nextClip);
+            return;
         }
         update();
     }
 
-    private void seek(int ms) {
-        if (player != null && prepared) {
-            try { player.seekTo(Math.max(0, ms)); } catch (IllegalStateException ignored) { }
-        } else {
-            pendingSeek = Math.max(0, ms);
+    /** The clips are over: the reciter goes on (or the surah is over). */
+    private void endTafsir() {
+        releaseTaf();
+        tafAyah = -1;
+        buffering = player != null && !prepared;
+        if (endAfterTaf) { endAfterTaf = false; surahDone(); return; }
+        if (player != null && prepared && playing && requestFocus()) {
+            try { player.start(); } catch (IllegalStateException ignored) { }
         }
+        update();
+        watchSoon(0);
+    }
+
+    private void stopTafsir() {
+        main.removeCallbacks(watch);
+        clips.clear();
+        releaseTaf();
+        tafAyah = -1;
+        endAfterTaf = false;
     }
 
     // ---------- audio focus: pause for calls and other sound, quieter for short sounds ----------
@@ -261,8 +441,10 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
                 if (playing) { pause(); pausedByFocus = true; }
             } else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
                 player.setVolume(0.3f, 0.3f);
+                if (taf != null) taf.setVolume(0.3f, 0.3f);
             } else if (change == AudioManager.AUDIOFOCUS_GAIN) {
                 player.setVolume(1f, 1f);
+                if (taf != null) taf.setVolume(1f, 1f);
                 if (pausedByFocus) resume();
             }
         } catch (IllegalStateException ignored) { }
@@ -286,7 +468,18 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     // ---------- notification and lock-screen controls ----------
     private String title() {
         String n = surah >= 1 && surah <= names.length ? names[surah - 1] : String.valueOf(surah);
-        return "سوورەتا " + n;
+        int t = tafAyah;
+        return "سوورەتا " + n + (t == 0 ? " – پێشەکی" : t > 0 ? " – تەفسیرا ئایەتا " + kurdish(t) : "");
+    }
+
+    private String artist() {
+        return tafAyah >= 0 && !tafBy.isEmpty() ? tafBy : reciterName;
+    }
+
+    private static String kurdish(int n) {
+        StringBuilder b = new StringBuilder(String.valueOf(n));
+        for (int i = 0; i < b.length(); i++) b.setCharAt(i, (char) ('٠' + (b.charAt(i) - '0')));
+        return b.toString();
     }
 
     private PendingIntent action(String a, int code) {
@@ -310,7 +503,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
         b.setSmallIcon(R.drawable.ic_stat_adhan)
                 .setColor(0xFF1F4796)
                 .setContentTitle(title())
-                .setContentText(reciterName)
+                .setContentText(artist())
                 .setShowWhen(false)
                 .setOngoing(true)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
@@ -337,7 +530,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
         session.setActive(true);
         session.setMetadata(new MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title())
-                .putString(MediaMetadata.METADATA_KEY_ARTIST, reciterName)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, artist())
                 .build());
         int pos = Math.max(0, position());
         session.setPlaybackState(new PlaybackState.Builder()
@@ -364,6 +557,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
         active = false;
         playing = false;
         buffering = false;
+        stopTafsir();
         releasePlayer();
         abandonFocus();
         listenNoisy(false);

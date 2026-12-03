@@ -70,6 +70,17 @@
   from `data/rec/<reciter>.json` (start of each ayah in ms, built from the mp3quran.net `ayat_timing` API; `null`
   for a surah whose timings did not match the ayah count) and the size of each surah file; rebuild them with
   `tools/build_reciters.py` (keep its list in step with `P.RECITERS`).
+- Audio tafsir (setting `recTaf`, on by default; switch in the reciter list and in Settings): the reciter reads an
+  ayah, then Mamosta Tahsin Doski's explanation of it plays, then the next ayah. `www/data/tafsir.json` lists, per
+  surah, the clips in `www/tafsir/NNN/` (`i` = his isti'adha, `0` = the opening, `N` = after ayah N; cut from his
+  lessons with the reciter's voice removed). `recite.js` turns them into cues (`cuesOf`): pause points at the start
+  of the next ayah in the reciter's file, or `-1` = at its end. His isti'adha plays only after a reciter who says
+  one (`"i"` in `data/rec/<reciter>.json`); with the others the opening plays before the recitation. The cues go to
+  `ReciteService` in `recPlay` (`cues`), which pauses its MediaPlayer at each one and plays the clips from the
+  app's assets with a second MediaPlayer; `recState()` gives `taf` (the ayah explained, 0 = opening, -1 = none).
+  In the browser a second `<audio>` does it, and `sw.js` keeps the clips once heard. A reciter without ayah
+  timings for the surah (maher) gets no tafsir. Al-Fatiha's ayah starts were checked against the audio of every
+  reciter and corrected where mp3quran's were inside an ayah (`FIXED` and `ISTI` in `tools/build_reciters.py`).
 - Offline listening: `www/js/downloads.js` (`P.dl`, the `#/downloads` screen). In the app `DownloadService.java`
   (foreground `dataSync` service, one surah after the other, resumes `.part` files with a Range request, one progress
   notification with "stop") saves to `noBackupFilesDir/quran/<reciter>/NNN.mp3`, kept out of cloud backups;
