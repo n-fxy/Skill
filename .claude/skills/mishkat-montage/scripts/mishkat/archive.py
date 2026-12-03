@@ -501,7 +501,7 @@ def _tr_sweep(a, b, p):
     m = np.clip((g - pos) / 0.03 + 0.5, 0, 1)[..., None]
     out = A * (1 - m) + B * m
     band = np.exp(-((g - pos) / 0.05) ** 2)[..., None] * math.sin(math.pi * p)
-    out = out + band * (np.array([255, 214, 140], np.float32) - out) * 0.75
+    out = out + band * (np.array([255, 238, 205], np.float32) - out) * 0.45
     return Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGB")
 
 
@@ -830,12 +830,12 @@ def _apply(kind, a, b, p):
 
 
 _trans.apply = _apply
-# Owner: mostly the earlier effects (tear, gold sweep, ink); desert sand and palm fronds only
-# now and then (about one cut in four). doors/tent/lamp/scroll: only on request.
-CYCLE = ("tear", "sweep", "ink")
-ACCENTS = ("sand", "palm")
+# Owner: varied effects, the yellow gold sweep only rarely; desert sand and palm fronds now
+# and then (about one cut in four, together with the sweep). doors/tent/lamp: on request.
+CYCLE = ("tear", "ink", "scroll", "star", "arch")
+ACCENTS = ("sand", "palm", "sweep")
 TDUR = {"doors": 1.2, "tent": 1.2, "lamp": 1.2, "scroll": 0.8, "sand": 0.8, "palm": 0.8,
-        "tear": 0.7, "sweep": 0.7, "ink": 0.7}
+        "tear": 0.7, "sweep": 0.7, "ink": 0.7, "star": 0.7, "arch": 0.7}
 
 
 def _transition_for(ctx, i):
@@ -868,7 +868,7 @@ def make_scene(spec, ctx):
         # unless the plan asks for a specific non-default one
         i = getattr(ctx, "_tr_i", -1) + 1
         ctx._tr_i = i
-        if spec.get("transition") in (None, "auto", "dissolve", "page"):
+        if spec.get("transition") in (None, "auto", "dissolve", "page", "light"):
             kind = _transition_for(ctx, i)
             spec = dict(spec, transition=kind, tdur=spec.get("tdur", TDUR.get(kind, 0.8)))
     if ctx.meta.get("style") == "archive" and spec.get("type") in ARCHIVE_TYPES and not spec.get("classic"):

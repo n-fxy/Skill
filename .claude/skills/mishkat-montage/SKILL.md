@@ -113,11 +113,12 @@ shaped correctly, account name correct. Send the video to the user.
    speaker's key phrase) on `icon`/`pair`. **Transitions** (owner: "a nice effect between
    sections, from the old times, like the era of our Prophet ﷺ", then "too many, and the
    door/tent/lamp are heavy", then "keep dust and fronds only sometimes, the rest like
-   before"): on every cut (leave `transition` unset) the archive style mostly uses `tear`
-   (torn paper edge), `sweep` (gold light) and `ink` (spreading ink, gold rim), 0.7 s, and
-   now and then (about one cut in four) an accent: `sand` (desert-sand gust) or `palm`
-   (date-palm fronds). Only when the owner asks: `scroll`, `doors` (old Madinah double
-   door), `tent` (Bedouin tent panels), `lamp` (clay oil lamp in the dark). The order is
+   before", then "varied; the yellow one came too often"): on every cut (leave `transition`
+   unset) the archive style draws from a varied main set, `tear` (torn paper edge), `ink`
+   (spreading ink), `scroll` (parchment unrolls), `star` (turning khatam iris), `arch`
+   (mihrab iris), and now and then (about one cut in four) an accent: `sand` (desert-sand
+   gust), `palm` (date-palm fronds) or the softened `sweep` (pale gold light). Only when the
+   owner asks: `doors` (old Madinah double door), `tent` (Bedouin tent), `lamp` (oil lamp). The order is
    shuffled per clip (seeded by the clip, so every render worker agrees) and reshuffled for
    each new round, never the same cut twice in a row: no two clips share the same order
    (owner's rule). `meta.transitions` sets the main pool, `meta.accent_transitions` the
