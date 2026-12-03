@@ -42,7 +42,11 @@
   bridge (`share`, `copy`, `openUrl`, `setSystemColors`), back button → `window.PawanBack()`,
   recovery when the renderer process dies.
 - `app/src/main/assets/www/data/` – Quran text and translations, built by
-  `tools/build_quran_data.py` (sources and licences listed in the script).
+  `tools/build_quran_data.py` (sources and licences listed in the script). Tafsira Sanahi (`t4`, with `g4` for the
+  ayahs the book explains together and `i4` for words before the first ayah) is added to the same files by
+  `tools/build_sanahi.py /path/to/the-book.pdf` from the printed book's PDF (its old Kurdish fonts have no Unicode,
+  so the tool maps each glyph by its shape; see the script). The reader shows a group's explanation after its last
+  ayah; the ayah menu offers it as «تەفسیرا ساناهی» when another translation is chosen.
 - Prayer times: `www/js/prayer.js` (astronomical calculation; checked against AlAdhan to ±1 minute).
 - Adhan: `PrayerCalc.java` (same maths as prayer.js, verified identical), `Adhan.java` (settings from the
   screens, next exact alarm, notifications), `AdhanReceiver` (fires at prayer time), `AdhanService`
@@ -82,7 +86,9 @@ Sageri, QuranEnc.com V1.0.0 (13/01/2022), `t3` in `data/q/*.json`: words as publ
 prefix dropped and Arabic kaf/yeh written as the Kurdish letters. QuranEnc's terms ask that the source and version
 be named (About screen) and that the newest version be used, so check quranenc.com for updates; Tafsiri Asan by Burhan Muhammad-Amin
 (via Tanzil/alquran.cloud); Bamoki translation by Muhammad Salih Bamoki (QuranEnc, Rowwad
-Translation Center). Fonts: Amiri Quran, Noto Naskh Arabic, Reem Kufi (SIL Open Font License).
+Translation Center); Tafsira Sanahi (al-Tafsir al-Muyassar, by a group of scholars supervised by Dr. Abdullah
+al-Turki), Kurmanji translation by Mamosta Tahsin Ibrahim Doski, 2nd edition 2008, used with his permission, under his
+name and with the words unchanged. Fonts: Amiri Quran, Noto Naskh Arabic, Reem Kufi (SIL Open Font License).
 Adhan audio (`res/raw/`, all from Wikimedia Commons, silence-trimmed and loudness-matched):
 `adhan.ogg` — "Azan.ogg" by Andrewler, CC BY-SA 4.0, cut before the closing dua;
 `adhan_fakhri.ogg` — "Call to prayer by Sabah Fakhry.mp3", public domain;

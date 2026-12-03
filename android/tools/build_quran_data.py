@@ -66,6 +66,10 @@ for s in U:
     data = {'n': n, 'a': ar, 't1': t1, 't2': t2, 't3': t3,
             'juz': [a['juz'] for a in s['ayahs']],
             'sajda': [i + 1 for i, a in enumerate(s['ayahs']) if a['sajda']]}
+    old = OUT / f'q/{n}.json'
+    if old.exists():  # Tafsira Sanahi comes from build_sanahi.py: keep it
+        prev = json.load(open(old))
+        data.update({k: prev[k] for k in ('t4', 'g4', 'i4') if k in prev})
     json.dump(data, open(OUT / f'q/{n}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 
 index = {
