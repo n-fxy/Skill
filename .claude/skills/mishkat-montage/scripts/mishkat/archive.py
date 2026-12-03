@@ -10,6 +10,7 @@ change look: icon, pair, name/person, quote/hadith. Other types keep their own l
 can use bg "archive" too. Without "style": "archive" nothing here changes a render.
 """
 import math
+import os
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
@@ -833,6 +834,27 @@ CYCLE = ("scroll", "sand", "doors", "palm", "lamp", "tent")   # "old times" set;
 TDUR = {"doors": 1.2, "tent": 1.2, "lamp": 1.2, "scroll": 0.9, "sand": 0.9, "palm": 0.9}
 
 
+def _transition_for(ctx, i):
+    """Owner: the transitions must not come in the same order every time, nor be the same
+    for every clip. Each clip gets its own shuffled order (seeded by the clip, so every
+    render worker agrees); each new round is reshuffled, never repeating a cut back to back.
+    meta "transitions" can limit the pool; meta "seed" changes the order for the same clip."""
+    seq = getattr(ctx, "_tr_seq", None)
+    if seq is None:
+        import zlib
+        pool = list(ctx.meta.get("transitions") or CYCLE)
+        key = f"{os.path.basename(str(ctx.meta.get('audio_path', '')))}|{ctx.meta.get('seed', '')}"
+        rng = np.random.default_rng(zlib.crc32(key.encode("utf-8")))
+        seq = []
+        while len(seq) < 400:
+            bag = list(rng.permutation(pool))
+            if seq and len(pool) > 1 and bag[0] == seq[-1]:
+                bag[0], bag[-1] = bag[-1], bag[0]
+            seq.extend(bag)
+        ctx._tr_seq = seq
+    return str(seq[i % len(seq)])
+
+
 def make_scene(spec, ctx):
     if ctx.meta.get("style") == "archive" and spec.get("type") != "outro":
         # rotate the archive transitions so no two cuts in a row look the same,
@@ -840,7 +862,7 @@ def make_scene(spec, ctx):
         i = getattr(ctx, "_tr_i", -1) + 1
         ctx._tr_i = i
         if spec.get("transition") in (None, "auto", "dissolve", "page"):
-            kind = CYCLE[i % len(CYCLE)]
+            kind = _transition_for(ctx, i)
             spec = dict(spec, transition=kind, tdur=spec.get("tdur", TDUR.get(kind, 0.8)))
     if ctx.meta.get("style") == "archive" and spec.get("type") in ARCHIVE_TYPES and not spec.get("classic"):
         return ARCHIVE_TYPES[spec["type"]](spec, ctx)

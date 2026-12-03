@@ -116,7 +116,10 @@ shaped correctly, account name correct. Send the video to the user.
    bottom), `sand` (a desert-sand gust right to left), `doors` (an old Madinah wooden double
    door with brass studs and a carved khatam closes, then opens), `palm` (date-palm fronds
    sweep across), `lamp` (darkness gathers around a clay oil lamp, the next scene opens out
-   of its light), `tent` (woven Bedouin tent panels close, then open). Also available: `tear`,
+   of its light), `tent` (woven Bedouin tent panels close, then open). The order is
+   shuffled per clip (seeded by the clip, so every render worker agrees) and reshuffled for
+   each new round, never the same cut twice in a row: no two clips share the same order
+   (owner's rule). `meta.transitions` limits the pool; `meta.seed` gives a new order. Also available: `tear`,
    `sweep` (gold light), `ink`. The board frame and the logo never move. Inspired by an editorial-collage reference the owner liked, but never copy
    it: no statues, no people, no rubber stamps, no polaroids; use Islamic marks (wax
    seals, cartouches, red-ink manuscript strokes, girih). The older lapis/gold medallion
