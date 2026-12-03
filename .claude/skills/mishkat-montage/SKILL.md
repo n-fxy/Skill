@@ -101,14 +101,15 @@ shaped correctly, account name correct. Send the video to the user.
 
 0. **Default look: "Archive" (کاغەزا کەڤن), for every video.** Set `meta.style` to
    `"archive"` and leave `bg` unset (or `"archive"`) on all scenes except the outro
-   (lapis). This gives a warm aged-manuscript board (gold flecks, faint girih watermark,
-   dark edges); `icon`/`pair` become vintage cut-out cards that drop in and get pinned,
+   (lapis). This gives an aged **lapis-blue** paper board (gold flecks, gold girih
+   watermark, dark navy edges; the owner rejected the reference's brown board as
+   "theirs"); `icon`/`pair` become vintage cut-out cards that drop in and get pinned,
    with a hanging red cartouche tag for the label; `strike_at` becomes a red-ink brush X;
    `circle_at` draws a red-ink circle around a card; `seal`/`seal_at` stamps a red wax
    seal; `name` becomes a manuscript leaf (name in ink, epithet in red ink) with the
    portrait as a pinned photo; `quote`/`hadith` become a letter with a headpiece and a wax
    seal after the reveal. Subtitles go plain (cream Kufi, dark shadow, gold keywords) on
-   the board's darkened bottom. Optional `heading` (big ink title at the top, e.g. the
+   the board's darkened bottom. Optional `heading` (big gold title at the top, e.g. the
    speaker's key phrase) on `icon`/`pair`. Transitions: `dissolve`, `page` for letters
    and names. Inspired by an editorial-collage reference the owner liked, but never copy
    it: no statues, no people, no rubber stamps, no polaroids; use Islamic marks (wax

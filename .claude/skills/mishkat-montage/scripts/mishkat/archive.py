@@ -1,6 +1,6 @@
 """"Archive" house style (کاغەزا کەڤن), the channel default since 2026-12.
 
-A warm aged-manuscript board (gold flecks, faint girih watermark, dark edges) on which
+An aged lapis-blue paper board (gold flecks, gold girih watermark, dark edges) on which
 vintage cut-outs drop in and get pinned, labelled with hanging cartouche tags, marked
 with red-ink brush strokes (cross-outs, circles, arrows) and sealed with red wax.
 Subtitles are plain (no plate): cream Kufi with a dark shadow, keywords gold.
@@ -31,35 +31,35 @@ def archive_bg(w, h, u=1.0, seed=3):
     rng = np.random.default_rng(seed)
     d = bgs._radial(w, h, w / 2, h * 0.42, w * 0.70, h * 0.55)
     t = np.clip(d, 0, 1.4)[..., None] / 1.4
-    inner = np.array([234, 216, 178], np.float32)
-    outer = np.array([112, 84, 52], np.float32)
+    inner = np.array([50, 78, 132], np.float32)     # aged lapis paper
+    outer = np.array([8, 16, 40], np.float32)
     base = inner * (1 - t ** 1.4) + outer * t ** 1.4
     for cell, amp in ((420, 22), (160, 12), (60, 6)):
         base *= (1 - amp / 255 * bgs._smooth(h, w, max(8, int(cell * u)), rng))[..., None]
     base += rng.normal(0, 3.0, (h, w, 1)).astype(np.float32)
     img = Image.fromarray(base.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
     dr = ImageDraw.Draw(img)
-    for _ in range(int(900 * w / 1080)):
+    for _ in range(int(500 * w / 1080)):
         x, y = rng.random() * w, rng.random() * h
         a, L = rng.random() * math.pi, (6 + rng.random() * 18) * u
-        dr.line([(x, y), (x + L * math.cos(a), y + L * math.sin(a))], fill=(120, 92, 60, 28), width=1)
+        dr.line([(x, y), (x + L * math.cos(a), y + L * math.sin(a))], fill=(150, 170, 210, 11), width=1)
     for _ in range(int(140 * w / 1080)):
         x, y, r = rng.random() * w, rng.random() * h, (0.6 + rng.random() * 1.6) * u
-        dr.ellipse([x - r, y - r, x + r, y + r], fill=(214, 172, 86, 120))
-    img.alpha_composite(orn.tile_overlay(w, h, orn.girih_tile(int(170 * u), 1.3 * u, (110, 78, 40)), 0.05))
+        dr.ellipse([x - r, y - r, x + r, y + r], fill=(226, 184, 96, 150))
+    img.alpha_composite(orn.tile_overlay(w, h, orn.girih_tile(int(170 * u), 1.3 * u, (202, 162, 76)), 0.07))
     yy = np.linspace(0, 1, h)[:, None]
     shade = np.clip((yy - 0.62) / 0.38, 0, 1) ** 1.3 * 120
-    band = Image.new("RGBA", (w, h), (30, 18, 8, 0))
+    band = Image.new("RGBA", (w, h), (4, 8, 20, 0))
     band.putalpha(Image.fromarray(np.repeat(shade, w, 1).astype(np.uint8)))
     img.alpha_composite(band)
-    g = orn.glow(int(700 * u), (255, 226, 170), 0.35)
+    g = orn.glow(int(700 * u), (255, 226, 170), 0.18)
     img.alpha_composite(g, (int(-260 * u), int(-320 * u)))
     fr = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     df = ImageDraw.Draw(fr)
     for m, a_ in ((34, 150), (42, 90)):
         mm = m * u
-        df.rectangle([mm, mm, w - mm, h - mm], outline=(110, 70, 36, a_), width=max(1, int((2 if m == 34 else 1) * u)))
-    star = orn.star_sprite(13 * u, u, (150, 104, 48))
+        df.rectangle([mm, mm, w - mm, h - mm], outline=(202, 162, 76, a_), width=max(1, int((2 if m == 34 else 1) * u)))
+    star = orn.star_sprite(13 * u, u, (214, 172, 86))
     for (x, y) in ((34 * u, 34 * u), (w - 34 * u, 34 * u), (34 * u, h - 34 * u), (w - 34 * u, h - 34 * u)):
         fr.alpha_composite(star, (int(x - star.width / 2), int(y - star.height / 2)))
     img.alpha_composite(fr)
@@ -67,7 +67,7 @@ def archive_bg(w, h, u=1.0, seed=3):
 
 
 bgs.BG_FUNCS["archive"] = archive_bg
-style.BG_THEME["archive"] = "archive"   # light paper, but cream subtitles on the dark bottom band
+style.BG_THEME["archive"] = "dark"   # blue board: gold/ivory text, motes; subtitles plain (see below)
 
 
 # ---------------------------------------------------------------- collage helpers
@@ -222,7 +222,7 @@ class _Card:
                 swing = 9 * math.exp(-4 * pt) * math.cos(9 * pt) - 4 * tag_side * -1
                 tx, ty = ax + tag_side * 30 * u, ay + 118 * u
                 d = ImageDraw.Draw(img)
-                d.line([(ax, ay), (tx, ty - self.tag.height / 2)], fill=(90, 60, 30, int(230 * ease_out(min(1, pt * 3)))),
+                d.line([(ax, ay), (tx, ty - self.tag.height / 2)], fill=(214, 182, 120, int(230 * ease_out(min(1, pt * 3)))),
                        width=max(1, int(3 * u)))
                 place(img, self.pin, ax, ay, 1, ease_out(min(1, pt * 3)))
                 tg = rot_sprite(self.tag, swing)
@@ -235,8 +235,8 @@ def _heading(scene):
     if not hd:
         return None
     u = scene.u
-    return S.TextBlock([hd], "label_bold", float(scene.spec.get("heading_size", 110)) * u, INK,
-                       shadow=(3 * u, 0, 2 * u, (255, 240, 210), 0.5))
+    return S.TextBlock([hd], "label_bold", float(scene.spec.get("heading_size", 110)) * u, gold=True,
+                       glow=(14 * u, (255, 200, 110), 0.3, 0), shadow=(5 * u, 0, 3 * u, (0, 0, 0), 0.7))
 
 
 def _draw_heading(scene, img, tb, t):
@@ -261,7 +261,7 @@ class ArchiveIcon(S.Scene):
         self.cardobj = _Card(self, self.spec.get("icon", "shield"), self.spec.get("label"),
                              float(self.spec.get("size", 500)) * u, rot, seed)
         self.head = _heading(self)
-        self._div = orn.divider(420 * u, u, color=(140, 96, 44), center=(244, 232, 204))
+        self._div = orn.divider(420 * u, u)
         self.seal = wax_seal(64 * u, self.spec.get("seal"), seed, u) if self.spec.get("seal") is not None else None
 
     def draw(self, img, t):
@@ -303,7 +303,7 @@ class ArchivePair(S.Scene):
             rot = (-3.5 if k == 0 else 3.0) + ((seed + k) % 3 - 1)
             self.cards.append((_Card(self, it["icon"], it.get("label"), 360 * u, rot, seed + k), it))
         self.head = _heading(self)
-        self._div = orn.divider(420 * u, u, color=(140, 96, 44), center=(244, 232, 204))
+        self._div = orn.divider(420 * u, u)
 
     def draw(self, img, t):
         W, H = self.W, self.H
@@ -454,7 +454,7 @@ _plate_draw = house.PlateSubtitles.draw
 
 
 def _subs_draw(self, img, t, theme):
-    if theme == "archive":
+    if self.ctx.meta.get("style") == "archive":
         return _subs.Subtitles.draw(self, img, t, theme)
     return _plate_draw(self, img, t, theme)
 
