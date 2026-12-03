@@ -676,6 +676,8 @@
     el.innerHTML = bar('رێکخستن', { back: true }) +
       '<div class="wrap">' +
         '<div class="card"><h2>' + icon('sun') + 'رەنگ</h2><div class="seg" id="sTheme"><button data-v="auto">خۆکار</button><button data-v="light">رۆن</button><button data-v="dark">تاری</button></div></div>' +
+        '<div class="card"><h2>' + icon('calendar') + 'رۆژا مانگا هیجری</h2><div class="seg" id="sHijri"><button data-v="-1">−' + kn(1) + ' رۆژ</button><button data-v="0">ئوم ئەلقورا</button><button data-v="1">+' + kn(1) + ' رۆژ</button></div>' +
+          '<div class="label" id="sHijriNow"></div></div>' +
         '<div class="card"><h2>' + icon('quran') + 'قورئان</h2>' +
           '<div class="label">تەفسیر ل ژێر ئایەتان</div><div class="seg" id="sTr">' + TR_CHOICES + '</div>' +
           '<div class="label">قارئ (گوهداریکرنا قورئانێ)</div><button class="act reciter-pick" id="sRec" type="button">' + icon('listen') + '<span class="spacer"></span>' + icon('chev') + '</button>' +
@@ -686,7 +688,7 @@
           '<div class="ayah" style="border:0;padding:8px 0 0"><div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<span class="num">۝' + kn(1) + '</span></div><div class="tr">ب ناڤێ ئەللاهی ئەز دەست پێ دکەم، دا ئەو هاریکارییا من ل سەر خواندنێ بکەت…</div></div></div>' +
         (P.socialHtml() ? '<div class="card"><h2>' + icon('share') + 'پەیجێن مە</h2>' + P.socialHtml() + '</div>' : '') +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('5.0') + '</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('5.1') + '</p>' +
           '<p>دەقێ قورئانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
           '<p>تەفسیرا ساناهی (التفسیر المیسر): وەرگێڕانا کرمانجی یا مامۆستا تەحسین ئیبراهیم دۆسکی، ب دەستویرا وی (چاپا دووێ، ' + kn('2008') + '). دانان ب عەرەبی: هژمارەکا زانایان ب چاڤدێریا د. عبد اللە الترکی. پەیڤ وەک خۆ نە و چ تشت لێ نەهاتییە گوهۆڕین.</p>' +
           '<p>دەنگێ قارئان و دەمێن ئایەتان: mp3quran.net (ب ئینتەرنێتێ، یان ژ سوورەتێن تە دابەزاندین).</p>' +
@@ -702,7 +704,10 @@
       paint();
       box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { P.setSetting(key, b.dataset.v); paint(); } });
     }
-    seg('#sTheme', 'theme'); seg('#sTr', 'trans');
+    seg('#sTheme', 'theme'); seg('#sTr', 'trans'); seg('#sHijri', 'hijriAdj');
+    var paintHijri = function () { $('#sHijriNow', el).textContent = 'ئەڤرۆ: ' + P.hijri(new Date()); };
+    paintHijri();
+    $('#sHijri', el).addEventListener('click', paintHijri);
     var paintRec = function () {
       $('#sRec .spacer', el).textContent = P.reciter().name;
       $$('#sRecAuto button', el).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === (s.recAuto === false ? '0' : '1')); });

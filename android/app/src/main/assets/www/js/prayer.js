@@ -12,8 +12,13 @@
   var acot = function (x) { return Math.atan(1 / x) / D; };
   var fix = function (a, b) { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; };
 
-  // name: Kurdish label; fajr/isha: sun angle below horizon, or isha in minutes after maghrib
+  // name: Kurdish label; fajr/isha: sun angle below horizon, or isha in minutes after maghrib;
+  // off: minutes added to each time (the safety margins mosques add)
   P.METHODS = {
+    // the times of the mosques in Zakho and Duhok (checked against the timetable used there, 3 Dec 2026):
+    // MWL angles, then dhuhr and asr 8 minutes later, maghrib 5 later, sunrise and fajr 3 earlier, isha 2 earlier
+    KRD:     { name: 'وەک مزگەفتێن کوردستانێ (زاخۆ، دهۆک)', fajr: 18, isha: 17,
+               off: { fajr: -3, sunrise: -3, dhuhr: 8, asr: 8, maghrib: 5, isha: -2 } },
     MWL:     { name: 'ڕابطەیا جیهانا ئیسلامی (MWL)', fajr: 18, isha: 17 },
     Egypt:   { name: 'دەزگەهێ میسری', fajr: 19.5, isha: 17.5 },
     Karachi: { name: 'زانکۆیا کەراچی', fajr: 18, isha: 18 },
@@ -60,7 +65,7 @@
 
   /** Times for a calendar day at lat/lng, as Date objects in the phone's own time zone. */
   P.prayerTimes = function (date, lat, lng, methodKey, asrKey, adj) {
-    var m = P.METHODS[methodKey] || P.METHODS.MWL;
+    var m = P.METHODS[methodKey] || P.METHODS.KRD;
     var y = date.getFullYear(), mo = date.getMonth() + 1, d = date.getDate();
     var jd = julian(y, mo, d) - lng / (15 * 24);
     var noon = function (t) { return fix(12 - sunPos(jd + t).eqt, 24); };
@@ -91,7 +96,7 @@
     var base = Date.UTC(y, mo - 1, d);
     var out = {};
     P.PRAYERS.forEach(function (p) {
-      var hours = t[p.key] - lng / 15 + ((adj && adj[p.key]) || 0) / 60;
+      var hours = t[p.key] - lng / 15 + (((adj && adj[p.key]) || 0) + ((m.off && m.off[p.key]) || 0)) / 60;
       var ms = base + Math.round(hours * 60) * 60000; // nearest minute, like common timetables
       out[p.key] = new Date(ms);
     });

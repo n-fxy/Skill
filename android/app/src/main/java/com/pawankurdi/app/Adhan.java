@@ -131,7 +131,7 @@ final class Adhan {
         for (int i = 0; i < 6; i++) adj[i] = adjO == null ? 0 : adjO.optInt(PrayerCalc.KEYS[i], 0);
         return PrayerCalc.times(day.get(Calendar.YEAR), day.get(Calendar.MONTH) + 1, day.get(Calendar.DAY_OF_MONTH),
                 cfg.optDouble("lat", 36.8669), cfg.optDouble("lng", 42.9503),
-                cfg.optString("method", "MWL"), "hanafi".equals(cfg.optString("asr")), adj);
+                cfg.optString("method", "KRD"), "hanafi".equals(cfg.optString("asr")), adj);
     }
 
     /** {index into PrayerCalc.KEYS, epoch millis} of the next enabled prayer, or null. */

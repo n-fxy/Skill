@@ -29,8 +29,20 @@ final class PrayerCalc {
             case "Makkah": return new double[]{18.5, Double.NaN, 90, 0};
             case "ISNA": return new double[]{15, 15, 0, 0};
             case "Tehran": return new double[]{17.7, 14, 0, 4.5};
-            default: return new double[]{18, 17, 0, 0}; // MWL
+            default: return new double[]{18, 17, 0, 0}; // MWL, KRD
         }
+    }
+
+    /** Minutes the method adds to each time, in the order of {@link #KEYS} (same as P.METHODS in prayer.js). */
+    private static int[] offsets(String key) {
+        // KRD: the mosques of Zakho and Duhok (MWL angles plus their safety margins); also the default
+        if ("KRD".equals(key) || !isKnown(key)) return new int[]{-3, -3, 8, 8, 5, -2};
+        return new int[6];
+    }
+
+    private static boolean isKnown(String key) {
+        return "MWL".equals(key) || "Egypt".equals(key) || "Karachi".equals(key) || "Makkah".equals(key)
+                || "ISNA".equals(key) || "Tehran".equals(key) || "KRD".equals(key);
     }
 
     private static double julian(int y, int m, int d) {
@@ -56,6 +68,7 @@ final class PrayerCalc {
      */
     static long[] times(int y, int mo, int d, double lat, double lng, String methodKey, boolean hanafi, int[] adj) {
         final double[] m = method(methodKey);
+        final int[] off = offsets(methodKey);
         final double jd = julian(y, mo, d) - lng / (15 * 24);
         double fajr = 5, sunrise = 6, dhuhr = 12, asr = 13, sunset = 18, maghrib = 18, isha = 18;
         for (int i = 0; i < 2; i++) {
@@ -77,7 +90,7 @@ final class PrayerCalc {
         long base = utc.getTimeInMillis();
         long[] out = new long[6];
         for (int i = 0; i < 6; i++) {
-            double hours = h[i] - lng / 15 + (adj == null ? 0 : adj[i]) / 60.0;
+            double hours = h[i] - lng / 15 + ((adj == null ? 0 : adj[i]) + off[i]) / 60.0;
             out[i] = base + Math.round(hours * 60) * 60000L;
         }
         return out;

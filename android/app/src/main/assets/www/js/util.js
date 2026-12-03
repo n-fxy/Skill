@@ -26,7 +26,7 @@
   var DEFAULTS = {
     theme: 'auto', trans: 't4', arSize: 27, trSize: 16, showTr: true, clock: 12,
     city: 'duhok', lat: 36.8669, lng: 42.9503, place: 'دهۆک',
-    method: 'MWL', asr: 'shafii', adj: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
+    method: 'KRD', asr: 'shafii', hijriAdj: '-1', adj: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
     adhan: { fajr: 'adhan', dhuhr: 'adhan', asr: 'adhan', maghrib: 'adhan', isha: 'adhan' }, voice: 'raad',
     loud: true
   };
@@ -36,7 +36,14 @@
   // Raad Kurdi became the default voice in 3.3; keep any voice the user picked on purpose
   if (!P.settings.voiceChosen && P.settings.voice === 'v1') P.settings.voice = 'raad';
   if (P.settings.voice === 'azeez') P.settings.voice = 'raad'; // removed in 3.9
-  // the Badini translation came in 4.4 and is shown first; a later choice of another one is kept
+  // 5.0: the times of the Kurdistan mosques became the default; MWL was the default before, so it moves too,
+  // unless the user had set minutes of their own
+  if (!P.settings.krd) {
+    var own = Object.keys(P.settings.adj).some(function (k) { return P.settings.adj[k]; });
+    if (P.settings.method === 'MWL' && !own) P.settings.method = 'KRD';
+    P.settings.krd = 1;
+    P.save('settings', P.settings);
+  }
   // since 5.0 Tafsira Sanahi is the only text under the ayahs; "none" (hidden) is kept
   if (P.settings.trans !== 'none') P.settings.trans = 't4';
   delete P.settings.trBadini;
@@ -112,9 +119,11 @@
   P.gregorian = function (d) {
     return P.DAYS[d.getDay()] + '، ' + P.kn(d.getDate()) + ' ' + P.MONTHS[d.getMonth()] + ' ' + P.kn(d.getFullYear());
   };
+  /** The day to look up in the Umm al-Qura calendar: Iraq and Kurdistan are often a day behind it (setting). */
+  P.hijriDay = function (d) { return new Date(d.getTime() + (parseInt(P.settings.hijriAdj, 10) || 0) * 86400000); };
   P.hijri = function (d) {
     try {
-      var parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(d);
+      var parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(P.hijriDay(d));
       var o = {}; parts.forEach(function (p) { o[p.type] = p.value; });
       var y = parseInt(o.year, 10), m = parseInt(o.month, 10), day = parseInt(o.day, 10);
       if (!y || !m || !day) return '';

@@ -284,7 +284,7 @@
   function hijriParts(d) {
     try {
       hijriFmt = hijriFmt || new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' });
-      var o = {}; hijriFmt.formatToParts(d).forEach(function (p) { o[p.type] = p.value; });
+      var o = {}; hijriFmt.formatToParts(P.hijriDay(d)).forEach(function (p) { o[p.type] = p.value; });
       return { y: parseInt(o.year, 10), m: parseInt(o.month, 10), d: parseInt(o.day, 10) };
     } catch (e) { return null; }
   }

@@ -47,7 +47,11 @@
   `tools/build_sanahi.py /path/to/the-book.pdf` from the printed book's PDF (its old Kurdish fonts have no Unicode,
   so the tool maps each glyph by its shape; see the script). The reader shows a group's explanation after its last
   ayah; when the user hides it («بێ تەفسیر») the ayah menu still opens it as «تەفسیرا ساناهی».
-- Prayer times: `www/js/prayer.js` (astronomical calculation; checked against AlAdhan to ±1 minute).
+- Prayer times: `www/js/prayer.js` (astronomical calculation; checked against AlAdhan to ±1 minute). The default
+  method `KRD` («وەک مزگەفتێن کوردستانێ») is MWL plus the margins the mosques of Zakho and Duhok add (fajr −3,
+  sunrise −3, dhuhr +8, asr +8, maghrib +5, isha −2 minutes; matched to the timetable used in Zakho on 3 Dec 2026);
+  `PrayerCalc.java` has the same offsets. The Hijri date is Umm al-Qura moved by the `hijriAdj` setting (default
+  −1 day, as in Iraq and Kurdistan).
 - Adhan: `PrayerCalc.java` (same maths as prayer.js, verified identical), `Adhan.java` (settings from the
   screens, next exact alarm, notifications), `AdhanReceiver` (fires at prayer time), `AdhanService`
   (foreground playback with a stop action), `BootReceiver` (re-arms after reboot/update/time change).
