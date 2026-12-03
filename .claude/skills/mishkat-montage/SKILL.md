@@ -111,12 +111,12 @@ shaped correctly, account name correct. Send the video to the user.
    seal after the reveal. Subtitles go plain (cream Kufi, dark shadow, gold keywords) on
    the board's darkened bottom. Optional `heading` (big gold title at the top, e.g. the
    speaker's key phrase) on `icon`/`pair`. **Transitions** (owner: "a nice effect between
-   sections, from the old times, like the era of our Prophet ﷺ"): the archive style rotates
-   six on every cut (leave `transition` unset): `scroll` (a parchment scroll unrolls top to
-   bottom), `sand` (a desert-sand gust right to left), `doors` (an old Madinah wooden double
-   door with brass studs and a carved khatam closes, then opens), `palm` (date-palm fronds
-   sweep across), `lamp` (darkness gathers around a clay oil lamp, the next scene opens out
-   of its light), `tent` (woven Bedouin tent panels close, then open). The order is
+   sections, from the old times, like the era of our Prophet ﷺ", then "too many, and the
+   door/tent/lamp are heavy"): the archive style rotates only three light ones on every cut
+   (leave `transition` unset): `scroll` (a parchment scroll unrolls top to bottom), `sand`
+   (a desert-sand gust right to left), `palm` (date-palm fronds sweep across), 0.8 s each.
+   Heavy ones exist but only when the owner asks: `doors` (old Madinah double door),
+   `tent` (Bedouin tent panels), `lamp` (clay oil lamp in the dark). The order is
    shuffled per clip (seeded by the clip, so every render worker agrees) and reshuffled for
    each new round, never the same cut twice in a row: no two clips share the same order
    (owner's rule). `meta.transitions` limits the pool; `meta.seed` gives a new order. Also available: `tear`,

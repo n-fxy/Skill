@@ -830,8 +830,9 @@ def _apply(kind, a, b, p):
 
 
 _trans.apply = _apply
-CYCLE = ("scroll", "sand", "doors", "palm", "lamp", "tent")   # "old times" set; tear/sweep/ink stay available
-TDUR = {"doors": 1.2, "tent": 1.2, "lamp": 1.2, "scroll": 0.9, "sand": 0.9, "palm": 0.9}
+# Owner: few, light effects. doors/tent/lamp are "heavy" (cover the screen, long): only on request.
+CYCLE = ("scroll", "sand", "palm")
+TDUR = {"doors": 1.2, "tent": 1.2, "lamp": 1.2, "scroll": 0.8, "sand": 0.8, "palm": 0.8}
 
 
 def _transition_for(ctx, i):
