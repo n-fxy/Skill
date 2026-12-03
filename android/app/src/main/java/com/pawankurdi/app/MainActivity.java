@@ -297,7 +297,9 @@ public class MainActivity extends Activity {
                 for (int i = 0; i < names.length; i++) names[i] = a.optString(i);
                 String base = o.optString("base");
                 if (!base.startsWith("https://")) return;
-                Intent s = new Intent(MainActivity.this, ReciteService.class).setAction(ReciteService.ACTION_PLAY)
+                // a failure from an earlier try must not look like this one failing before the service starts
+                ReciteService.failed = false;
+                Intent s =new Intent(MainActivity.this, ReciteService.class).setAction(ReciteService.ACTION_PLAY)
                         .putExtra("base", base).putExtra("rid", o.optString("rid")).putExtra("name", o.optString("name"))
                         .putExtra("surah", o.optInt("surah", 1)).putExtra("ms", o.optInt("ms", 0))
                         .putExtra("auto", o.optBoolean("auto", true)).putExtra("names", names);

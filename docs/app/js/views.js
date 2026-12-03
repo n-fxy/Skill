@@ -164,9 +164,10 @@
   V.surah = function (el, params) {
     var n = Math.min(114, Math.max(1, parseInt(params.n, 10) || 1)), target = parseInt(params.a, 10) || 0;
     document.body.classList.add('reading');
-    el.innerHTML = bar('', { back: true, actions: '<button class="icon-btn" id="rAa" aria-label="قەبارێ نڤیسینێ">' + icon('text') + '</button>' }) +
+    el.innerHTML = bar('', { back: true, actions: '<button class="icon-btn" id="rPlay" aria-label="گوهداری">' + icon('listen') + '</button>' +
+      '<button class="icon-btn" id="rAa" aria-label="قەبارێ نڤیسینێ">' + icon('text') + '</button>' }) +
       '<div id="rBody"><div class="empty">…</div></div>';
-    var io = null, saveTimer = null;
+    var io = null, saveTimer = null, unRec = null, marked = 0, lastTouch = 0, ready = false;
 
     Q.loadIndex().then(function () { return Q.surah(n); }).then(function (d) {
       var info = Q.info(n);
@@ -217,10 +218,50 @@
         var art = e.target.closest('.ayah'); if (!art) return;
         ayahActions(n, parseInt(art.dataset.a, 10), d, art);
       });
+      ready = true;
+      followRec(P.recState);
     });
 
     bindBack(el);
     $('#rAa', el).addEventListener('click', function () { textSheet(); });
+
+    // ---------- listening: the button, the ayah being read, and going on to the next surah ----------
+    var touched = function () { lastTouch = Date.now(); };
+    window.addEventListener('touchstart', touched, { passive: true });
+    window.addEventListener('wheel', touched, { passive: true });
+    function firstVisibleAyah() {
+      var top = $$('.ayah', el).filter(function (x) { return x.getBoundingClientRect().bottom > 80; })[0];
+      return top ? parseInt(top.dataset.a, 10) : 1;
+    }
+    $('#rPlay', el).addEventListener('click', function () {
+      var s = P.recState;
+      if (s.active && s.surah === n) { P.rec.toggle(); return; }
+      var start = function () { P.rec.play(n, ready ? firstVisibleAyah() : 1); };
+      if (P.load('recPicked', false)) start(); else P.reciterSheet(start);
+    });
+    function followRec(s) {
+      var btn = $('#rPlay', el);
+      if (btn) btn.innerHTML = icon(s.active && s.surah === n && s.playing ? 'pause' : 'listen');
+      if (!ready) return;
+      // the recitation went on to the next surah: follow it, unless the reader is busy here
+      if (s.active && s.surah === n + 1 && marked && Date.now() - lastTouch > 5000) {
+        location.hash = '#/surah/' + s.surah; return;
+      }
+      var on = s.active && s.surah === n ? s.ayah : 0;
+      if (on === marked) return;
+      var old = marked && $('#a' + marked, el);
+      if (old) old.classList.remove('playing');
+      marked = on;
+      var node = on && $('#a' + on, el);
+      if (!node) return;
+      node.classList.add('playing');
+      if (Date.now() - lastTouch < 5000) return;
+      var r = node.getBoundingClientRect(), bottom = window.innerHeight - 90;
+      if (r.top < 70 || r.top > bottom - 60) {
+        window.scrollTo({ top: window.scrollY + r.top - 80, behavior: 'smooth' });
+      }
+    }
+    unRec = P.onRec(followRec);
 
     function textSheet() {
       var s = P.settings;
@@ -247,6 +288,9 @@
       document.body.classList.remove('reading');
       if (io) io.disconnect();
       clearTimeout(saveTimer);
+      if (unRec) unRec();
+      window.removeEventListener('touchstart', touched);
+      window.removeEventListener('wheel', touched);
     };
   };
 
@@ -258,6 +302,7 @@
   function ayahActions(n, a, d, art) {
     var marked = Q.isBookmarked(n, a);
     P.openSheet('<h3>' + esc(Q.plainName(n)) + ' – ئایەتا ' + kn(a) + '</h3><div class="acts">' +
+      '<button class="act" data-x="listen">' + icon('listen') + 'گوهداری ژ ڤێرێ</button>' +
       '<button class="act" data-x="bm">' + icon(marked ? 'bookmark-f' : 'bookmark') + (marked ? 'لابرنا نیشانێ' : 'نیشانکرن') + '</button>' +
       '<button class="act" data-x="copy">' + icon('copy') + 'کۆپیکرن</button>' +
       '<button class="act" data-x="share">' + icon('share') + 'پارڤەکرن</button>' +
@@ -279,6 +324,9 @@
           P.copy(ayahText(n, a, d));
         } else if (x === 'share') {
           P.share(ayahText(n, a, d));
+        } else if (x === 'listen') {
+          var go = function () { P.rec.play(n, a); };
+          if (P.load('recPicked', false)) go(); else P.reciterSheet(go);
         } else if (x === 'last') {
           Q.setLastRead(n, a); P.toast('جهێ خواندنێ هاتە پاشەکەفتکرن ✓');
         }
@@ -613,15 +661,18 @@
         '<div class="card"><h2>' + icon('sun') + 'رەنگ</h2><div class="seg" id="sTheme"><button data-v="auto">خۆکار</button><button data-v="light">رۆن</button><button data-v="dark">تاری</button></div></div>' +
         '<div class="card"><h2>' + icon('quran') + 'قورئان</h2>' +
           '<div class="label">وەرگێڕان</div><div class="seg" id="sTr"><button data-v="t3">بادینی</button><button data-v="t1">تەفسیرا ئاسان</button><button data-v="t2">بامۆکی</button><button data-v="none">بێ وەرگێڕان</button></div>' +
+          '<div class="label">قارئ (گوهداریکرنا قورئانێ)</div><button class="act reciter-pick" id="sRec" type="button">' + icon('listen') + '<span class="spacer"></span>' + icon('chev') + '</button>' +
+          '<div class="lrow"><span>پشتی سوورەتێ، سوورەتا پشتی ب خۆ دهێتە خواندن</span><div class="seg" id="sRecAuto"><button data-v="1">بەلێ</button><button data-v="0">نە</button></div></div>' +
           '<div class="label">قەبارێ نڤیسینا عەرەبی</div><input class="range" id="sAr" type="range" min="20" max="42" value="' + s.arSize + '">' +
           '<div class="label">قەبارێ وەرگێڕانێ</div><input class="range" id="sTs" type="range" min="13" max="24" value="' + s.trSize + '">' +
           '<div class="ayah" style="border:0;padding:8px 0 0"><div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<span class="num">۝' + kn(1) + '</span></div><div class="tr">ب ناڤێ خودایێ دلۆڤان و پڕ دلۆڤان</div></div></div>' +
         (P.socialHtml() ? '<div class="card"><h2>' + icon('share') + 'پەیجێن مە</h2>' + P.socialHtml() + '</div>' : '') +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('4.6') + '</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('4.7') + '</p>' +
           '<p>دەقێ قورئانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
           '<p>وەرگێڕانا بادینی: د. ئیسماعیل سگێری، ژ QuranEnc.com (ڤەرژن ' + kn('1.0.0') + '). پەیڤ وەک خۆ نە و چ تشت لێ نەهاتییە گوهۆڕین.</p>' +
           '<p>تەفسیرا ئاسان: بورهان محەمەد ئەمین. وەرگێڕانا بامۆکی: محەمەد ساڵح بامۆکی، ژ QuranEnc (ناڤەندا رەوواد).</p>' +
+          '<p>دەنگێ قارئان و دەمێن ئایەتان: mp3quran.net (ب ئینتەرنێتێ).</p>' +
           '<p>دەمێن بانگێ ب حسابکرنا ستێرناسی دهێنە دیتن و بێ ئینتەرنێت دئیشن.</p>' +
           '<p>بانگا رعد کوردی، بانگا مەککەهێ و بانگا مەدینێ: فایلێن خودانێ ئەپی. دەنگێن دی ژ Wikimedia Commons: «بانگا مزگەفتێ» ژ Andrewler (CC BY-SA 4.0، دوعایا دوماهیێ هاتییە ژێبرن)؛ صباح فخری (Public domain). دەنگ ب تنێ هاتینە کورتکرن و وەکهەڤکرن.</p>' +
           '<p>زکر و دوعا: «حصن المسلم» یا سەعید ئەلقەحطانی، ژ Islamic Pro Azkar API (MIT).</p>' +
@@ -635,6 +686,16 @@
       box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { P.setSetting(key, b.dataset.v); paint(); } });
     }
     seg('#sTheme', 'theme'); seg('#sTr', 'trans');
+    var paintRec = function () {
+      $('#sRec .spacer', el).textContent = P.reciter().name;
+      $$('#sRecAuto button', el).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === (s.recAuto === false ? '0' : '1')); });
+    };
+    paintRec();
+    $('#sRec', el).addEventListener('click', function () { P.reciterSheet(paintRec); });
+    $('#sRecAuto', el).addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      P.setSetting('recAuto', b.dataset.v === '1'); paintRec();
+    });
     $('#sAr', el).addEventListener('input', function (e) { P.setSetting('arSize', +e.target.value); });
     $('#sTs', el).addEventListener('input', function (e) { P.setSetting('trSize', +e.target.value); });
     $('#sSite', el).addEventListener('click', function (e) { e.preventDefault(); P.openExternal('https://pawankurdi.pages.dev/'); });

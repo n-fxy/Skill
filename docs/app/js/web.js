@@ -42,6 +42,7 @@
   P.webAudio = {
     /** Plays a voice; key is the prayer (null for a preview). */
     play: function (id, key) {
+      if (key && P.rec) P.rec.pause(); // the adhan is not read over the Quran
       nowKey = key || null;
       audio.src = 'audio/' + fileFor(id, key) + '.m4a';
       var pr = audio.play();
