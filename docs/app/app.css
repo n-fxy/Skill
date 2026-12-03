@@ -178,9 +178,6 @@ body.reading .view { padding-bottom: calc(24px + var(--sab)); }
 .surah-head::after { content: ""; position: absolute; inset: 7px; border: 1px solid rgba(217, 182, 95, .55); border-radius: 15px; pointer-events: none; }
 .surah-head .ar { font: 400 38px/1.6 var(--f-quran); color: #f6e3a8; }
 .surah-head .meta { font: 500 14px var(--f-ui); color: #d8cfb3; }
-.surah-head .sanahi { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 6px 14px;
-  border-radius: 999px; border: 1px solid rgba(217, 182, 95, .6); background: rgba(217, 182, 95, .12); color: #f6e3a8; font: 600 14px var(--f-ui); }
-.surah-head .sanahi svg { width: 17px; height: 17px; }
 .basmala { text-align: center; font: 400 30px/2 var(--f-quran); color: var(--ink); margin: 4px 14px 8px; }
 .ayah { padding: 14px 16px 12px; border-bottom: 1px solid var(--line); }
 .ayah.flash { animation: flash 1.6s ease-out; }

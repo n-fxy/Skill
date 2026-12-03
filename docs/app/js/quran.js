@@ -12,9 +12,6 @@
   /** The translation shown under the ayahs ('t3' Badini when none or "off" is chosen). */
   Q.trKey = function () { var k = P.settings.trans; return Q.TRANS[k] ? k : 't3'; };
   Q.tr = function (d) { return d[Q.trKey()] || d.t1; };
-  // Tafsira Sanahi (Mamosta Tahsin Ibrahim Doski) is not ours to copy; open it on TafsirKurd, where each ayah has a page
-  var SANAHI = 'al-fatiha al-baqarah ali-imran an-nisa al-maidah al-anam al-araf al-anfal at-tawbah yunus hud yusuf ar-rad ibrahim al-hijr an-nahl al-isra al-kahf maryam taha al-anbiya al-hajj al-muminun an-nur al-furqan ash-shuara an-naml al-qasas al-ankabut ar-rum luqman as-sajdah al-ahzab saba fatir ya-sin as-saffat sad az-zumar ghafir fussilat ash-shura az-zukhruf ad-dukhan al-jathiyah al-ahqaf muhammad al-fath al-hujurat qaf adh-dhariyat at-tur an-najm al-qamar ar-rahman al-waqiah al-hadid al-mujadilah al-hashr al-mumtahanah as-saff al-jumuah al-munafiqun at-taghabun at-talaq at-tahrim al-mulk al-qalam al-haqqah al-maarij nuh al-jinn al-muzzammil al-muddaththir al-qiyamah al-insan al-mursalat an-naba an-naziat abasa at-takwir al-infitar al-mutaffifin al-inshiqaq al-buruj at-tariq al-ala al-ghashiyah al-fajr al-balad ash-shams al-layl ad-duha ash-sharh at-tin al-alaq al-qadr al-bayyinah az-zalzalah al-adiyat al-qariah at-takathur al-asr al-humazah al-fil quraysh al-maun al-kawthar al-kafirun an-nasr al-masad al-ikhlas al-falaq an-nas'.split(' ');
-  Q.sanahi = function (n, a) { P.openExternal('https://tafsirkurd.com/quran/' + SANAHI[n - 1] + (a ? '/' + a : '')); };
   // a few short, well-known ayahs for "ayah of the day"
   Q.DAILY = [[2, 152], [2, 186], [2, 286], [3, 8], [3, 139], [3, 173], [7, 56], [8, 46], [9, 51], [11, 88],
     [13, 28], [14, 7], [16, 97], [17, 24], [18, 10], [20, 114], [21, 87], [25, 63], [29, 69], [33, 41],

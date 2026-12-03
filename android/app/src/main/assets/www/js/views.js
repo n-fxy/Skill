@@ -175,8 +175,7 @@
       var juzStarts = {};
       Q.index.juz.forEach(function (j, i) { if (j[0] === n) juzStarts[j[1]] = i + 1; });
       var html = '<div class="surah-head"><div class="ar">سُورَةُ ' + esc(info.ar) + '</div>' +
-        '<div class="meta">' + Q.typeName(info.t) + ' – ' + kn(info.c) + ' ئایەت – ژمارە ' + kn(n) + '</div>' +
-        '<button class="sanahi" id="rSanahi" type="button">' + icon('quran') + 'تەفسیرا ساناهی</button></div>';
+        '<div class="meta">' + Q.typeName(info.t) + ' – ' + kn(info.c) + ' ئایەت – ژمارە ' + kn(n) + '</div></div>';
       if (n !== 1 && n !== 9) html += '<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
       html += '<div id="ayahs" class="' + (trKey === 'none' ? 'translation-off' : '') + '">';
       d.a.forEach(function (ar, i) {
@@ -214,7 +213,6 @@
       }, { rootMargin: '-70px 0px -75% 0px' });
       $$('.ayah', el).forEach(function (x) { io.observe(x); });
 
-      $('#rSanahi', el).addEventListener('click', function () { Q.sanahi(n); });
       $('#ayahs', el).addEventListener('click', function (e) {
         var art = e.target.closest('.ayah'); if (!art) return;
         ayahActions(n, parseInt(art.dataset.a, 10), d, art);
@@ -260,7 +258,6 @@
   function ayahActions(n, a, d, art) {
     var marked = Q.isBookmarked(n, a);
     P.openSheet('<h3>' + esc(Q.plainName(n)) + ' – ئایەتا ' + kn(a) + '</h3><div class="acts">' +
-      '<button class="act" data-x="sanahi">' + icon('quran') + 'تەفسیرا ساناهی <span class="muted">(ئینتەرنێت)</span></button>' +
       '<button class="act" data-x="bm">' + icon(marked ? 'bookmark-f' : 'bookmark') + (marked ? 'لابرنا نیشانێ' : 'نیشانکرن') + '</button>' +
       '<button class="act" data-x="copy">' + icon('copy') + 'کۆپیکرن</button>' +
       '<button class="act" data-x="share">' + icon('share') + 'پارڤەکرن</button>' +
@@ -282,8 +279,6 @@
           P.copy(ayahText(n, a, d));
         } else if (x === 'share') {
           P.share(ayahText(n, a, d));
-        } else if (x === 'sanahi') {
-          Q.sanahi(n, a);
         } else if (x === 'last') {
           Q.setLastRead(n, a); P.toast('جهێ خواندنێ هاتە پاشەکەفتکرن ✓');
         }
@@ -623,10 +618,9 @@
           '<div class="ayah" style="border:0;padding:8px 0 0"><div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<span class="num">۝' + kn(1) + '</span></div><div class="tr">ب ناڤێ خودایێ دلۆڤان و پڕ دلۆڤان</div></div></div>' +
         (P.socialHtml() ? '<div class="card"><h2>' + icon('share') + 'پەیجێن مە</h2>' + P.socialHtml() + '</div>' : '') +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('4.5') + '</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('4.6') + '</p>' +
           '<p>دەقێ قورئانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
           '<p>وەرگێڕانا بادینی: د. ئیسماعیل سگێری، ژ QuranEnc.com (ڤەرژن ' + kn('1.0.0') + '). پەیڤ وەک خۆ نە و چ تشت لێ نەهاتییە گوهۆڕین.</p>' +
-          '<p>تەفسیرا ساناهی (مامۆستا تەحسین ئیبراهیم دۆسکی) ل سەر سایتێ tafsirkurd.com ڤەدبیت؛ نڤیسینا وێ د ئەپی دا نینە.</p>' +
           '<p>تەفسیرا ئاسان: بورهان محەمەد ئەمین. وەرگێڕانا بامۆکی: محەمەد ساڵح بامۆکی، ژ QuranEnc (ناڤەندا رەوواد).</p>' +
           '<p>دەمێن بانگێ ب حسابکرنا ستێرناسی دهێنە دیتن و بێ ئینتەرنێت دئیشن.</p>' +
           '<p>بانگا رعد کوردی، بانگا مەککەهێ و بانگا مەدینێ: فایلێن خودانێ ئەپی. دەنگێن دی ژ Wikimedia Commons: «بانگا مزگەفتێ» ژ Andrewler (CC BY-SA 4.0، دوعایا دوماهیێ هاتییە ژێبرن)؛ صباح فخری (Public domain). دەنگ ب تنێ هاتینە کورتکرن و وەکهەڤکرن.</p>' +
