@@ -665,9 +665,162 @@ def _tr_sand(a, b, p):
     return img.convert("RGB")
 
 
+def _tent_leaves(W, H):
+    key = ("tent", W, H)
+    if key in _TCACHE:
+        return _TCACHE[key]
+    rng = np.random.default_rng(31)
+    lw = W // 2 + 4
+    yy = np.arange(H, dtype=np.float32)[:, None]
+    xx = np.arange(lw, dtype=np.float32)[None, :]
+    base = np.zeros((H, lw, 3), np.float32)
+    base[...] = (52, 34, 24)                                   # goat-hair weave
+    band = (yy // (H * 0.06)).astype(int) % 6
+    stripes = {1: (120, 92, 60), 3: (150, 36, 30), 4: (196, 160, 96)}
+    for k, col in stripes.items():
+        msk = (band == k) & ((yy % (H * 0.06)) < H * 0.018)
+        base[msk[:, 0]] = col
+    weave = 0.9 + 0.1 * ((xx.astype(int) // 3 + yy.astype(int) // 3) % 2)
+    folds = 0.78 + 0.22 * (0.5 + 0.5 * np.sin(xx / lw * math.pi * 7))
+    base *= (weave * folds)[..., None]
+    base *= (0.92 + 0.08 * bgs._smooth(H, lw, max(4, W // 40), rng))[..., None]
+    leaf = Image.fromarray(base.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    d = ImageDraw.Draw(leaf)
+    for yb in (H * 0.03, H * 0.97):                            # rope hems
+        d.line([(0, yb), (lw, yb)], fill=(190, 156, 96, 255), width=max(2, W // 160))
+    left, right = leaf, leaf.transpose(Image.FLIP_LEFT_RIGHT)
+    _TCACHE[key] = (left, right)
+    return left, right
+
+
+def _tr_tent(a, b, p):
+    W, H = a.size
+    left, right = _tent_leaves(W, H)
+    if p < 0.42:
+        base, c = a, ease_io(p / 0.42)
+    elif p < 0.58:
+        base, c = a, 1.0
+    else:
+        base, c = b, 1 - ease_io((p - 0.58) / 0.42)
+    out = base.convert("RGBA")
+    if c > 0.002:
+        lw = max(1, int(left.width * c))
+        sway = math.sin(p * math.pi * 3) * W * 0.012 * (1 - abs(c - 0.5) * 2)
+        lv = left.resize((lw, H), Image.BILINEAR)
+        rv = right.resize((lw, H), Image.BILINEAR)
+        m = Image.new("L", (lw, H), 0)                         # curved inner edge (cloth drapes)
+        dm = ImageDraw.Draw(m)
+        pts = [(0, 0)] + [(lw - W * 0.035 * (1 - math.sin(math.pi * y / H)) ** 2 + sway, y) for y in np.linspace(0, H, 40)] + [(0, H)]
+        dm.polygon(pts, fill=255)
+        lv.putalpha(m)
+        rv.putalpha(m.transpose(Image.FLIP_LEFT_RIGHT))
+        sh = Image.new("RGBA", out.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rectangle([0, 0, lw + 20, H], fill=(0, 0, 0, int(100 * c)))
+        ImageDraw.Draw(sh).rectangle([W - lw - 20, 0, W, H], fill=(0, 0, 0, int(100 * c)))
+        out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)))
+        out.alpha_composite(lv, (0, 0))
+        out.alpha_composite(rv, (W - lw, 0))
+    return out.convert("RGB")
+
+
+def _oil_lamp(W):
+    key = ("lamp", W)
+    if key in _TCACHE:
+        return _TCACHE[key]
+    s = int(W * 0.42)
+    n = s * SS
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    clay = orn.gradient_img(n, n, [(0, (196, 112, 64)), (1, (120, 60, 30))], "v")
+    m = Image.new("L", (n, n), 0)
+    dm = ImageDraw.Draw(m)
+    dm.ellipse([n * 0.14, n * 0.50, n * 0.70, n * 0.80], fill=255)                       # body
+    dm.polygon([(n * 0.60, n * 0.56), (n * 0.90, n * 0.60), (n * 0.90, n * 0.68), (n * 0.62, n * 0.74)], fill=255)  # spout
+    dm.ellipse([n * 0.04, n * 0.56, n * 0.22, n * 0.70], fill=255)                        # handle
+    img.alpha_composite(orn.fill_mask(m, clay))
+    d.ellipse([n * 0.08, n * 0.59, n * 0.17, n * 0.67], fill=(0, 0, 0, 0))
+    d.ellipse([n * 0.34, n * 0.55, n * 0.50, n * 0.62], fill=(70, 34, 16, 255))          # filling hole
+    d.arc([n * 0.14, n * 0.50, n * 0.70, n * 0.80], 200, 340, fill=(232, 160, 100, 255), width=max(1, n // 120))
+    fl = Image.new("L", (n, n), 0)                                                          # flame
+    ImageDraw.Draw(fl).polygon([(n * 0.86, n * 0.60), (n * 0.80, n * 0.48), (n * 0.86, n * 0.30), (n * 0.93, n * 0.47)], fill=255)
+    img.alpha_composite(orn.fill_mask(fl.filter(ImageFilter.GaussianBlur(n * 0.008)),
+                                      orn.gradient_img(n, n, [(0.3, (255, 246, 200)), (0.6, (255, 170, 60))], "v")))
+    lamp = orn.premul_resize(img, (s, s))
+    _TCACHE[key] = lamp
+    return lamp
+
+
+def _tr_lamp(a, b, p):
+    W, H = a.size
+    lamp = _oil_lamp(W)
+    if p < 0.5:
+        base, dk = a, ease_io(p / 0.5)                 # darkness gathers around the lamp
+    else:
+        base, dk = b, 1 - ease_io((p - 0.5) / 0.5)     # the new scene opens out of its light
+    out = base.convert("RGBA")
+    key = ("lampv", W, H)
+    if key not in _TCACHE:
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        _TCACHE[key] = np.sqrt(((xx - W * 0.5) / W) ** 2 + ((yy - H * 0.45) / W) ** 2)
+    r = _TCACHE[key]
+    hole = 0.10 + 0.9 * (1 - dk)                       # radius of the lit area
+    alpha = np.clip((r - hole) / 0.12, 0, 1) * dk
+    dark = np.zeros((H, W, 4), np.uint8)
+    dark[..., 0], dark[..., 1], dark[..., 2] = 10, 6, 4
+    dark[..., 3] = (alpha * 245).astype(np.uint8)
+    out.alpha_composite(Image.fromarray(dark, "RGBA"))
+    la = dk
+    if la > 0.02:
+        fl = 0.85 + 0.15 * math.sin(p * 40)
+        g = orn.glow(int(W * 0.32), (255, 190, 90), 0.75 * fl)
+        place(out, g, W * 0.5 + lamp.width * 0.36, H * 0.45 - lamp.height * 0.05, 1, la)
+        place(out, lamp, W * 0.5, H * 0.45 + lamp.height * 0.1, 1, la)
+    return out.convert("RGB")
+
+
+def _palm_frond(L, u):
+    key = ("frond", int(L))
+    if key in _TCACHE:
+        return _TCACHE[key]
+    n = int(L)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    col = (22, 44, 26, 255)
+    pts = [(n * 0.05 + n * 0.9 * t, n * 0.9 - n * 0.75 * math.sin(t * math.pi * 0.62)) for t in np.linspace(0, 1, 60)]
+    d.line(pts, fill=col, width=max(2, n // 90))
+    for i in range(3, 58, 2):                                   # leaflets both sides
+        (x0, y0), (x1, y1) = pts[i], pts[i + 1]
+        ang = math.atan2(y1 - y0, x1 - x0)
+        Lf = n * (0.16 + 0.10 * math.sin(i / 60 * math.pi))
+        for side in (-1, 1):
+            a2 = ang + side * 0.85
+            tip = (x0 + Lf * math.cos(a2), y0 + Lf * math.sin(a2) + Lf * 0.25)
+            d.polygon([(x0, y0), (x1, y1), tip], fill=col)
+    _TCACHE[key] = img
+    return img
+
+
+def _tr_palm(a, b, p):
+    W, H = a.size
+    e = ease_io(p)
+    xf = W * (1.2 - 1.4 * e)                           # front of the sweep, right -> left
+    A = np.asarray(a).astype(np.float32)
+    B = np.asarray(b).astype(np.float32)
+    xx = np.arange(W, dtype=np.float32)[None, :]
+    m = np.clip((xx - xf) / (W * 0.04), 0, 1)[..., None]
+    out = Image.fromarray((A * (1 - m) + B * m).clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    fr = _palm_frond(W * 1.15, 1)
+    for k, (dy, rot, sc) in enumerate(((-0.30, 18, 1.0), (0.05, -6, 1.1), (0.38, -24, 0.95))):
+        sp = fr.rotate(rot + math.sin(p * 6 + k) * 4, resample=Image.BICUBIC, expand=True)
+        place(out, S.shadow_sprite(sp, 20, 0.35), xf + 30, H * (0.5 + dy) + 30, sc)
+        place(out, sp, xf, H * (0.5 + dy), sc)
+    return out.convert("RGB")
+
+
 _orig_apply = _trans.apply
 _NEW_TR = {"tear": _tr_tear, "sweep": _tr_sweep, "ink": _tr_ink,
-           "doors": _tr_doors, "scroll": _tr_scroll, "sand": _tr_sand}
+           "doors": _tr_doors, "scroll": _tr_scroll, "sand": _tr_sand,
+           "tent": _tr_tent, "lamp": _tr_lamp, "palm": _tr_palm}
 
 
 def _apply(kind, a, b, p):
@@ -676,8 +829,8 @@ def _apply(kind, a, b, p):
 
 
 _trans.apply = _apply
-CYCLE = ("scroll", "sand", "doors")           # "old times" set; tear/sweep/ink stay available
-TDUR = {"doors": 1.2, "scroll": 0.9, "sand": 0.9}
+CYCLE = ("scroll", "sand", "doors", "palm", "lamp", "tent")   # "old times" set; tear/sweep/ink stay available
+TDUR = {"doors": 1.2, "tent": 1.2, "lamp": 1.2, "scroll": 0.9, "sand": 0.9, "palm": 0.9}
 
 
 def make_scene(spec, ctx):
