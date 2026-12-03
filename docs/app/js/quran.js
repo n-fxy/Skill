@@ -4,27 +4,20 @@
   var P = window.Pawan;
   var Q = P.Q = { index: null, cache: {} };
 
+  // Tafsira Sanahi is the one text under the ayahs ("none" hides it)
   Q.TRANS = {
-    t3: { name: 'وەرگێڕانا بادینی', by: 'د. ئیسماعیل سگێری (بادینی)' },
-    t1: { name: 'تەفسیرا ئاسان', by: 'بورهان محەمەد ئەمین (سۆرانی)' },
-    t2: { name: 'وەرگێڕانا بامۆکی', by: 'محەمەد ساڵح بامۆکی (سۆرانی)' },
     t4: { name: 'تەفسیرا ساناهی', by: 'مامۆستا تەحسین ئیبراهیم دۆسکی (بادینی)' }
   };
-  /** The translation shown under the ayahs ('t3' Badini when none or "off" is chosen). */
-  Q.trKey = function () { var k = P.settings.trans; return Q.TRANS[k] ? k : 't3'; };
-  Q.tr = function (d) { return d[Q.trKey()] || d.t1; };
+  Q.trKey = function () { return 't4'; };
+  Q.tr = function (d) { return d.t4; };
   /** Tafsira Sanahi explains some ayahs together: the [first, last] ayah of the group holding ayah a. */
   Q.group = function (d, a) {
     var g = d.g4 || [];
     for (var i = 0; i < g.length; i++) if (a >= g[i][0] && a <= g[i][1]) return g[i];
     return [a, a];
   };
-  /** The text shown for ayah a (for a group, the explanation of the whole group). */
-  Q.trText = function (d, a, key) {
-    key = key || Q.trKey();
-    if (key === 't4' && d.t4) return d.t4[Q.group(d, a)[0] - 1];
-    return (d[key] || d.t1)[a - 1];
-  };
+  /** The explanation shown for ayah a (for a group, the explanation of the whole group). */
+  Q.trText = function (d, a) { return d.t4[Q.group(d, a)[0] - 1]; };
   // a few short, well-known ayahs for "ayah of the day"
   Q.DAILY = [[2, 152], [2, 186], [2, 286], [3, 8], [3, 139], [3, 173], [7, 56], [8, 46], [9, 51], [11, 88],
     [13, 28], [14, 7], [16, 97], [17, 24], [18, 10], [20, 114], [21, 87], [25, 63], [29, 69], [33, 41],
@@ -76,10 +69,7 @@
         return {
           n: d.n,
           a: d.a.map(P.norm),
-          t1: d.t1.map(P.norm),
-          t2: d.t2.map(P.norm),
-          t3: (d.t3 || d.t1).map(P.norm),
-          t4: (d.t4 || d.t3 || d.t1).map(P.norm)
+          t4: d.t4.map(P.norm)
         };
       });
       return all;
