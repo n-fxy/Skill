@@ -110,8 +110,11 @@ shaped correctly, account name correct. Send the video to the user.
    portrait as a pinned photo; `quote`/`hadith` become a letter with a headpiece and a wax
    seal after the reveal. Subtitles go plain (cream Kufi, dark shadow, gold keywords) on
    the board's darkened bottom. Optional `heading` (big gold title at the top, e.g. the
-   speaker's key phrase) on `icon`/`pair`. Transitions: `dissolve`, `page` for letters
-   and names. Inspired by an editorial-collage reference the owner liked, but never copy
+   speaker's key phrase) on `icon`/`pair`. **Transitions** (owner: "a nice effect between
+   sections"): `tear` (the next page shows from behind a torn paper edge moving right to
+   left), `sweep` (a diagonal band of gold light), `ink` (the next scene spreads like ink
+   with a gold rim). The archive style rotates them automatically on every cut (leave
+   `transition` unset); they are mask-based, so the board frame and the logo never move. Inspired by an editorial-collage reference the owner liked, but never copy
    it: no statues, no people, no rubber stamps, no polaroids; use Islamic marks (wax
    seals, cartouches, red-ink manuscript strokes, girih). The older lapis/gold medallion
    look is still available (omit `style`, or `"classic": true` on one scene).

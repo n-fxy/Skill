@@ -443,7 +443,110 @@ ARCHIVE_TYPES = {"icon": ArchiveIcon, "pair": ArchivePair, "name": ArchiveName, 
                  "quote": ArchiveQuote, "hadith": ArchiveQuote}
 
 
+# ---------------------------------------------------------------- transitions
+# tear: the next page shows from behind a torn paper edge moving right -> left (RTL)
+# sweep: a diagonal band of gold light passes right -> left; the next scene is behind it
+# ink:  the next scene spreads like ink on paper, with a gold rim at its edge
+from . import trans as _trans  # noqa: E402
+
+_TCACHE = {}
+
+
+def _noise(W, H, seed, cell):
+    key = (W, H, seed, cell)
+    if key not in _TCACHE:
+        rng = np.random.default_rng(seed)
+        _TCACHE[key] = bgs._smooth(H, W, max(4, int(cell)), rng).astype(np.float32)
+    return _TCACHE[key]
+
+
+def _tr_tear(a, b, p):
+    W, H = a.size
+    e = ease_io(p)
+    key = ("tear", W, H)
+    if key not in _TCACHE:
+        rng = np.random.default_rng(11)
+        j = np.cumsum(rng.normal(0, 1, H))
+        j = np.convolve(j - j.mean(), np.ones(61) / 61, mode="same")
+        fine = np.convolve(rng.normal(0, 1, H), np.ones(5) / 5, mode="same")
+        j = j / (np.abs(j).max() + 1e-6) * W * 0.03 + fine * W * 0.0025
+        slant = (np.linspace(-0.5, 0.5, H)) * W * 0.12
+        _TCACHE[key] = (j + slant).astype(np.float32)
+    edge = W * (1.10 - 1.20 * e) + _TCACHE[key]
+    xx = np.arange(W, dtype=np.float32)[None, :]
+    dist = xx - edge[:, None]                      # >0: new page
+    A = np.asarray(a).astype(np.float32)
+    B = np.asarray(b).astype(np.float32)
+    m = np.clip(dist / 1.5 + 0.5, 0, 1)[..., None]
+    out = A * (1 - m) + B * m
+    rim = np.clip(1 - np.abs(dist - 7) / 7, 0, 1)[..., None]          # torn paper fibre edge
+    out = out * (1 - 0.85 * rim) + np.array([238, 226, 198], np.float32) * 0.85 * rim
+    shade = np.clip(1 + dist / (W * 0.04), 0, 1) * (dist < 0)          # shadow cast on the old page
+    out *= (1 - 0.38 * shade[..., None])
+    return Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGB")
+
+
+def _tr_sweep(a, b, p):
+    """Mask-based, so the board frame and the logo (identical in both scenes) stay put."""
+    W, H = a.size
+    key = ("sweep", W, H)
+    if key not in _TCACHE:
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        _TCACHE[key] = (xx + 0.35 * yy) / (W + 0.35 * H)          # 0 at top-left .. 1 at bottom-right
+    g = _TCACHE[key]
+    pos = 1.15 - 1.3 * ease_io(p)                                     # band moves right -> left
+    A = np.asarray(a).astype(np.float32)
+    B = np.asarray(b).astype(np.float32)
+    m = np.clip((g - pos) / 0.03 + 0.5, 0, 1)[..., None]
+    out = A * (1 - m) + B * m
+    band = np.exp(-((g - pos) / 0.05) ** 2)[..., None] * math.sin(math.pi * p)
+    out = out + band * (np.array([255, 214, 140], np.float32) - out) * 0.75
+    return Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGB")
+
+
+def _tr_ink(a, b, p):
+    W, H = a.size
+    key = ("ink", W, H)
+    if key not in _TCACHE:
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        r = np.sqrt(((xx - W * 0.5) / W) ** 2 + ((yy - H * 0.42) / W) ** 2)
+        r = r / r.max()
+        n = _noise(W, H, 5, W / 9) * 0.6 + _noise(W, H, 6, W / 30) * 0.4
+        v = 0.80 * r + 0.20 * n
+        v = (v - v.min()) / (v.max() - v.min())
+        _TCACHE[key] = v
+    v = _TCACHE[key]
+    th = ease_io(p) * 1.06
+    A = np.asarray(a).astype(np.float32)
+    B = np.asarray(b).astype(np.float32)
+    m = np.clip((th - v) / 0.02, 0, 1)[..., None]
+    out = A * (1 - m) + B * m
+    rim = np.clip(1 - np.abs(v - th + 0.01) / 0.014, 0, 1)[..., None] * math.sin(math.pi * p) * (1 - p) ** 0.8
+    out = out * (1 - 0.7 * rim) + np.array([226, 184, 96], np.float32) * 0.7 * rim
+    return Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGB")
+
+
+_orig_apply = _trans.apply
+_NEW_TR = {"tear": _tr_tear, "sweep": _tr_sweep, "ink": _tr_ink}
+
+
+def _apply(kind, a, b, p):
+    fn = _NEW_TR.get(kind)
+    return fn(a, b, p) if fn else _orig_apply(kind, a, b, p)
+
+
+_trans.apply = _apply
+CYCLE = ("tear", "sweep", "ink")
+
+
 def make_scene(spec, ctx):
+    if ctx.meta.get("style") == "archive" and spec.get("type") != "outro":
+        # rotate the archive transitions so no two cuts in a row look the same,
+        # unless the plan asks for a specific non-default one
+        i = getattr(ctx, "_tr_i", -1) + 1
+        ctx._tr_i = i
+        if spec.get("transition") in (None, "auto", "dissolve", "page"):
+            spec = dict(spec, transition=CYCLE[i % len(CYCLE)], tdur=spec.get("tdur", 0.7))
     if ctx.meta.get("style") == "archive" and spec.get("type") in ARCHIVE_TYPES and not spec.get("classic"):
         return ARCHIVE_TYPES[spec["type"]](spec, ctx)
     return S.make_scene(spec, ctx)
