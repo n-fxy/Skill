@@ -76,7 +76,7 @@
       }
       var ref = Q.daily();
       return Q.surah(ref[0]).then(function (d) {
-        var tr = P.settings.trans === 't2' ? d.t2 : d.t1;
+        var tr = Q.tr(d);
         $('#hDaily', el).innerHTML =
           '<a class="card ayah-day" href="#/surah/' + ref[0] + '?a=' + ref[1] + '">' +
           '<h2>' + icon('star') + 'ئایەتا ئەڤرۆ</h2>' +
@@ -171,7 +171,7 @@
     Q.loadIndex().then(function () { return Q.surah(n); }).then(function (d) {
       var info = Q.info(n);
       $('.bar h1', el).innerHTML = '<span class="ar">' + esc(info.ar) + '</span>';
-      var trKey = P.settings.trans, tr = trKey === 't2' ? d.t2 : d.t1;
+      var trKey = P.settings.trans, tr = Q.tr(d);
       var juzStarts = {};
       Q.index.juz.forEach(function (j, i) { if (j[0] === n) juzStarts[j[1]] = i + 1; });
       var html = '<div class="surah-head"><div class="ar">سُورَةُ ' + esc(info.ar) + '</div>' +
@@ -228,7 +228,7 @@
         '<div class="label">قەبارێ نڤیسینا عەرەبی</div><input class="range" id="sAr" type="range" min="20" max="42" value="' + s.arSize + '">' +
         '<div class="label">قەبارێ وەرگێڕانێ</div><input class="range" id="sTr" type="range" min="13" max="24" value="' + s.trSize + '">' +
         '<div class="label">وەرگێڕان</div><div class="seg" id="sTrans">' +
-          '<button data-v="t1">تەفسیرا ئاسان</button><button data-v="t2">بامۆکی</button><button data-v="none">بێ وەرگێڕان</button></div>',
+          '<button data-v="t3">بادینی</button><button data-v="t1">تەفسیرا ئاسان</button><button data-v="t2">بامۆکی</button><button data-v="none">بێ وەرگێڕان</button></div>',
         function (sh) {
           $$('#sTrans button', sh).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === s.trans); });
           $('#sAr', sh).addEventListener('input', function (e) { P.setSetting('arSize', +e.target.value); });
@@ -251,7 +251,7 @@
   };
 
   function ayahText(n, a, d) {
-    var tr = P.settings.trans === 't2' ? d.t2 : d.t1;
+    var tr = Q.tr(d);
     return d.a[a - 1] + ' ﴿' + kn(a) + '﴾' + (P.settings.trans === 'none' ? '' : '\n\n' + tr[a - 1]) +
       '\n\n(' + Q.plainName(n) + ' – ' + kn(a) + ')';
   }
@@ -305,7 +305,7 @@
       Q.loadIndex().then(function () { return Q.search(query); }).then(function (r) {
         $('#sinfo', el).textContent = r.total ? kn(r.total) + ' ئایەت هاتنە دیتن' + (r.total > r.items.length ? ' (' + kn(r.items.length) + ' یێن ئێکێ ل ڤێرێ نە)' : '') : 'چ ئایەت نەهاتنە دیتن';
         var box = $('#sres', el); box.hidden = !r.items.length;
-        var tk = P.settings.trans === 't2' ? 't2' : 't1';
+        var tk = Q.trKey();
         box.innerHTML = r.items.map(function (it) {
           var d = Q.cache[it.s], ar = d.a[it.a - 1], tr = d[tk][it.a - 1];
           return '<a class="item" href="#/surah/' + it.s + '?a=' + it.a + '"><div class="main">' +
@@ -612,14 +612,15 @@
       '<div class="wrap">' +
         '<div class="card"><h2>' + icon('sun') + 'رەنگ</h2><div class="seg" id="sTheme"><button data-v="auto">خۆکار</button><button data-v="light">رۆن</button><button data-v="dark">تاری</button></div></div>' +
         '<div class="card"><h2>' + icon('quran') + 'قورئان</h2>' +
-          '<div class="label">وەرگێڕان</div><div class="seg" id="sTr"><button data-v="t1">تەفسیرا ئاسان</button><button data-v="t2">بامۆکی</button><button data-v="none">بێ وەرگێڕان</button></div>' +
+          '<div class="label">وەرگێڕان</div><div class="seg" id="sTr"><button data-v="t3">بادینی</button><button data-v="t1">تەفسیرا ئاسان</button><button data-v="t2">بامۆکی</button><button data-v="none">بێ وەرگێڕان</button></div>' +
           '<div class="label">قەبارێ نڤیسینا عەرەبی</div><input class="range" id="sAr" type="range" min="20" max="42" value="' + s.arSize + '">' +
           '<div class="label">قەبارێ وەرگێڕانێ</div><input class="range" id="sTs" type="range" min="13" max="24" value="' + s.trSize + '">' +
-          '<div class="ayah" style="border:0;padding:8px 0 0"><div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<span class="num">۝' + kn(1) + '</span></div><div class="tr">بەناوی خوای بەخشندەی میهرەبان</div></div></div>' +
+          '<div class="ayah" style="border:0;padding:8px 0 0"><div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<span class="num">۝' + kn(1) + '</span></div><div class="tr">ب ناڤێ خودایێ دلۆڤان و پڕ دلۆڤان</div></div></div>' +
         (P.socialHtml() ? '<div class="card"><h2>' + icon('share') + 'پەیجێن مە</h2>' + P.socialHtml() + '</div>' : '') +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('4.3') + '</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('4.4') + '</p>' +
           '<p>دەقێ قورئانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
+          '<p>وەرگێڕانا بادینی: د. ئیسماعیل سگێری، ژ QuranEnc.com (ڤەرژن ' + kn('1.0.0') + '). پەیڤ وەک خۆ نە و چ تشت لێ نەهاتییە گوهۆڕین.</p>' +
           '<p>تەفسیرا ئاسان: بورهان محەمەد ئەمین. وەرگێڕانا بامۆکی: محەمەد ساڵح بامۆکی، ژ QuranEnc (ناڤەندا رەوواد).</p>' +
           '<p>دەمێن بانگێ ب حسابکرنا ستێرناسی دهێنە دیتن و بێ ئینتەرنێت دئیشن.</p>' +
           '<p>بانگا رعد کوردی، بانگا مەککەهێ و بانگا مەدینێ: فایلێن خودانێ ئەپی. دەنگێن دی ژ Wikimedia Commons: «بانگا مزگەفتێ» ژ Andrewler (CC BY-SA 4.0، دوعایا دوماهیێ هاتییە ژێبرن)؛ صباح فخری (Public domain). دەنگ ب تنێ هاتینە کورتکرن و وەکهەڤکرن.</p>' +

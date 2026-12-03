@@ -5,9 +5,13 @@
   var Q = P.Q = { index: null, cache: {} };
 
   Q.TRANS = {
+    t3: { name: 'وەرگێڕانا بادینی', by: 'د. ئیسماعیل سگێری (بادینی)' },
     t1: { name: 'تەفسیرا ئاسان', by: 'بورهان محەمەد ئەمین (سۆرانی)' },
     t2: { name: 'وەرگێڕانا بامۆکی', by: 'محەمەد ساڵح بامۆکی (سۆرانی)' }
   };
+  /** The translation shown under the ayahs ('t3' Badini when none or "off" is chosen). */
+  Q.trKey = function () { var k = P.settings.trans; return Q.TRANS[k] ? k : 't3'; };
+  Q.tr = function (d) { return d[Q.trKey()] || d.t1; };
   // a few short, well-known ayahs for "ayah of the day"
   Q.DAILY = [[2, 152], [2, 186], [2, 286], [3, 8], [3, 139], [3, 173], [7, 56], [8, 46], [9, 51], [11, 88],
     [13, 28], [14, 7], [16, 97], [17, 24], [18, 10], [20, 114], [21, 87], [25, 63], [29, 69], [33, 41],
@@ -60,7 +64,8 @@
           n: d.n,
           a: d.a.map(P.norm),
           t1: d.t1.map(P.norm),
-          t2: d.t2.map(P.norm)
+          t2: d.t2.map(P.norm),
+          t3: (d.t3 || d.t1).map(P.norm)
         };
       });
       return all;
@@ -69,7 +74,7 @@
   Q.search = function (query, limit) {
     var words = P.norm(query).split(/\s+/).filter(Boolean);
     if (!words.length) return Promise.resolve({ total: 0, items: [] });
-    var tr = P.settings.trans === 't2' ? 't2' : 't1';
+    var tr = Q.trKey();
     return Q.loadAll().then(function (data) {
       var items = [], total = 0;
       data.forEach(function (s) {

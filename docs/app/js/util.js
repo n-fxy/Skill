@@ -24,7 +24,7 @@
   };
 
   var DEFAULTS = {
-    theme: 'auto', trans: 't1', arSize: 27, trSize: 16, showTr: true, clock: 12,
+    theme: 'auto', trans: 't3', arSize: 27, trSize: 16, showTr: true, clock: 12,
     city: 'duhok', lat: 36.8669, lng: 42.9503, place: 'دهۆک',
     method: 'MWL', asr: 'shafii', adj: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
     adhan: { fajr: 'adhan', dhuhr: 'adhan', asr: 'adhan', maghrib: 'adhan', isha: 'adhan' }, voice: 'raad',
@@ -36,6 +36,8 @@
   // Raad Kurdi became the default voice in 3.3; keep any voice the user picked on purpose
   if (!P.settings.voiceChosen && P.settings.voice === 'v1') P.settings.voice = 'raad';
   if (P.settings.voice === 'azeez') P.settings.voice = 'raad'; // removed in 3.9
+  // the Badini translation came in 4.4 and is shown first; a later choice of another one is kept
+  if (!P.settings.trBadini) { if (P.settings.trans === 't1') P.settings.trans = 't3'; P.settings.trBadini = 1; }
   P.setSetting = function (k, v) {
     P.settings[k] = v; P.save('settings', P.settings);
     if (k === 'theme') P.applyTheme();

@@ -2,7 +2,7 @@
 
 ئەپەکێ ئیسلامی یێ کوردی (بادینی) یە، و هەمی بێ ئینتەرنێت دئیشیت:
 
-- **قورئان:** ١١٤ سوورەت ب رەسما عوسمانی، و ل ژێر هەر ئایەتەکێ «تەفسیرا ئاسان» یان «وەرگێڕانا بامۆکی» (هەردوو سۆرانی نە).
+- **قورئان:** ١١٤ سوورەت ب رەسما عوسمانی، و ل ژێر هەر ئایەتەکێ «وەرگێڕانا بادینی» یا د. ئیسماعیل سگێری، یان «تەفسیرا ئاسان» و «وەرگێڕانا بامۆکی» (سۆرانی).
   لێگەریان د ئایەتان دا، جوزئ، نیشانکرن، جهێ خواندنێ، کۆپیکرن و پارڤەکرن.
 - **دەمێن بانگێ:** ل دویڤ باژێڕێ تە یان GPS، دگەل دەمێ مایی بۆ بانگا بێت، رۆژا کۆچی، ٦ رێکێن حسابکرنێ،
   شافعی یان حەنەفی، و گوهۆڕینا هەر دەمەکی ب خولەکان.
@@ -60,7 +60,10 @@ worker, the recordings as .m4a, the adhan while the app is open (browsers cannot
 the iPhone compass permission and true north via `js/decl.js` (WMM2025 declination grid); inside the
 Android app it does nothing.
 
-Data sources: Quran text © Tanzil (tanzil.net, verbatim); Tafsiri Asan by Burhan Muhammad-Amin
+Data sources: Quran text © Tanzil (tanzil.net, verbatim); Badini (Kurmanji) translation by Dr. Ismail
+Sageri, QuranEnc.com V1.0.0 (13/01/2022), `t3` in `data/q/*.json`: words as published, only the API's verse-number
+prefix dropped and Arabic kaf/yeh written as the Kurdish letters. QuranEnc's terms ask that the source and version
+be named (About screen) and that the newest version be used, so check quranenc.com for updates; Tafsiri Asan by Burhan Muhammad-Amin
 (via Tanzil/alquran.cloud); Bamoki translation by Muhammad Salih Bamoki (QuranEnc, Rowwad
 Translation Center). Fonts: Amiri Quran, Noto Naskh Arabic, Reem Kufi (SIL Open Font License).
 Adhan audio (`res/raw/`, all from Wikimedia Commons, silence-trimmed and loudness-matched):
