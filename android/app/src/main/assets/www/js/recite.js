@@ -9,7 +9,6 @@
 
   P.RECITERS = [
     { id: 'raad', name: 'رەعد محەمەد کوردی', dir: 'raad-kurdi/r1/', kurd: true },
-    { id: 'peshawa', name: 'پێشەوا قادر کوردی', dir: 'peshawa-kurdi/r1/', kurd: true },
     { id: 'alafasy', name: 'مشاری ڕاشد العفاسی', dir: 'mishary-alafasy/r1/' },
     { id: 'abdulbasit', name: 'عبدالباسط عبدالصمد', dir: 'abdulbasit-abdulsamad/r3/' },
     { id: 'husary', name: 'محمود خلیل الحصری', dir: 'mahmoud-husary/r1/' },
