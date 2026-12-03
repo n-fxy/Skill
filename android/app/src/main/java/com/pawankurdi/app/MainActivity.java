@@ -318,6 +318,59 @@ public class MainActivity extends Activity {
             } catch (RuntimeException ignored) { }
         }
 
+        /** Saves surahs for listening offline: {"rid","base","name","surahs":[n...]}. */
+        @JavascriptInterface
+        public void dlStart(String json) {
+            try {
+                org.json.JSONObject o = new org.json.JSONObject(json);
+                org.json.JSONArray a = o.optJSONArray("surahs");
+                int[] list = new int[a == null ? 0 : a.length()];
+                for (int i = 0; i < list.length; i++) list[i] = a.optInt(i);
+                String base = o.optString("base");
+                if (!base.startsWith("https://") || list.length == 0) return;
+                Intent s = new Intent(MainActivity.this, DownloadService.class).setAction(DownloadService.ACTION_ADD)
+                        .putExtra("rid", o.optString("rid")).putExtra("base", base).putExtra("name", o.optString("name"))
+                        .putExtra("surahs", list);
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(s); else startService(s);
+            } catch (org.json.JSONException | RuntimeException ignored) {
+                // nothing starts; the screen sees it is not running
+            }
+        }
+
+        @JavascriptInterface
+        public void dlCancel() {
+            if (!DownloadService.running) return;
+            try {
+                startService(new Intent(MainActivity.this, DownloadService.class).setAction(DownloadService.ACTION_CANCEL));
+            } catch (RuntimeException ignored) { }
+        }
+
+        /** {"running","rid","surah","done","total","got","size","error","free"} */
+        @JavascriptInterface
+        public String dlState() {
+            try {
+                return new org.json.JSONObject()
+                        .put("running", DownloadService.running).put("rid", DownloadService.reciterId)
+                        .put("surah", DownloadService.surah).put("done", DownloadService.done).put("total", DownloadService.total)
+                        .put("got", DownloadService.got).put("size", DownloadService.size).put("error", DownloadService.error)
+                        .put("free", DownloadService.free(MainActivity.this)).toString();
+            } catch (org.json.JSONException e) {
+                return "{}";
+            }
+        }
+
+        /** The surahs saved for a reciter: [n...]. */
+        @JavascriptInterface
+        public String dlSaved(String rid) {
+            return new org.json.JSONArray(DownloadService.saved(MainActivity.this, rid)).toString();
+        }
+
+        /** Removes a saved surah, or all of the reciter's with 0. */
+        @JavascriptInterface
+        public boolean dlDelete(String rid, int surah) {
+            return DownloadService.delete(MainActivity.this, rid, surah);
+        }
+
         /** {"active","playing","buffering","failed","surah","pos","rid"} */
         @JavascriptInterface
         public String recState() {
@@ -650,10 +703,10 @@ public class MainActivity extends Activity {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
-    /** "#/surah/N" when opened from the recitation notification, else "". */
+    /** "#/surah/N" or "#/downloads" when opened from the recitation or download notification, else "". */
     private static String route(Intent i) {
         String r = i == null ? null : i.getStringExtra("route");
-        return r != null && r.matches("#/surah/\\d{1,3}") ? r : "";
+        return r != null && (r.matches("#/surah/\\d{1,3}") || r.equals("#/downloads")) ? r : "";
     }
 
     @Override

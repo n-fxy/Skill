@@ -4,8 +4,9 @@
 
 - **قورئان:** ١١٤ سوورەت ب رەسما عوسمانی، و ل ژێر هەر ئایەتەکێ «وەرگێڕانا بادینی» یا د. ئیسماعیل سگێری، یان «تەفسیرا ئاسان» و «وەرگێڕانا بامۆکی» (سۆرانی).
   لێگەریان د ئایەتان دا، جوزئ، نیشانکرن، جهێ خواندنێ، کۆپیکرن و پارڤەکرن.
-- **گوهداریکرنا قورئانێ (ب ئینتەرنێتێ):** ١٢ قارئ، رەعد محەمەد کوردی ل پێشیێ.
+- **گوهداریکرنا قورئانێ:** ١٢ قارئ، رەعد محەمەد کوردی ل پێشیێ.
   ئایەتا دهێتە خواندن رەنگ دبیت، ژ هەر ئایەتەکێ دەست پێ دکەت، و دەمێ شاشە گرتی بیت ژی دخوینیت.
+  ب ئینتەرنێتێ، یان **بێ ئینتەرنێت** پشتی دابەزاندنا سوورەتان (ئێک ب ئێک، جوزئا ٣٠، یان هەمی؛ ل پەڕێ «دابەزاندنا قورئانێ»).
 - **دەمێن بانگێ:** ل دویڤ باژێڕێ تە یان GPS، دگەل دەمێ مایی بۆ بانگا بێت، رۆژا کۆچی، ٦ رێکێن حسابکرنێ،
   شافعی یان حەنەفی، و گوهۆڕینا هەر دەمەکی ب خولەکان.
 - **قیبلە:** قیبلەنامە ب ئامرازێ قیبلەنامێ یێ مۆبایلێ.
@@ -59,7 +60,14 @@
   notification, goes on to the next surah). Bridge: `recPlay(json)`, `recCmd(action, ms)`, `recState()`; the
   page polls the state while visible. In the browser an `<audio>` element does the same. The ayah being read comes
   from `data/rec/<reciter>.json` (start of each ayah in ms, built from the mp3quran.net `ayat_timing` API; `null`
-  for a surah whose timings did not match the ayah count).
+  for a surah whose timings did not match the ayah count) and the size of each surah file; rebuild them with
+  `tools/build_reciters.py` (keep its list in step with `P.RECITERS`).
+- Offline listening: `www/js/downloads.js` (`P.dl`, the `#/downloads` screen). In the app `DownloadService.java`
+  (foreground `dataSync` service, one surah after the other, resumes `.part` files with a Range request, one progress
+  notification with "stop") saves to `noBackupFilesDir/quran/<reciter>/NNN.mp3`, kept out of cloud backups;
+  `ReciteService` plays that file when it is there. Bridge: `dlStart(json)`, `dlCancel()`, `dlState()`,
+  `dlSaved(rid)`, `dlDelete(rid, surah)`. In the browser the files go to the Cache Storage `pawan-rec` and the
+  player asks for them with `?saved=1`, which `sw.js` answers from that cache (in byte ranges for Safari).
 
 Website and iPhone: `python3 android/tools/build_web.py` publishes the same screens to `docs/app/`
 (pawankurdi.pages.dev/app, for iPhone via Safari → Add to Home Screen, and any browser) and the

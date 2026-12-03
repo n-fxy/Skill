@@ -22,11 +22,13 @@ import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
 
+import java.io.File;
+import java.io.FileInputStream;
 import java.util.Locale;
 
 /**
- * Recitation of the Quran: streams one surah file at a time (mp3quran.net) in the foreground, so it keeps
- * playing with the screen off. The screens start it, send commands and read its state through MainActivity.
+ * Recitation of the Quran: plays one surah file at a time in the foreground, so it keeps playing with the screen
+ * off: the copy saved by DownloadService when there is one, else streamed from mp3quran.net. The screens start it, send commands and read its state through MainActivity.
  */
 public class ReciteService extends Service implements AudioManager.OnAudioFocusChangeListener {
     static final String ACTION_PLAY = "play";
@@ -126,7 +128,13 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                     .build());
             player.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
-            player.setDataSource(base + String.format(Locale.ROOT, "%03d.mp3", surah));
+            File saved = DownloadService.file(this, reciterId, surah);
+            if (saved.isFile()) {
+                // downloaded for listening without internet
+                try (FileInputStream in = new FileInputStream(saved)) { player.setDataSource(in.getFD()); }
+            } else {
+                player.setDataSource(base + String.format(Locale.ROOT, "%03d.mp3", surah));
+            }
             player.setOnPreparedListener(mp -> {
                 prepared = true;
                 if (pendingSeek > 0) mp.seekTo(pendingSeek);

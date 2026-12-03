@@ -430,3 +430,35 @@ body.rec-on.reading .view { padding-bottom: calc(84px + var(--sab)); }
   background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); font: 500 15.5px var(--f-ui); text-align: start; }
 .reciter-pick svg { width: 20px; height: 20px; color: var(--gold-ink); }
 .reciter-pick .spacer { flex: 1; }
+
+/* ---------- saving recitations for offline listening (#/downloads) ---------- */
+.dl-intro { margin: 0 2px 10px; }
+.dl-top { margin-bottom: 12px; }
+.dl-sum { font: 500 15px/1.6 var(--f-ui); margin: 4px 2px 8px; }
+.dl-sum b { color: var(--gold-ink); font-size: 17px; }
+.dl-sum small { color: var(--muted); font-size: 13.5px; }
+.dl-prog { margin: 4px 0 10px; }
+.dl-prog[hidden] { display: none; }
+.dl-bar { height: 8px; border-radius: 99px; background: var(--chip); overflow: hidden; }
+.dl-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--gold), var(--blue)); transition: width .4s; }
+.dl-prog small { display: block; margin-top: 6px; font: 500 13px/1.5 var(--f-ui); color: var(--ink-2); }
+.dl-btns { display: flex; flex-direction: column; gap: 8px; }
+.dl-btns .btn { width: 100%; }
+.dl-btns .btn small { opacity: .8; font-size: 13px; }
+.dl-btns .note { margin: 0; }
+.dl-btns .dl-del { color: #b3261e; min-height: 38px; }
+.dl-err { color: #b3261e; margin: 8px 2px 0; }
+.dl-err[hidden] { display: none; }
+.dl-item .num { flex: none; width: 34px; text-align: center; font: 600 14px var(--f-ui); color: var(--gold-ink); }
+.dl-item .main { cursor: pointer; }
+.dl-act { flex: none; width: 40px; height: 40px; display: grid; place-items: center; color: var(--blue); }
+.dl-act svg { width: 21px; height: 21px; }
+.dl-act.saved { color: var(--gold-ink); font: 700 19px var(--f-ui); }
+.dl-act.wait { color: var(--muted); font: 700 18px var(--f-ui); }
+.dl-act .spin { width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid currentColor; border-top-color: transparent; animation: rec-spin .8s linear infinite; }
+.sheet .reciters .tag.saved { gap: 3px; }
+.sheet .reciters .tag.saved svg { width: 12px; height: 12px; }
+.sheet .acts a.act { text-decoration: none; color: inherit; }
+a.reciter-pick { text-decoration: none; }
+:root[data-theme="dark"] .dl-act { color: var(--gold); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dl-act { color: var(--gold); } }

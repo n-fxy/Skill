@@ -85,7 +85,22 @@ self.addEventListener('activate', (e) => {
   })());
 });
 
-// Safari asks audio in byte ranges; answer them from the cached file
+// Safari asks audio in byte ranges: answer them from a stored file (a Blob slice does not copy the file)
+async function ranged(req, res, type) {
+  const range = req.headers.get('range');
+  const m = range && /bytes=(\d*)-(\d*)/.exec(range);
+  const blob = await res.blob(), size = blob.size;
+  if (!m) return new Response(blob, { status: 200, headers: {
+    'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Length': String(size) } });
+  let start = m[1] ? +m[1] : 0, end = m[2] ? +m[2] : size - 1;
+  if (!m[1] && m[2]) { start = Math.max(0, size - +m[2]); end = size - 1; }
+  end = Math.min(end, size - 1);
+  if (start > end) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + size } });
+  return new Response(blob.slice(start, end + 1), { status: 206, headers: {
+    'Content-Type': type, 'Accept-Ranges': 'bytes',
+    'Content-Range': 'bytes ' + start + '-' + end + '/' + size, 'Content-Length': String(end - start + 1) } });
+}
+
 async function audioResponse(req) {
   const cache = await caches.open(AUDIO);
   let res = await cache.match(req.url);
@@ -94,23 +109,25 @@ async function audioResponse(req) {
     if (!res.ok) return res;
     await cache.put(req.url, res.clone());
   }
+  return ranged(req, res, 'audio/mp4');
+}
+
+// Recitations the user saved for listening offline (js/downloads.js keeps them in this cache). The player asks
+// for a saved surah with "?saved=1"; if it is gone after all, the file comes from the internet as usual.
+const REC = 'pawan-rec';
+async function savedResponse(req) {
+  const u = new URL(req.url); u.search = '';
+  const hit = await (await caches.open(REC)).match(u.href);
+  if (hit) return ranged(req, hit, 'audio/mpeg');
   const range = req.headers.get('range');
-  const m = range && /bytes=(\d*)-(\d*)/.exec(range);
-  if (!m) return res;
-  const buf = await res.arrayBuffer(), size = buf.byteLength;
-  let start = m[1] ? +m[1] : 0, end = m[2] ? +m[2] : size - 1;
-  if (!m[1] && m[2]) { start = Math.max(0, size - +m[2]); end = size - 1; }
-  end = Math.min(end, size - 1);
-  if (start > end) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + size } });
-  return new Response(buf.slice(start, end + 1), { status: 206, headers: {
-    'Content-Type': 'audio/mp4', 'Accept-Ranges': 'bytes',
-    'Content-Range': 'bytes ' + start + '-' + end + '/' + size, 'Content-Length': String(end - start + 1) } });
+  try { return await fetch(u.href, range ? { headers: { Range: range } } : {}); } catch (err) { return Response.error(); }
 }
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.hostname === 'cdn.mp3quran.net' && url.searchParams.has('saved')) { e.respondWith(savedResponse(req)); return; }
   const scope = new URL(self.registration.scope);
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
   if (url.pathname.includes('/audio/')) { e.respondWith(audioResponse(req)); return; }
