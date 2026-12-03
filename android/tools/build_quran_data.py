@@ -6,6 +6,8 @@ Sources (downloaded into the folder given as argv[1]):
   asan.json      https://api.alquran.cloud/v1/quran/ku.asan          (Tafsiri Asan, Burhan Muhammad-Amin)
   meta.json      https://api.alquran.cloud/v1/meta
   bamoki.sqlite  https://quranenc.com/downloads/sqlite/kurdish_bamoki.sqlite (QuranEnc / Rowwad)
+  kmr/<n>.json   https://quranenc.com/api/v1/translation/sura/kurmanji_ismail/<n>  for n = 1..114
+                 (Badini/Kurmanji translation, Dr. Ismail Sageri, QuranEnc V1.0.0)
 
 Usage: python3 -I tools/build_quran_data.py /path/to/downloads
 """
@@ -32,6 +34,7 @@ def bare(t):
     return HARAKAT.sub('', t).replace('ٱ', 'ا')
 
 
+KMR = str.maketrans({'ك': 'ک', 'ي': 'ی'})
 BASMALA = bare(U[0]['ayahs'][0]['text'].lstrip('﻿')).replace(' ', '')
 
 
@@ -55,8 +58,12 @@ for s in U:
         ar.append(t)
     t1 = [ku(a['text']) for a in A[n - 1]['ayahs']]
     t2 = [ku(B[(n, i)]) for i in range(1, len(ar) + 1)]
-    assert len(ar) == len(t1) == len(t2)
-    data = {'n': n, 'a': ar, 't1': t1, 't2': t2,
+    # Badini: words exactly as published; only the API's verse-number prefix goes, and Arabic kaf/yeh
+    # code points become the Kurdish letters
+    K = json.load(open(SRC / 'kmr' / f'{n}.json'))['result']
+    t3 = [re.sub(r'^\d+\.\s*', '', r['translation'].strip()).translate(KMR) for r in K]
+    assert len(ar) == len(t1) == len(t2) == len(t3)
+    data = {'n': n, 'a': ar, 't1': t1, 't2': t2, 't3': t3,
             'juz': [a['juz'] for a in s['ayahs']],
             'sajda': [i + 1 for i, a in enumerate(s['ayahs']) if a['sajda']]}
     json.dump(data, open(OUT / f'q/{n}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
