@@ -426,6 +426,7 @@
   bar.className = 'rec-bar'; bar.hidden = true;
   bar.innerHTML = '<button class="rb-play" type="button" aria-label="خواندن / راوەستان"></button>' +
     '<button class="rb-info" type="button"><b></b><small></small></button>' +
+    '<button class="rb-taf" type="button" aria-label="تەفسیرا دەنگی" hidden>تەفسیر</button>' +
     '<button class="rb-prev" type="button" aria-label="ئایەتا بەری">' + icon('prev') + '</button>' +
     '<button class="rb-next" type="button" aria-label="ئایەتا پشتی">' + icon('next') + '</button>' +
     '<button class="rb-x" type="button" aria-label="داخستن">' + icon('close') + '</button>';
@@ -439,15 +440,29 @@
       shown = key;
       $('.rb-play', bar).innerHTML = st.playing && st.buffering ? '<i class="spin"></i>' : icon(st.playing ? 'pause' : 'play');
     }
-    $('.rb-info b', bar).textContent = 'سوورەتا ' + Q.plainName(st.surah) +
+    $('.rb-info b', bar).textContent = Q.plainName(st.surah) +
       (st.taf === 0 ? ' – ' + openingName(st.surah) : st.taf > 0 ? ' – تەفسیرا ئایەتا ' + kn(st.taf) : st.ayah ? ' – ئایەتا ' + kn(st.ayah) : '');
     $('.rb-info small', bar).textContent = st.taf >= 0 ? P.tafAudio.by() : P.reciter(st.rid).name;
     bar.classList.toggle('taf', st.taf >= 0);
+    // with or without the tafsir, for a surah that has one
+    var tb = $('.rb-taf', bar);
+    tb.hidden = !P.tafAudio.has(st.surah);
+    tb.setAttribute('aria-pressed', tafOn());
   }
   $('.rb-play', bar).addEventListener('click', function () { P.rec.toggle(); });
   $('.rb-prev', bar).addEventListener('click', function () { P.rec.step(-1); });
   $('.rb-next', bar).addEventListener('click', function () { P.rec.step(1); });
   $('.rb-x', bar).addEventListener('click', function () { P.rec.stop(); });
+  $('.rb-taf', bar).addEventListener('click', function () {
+    var on = !tafOn();
+    P.setSetting('recTaf', on);
+    $$('[data-taf]').forEach(function (x) { x.setAttribute('aria-pressed', (x.dataset.taf === '1') === on); });
+    P.toast(on ? 'تەفسیرا دەنگی ل دیڤ هەر ئایەتەکێ' : 'بێ تەفسیر: تنێ قورئان', 2500);
+    // turned off during an explanation: on with the next ayah
+    if (st.active) P.rec.play(st.surah, st.taf > 0 ? Math.min(st.taf + 1, Q.info(st.surah).c) : st.ayah || 1);
+    if (on) tafNote(st.rid, st.surah);
+    paintBar();
+  });
   $('.rb-info', bar).addEventListener('click', function () {
     var m = /^#\/surah\/(\d+)/.exec(location.hash);
     if (m && +m[1] === st.surah) P.reciterSheet(); else location.hash = '#/surah/' + st.surah + (st.ayah > 1 ? '?a=' + st.ayah : '');

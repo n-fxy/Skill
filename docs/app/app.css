@@ -420,6 +420,11 @@ body.reading .rec-bar { bottom: calc(10px + var(--sab)); }
 .rec-bar .rb-info { flex: 1; min-width: 0; width: auto; height: auto; border-radius: 12px; display: block; padding: 2px 6px; text-align: start; }
 .rec-bar .rb-info b { display: block; font: 600 14.5px/1.4 var(--f-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rec-bar .rb-info small { display: block; font: 500 12px/1.4 var(--f-ui); opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rec-bar .rb-taf { width: auto; height: 30px; border-radius: 15px; padding: 0 9px; font: 600 12.5px/1 var(--f-ui); border: 1.5px solid rgba(255, 255, 255, .75); opacity: .8; }
+.rec-bar .rb-taf[hidden] { display: none; }
+.rec-bar .rb-taf[aria-pressed="true"] { background: #fff; color: var(--blue); border-color: #fff; opacity: 1; }
+.rec-bar.taf .rb-taf[aria-pressed="true"] { color: #7a5a12; }
+.rec-bar .rb-prev, .rec-bar .rb-next { width: 36px; }
 .rec-bar.taf { background: #7a5a12; }
 .rec-bar.taf .rb-play { color: #7a5a12; }
 .rec-bar .spin { width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid currentColor; border-top-color: transparent; animation: rec-spin .8s linear infinite; }

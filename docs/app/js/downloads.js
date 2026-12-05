@@ -29,7 +29,28 @@
   var ws = { running: false, rid: '', surah: 0, done: 0, total: 0, got: 0, size: 0, error: '' };
   var wq = [], wgen = 0, wctrl = null;
 
+  /** A surah whose clips were cut again has a higher "v" in data/tafsir.json: drop the clips saved before (once). */
+  function dropOldTafsir() {
+    return P.tafAudio.load().then(function (t) {
+      var seen = P.load('tafRev', {}), old = [];
+      Object.keys(t.s || {}).forEach(function (n) { if ((t.s[n].v || 1) > (seen[n] || 1)) old.push(+n); });
+      if (!old.length) return;
+      return caches.open(TCACHE).then(function (c) {
+        return c.keys().then(function (keys) {
+          return Promise.all(keys.filter(function (q) {
+            var m = /\/tafsir\/(\d{3})\//.exec(q.url); return m && old.indexOf(+m[1]) >= 0;
+          }).map(function (q) { return c.delete(q); }));
+        });
+      }).then(function () {
+        old.forEach(function (n) { seen[n] = t.s[n].v; });
+        P.save('tafRev', seen);
+      });
+    }).catch(function () {});
+  }
   function webRefresh() {
+    return dropOldTafsir().then(function () { return webSaved(); });
+  }
+  function webSaved() {
     return Promise.all([CACHE, TCACHE].map(function (n) {
       return caches.open(n).then(function (c) { return c.keys(); });
     })).then(function (v) {
