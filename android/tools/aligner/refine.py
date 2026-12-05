@@ -126,9 +126,11 @@ def surah(wav, n, t, rid):
         if far <= max(2, 0.15 * len(t)) and all(b > a for a, b in zip(new, new[1:])):
             return new, how, note
     # the starts do not fit this recording: align the whole surah
-    r = A.align_wav(wav, n)
-    new = post.snap(r['t'], P)
-    why = post.check(rid, n, new, len(lev) * 10)
+    try:
+        new = post.snap(A.align_wav(wav, n)['t'], P)
+        why = post.check(rid, n, new, len(lev) * 10)
+    except (ValueError, RuntimeError) as e:
+        new, why = None, 'failed (%s)' % str(e)[:60]
     note += '; aligned whole: ' + (why or 'ok')
     return (None if why else new), ('x' if why else 'w') * len(t), note
 

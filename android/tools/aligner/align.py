@@ -140,6 +140,11 @@ def align_wav(wav, n):
             w0, w1 = first[a0], (len(words) if last else first[a1])
             f0 = max(0, pos - 150)
             f1 = T if last else min(T, pos + int(2 * est) + 1500)
+            need = 2 * ntok(words[w0:w1])           # frames the aligner needs at least for these words
+            if f1 - f0 < need:
+                if f1 < need:
+                    raise ValueError('the recording is too short for the text')
+                f0 = f1 - need                      # (the window before went too far)
             st, s = align_words(em[f0:f1], words[w0:w1])
             keep = a1 if last else a1 - (1 if a1 - a0 <= 3 else 2)
             wk = len(words) if last else first[keep]
