@@ -200,6 +200,20 @@ shaped correctly, account name correct. Send the video to the user.
 15. **Working with the owner:** keep messages short and few questions. Send a contact
    sheet, then the video. When you need something (text, one word), ask for exactly
    that.
+16. **Hook the first second (from the channel's Instagram insights).** A 75 s Reel had an
+   81 % skip rate and 4 s average watch time. Its first frame was a dark fade and the
+   opening was a name card. But the people who stayed shared it more than usual, so the
+   content works and the opening loses the viewers. For every video:
+   - **Cold open.** Copy the speaker's most striking 2–4 s line (a quote, a punch line)
+     to the very start, then a 0.35 s gap, then the clip from its beginning. Shift every
+     time in words.json and plan.json by that length.
+   - **Show the line from frame 0.** Use a `quote` with `"hook"`: a big gold question or
+     title, e.g. «ئەڤ زەلامە کێ بوو؟», and the letter already on screen from the first frame.
+   - **Name card after the hook.** It comes once the hook line is finished.
+   - **No dark first frame.** The engine no longer fades in. `meta.fade_in` brings the fade
+     back, but don't use it for Reels.
+   - **Short versions.** Offer 30–45 s cuts, or a long lesson in parts (بەشێ ١، بەشێ ٢).
+     Short Reels keep more viewers to the end.
 
 ## Plan format (plan.json)
 
@@ -255,7 +269,7 @@ Scene types (all fields optional except those in the example):
 | `title` | opening hook | shamsa medallion + gold title + cartouche subtitle. Set `"subs": false` if the title repeats the first sentence |
 | `basmala` | optional opener | `text` overrides the basmala |
 | `verse` | Qur'an | Amiri Quran in gold over a turning khatam star; `ayah_num` adds ۝; `reveal` = recitation window |
-| `quote` / `hadith` | sayings, fatwas, hadith | manuscript leaf + illuminated headpiece (`speaker`), ink-wipe reveal, `source` in red ink |
+| `quote` / `hadith` | sayings, fatwas, hadith | manuscript leaf + illuminated headpiece (`speaker`), ink-wipe reveal, `source` in red ink; `hook` (+`hook_size`) = cold-open title, card on screen from frame 0 (rule 16) |
 | `name` / `person` | scholars, people, places | mihrab arch with hanging lamp; `epithet`, `dates`, `note`, `image` (portrait in a gold ring) |
 | `number` | years, counts | counts up (`count_from`, `count:false`), `unit` in a cartouche, `caption` |
 | `points` | lists, comparisons, sources | up to 5 cartouches; per item `at`, `mark:"check"`, `strike_at` |

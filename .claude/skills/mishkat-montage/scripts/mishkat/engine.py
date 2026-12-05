@@ -110,8 +110,9 @@ class Timeline:
             dom = cur
         if self.subs and dom.subs:
             self.subs.draw(img, t, BG_THEME.get(dom.bg, "dark"))
-        if t < 0.35:   # fade in from lapis at the very start
-            ov = Image.new("RGBA", img.size, C["lapis_dark"] + (int(255 * (1 - t / 0.35)),))
+        fi = float(self.ctx.meta.get("fade_in", 0))   # off by default: the first frame is the Reel's preview
+        if t < fi:                                 # and a dark one makes people scroll past
+            ov = Image.new("RGBA", img.size, C["lapis_dark"] + (int(255 * (1 - t / fi)),))
             img.alpha_composite(ov)
         return self.post(img.convert("RGB"), t)
 

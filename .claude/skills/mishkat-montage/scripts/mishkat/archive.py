@@ -443,6 +443,9 @@ class ArchiveName(S.Scene):
         return [(0.0, "paper", 0.8)] + super().sfx()
 
 
+W_FIT = 0.86      # widest a title may be, as a fraction of the frame
+
+
 class ArchiveQuote(S.Scene):
     type = "quote"
     default_bg = "archive"
@@ -474,17 +477,31 @@ class ArchiveQuote(S.Scene):
         self.r0, self.r1 = (rv[0] - self.start, rv[1] - self.start) if rv else (0.5, 3.0)
         self.seal = wax_seal(78 * u, None, 4, u)
         self.pin = pin_sprite(u)
+        hk = self.spec.get("hook")
+        self.hook = None
+        if hk:          # cold-open title: on screen from the very first frame
+            hs = float(self.spec.get("hook_size", 112)) * u
+            mk = lambda sz: S.TextBlock([hk], "label_bold", sz, gold=True, glow=(18 * u, (255, 200, 110), 0.45, 0),  # noqa: E731
+                                        shadow=(6 * u, 0, 3 * u, (0, 0, 0), 0.75))
+            self.hook = mk(hs)
+            if self.hook.w > W_FIT * self.W:
+                self.hook = mk(hs * W_FIT * self.W / self.hook.w)
+            self._div = orn.divider(460 * u, u)
 
     def draw(self, img, t):
         W, H, u = self.W, self.H, self.u
-        cx, cy = W / 2, H * 0.40
-        p = prog(t, 0, 0.45)
+        cx, cy = W / 2, H * (0.44 if self.hook else 0.40)
+        if self.hook is not None:
+            pulse = 1.0 + 0.025 * math.sin(2 * math.pi * t / 1.6)
+            place(img, self.hook.img, W / 2, H * 0.15, pulse)
+            place(img, self._div, W / 2, H * 0.15 + self.hook.h / 2 + 24 * u)
+        p = 1.0 if self.hook is not None else prog(t, 0, 0.45)
         drop_in(img, self.letter, cx, cy, p, u, -1.2)
         if p < 0.6:
             return
         top = cy - self.lh / 2 + 70 * u
         if self.hdr is not None:
-            place(img, self.hdr, cx, top + self.hdr.height / 2, 1, ease_out(prog(t, 0.3, 0.7)))
+            place(img, self.hdr, cx, top + self.hdr.height / 2, 1, 1.0 if self.hook is not None else ease_out(prog(t, 0.3, 0.7)))
             top += self.hdr.height + 40 * u
         r = self.tb.reveal(ease_io(prog(t, self.r0, self.r1)), soft=70 * u)
         if r is not None:
