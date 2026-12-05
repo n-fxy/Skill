@@ -1,0 +1,594 @@
+"""Build the showroom Excel workbook (Kurdish Badini, right to left).
+
+Usage:
+    python build_showroom_xlsx.py OUT.xlsx [contracts.json] [search_plate]
+
+contracts.json is a list of contracts in the web app's shape (see showroom/index.html).
+Without it, one example row is written. Only Excel 2007-era functions are used, so the
+workbook works in Excel 2010+, Excel on phones, LibreOffice and Google Sheets.
+"""
+import json
+import sys
+from copy import copy
+import datetime as dt
+
+from openpyxl import Workbook
+from openpyxl.comments import Comment
+from openpyxl.formatting.rule import CellIsRule, FormulaRule
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter as L
+from openpyxl.worksheet.datavalidation import DataValidation
+
+N = 2000                 # contract rows prepared with formulas
+R1, R2 = 2, 2 + N - 1    # data rows on the contracts sheet
+FONT = 'Arial'
+BLUE, RED, YEL, GREY, PAPER, LINE = '1D4F91', 'C62A2F', 'FFF2B3', 'EEF1F6', 'FBF0B8', 'C9D2E3'
+
+SG, SC, SH, SP, SS, SPR, SET = ('ڕێنمایی', 'گرێبەست', 'مێژوویا ترومبێلێ', 'کڕیار و فروشیار',
+                                'پوختە', 'چاپا گرێبەستێ', 'ڕێکخستن')
+q = lambda s: "'" + s + "'"
+
+# key, header, width, kind
+COLS = [
+    ('no', 'ژمارا گرێبەستێ', 12, 'text'), ('type', 'جۆرێ ڕێکەفتنێ', 12, 'text'),
+    ('date', 'مێژوو', 12, 'date'), ('day', 'ڕۆژ', 11, 'f'), ('time', 'دەمژمێر', 9, 'time'),
+    ('s_name', 'فروشیار: ناڤ', 22, 'text'), ('s_addr', 'فروشیار: خوجهی', 12, 'text'),
+    ('s_phone', 'فروشیار: موبایل', 14, 'text'), ('s_job', 'فروشیار: کار', 10, 'text'),
+    ('b_name', 'بکر: ناڤ', 22, 'text'), ('b_addr', 'بکر: خوجهی', 12, 'text'),
+    ('b_phone', 'بکر: موبایل', 14, 'text'), ('b_job', 'بکر: کار', 10, 'text'),
+    ('plate', 'ژمارا ترومبێلێ', 14, 'text'), ('make', 'جۆر', 14, 'text'), ('body', 'شێوە', 10, 'text'),
+    ('year', 'مودێل', 8, 'text'), ('vin', 'ژمارا شاسی', 22, 'text'), ('engine', 'ژمارا ماتۆری', 14, 'text'),
+    ('color', 'ڕەنگ', 9, 'text'), ('km', 'کیلۆمەتر', 10, 'int'), ('gear', 'گێر', 10, 'text'),
+    ('fuel', 'سووتەمەنی', 10, 'text'), ('owner', 'خودان ل هاتن و چوونێ', 24, 'text'),
+    ('ownerPhone', 'موبایلا خودانی', 14, 'text'), ('reg', 'ژمارا سالنامێ', 13, 'text'),
+    ('cond', 'ڕەوشا ترومبێلێ', 24, 'text'),
+    ('p2', 'گهورین: ژمارا ترومبێلا دوویێ', 16, 'text'), ('m2', 'گهورین: جۆر', 14, 'text'),
+    ('y2', 'گهورین: مودێل', 9, 'text'), ('v2', 'گهورین: شاسی', 20, 'text'), ('c2', 'گهورین: ڕەنگ', 9, 'text'),
+    ('price', 'بها ($)', 11, 'usd'), ('paid', 'وەرگرتی ($)', 11, 'usd'), ('rem', 'مای ($)', 11, 'f'),
+    ('due', 'هەتا مێژوویا', 12, 'date'), ('feeS', 'سزایێ ترومبێلا لایێ ئێکێ (دینار)', 15, 'iqd'),
+    ('feeB', 'سزایێ ترومبێلا لایێ دوویێ (دینار)', 15, 'iqd'), ('pen', 'سزایێ پاشڤەبوونێ ($)', 12, 'usd'),
+    ('notes', 'تێبینی', 30, 'text'), ('writer', 'نڤیسەر', 16, 'text'),
+]
+HELP = ['pk', 'vk', 'pk2', 'vk2', 'sort', 'vinhit', 'vinrow', 'vplate', 'side', 'hrank', 'salerank',
+        'sellhit', 'buyhit', 'prank', 'debt', 'drank']
+C = {k: L(i + 1) for i, (k, *_r) in enumerate(COLS)}
+for j, k in enumerate(HELP):
+    C[k] = L(len(COLS) + j + 1)
+FMT = {'date': 'd/m/yyyy', 'time': 'h:mm', 'usd': '$#,##0', 'iqd': '#,##0', 'int': '#,##0', 'text': '@'}
+
+def rg(k):  # data range of a contracts column
+    return f"{q(SC)}!${C[k]}${R1}:${C[k]}${R2}"
+
+def cr(k):  # whole contracts column, for INDEX by row number
+    return f"{q(SC)}!${C[k]}:${C[k]}"
+
+AR_DIGITS = '٠١٢٣٤٥٦٧٨٩'
+def norm(ref):
+    """Plate key: no spaces or separators, Kurdish/Arabic digits as 0-9, upper case."""
+    e = f'TRIM({ref})'
+    for ch in (' ', '-', '/', '.'):
+        e = f'SUBSTITUTE({e},"{ch}","")'
+    for i, d in enumerate(AR_DIGITS):
+        e = f'SUBSTITUTE({e},"{d}","{i}")'
+    return f'UPPER({e})'
+
+thin = Side(style='thin', color=LINE)
+BOX = Border(left=thin, right=thin, top=thin, bottom=thin)
+def font(**k):
+    k.setdefault('name', FONT)
+    return Font(**k)
+def fill(c):
+    return PatternFill('solid', start_color=c, end_color=c)
+RIGHT = Alignment(horizontal='right', vertical='center', wrap_text=True, readingOrder=2)
+CENTER = Alignment(horizontal='center', vertical='center', wrap_text=True, readingOrder=2)
+
+def style(c, size=11, bold=False, color='14213A', bg=None, al=RIGHT, fmt=None, border=True):
+    c.font = font(size=size, bold=bold, color=color)
+    c.alignment = al
+    if bg:
+        c.fill = fill(bg)
+    if fmt:
+        c.number_format = fmt
+    if border:
+        c.border = BOX
+
+def title(ws, text, sub, width_to):
+    ws.merge_cells(f'A1:{width_to}1')
+    c = ws['A1']; c.value = text; style(c, 20, True, BLUE, border=False)
+    ws.row_dimensions[1].height = 34
+    ws.merge_cells(f'A2:{width_to}2')
+    c = ws['A2']; c.value = sub; style(c, 11, False, '56627A', border=False)
+    ws.row_dimensions[2].height = 30
+
+def rtl(ws, tab):
+    ws.sheet_view.rightToLeft = True
+    ws.sheet_properties.tabColor = tab
+
+def input_cell(ws, ref, size=16):
+    c = ws[ref]
+    c.font = font(size=size, bold=True, color='111111')
+    c.fill = fill(YEL)
+    c.alignment = CENTER
+    c.number_format = '@'
+    med = Side(style='medium', color='111111')
+    c.border = Border(left=med, right=med, top=med, bottom=med)
+
+
+def build(out, contracts, search_plate, people_key, print_no):
+    wb = Workbook()
+    try:
+        wb._named_styles['Normal'].font = Font(name=FONT, size=11)
+    except Exception:
+        pass
+
+    # ---------------- guide ----------------
+    g = wb.active; g.title = SG; rtl(g, BLUE)
+    g.column_dimensions['A'].width = 4; g.column_dimensions['B'].width = 100
+    g['B1'] = 'سیستەمێ مەعرەزێ — Excel'; style(g['B1'], 22, True, BLUE, border=False)
+    lines = [
+        ('چاوا کار دکەت', True),
+        ('1. هەر گرێبەستەکا نوی ل سەر ڕێزەکا نوی ل پەرا «گرێبەست» بنڤیسە (ژ ڕێزا 2 دەستپێدکەت).', False),
+        ('2. پەرا «مێژوویا ترومبێلێ»: ژمارا ترومبێلێ ل خانەیا زەر بنڤیسە، وەک 24 M 28143. هەمی گرێبەست، خودانێ ئێکێ، خودانێ نوکە و جیاوازیا بهای دیار دبن.', False),
+        ('3. پەرا «کڕیار و فروشیار»: ناڤ یان موبایلا کەسەکی بنڤیسە، هەمی کڕین و فروتنێن وی دیار دبن.', False),
+        ('4. پەرا «پوختە»: کۆیێ فروتنێ، سزا و لیستا پارێن مای ل سەر خەلکی. ئەگەر مێژوو دەرباز ببیت ب سۆری دیار دبیت.', False),
+        ('5. پەرا «چاپا گرێبەستێ»: ژمارا گرێبەستێ بنڤیسە، گرێبەست وەکی کاغەزێ دیار دبیت، پاشی Ctrl+P بۆ چاپکرنێ.', False),
+        ('6. پەرا «ڕێکخستن»: ناڤێ مەعرەزێ، موبایل، مەرجێن گرێبەستێ و لیستێن هەلبژارتنێ (جۆر، ڕەنگ، شێوە...).', False),
+        ('', False),
+        ('خانە و ڕەنگ', True),
+        ('خانێن زەر: تو دنڤیسی. ستوونێن خۆلەمێشی ل پەرا «گرێبەست» (ڕۆژ، مای) ب خۆ دهێنە حسابکرن، دەست نەدەیێ.', False),
+        ('ژمارا ترومبێلێ ب هەر شێوەیەکی بنڤیسە: 24 M 28143 یان 24M28143 یان ب ژمارێن کوردی، هەمی وەکی ئێک دهێنە ناسین.', False),
+        ('ئەگەر ژمارا شاسی ل گرێبەستان هاتبیتە نڤیسین، ترومبێل دەمێ ژمارا وێ دهێتە گوهۆڕین ژی هەمان مێژوو دمینیت.', False),
+        ('ل گهورینێ: ترومبێلا لایێ دوویێ ل ستوونێن «گهورین» بنڤیسە، ئەو ژی ل مێژوویا خۆ دیار دبیت.', False),
+        ('', False),
+        ('تێبینی', True),
+        (f'ئەڤ فایلە بۆ {N} گرێبەستان ئامادەیە. ستوونێن AP هەتا BE ڤەشارتینە و حسابێن گەڕیانێ تێدا نە، ژێ نەبە.', False),
+        ('دکاری ڕێزان ژێببەی یان ڕێکبێخی. Excel 2010 یان نووتر، Excel ل سەر مۆبایلێ، LibreOffice و Google Sheets.', False),
+        ('ژ سیستەمێ وێبێ (سیستەمێ مەعرەزێ) دکاری گرێبەستان وەکی CSV داگری و ل ڤێرە ژ ڕێزا 2 بکەیە د ناڤ دا (Paste).', False),
+    ]
+    for i, (t, h) in enumerate(lines, start=3):
+        c = g[f'B{i}']; c.value = t
+        style(c, 14 if h else 12, h, BLUE if h else '14213A', border=False)
+        g.row_dimensions[i].height = 26 if h else 34
+
+    # ---------------- settings ----------------
+    st = wb.create_sheet(SET); rtl(st, '7A4A00')
+    title(st, 'ڕێکخستن', 'زانیاریێن مەعرەزێ ل سەر گرێبەستا چاپکری، مەرج و لیستێن هەلبژارتنێ. خانێن زەر بگوهۆڕە.', 'J')
+    st.column_dimensions['A'].width = 22; st.column_dimensions['B'].width = 70; st.column_dimensions['C'].width = 3
+    info = [('ناڤێ مەعرەزێ', 'مەعرەزا ترومبێلان'), ('ناڤ و نیشان', 'زاخۆ'), ('موبایل', ''), ('نڤیسەرێ گرێبەستان', '')]
+    for i, (lab, val) in enumerate(info, start=3):
+        st[f'A{i}'] = lab; style(st[f'A{i}'], bold=True)
+        st[f'B{i}'] = val; style(st[f'B{i}'], bg=YEL, fmt='@')
+    st['A8'] = 'مەرجێن گرێبەستێ'; style(st['A8'], 13, True, BLUE, border=False)
+    st['B8'] = '{penalty} دێ بیتە سزایێ پاشڤەبوونێ ژ گرێبەستێ. هەتا 6 مەرجان.'; style(st['B8'], 10, color='56627A', border=False)
+    terms = [
+        'لایێ ئێکێ سوزێ ددەت کو ترومبێلێ تومار بکەت ل ڕێڤەبەریا هاتن و چوونێ بناڤێ لایێ دوویێ پشتی گەهشتنا هەمی پارەیی، و پشتی بۆرینا هەیڤەکێ فروشیار نە بەرپرسە ژ پرسا تومارکرنا ترومبێلێ.',
+        'بکر ترومبێل ب چاڤێن خۆ دیت و ب هەمی کێماسیێن وێ ڤە قەبیل کر، و هەردوو لا ب هەمی کێماسیان ڕازینە.',
+        'هەر لایەکێ ژ هەردوو لایان ژ ڕێکەفتنێ پاشڤە بێت، دێ سزایەکێ دەتە لایێ دی کو دبیتە {penalty}.',
+        'هەردوو لا سوزێ ددەن کو ترومبێلێ تومار بکەن لسەر ناڤێ لایێ دی د ماوێ (10) دە ڕۆژان دا، و مەعرەز نە بەرپرسە ژ تەحویلێ.',
+        '', '']
+    for i, t in enumerate(terms, start=9):
+        st[f'A{i}'] = f'مەرج {i - 8}'; style(st[f'A{i}'])
+        st[f'B{i}'] = t; style(st[f'B{i}'], bg=YEL)
+        st.row_dimensions[i].height = 48
+    lists = {
+        'E': ('جۆرێ ڕێکەفتنێ', ['فروتن', 'گهورین']),
+        'F': ('شێوە', ['صالون', 'جیپ', 'پیکاب', 'ڤان', 'هاچباک', 'کۆپە', 'لۆری']),
+        'G': ('گێر', ['ئۆتۆماتیک', 'عادی']),
+        'H': ('سووتەمەنی', ['بەنزین', 'دیزل', 'هایبرید', 'کارەبا']),
+        'I': ('ڕەنگ', ['سپی', 'ڕەش', 'زیڤی', 'خۆلەمێشی', 'سۆر', 'شین', 'کەسک', 'قاوەیی', 'بێژ', 'زەر']),
+        'J': ('جۆرێن ترومبێلان', ['MG5', 'MG ZS', 'MG RX5', 'Toyota Land Cruiser', 'Toyota Camry', 'Toyota Corolla',
+                                'Toyota Hilux', 'Hyundai Elantra', 'Hyundai Sonata', 'Hyundai Tucson', 'Hyundai Santa Fe',
+                                'Kia Sportage', 'Kia K5', 'Kia Cerato', 'Nissan Patrol', 'Nissan Sunny', 'Chevrolet Malibu',
+                                'Chevrolet Tahoe', 'GMC Yukon', 'Ford Taurus', 'Changan CS35', 'Geely Coolray', 'Haval H6']),
+    }
+    st['E16'] = 'لیستێن هەلبژارتنێ: دکاری ناڤان زێدە بکەی (هەتا ڕێزا 45).'
+    st.merge_cells('E16:J16'); style(st['E16'], 10, color='56627A', border=False)
+    for col, (head, vals) in lists.items():
+        st.column_dimensions[col].width = 18 if col != 'J' else 22
+        st[f'{col}17'] = head; style(st[f'{col}17'], bold=True, color='FFFFFF', bg=BLUE, al=CENTER)
+        for i in range(18, 46):
+            c = st[f'{col}{i}']
+            c.value = vals[i - 18] if i - 18 < len(vals) else None
+            style(c, bg=YEL)
+    PEN_TERMS = [f"{q(SET)}!$B${i}" for i in range(9, 15)]
+
+    # ---------------- contracts ----------------
+    ws = wb.create_sheet(SC, 1); rtl(ws, BLUE)
+    tips = {'plate': 'وەک 24 M 28143', 'type': 'فروتن یان گهورین', 'date': 'وەک 29/7/2026',
+            'time': 'وەک 19:30', 'price': 'ب دۆلار، تنێ ژمارە', 'paid': 'ئەو پارێ ژ بکری هاتیە وەرگرتن',
+            'feeS': 'ب دینار، تنێ ژمارە', 'vin': 'ژمارا شاسی ترومبێلێ ب یێن جودا ڤە گرێددەت دەمێ ژمارا وێ دهێتە گوهۆڕین',
+            'p2': 'تنێ ل گهورینێ: ژمارا ترومبێلا کو بکر ددەتە فروشیاری'}
+    for k, head, w, kind in COLS:
+        c = ws[f'{C[k]}1']; c.value = head
+        style(c, 11, True, 'FFFFFF', BLUE if kind != 'f' else '5A6E93', CENTER)
+        ws.column_dimensions[C[k]].width = w
+        if k in tips:
+            c.comment = Comment(tips[k], 'سیستەم')
+    for k in HELP:
+        ws[f'{C[k]}1'] = k; style(ws[f'{C[k]}1'], 9, color='888888')
+    ws.row_dimensions[1].height = 44
+    HK, HV, PK = f"{q(SH)}!$M$3", f"{q(SH)}!$M$4", f"{q(SP)}!$M$3"
+    c_ = C
+    def rr(k):
+        return f'${c_[k]}${R1}:${c_[k]}${R2}'
+    fixed = {k: kind for k, _h, _w, kind in COLS}
+    for r in range(R1, R2 + 1):
+        F = {
+            'day': f'=IF(ISNUMBER({c_["date"]}{r}),CHOOSE(WEEKDAY({c_["date"]}{r}),"ئێکشەمبی","دووشەمبی","سێشەمبی","چارشەمبی","پێنجشەمبی","ئەینی","شەمبی"),"")',
+            'rem': f'=IF(ISNUMBER({c_["price"]}{r}),MAX(0,{c_["price"]}{r}-N({c_["paid"]}{r})),"")',
+            'pk': '=' + norm(f'{c_["plate"]}{r}'),
+            'vk': f'=UPPER(SUBSTITUTE(TRIM({c_["vin"]}{r})," ",""))',
+            'pk2': '=' + norm(f'{c_["p2"]}{r}'),
+            'vk2': f'=UPPER(SUBSTITUTE(TRIM({c_["v2"]}{r})," ",""))',
+            'sort': f'=IF(AND({c_["plate"]}{r}="",{c_["vin"]}{r}="",{c_["p2"]}{r}=""),"",IF(ISNUMBER({c_["date"]}{r}),{c_["date"]}{r},0)+IF(ISNUMBER({c_["time"]}{r}),MOD({c_["time"]}{r},1),0)+ROW()/10000000)',
+            'vinhit': f'=IF({HK}="","",IF(AND({c_["pk"]}{r}={HK},{c_["vk"]}{r}<>""),{c_["vk"]}{r},IF(AND({c_["pk2"]}{r}={HK},{c_["vk2"]}{r}<>""),{c_["vk2"]}{r},"")))',
+            'vinrow': f'=IF({c_["vinhit"]}{r}="","",ROW())',
+            # plates that carry the searched car's chassis number: links a later plate or an exchange
+            'vplate': f'=IF({HV}="","",IF(AND({c_["vk"]}{r}<>"",{c_["vk"]}{r}={HV}),{c_["pk"]}{r},IF(AND({c_["vk2"]}{r}<>"",{c_["vk2"]}{r}={HV}),{c_["pk2"]}{r},"")))',
+            'side': (f'=IF(OR({HK}="",{c_["sort"]}{r}=""),"",IF(OR({c_["pk"]}{r}={HK},AND({c_["vk"]}{r}<>"",OR({c_["vk"]}{r}={HK},{c_["vk"]}{r}={HV})),'
+                     f'AND({c_["pk"]}{r}<>"",{HV}<>"",SUMPRODUCT(--({rr("vplate")}={c_["pk"]}{r}))>0)),1,'
+                     f'IF(OR(AND({c_["pk2"]}{r}<>"",{c_["pk2"]}{r}={HK}),AND({c_["vk2"]}{r}<>"",OR({c_["vk2"]}{r}={HK},{c_["vk2"]}{r}={HV})),'
+                     f'AND({c_["pk2"]}{r}<>"",{HV}<>"",SUMPRODUCT(--({rr("vplate")}={c_["pk2"]}{r}))>0)),2,"")))'),
+            'hrank': f'=IF({c_["side"]}{r}="","",SUMPRODUCT(ISNUMBER({rr("side")})*({rr("sort")}<={c_["sort"]}{r})))',
+            'salerank': f'=IF(AND({c_["hrank"]}{r}<>"",{c_["type"]}{r}<>"گهورین",N({c_["price"]}{r})>0),{c_["hrank"]}{r},"")',
+            'sellhit': f'=IF(OR({PK}="",{c_["sort"]}{r}=""),"",IF(ISNUMBER(SEARCH({PK},{c_["s_name"]}{r}&"|"&{c_["s_phone"]}{r})),1,""))',
+            'buyhit': f'=IF(OR({PK}="",{c_["sort"]}{r}=""),"",IF(ISNUMBER(SEARCH({PK},{c_["b_name"]}{r}&"|"&{c_["b_phone"]}{r})),1,""))',
+            'prank': f'=IF(AND({c_["sellhit"]}{r}="",{c_["buyhit"]}{r}=""),"",SUMPRODUCT((({rr("sellhit")}=1)+({rr("buyhit")}=1)>0)*({rr("sort")}<={c_["sort"]}{r})))',
+            'debt': f'=IF(N({c_["rem"]}{r})>0,1,"")',
+            'drank': f'=IF({c_["debt"]}{r}="","",SUMPRODUCT(({rr("debt")}=1)*({rr("sort")}<={c_["sort"]}{r})))',
+        }
+        for k, f in F.items():
+            cell = ws[f'{c_[k]}{r}']; cell.value = f
+            if k in ('day', 'rem'):
+                cell.fill = fill(GREY); cell.font = font(size=11)
+                cell.number_format = '$#,##0' if k == 'rem' else 'General'
+        for k, kind in fixed.items():
+            if kind in FMT:
+                ws[f'{c_[k]}{r}'].number_format = FMT[kind]
+    ws.freeze_panes = 'B2'
+    ws.auto_filter.ref = f'A1:{c_["writer"]}{R2}'
+    ws.column_dimensions.group(c_[HELP[0]], c_[HELP[-1]], hidden=True)
+    ws.conditional_formatting.add(f'{c_["rem"]}{R1}:{c_["rem"]}{R2}',
+                                  CellIsRule(operator='greaterThan', formula=['0'], font=Font(name=FONT, bold=True, color=RED)))
+    def dv(col_key, ref, strict):
+        d = DataValidation(type='list', formula1=ref, allow_blank=True)
+        if not strict:
+            d.showErrorMessage = False
+        d.add(f'{c_[col_key]}{R1}:{c_[col_key]}{R2}')
+        ws.add_data_validation(d)
+    dv('type', f"{q(SET)}!$E$18:$E$19", True)
+    dv('body', f"{q(SET)}!$F$18:$F$45", False)
+    dv('gear', f"{q(SET)}!$G$18:$G$45", False)
+    dv('fuel', f"{q(SET)}!$H$18:$H$45", False)
+    dv('color', f"{q(SET)}!$I$18:$I$45", False)
+    dv('make', f"{q(SET)}!$J$18:$J$45", False)
+    dv('m2', f"{q(SET)}!$J$18:$J$45", False)
+    dv('c2', f"{q(SET)}!$I$18:$I$45", False)
+
+    def parse_date(s):
+        try:
+            y, m, d = (int(x) for x in str(s).split('-'))
+            return dt.date(y, m, d)
+        except Exception:
+            return None
+    def parse_time(s):
+        try:
+            h, m = (int(x) for x in str(s).split(':')[:2])
+            return dt.time(h, m)
+        except Exception:
+            return None
+    for i, c in enumerate(contracts):
+        r = R1 + i
+        s, b, car, car2 = c.get('s') or {}, c.get('b') or {}, c.get('car') or {}, c.get('car2') or {}
+        vals = {
+            'no': str(c.get('no', '')), 'type': 'گهورین' if c.get('type') == 'swap' else 'فروتن',
+            'date': parse_date(c.get('date')), 'time': parse_time(c.get('time')),
+            's_name': s.get('name'), 's_addr': s.get('addr'), 's_phone': s.get('phone'), 's_job': s.get('job'),
+            'b_name': b.get('name'), 'b_addr': b.get('addr'), 'b_phone': b.get('phone'), 'b_job': b.get('job'),
+            'plate': car.get('plate'), 'make': car.get('make'), 'body': car.get('body'), 'year': str(car.get('year') or ''),
+            'vin': car.get('vin'), 'engine': car.get('engine'), 'color': car.get('color'),
+            'km': car.get('km') if isinstance(car.get('km'), (int, float)) else None,
+            'gear': car.get('gear'), 'fuel': car.get('fuel'), 'owner': car.get('owner'),
+            'ownerPhone': car.get('ownerPhone'), 'reg': car.get('reg'), 'cond': car.get('cond'),
+            'p2': car2.get('plate'), 'm2': car2.get('make'), 'y2': str(car2.get('year') or ''),
+            'v2': car2.get('vin'), 'c2': car2.get('color'),
+            'price': c.get('price') if isinstance(c.get('price'), (int, float)) else None,
+            'paid': c.get('paid') if isinstance(c.get('paid'), (int, float)) else None,
+            'due': parse_date(c.get('due')),
+            'feeS': c.get('feeS') if isinstance(c.get('feeS'), (int, float)) else None,
+            'feeB': c.get('feeB') if isinstance(c.get('feeB'), (int, float)) else None,
+            'pen': c.get('penalty') if isinstance(c.get('penalty'), (int, float)) else None,
+            'notes': c.get('notes'), 'writer': c.get('writer'),
+        }
+        for k, v in vals.items():
+            if v not in (None, ''):
+                ws[f'{c_[k]}{r}'] = v
+
+    def val(k, row):
+        return f'IF(INDEX({cr(k)},{row})="","",INDEX({cr(k)},{row}))'
+    def pick(k1, k2, row):
+        a = val(k1, row)
+        b = val(k2, row) if k2 else '""'
+        return f'IF(INDEX({cr("side")},{row})=2,{b},{a})'
+
+    def table_head(sh, row, heads, widths):
+        for j, (h, w) in enumerate(zip(heads, widths)):
+            col = L(j + 1)
+            c = sh[f'{col}{row}']; c.value = h
+            style(c, 11, True, 'FFFFFF', BLUE, CENTER)
+            sh.column_dimensions[col].width = w
+        sh.row_dimensions[row].height = 30
+
+    # ---------------- car history ----------------
+    h = wb.create_sheet(SH, 2); rtl(h, 'F6D34A')
+    title(h, 'مێژوویا ترومبێلێ', 'ژمارا ترومبێلێ یان ژمارا شاسی ل خانەیا زەر بنڤیسە، هەمی گرێبەستێن وێ ترومبێلێ و زنجیرا خودانان دێ دیار بن.', 'L')
+    h['A3'] = 'ژمارا ترومبێلێ:'; style(h['A3'], 13, True, border=False)
+    h.merge_cells('B3:D3'); h['B3'] = search_plate
+    input_cell(h, 'B3', 24)
+    for col in 'CD':
+        h[f'{col}3'].border = copy(h['B3'].border)
+    h.row_dimensions[3].height = 46
+    h['M3'] = '=' + norm('B3')
+    h['M4'] = f'=IF(COUNT({rg("vinrow")})=0,"",INDEX({cr("vinhit")},MIN({rg("vinrow")})))'
+    h['M9'] = f'=IF(M3="",0,MAX({rg("hrank")}))'
+    h['M5'] = f'=IF(M9=0,"",MATCH(M9,{rg("hrank")},0)+1)'
+    h['M6'] = f'=IF(M9=0,"",MATCH(1,{rg("hrank")},0)+1)'
+    h['M7'] = f'=IF(COUNT({rg("salerank")})=0,"",MATCH(MIN({rg("salerank")}),{rg("salerank")},0)+1)'
+    h['M8'] = f'=IF(COUNT({rg("salerank")})=0,"",MATCH(MAX({rg("salerank")}),{rg("salerank")},0)+1)'
+    h.merge_cells('E3:L3')
+    h['E3'] = '=IF(B3="","",IF(M9=0,"چ گرێبەست ب ڤێ ژمارێ نەهاتنە دیتن.","ئەڤ ترومبێلە "&M9&" گرێبەست هەنە."))'
+    style(h['E3'], 13, True, BLUE, border=False)
+    card = [
+        ('ترومبێل', f'=IF($M$5="","",TRIM({pick("make","m2","$M$5")}&" "&{pick("body",None,"$M$5")}&" "&{pick("year","y2","$M$5")}))'),
+        ('ڕەنگ', f'=IF($M$5="","",{pick("color","c2","$M$5")})'),
+        ('ژمارا شاسی', f'=IF($M$5="","",IF($M$4<>"",$M$4,{pick("vin","v2","$M$5")}))'),
+        ('ژمارا ماتۆری', f'=IF($M$5="","",{pick("engine",None,"$M$5")})'),
+        ('خودان ل هاتن و چوونێ', f'=IF($M$5="","",{pick("owner",None,"$M$5")})'),
+        ('ژمارا سالنامێ', f'=IF($M$5="","",{pick("reg",None,"$M$5")})'),
+    ]
+    card2 = [
+        ('خودانێ ئێکێ', f'=IF($M$6="","",IF(INDEX({cr("side")},$M$6)=2,{val("b_name","$M$6")},{val("s_name","$M$6")}))', None),
+        ('خودانێ نوکە', f'=IF($M$5="","",IF(INDEX({cr("side")},$M$5)=2,{val("s_name","$M$5")},{val("b_name","$M$5")}))', None),
+        ('ژمارا گرێبەستان', '=IF(M9=0,"",M9)', '0'),
+        ('بهایێ ئێکەم فروتنێ', f'=IF($M$7="","",{val("price","$M$7")})', '$#,##0'),
+        ('بهایێ دوماهیک فروتنێ', f'=IF($M$8="","",{val("price","$M$8")})', '$#,##0'),
+        ('جیاوازیا بهای', '=IF(OR($M$7="",$M$8="",$M$7=$M$8),"",G10-G9)', '+$#,##0;-$#,##0;0'),
+    ]
+    for i, (lab, f) in enumerate(card, start=6):
+        h[f'A{i}'] = lab; style(h[f'A{i}'], color='56627A', bg=PAPER)
+        h.merge_cells(f'B{i}:D{i}'); h[f'B{i}'] = f; style(h[f'B{i}'], 12, True, bg=PAPER)
+    for i, (lab, f, fm) in enumerate(card2, start=6):
+        h[f'E{i}'] = lab; style(h[f'E{i}'], color='56627A', bg=PAPER); h.merge_cells(f'E{i}:F{i}')
+        h[f'G{i}'] = f; style(h[f'G{i}'], 12, True, bg=PAPER, fmt=fm); h.merge_cells(f'G{i}:H{i}')
+        h.row_dimensions[i].height = 22
+    h.conditional_formatting.add('G11', CellIsRule(operator='lessThan', formula=['0'], font=Font(name=FONT, bold=True, color=RED)))
+    h.conditional_formatting.add('G11', CellIsRule(operator='greaterThan', formula=['0'], font=Font(name=FONT, bold=True, color='1F7A4D')))
+    h.merge_cells('A13:L13')
+    h['A13'] = 'هەمی گرێبەستێن ڤێ ترومبێلێ، ژ کەڤنترین بۆ نووترین'; style(h['A13'], 13, True, BLUE, border=False)
+    heads = ['ڕیز', 'ژمارا گرێبەستێ', 'جۆر', 'مێژوو', 'ڕۆژ', 'ژمارا ترومبێلێ', 'ژ کێ (فروشیار)', 'بۆ کێ (بکر)', 'بها ($)', 'وەرگرتی ($)', 'مای ($)', 'تێبینی']
+    table_head(h, 14, heads, [18, 13, 9, 12, 11, 15, 22, 22, 11, 11, 11, 30])
+    h.column_dimensions['M'].hidden = True
+    for r in range(15, 55):
+        n = r - 14
+        h[f'M{r}'] = f'=IFERROR(MATCH({n},{rg("hrank")},0)+1,"")'
+        row = f'$M{r}'
+        cells = {
+            'A': (f'=IF({row}="","",{n})', None), 'B': (f'=IF({row}="","",{val("no", row)})', None),
+            'C': (f'=IF({row}="","",{val("type", row)})', None), 'D': (f'=IF({row}="","",{val("date", row)})', 'd/m/yyyy'),
+            'E': (f'=IF({row}="","",{val("day", row)})', None), 'F': (f'=IF({row}="","",{pick("plate","p2",row)})', None),
+            'G': (f'=IF({row}="","",IF(INDEX({cr("side")},{row})=2,{val("b_name",row)},{val("s_name",row)}))', None),
+            'H': (f'=IF({row}="","",IF(INDEX({cr("side")},{row})=2,{val("s_name",row)},{val("b_name",row)}))', None),
+            'I': (f'=IF({row}="","",{val("price", row)})', '$#,##0'), 'J': (f'=IF({row}="","",{val("paid", row)})', '$#,##0'),
+            'K': (f'=IF({row}="","",{val("rem", row)})', '$#,##0'), 'L': (f'=IF({row}="","",{val("notes", row)})', None),
+        }
+        for col, (f, fm) in cells.items():
+            c = h[f'{col}{r}']; c.value = f; style(c, fmt=fm, al=CENTER if col in 'ABCDEF' else RIGHT)
+    h.conditional_formatting.add('K15:K54', CellIsRule(operator='greaterThan', formula=['0'], font=Font(name=FONT, bold=True, color=RED)))
+    h.conditional_formatting.add('A15:L54', FormulaRule(formula=['AND($M15<>"",MOD($A15,2)=0)'], fill=fill('F5F7FB')))
+    h.freeze_panes = 'A4'
+
+    # ---------------- people ----------------
+    p = wb.create_sheet(SP, 3); rtl(p, '1F7A4D')
+    title(p, 'کڕیار و فروشیار', 'ناڤ یان موبایلا کەسەکی (یان پارچەکا وێ) بنڤیسە، هەمی کڕین و فروتنێن وی دیار دبن.', 'K')
+    p['A3'] = 'ناڤ یان موبایل:'; style(p['A3'], 13, True, border=False)
+    p.merge_cells('B3:D3'); p['B3'] = people_key; input_cell(p, 'B3', 18)
+    for col in 'CD':
+        p[f'{col}3'].border = copy(p['B3'].border)
+    p.row_dimensions[3].height = 40
+    p['M3'] = '=TRIM(B3)'
+    p.column_dimensions['M'].hidden = True
+    summ = [('ترومبێلێن کڕین', f'=IF($M$3="","",COUNTIF({rg("buyhit")},1))', '0'),
+            ('ترومبێلێن فروتین', f'=IF($M$3="","",COUNTIF({rg("sellhit")},1))', '0'),
+            ('پارێ ل سەر مای (وەک بکر)', f'=IF($M$3="","",SUMIFS({rg("rem")},{rg("buyhit")},1))', '$#,##0')]
+    for j, (lab, f, fm) in enumerate(summ):
+        col1, col2 = L(1 + j * 2), L(2 + j * 2)
+        p[f'{col1}5'] = lab; style(p[f'{col1}5'], color='56627A', bg=PAPER)
+        p[f'{col2}5'] = f; style(p[f'{col2}5'], 14, True, bg=PAPER, fmt=fm)
+    p.conditional_formatting.add('F5', CellIsRule(operator='greaterThan', formula=['0'], font=Font(name=FONT, size=14, bold=True, color=RED)))
+    heads = ['ڕیز', 'ژمارا گرێبەستێ', 'مێژوو', 'کڕی یان فروتی', 'ژمارا ترومبێلێ', 'جۆر', 'لایێ دی', 'موبایلا لایێ دی', 'بها ($)', 'وەرگرتی ($)', 'مای ($)']
+    table_head(p, 7, heads, [18, 13, 12, 12, 15, 18, 22, 15, 11, 11, 11])
+    for r in range(8, 58):
+        n = r - 7
+        p[f'M{r}'] = f'=IFERROR(MATCH({n},{rg("prank")},0)+1,"")'
+        row = f'$M{r}'
+        sold = f'INDEX({cr("sellhit")},{row})=1'
+        cells = {
+            'A': (f'=IF({row}="","",{n})', None), 'B': (f'=IF({row}="","",{val("no", row)})', None),
+            'C': (f'=IF({row}="","",{val("date", row)})', 'd/m/yyyy'),
+            'D': (f'=IF({row}="","",IF({sold},"فروتی","کڕی"))', None),
+            'E': (f'=IF({row}="","",{val("plate", row)})', None),
+            'F': (f'=IF({row}="","",TRIM({val("make", row)}&" "&{val("year", row)}))', None),
+            'G': (f'=IF({row}="","",IF({sold},{val("b_name",row)},{val("s_name",row)}))', None),
+            'H': (f'=IF({row}="","",IF({sold},{val("b_phone",row)},{val("s_phone",row)}))', None),
+            'I': (f'=IF({row}="","",{val("price", row)})', '$#,##0'), 'J': (f'=IF({row}="","",{val("paid", row)})', '$#,##0'),
+            'K': (f'=IF({row}="","",{val("rem", row)})', '$#,##0'),
+        }
+        for col, (f, fm) in cells.items():
+            c = p[f'{col}{r}']; c.value = f; style(c, fmt=fm, al=CENTER if col in 'ABCDEH' else RIGHT)
+    p.conditional_formatting.add('K8:K57', CellIsRule(operator='greaterThan', formula=['0'], font=Font(name=FONT, bold=True, color=RED)))
+    p.freeze_panes = 'A4'
+
+    # ---------------- summary ----------------
+    s = wb.create_sheet(SS, 4); rtl(s, RED)
+    title(s, 'پوختە', 'هەمی ژمار ب خۆ ژ پەرا «گرێبەست» دهێنە حسابکرن.', 'L')
+    month = 'DATE(YEAR(TODAY()),MONTH(TODAY()),1)'
+    kpis = [('ژمارا گرێبەستان', f'=SUMPRODUCT(--({rg("sort")}<>""))', '0'),
+            ('ترومبێلێن جودا (ب ژمارێ)', f'=SUMPRODUCT(({rg("pk")}<>"")/COUNTIF({rg("pk")},{rg("pk")}&""))', '0'),
+            ('کۆیێ بهایێ فروتنێ ($)', f'=SUM({rg("price")})', '$#,##0'),
+            ('فروتنا ئەڤێ هەیڤێ ($)', f'=SUMIFS({rg("price")},{rg("date")},">="&{month},{rg("date")},"<"&DATE(YEAR(TODAY()),MONTH(TODAY())+1,1))', '$#,##0'),
+            ('کۆیێ سزایان (دینار)', f'=SUM({rg("feeS")})+SUM({rg("feeB")})', '#,##0'),
+            ('پارێن مای ل سەر خەلکی ($)', f'=SUM({rg("rem")})', '$#,##0')]
+    for j, (lab, f, fm) in enumerate(kpis):
+        col = L(1 + j * 2); col2 = L(2 + j * 2)
+        s.merge_cells(f'{col}4:{col2}4'); s.merge_cells(f'{col}5:{col2}5')
+        s[f'{col}4'] = lab; style(s[f'{col}4'], color='56627A', bg=PAPER, al=CENTER)
+        s[f'{col}5'] = f; style(s[f'{col}5'], 20, True, RED if j == 5 else '14213A', PAPER, CENTER, fm)
+        s[f'{col2}4'].border = copy(BOX); s[f'{col2}5'].border = copy(BOX)
+    s.row_dimensions[5].height = 40
+    s.merge_cells('A7:L7')
+    s['A7'] = 'پارێن مای ل سەر خەلکی'; style(s['A7'], 13, True, BLUE, border=False)
+    heads = ['ڕیز', 'ژمارا گرێبەستێ', 'مێژوو', 'بکر', 'موبایل', 'ژمارا ترومبێلێ', 'جۆر', 'بها ($)', 'وەرگرتی ($)', 'مای ($)', 'هەتا مێژوویا', 'ڕەوش']
+    table_head(s, 8, heads, [6, 13, 12, 22, 15, 15, 16, 11, 11, 11, 12, 12])
+    s.column_dimensions['M'].hidden = True
+    for r in range(9, 69):
+        n = r - 8
+        s[f'M{r}'] = f'=IFERROR(MATCH({n},{rg("drank")},0)+1,"")'
+        row = f'$M{r}'
+        cells = {
+            'A': (f'=IF({row}="","",{n})', None), 'B': (f'=IF({row}="","",{val("no", row)})', None),
+            'C': (f'=IF({row}="","",{val("date", row)})', 'd/m/yyyy'), 'D': (f'=IF({row}="","",{val("b_name", row)})', None),
+            'E': (f'=IF({row}="","",{val("b_phone", row)})', None), 'F': (f'=IF({row}="","",{val("plate", row)})', None),
+            'G': (f'=IF({row}="","",TRIM({val("make", row)}&" "&{val("year", row)}))', None),
+            'H': (f'=IF({row}="","",{val("price", row)})', '$#,##0'), 'I': (f'=IF({row}="","",{val("paid", row)})', '$#,##0'),
+            'J': (f'=IF({row}="","",{val("rem", row)})', '$#,##0'), 'K': (f'=IF({row}="","",{val("due", row)})', 'd/m/yyyy'),
+            'L': (f'=IF(OR({row}="",K{r}=""),"",IF(K{r}<TODAY(),"دەرباز بوو",""))', None),
+        }
+        for col, (f, fm) in cells.items():
+            c = s[f'{col}{r}']; c.value = f; style(c, fmt=fm, al=CENTER if col in 'ABCEFKL' else RIGHT)
+    s.conditional_formatting.add('J9:J68', CellIsRule(operator='greaterThan', formula=['0'], font=Font(name=FONT, bold=True, color=RED)))
+    s.conditional_formatting.add('L9:L68', FormulaRule(formula=['$L9="دەرباز بوو"'], font=Font(name=FONT, bold=True, color='FFFFFF'), fill=fill(RED)))
+
+    # ---------------- printable contract ----------------
+    pr = wb.create_sheet(SPR, 5); rtl(pr, '56627A')
+    for col, w in zip('ABCDEF', [17, 24, 17, 24, 15, 22]):
+        pr.column_dimensions[col].width = w
+    pr['A1'] = 'ژمارا گرێبەستێ:'; style(pr['A1'], 13, True, border=False)
+    pr['B1'] = print_no; input_cell(pr, 'B1', 16)
+    pr.merge_cells('C1:F1'); pr['C1'] = 'ژمارا گرێبەستێ بنڤیسە، پاشی Ctrl+P بۆ چاپکرنێ.'
+    style(pr['C1'], 10, color='56627A', border=False)
+    pr.row_dimensions[1].height = 34
+    pr['H1'] = f'=IF(B1="","",IFERROR(MATCH(B1&"",{rg("no")},0)+1,IFERROR(MATCH(VALUE(B1),{rg("no")},0)+1,"")))'
+    pr.column_dimensions['H'].hidden = True
+    RW = '$H$1'
+    def pv(k, fm=None):
+        return f'=IF({RW}="","",{val(k, RW)})'
+    dbl = Side(style='double', color=BLUE)
+    pr.merge_cells('A3:F3'); pr['A3'] = f"={q(SET)}!$B$3&\"\""
+    style(pr['A3'], 22, True, BLUE, al=CENTER, border=False)
+    pr.merge_cells('A4:F4')
+    pr['A4'] = (f'="بۆ کڕین و فروتنا هەمی جۆرێن ترومبێلا"&IF({q(SET)}!$B$4<>""," — "&{q(SET)}!$B$4,"")'
+                f'&IF({q(SET)}!$B$5<>"","   "&{q(SET)}!$B$5,"")')
+    style(pr['A4'], 12, True, RED, al=CENTER, border=False)
+    for r in (3, 4):
+        for col in 'ABCDEF':
+            c = pr[f'{col}{r}']
+            c.border = Border(top=dbl if r == 3 else None, bottom=dbl if r == 4 else None,
+                              right=dbl if col == 'A' else None, left=dbl if col == 'F' else None)
+    pr.row_dimensions[3].height = 36; pr.row_dimensions[4].height = 24
+    pr.merge_cells('A6:F6')
+    pr['A6'] = f'=IF({RW}="","ژمارا گرێبەستێ ل خانەیا زەر بنڤیسە",IF(INDEX({cr("type")},{RW})="گهورین","ڕێکەفتنا گهورینا ترومبێلا","ڕێکەفتنا فروتنا ترومبێلا"))'
+    style(pr['A6'], 18, True, RED, al=CENTER, border=False); pr.row_dimensions[6].height = 32
+
+    def pair(row, items):
+        for j, (lab, k, fm) in enumerate(items):
+            lc, vc = L(1 + j * 2), L(2 + j * 2)
+            pr[f'{lc}{row}'] = lab; style(pr[f'{lc}{row}'], 10, color='56627A')
+            pr[f'{vc}{row}'] = pv(k) if k else ''
+            style(pr[f'{vc}{row}'], 12, True, fmt=fm)
+        pr.row_dimensions[row].height = 24
+    def section(row, text):
+        pr.merge_cells(f'A{row}:F{row}')
+        pr[f'A{row}'] = text; style(pr[f'A{row}'], 13, True, BLUE, 'EAF0F9', border=False)
+        pr.row_dimensions[row].height = 24
+    pair(7, [('ژمارە', 'no', '@'), ('ڕۆژ', 'day', None), ('مێژوو', 'date', 'd/m/yyyy')])
+    pair(8, [('دەمژمێر', 'time', 'h:mm')])
+    section(10, 'لایێ ئێکێ (فروشیار)')
+    pair(11, [('ناڤ', 's_name', None), ('خوجهی', 's_addr', None), ('موبایل', 's_phone', '@')])
+    pair(12, [('کار', 's_job', None)])
+    section(13, 'لایێ دوویێ (بکر)')
+    pair(14, [('ناڤ', 'b_name', None), ('خوجهی', 'b_addr', None), ('موبایل', 'b_phone', '@')])
+    pair(15, [('کار', 'b_job', None)])
+    section(16, 'ترومبێلا لایێ ئێکێ کو دایە لایێ دوویێ')
+    pair(17, [('ژمارە', 'plate', None), ('جۆر', 'make', None), ('شێوە', 'body', None)])
+    pair(18, [('مودێل', 'year', None), ('ڕەنگ', 'color', None), ('کیلۆمەتر', 'km', '#,##0')])
+    pair(19, [('ژمارا شاسی', 'vin', None), ('ژمارا ماتۆری', 'engine', None), ('گێر', 'gear', None)])
+    pair(20, [('سووتەمەنی', 'fuel', None), ('خودان ل هاتن و چوونێ', 'owner', None), ('موبایلا خودانی', 'ownerPhone', '@')])
+    pair(21, [('ژمارا سالنامێ', 'reg', None), ('ڕەوشا ترومبێلێ', 'cond', None)])
+    pr.merge_cells('D21:F21')
+    swap = f'AND({RW}<>"",INDEX({cr("type")},{RW})="گهورین")'
+    pr.merge_cells('A22:F22')
+    pr['A22'] = f'=IF({swap},"ترومبێلا لایێ دوویێ کو دایە لایێ ئێکێ","")'
+    style(pr['A22'], 13, True, BLUE, border=False)
+    for row, items in ((23, [('ژمارە', 'p2'), ('جۆر', 'm2'), ('مودێل', 'y2')]), (24, [('ژمارا شاسی', 'v2'), ('ڕەنگ', 'c2')])):
+        for j, (lab, k) in enumerate(items):
+            lc, vc = L(1 + j * 2), L(2 + j * 2)
+            pr[f'{lc}{row}'] = f'=IF({swap},"{lab}","")'; style(pr[f'{lc}{row}'], 10, color='56627A', border=False)
+            pr[f'{vc}{row}'] = f'=IF({swap},{val(k, RW)},"")'; style(pr[f'{vc}{row}'], 12, True, border=False)
+    section(26, 'پارە')
+    pair(27, [('بهایێ ترومبێلێ', 'price', '$#,##0'), ('ژێ هاتە وەرگرتن', 'paid', '$#,##0'), ('یێ مایی', 'rem', '$#,##0')])
+    pair(28, [('هەتا مێژوویا', 'due', 'd/m/yyyy'), ('سزایێ ترومبێلا لایێ ئێکێ', 'feeS', '#,##0" دینار"'), ('سزایێ ترومبێلا لایێ دوویێ', 'feeB', '#,##0" دینار"')])
+    pr['A30'] = 'تێبینی'; style(pr['A30'], 10, color='56627A')
+    pr.merge_cells('B30:F30'); pr['B30'] = pv('notes'); style(pr['B30'], 12, True)
+    pr.row_dimensions[30].height = 36
+    section(32, 'مەرجێن گرێبەستێ')
+    pen = f'IF({RW}="",0,N(INDEX({cr("pen")},{RW})))'
+    for i, ref in enumerate(PEN_TERMS):
+        r = 33 + i
+        pr.merge_cells(f'A{r}:F{r}')
+        pr[f'A{r}'] = (f'=IF({ref}="","",{i + 1}&". "&SUBSTITUTE({ref},"{{penalty}}",'
+                       f'IF({pen}>0,TEXT({pen},"$#,##0"),"(            )")))')
+        style(pr[f'A{r}'], 11, border=False)
+        pr.row_dimensions[r].height = 34
+    for j, (lab, k) in enumerate([('لایێ ئێکێ (فروشیار)', 's_name'), ('لایێ دوویێ (بکر)', 'b_name'), ('نڤیسەر', 'writer')]):
+        a, b = L(1 + j * 2), L(2 + j * 2)
+        pr.merge_cells(f'{a}41:{b}41'); pr.merge_cells(f'{a}42:{b}42')
+        pr[f'{a}41'] = lab; style(pr[f'{a}41'], 11, color='56627A', al=CENTER, border=False)
+        pr[f'{a}42'] = pv(k); style(pr[f'{a}42'], 12, True, al=CENTER, border=False)
+        top = Side(style='thin', color='111111')
+        pr[f'{a}41'].border = Border(top=top); pr[f'{b}41'].border = Border(top=top)
+    pr.row_dimensions[40].height = 40
+    pr.print_area = 'A3:F42'
+    pr.page_setup.paperSize = pr.PAPERSIZE_A4
+    pr.page_setup.orientation = 'portrait'
+    pr.page_setup.fitToWidth = 1; pr.page_setup.fitToHeight = 1
+    pr.sheet_properties.pageSetUpPr.fitToPage = True
+    pr.print_options.horizontalCentered = True
+    pr.page_margins.left = pr.page_margins.right = 0.4
+
+    # helper cells: computed, never shown
+    for sh, cols in ((h, 'M'), (p, 'M'), (s, 'M'), (pr, 'H')):
+        for row in sh.iter_rows(min_col=sh[cols + '1'].column, max_col=sh[cols + '1'].column):
+            for c in row:
+                if c.value is not None:
+                    c.number_format = ';;;'
+    p.row_dimensions[5].height = 36
+    wb.active = 0
+    wb.save(out)
+
+
+if __name__ == '__main__':
+    out = sys.argv[1]
+    if len(sys.argv) > 2 and sys.argv[2] != '-':
+        data = json.load(open(sys.argv[2], encoding='utf-8'))
+    else:
+        data = [{
+            'no': '1', 'type': 'sale', 'date': '2026-12-01', 'time': '10:30',
+            's': {'name': 'ئازاد سلێمان', 'addr': 'زاخۆ', 'phone': '07500000001'},
+            'b': {'name': 'دلشاد ئەحمەد', 'addr': 'دهۆک', 'phone': '07500000002'},
+            'car': {'plate': '24 M 11111', 'make': 'MG5', 'body': 'صالون', 'year': '2025', 'color': 'سپی'},
+            'price': 10000, 'paid': 9000, 'due': '2027-01-01', 'feeS': 150000,
+            'notes': 'ڕێزا نموونە: ژێببە و گرێبەستێن خۆ بنڤیسە.'}]
+    plate = sys.argv[3] if len(sys.argv) > 3 else (data[0].get('car') or {}).get('plate', '')
+    who = ((data[0].get('b') or {}).get('name') or '') if data else ''
+    build(out, data, plate, who, str(data[0].get('no', '')) if data else '')
+    print('wrote', out)

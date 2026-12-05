@@ -44,3 +44,25 @@ a car showroom that buys, sells and exchanges cars.
 Open the file in any browser: it saves to that browser (localStorage). Back it
 up with Settings → JSON export. Published as a Claude artifact, it saves to the
 artifact database and can read a photo of a paper contract to fill the form.
+
+## Excel version
+
+`showroom/excel/showroom-template.xlsx` is the same system as an Excel workbook
+(right to left, Kurdish Badini), built by `showroom/excel/build_showroom_xlsx.py`:
+
+- **گرێبەست**: one row per contract, same columns as the paper form; day and
+  amount owed are calculated.
+- **مێژوویا ترومبێلێ**: type a plate or chassis number in the yellow cell to see the
+  car's whole history, first and current owner, and price change. Plates typed with
+  Kurdish digits or without spaces are recognised; a shared chassis number links
+  plate changes and exchanges.
+- **کڕیار و فروشیار**: search a name or phone number.
+- **پوختە**: totals and the list of money still owed, with overdue dates in red.
+- **چاپا گرێبەستێ**: type a contract number and print it as a contract sheet.
+- **ڕێکخستن**: showroom name, contract terms and dropdown lists.
+
+Only Excel 2007-era functions are used (Excel 2010+, Excel on phones, LibreOffice,
+Google Sheets). The web app's "داگرتن بۆ ئێکسێلی" button exports contracts as CSV in
+the same column order, ready to paste from row 2 of the contracts sheet.
+
+    python showroom/excel/build_showroom_xlsx.py out.xlsx [contracts.json] [plate]

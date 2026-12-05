@@ -402,7 +402,7 @@ function dealRows(list,M){
 const dealHead='<thead><tr><th>ژمارە</th><th>مێژوو</th><th>ترومبێل</th><th>جۆر</th><th>فروشیار</th><th>بکر</th><th>بها</th><th>مای</th></tr></thead>';
 function dealsV(){
   return `<section class="band"><div class="wrap"><div class="sech" style="margin-top:0"><h1>هەمی گرێبەست</h1><a class="btn pri" href="#new">+ گرێبەستا نوی</a></div>
-  <div class="tools"><input id="df" type="search" placeholder="فلتەر: ناڤ، ژمارە، جۆر…" aria-label="فلتەر"><label class="btn sm"><input type="checkbox" id="donly" style="width:auto;min-height:0"> تنێ یێن پارە ل سەر مای</label></div>
+  <div class="tools"><input id="df" type="search" placeholder="فلتەر: ناڤ، ژمارە، جۆر…" aria-label="فلتەر"><label class="btn sm"><input type="checkbox" id="donly" style="width:auto;min-height:0"> تنێ یێن پارە ل سەر مای</label><button class="btn sm" id="dxls">داگرتن بۆ ئێکسێلی</button></div>
   <div id="dl"></div></div></section>`;
 }
 function paintDeals(){
@@ -590,7 +590,7 @@ function setupV(){
   <div class="bar" style="position:static;border:0;padding-bottom:0"><button class="btn pri" id="st-save">پاشەکەفتکرن</button></div></fieldset>
   <fieldset class="fs"><legend>پاراستنا داتایێ</legend>
   <p style="margin-top:0">${S.mode==='db'?'هەمی گرێبەست ل سەر Claude دهێنە پاشەکەفتکرن و ل سەر هەمی ئامیرێن تە دیار دبن.':'گرێبەست تنێ د ڤی براوسەری دا دهێنە پاشەکەفتکرن. کۆپیەکا پاشەکەفت (backup) بگرە.'} ${S.contracts.length} گرێبەست.</p>
-  <div class="tools"><button class="btn" id="exp">کۆپیا پاشەکەفت داگرە (JSON)</button><label class="btn" for="imp">ڤەگەڕاندن ژ فایلێ</label><input type="file" id="imp" accept=".json,application/json" hidden><span id="impst" class="empty"></span></div></fieldset>
+  <div class="tools"><button class="btn pri" id="xls">داگرتن بۆ ئێکسێلی (CSV)</button><button class="btn" id="exp">کۆپیا پاشەکەفت داگرە (JSON)</button><label class="btn" for="imp">ڤەگەڕاندن ژ فایلێ</label><input type="file" id="imp" accept=".json,application/json" hidden><span id="impst" class="empty"></span></div></fieldset>
   </div></section>`;
 }
 
@@ -620,6 +620,19 @@ async function saveFile(name,data){
   if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;document.body.append(a);a.click();a.remove();return}
   try{await navigator.clipboard.writeText(data);toast('داگرتن ل ڤێرە نینە، هاتە کۆپیکرن')}catch(e){toast('داگرتن ل ڤێرە نینە')}
 }
+const XL=[['no','ژمارا گرێبەستێ'],['type','جۆرێ ڕێکەفتنێ'],['date','مێژوو'],['day','ڕۆژ'],['time','دەمژمێر'],['s.name','فروشیار: ناڤ'],['s.addr','فروشیار: خوجهی'],['s.phone','فروشیار: موبایل'],['s.job','فروشیار: کار'],['b.name','بکر: ناڤ'],['b.addr','بکر: خوجهی'],['b.phone','بکر: موبایل'],['b.job','بکر: کار'],['car.plate','ژمارا ترومبێلێ'],['car.make','جۆر'],['car.body','شێوە'],['car.year','مودێل'],['car.vin','ژمارا شاسی'],['car.engine','ژمارا ماتۆری'],['car.color','ڕەنگ'],['car.km','کیلۆمەتر'],['car.gear','گێر'],['car.fuel','سووتەمەنی'],['car.owner','خودان ل هاتن و چوونێ'],['car.ownerPhone','موبایلا خودانی'],['car.reg','ژمارا سالنامێ'],['car.cond','ڕەوشا ترومبێلێ'],['car2.plate','گهورین: ژمارا ترومبێلا دوویێ'],['car2.make','گهورین: جۆر'],['car2.year','گهورین: مودێل'],['car2.vin','گهورین: شاسی'],['car2.color','گهورین: ڕەنگ'],['price','بها ($)'],['paid','وەرگرتی ($)'],['rem','مای ($)'],['due','هەتا مێژوویا'],['feeS','سزایێ ترومبێلا لایێ ئێکێ (دینار)'],['feeB','سزایێ ترومبێلا لایێ دوویێ (دینار)'],['penalty','سزایێ پاشڤەبوونێ ($)'],['notes','تێبینی'],['writer','نڤیسەر']];
+const KEEP0=new Set(['no','s.phone','b.phone','car.ownerPhone','car.reg']);
+function csvText(){
+  const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=model().C.map(c=>XL.map(([k])=>{
+    let v=k==='type'?(c.type==='swap'?'گهورین':'فروتن'):k==='day'?dayOf(c.date):k==='rem'?(num(c.price)?owed(c):''):getK(c,k);
+    if(k==='car2.plate'&&c.type!=='swap')v='';
+    v=v??'';
+    return KEEP0.has(k)&&/^0\d/.test(String(v))?cell('="'+v+'"'):cell(v);
+  }).join(','));
+  return '\uFEFF'+[XL.map(x=>cell(x[1])).join(','),...rows].join('\r\n');
+}
+const exportCSV=()=>saveFile(`showroom-${today()}.csv`,csvText());
 function sheetDoc(c){return `<!DOCTYPE html><html lang="ku-Arab" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>گرێبەست ${esc(c.no||'')}</title><link href="${FONTS}" rel="stylesheet"><style>body{margin:0;padding:16px;background:#eef1f6}${SHEET_CSS}.pbtn{display:block;margin:0 auto 12px;font:600 16px sans-serif;padding:10px 24px;cursor:pointer}@media print{body{background:#fff;padding:0}.pbtn{display:none}.sheet{border:0}}</style></head><body><button class="pbtn" onclick="print()">چاپکرن</button>${sheetHTML(c)}</body></html>`}
 
 /* ---------- shell ---------- */
@@ -660,7 +673,7 @@ function bind(name){
   if(name==='home'){const q=$('#q');q.value=S.q;q.oninput=()=>{S.q=q.value;paintRes()};
     $('#sf').onsubmit=e=>{e.preventDefault();S.q=q.value;const r=search(q.value,model());if(r.exact)go('car-'+r.exact.id);else if(r.cars.length===1&&!r.people.length)go('car-'+r.cars[0].id);else if(!r.cars.length&&r.people.length===1)go('person-'+r.people[0].id);else paintRes()};
     paintHome()}
-  if(name==='deals'){$('#df').oninput=paintDeals;$('#donly').onchange=paintDeals;paintDeals()}
+  if(name==='deals'){$('#dxls').onclick=exportCSV;$('#df').oninput=paintDeals;$('#donly').onchange=paintDeals;paintDeals()}
   if(name==='people'){$('#pf').oninput=paintPeople;paintPeople()}
   if(name==='deal'){
     const id=decodeURIComponent(location.hash.slice(1)).replace(/^deal-/,''),c=S.contracts.find(x=>x.id===id);if(!c)return;
@@ -678,6 +691,7 @@ function bind(name){
   }
   if(name==='setup'){
     $('#st-save').onclick=async()=>{const st={name:$('#st-name').value.trim()||DEF.name,addr:$('#st-addr').value.trim(),phone:$('#st-phone').value.trim(),writer:$('#st-writer').value.trim(),terms:$('#st-terms').value.split('\n').map(x=>x.trim()).filter(Boolean)};try{await saveSettings(st);toast('ڕێکخستن هاتە پاشەکەفتکرن')}catch(e){toast(errMsg(e))}};
+    $('#xls').onclick=exportCSV;
     $('#exp').onclick=()=>saveFile(`showroom-backup-${today()}.json`,JSON.stringify({app:'showroom',version:1,exported:today(),settings:S.settings,contracts:S.contracts},null,1));
     $('#imp').onchange=async e=>{const file=e.target.files[0];if(!file)return;const st=$('#impst');
       try{const j=JSON.parse(await file.text());const arr=(Array.isArray(j)?j:j.contracts||[]).map(cleanContract).filter(Boolean);
