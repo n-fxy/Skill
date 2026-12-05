@@ -69,8 +69,10 @@
   page polls the state while visible. In the browser an `<audio>` element does the same. The ayah being read comes
   from `data/rec/<reciter>.json` (start of each ayah in ms, built from the mp3quran.net `ayat_timing` API; `null`
   for a surah whose timings did not match the ayah count) and the size of each surah file; rebuild them with
-  `tools/build_reciters.py` (keep its list in step with `P.RECITERS`).
-- Audio tafsir (setting `recTaf`, on by default; switch in the reciter list and in Settings): the reciter reads an
+  `tools/build_reciters.py` (keep its list in step with `P.RECITERS`). mp3quran's starts were checked against each
+  recording and moved to the pause just before each ayah's first sound (`tools/aligner/`, `tools/timings/`):
+  they were often a little early, and for some surahs off by tens of seconds.
+- Audio tafsir (setting `recTaf`, on by default; switch on the player bar, in the reciter list and in Settings): the reciter reads an
   ayah, then Mamosta Tahsin Doski's explanation of it plays, then the next ayah, for the whole Quran.
   `www/data/tafsir.json` lists, per surah, the clips in `tafsir/NNN/` (`i` = his isti'adha, `0` = his opening
   words, `b` = his basmala, `N` = after ayah N; `z` = their bytes). Al-Fatiha's are in the app (`www/tafsir/001/`),

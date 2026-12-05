@@ -133,8 +133,10 @@ def main():
             computed = json.loads((COMPUTED / f'{key}.json').read_text()) if (COMPUTED / f'{key}.json').exists() else None
             if computed:
                 # (with mp3quran's timings the surahs not in it stay as mp3quran has them)
+                # (surahs it left out get none: their starts did not fit the recording)
                 times = [[{'ayah': a, 'start_time': ms} for a, ms in enumerate(computed['t'][str(s)], 1)]
-                         if str(s) in computed['t'] else (d if read else []) for s, d in enumerate(times, 1)]
+                         if str(s) in computed['t'] else
+                         ([] if str(s) in computed.get('left_out', {}) or not read else d) for s, d in enumerate(times, 1)]
             sizes = list(pool.map(lambda s: size(folder, s), range(1, 115)))
             t, missing = [], []
             for s, d in enumerate(times, 1):

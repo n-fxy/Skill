@@ -106,6 +106,31 @@ public class DownloadService extends Service {
         }
     }
 
+    /**
+     * A surah whose clips were cut again has a higher "v" (revision) in data/tafsir.json: the clips saved before
+     * this app had it are thrown away once, so the new ones are fetched (and saved again) the next time.
+     */
+    static void dropOldTafsir(Context c) {
+        android.content.SharedPreferences p = c.getSharedPreferences("tafsir_revisions", Context.MODE_PRIVATE);
+        org.json.JSONObject all = tafClips(c);
+        android.content.SharedPreferences.Editor ed = null;
+        for (java.util.Iterator<String> it = all.keys(); it.hasNext(); ) {
+            String k = it.next();
+            org.json.JSONObject m = all.optJSONObject(k);
+            int v = m == null ? 1 : m.optInt("v", 1);
+            if (v <= 1 || p.getInt(k, 1) >= v) continue;
+            File d;
+            try { d = tafDir(c, Integer.parseInt(k)); } catch (NumberFormatException e) { continue; }
+            File[] fs = d.listFiles();
+            if (fs != null) for (File f : fs) { //noinspection ResultOfMethodCallIgnored
+                f.delete();
+            }
+            if (ed == null) ed = p.edit();
+            ed.putInt(k, v);
+        }
+        if (ed != null) ed.apply();
+    }
+
     /** The file names of a surah's clips, as js/recite.js plays them. */
     static String[] clipsOf(org.json.JSONObject m) {
         List<String> out = new ArrayList<>();

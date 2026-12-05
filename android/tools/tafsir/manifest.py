@@ -12,6 +12,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 WWW = str(ROOT / 'android/app/src/main/assets/www')
 SITE = str(ROOT / 'docs/app/tafsir')
 BY = 'مامۆستا تەحسین ئیبراهیم دۆسکی'
+# surahs whose clips were cut again after the app had them: "v" makes the app throw away the clips it saved
+REV = {2: 2}    # al-Baqarah 1: Minshawi's alif-lam-mim taken out
 
 out = {}
 for n in range(1, 115):
@@ -29,6 +31,8 @@ for n in range(1, 115):
         m['b'] = 1
     m['a'] = sorted(int(k) for k in keys if k.isdigit() and k != '0')
     m['z'] = sum(c.get('bytes', 0) for c in info['clips'])
+    if n in REV:
+        m['v'] = REV[n]
     out[str(n)] = m
     dst = os.path.join(WWW if n == 1 else SITE, 'tafsir' if n == 1 else '', '%03d' % n)
     shutil.rmtree(dst, ignore_errors=True)

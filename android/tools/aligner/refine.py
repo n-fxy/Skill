@@ -117,13 +117,13 @@ def surah(wav, n, t, rid):
     P = post.pauses(lev)
     d, s0, s1 = offset(t, P, len(lev))
     note = 'in a pause %.2f' % s0
-    if abs(d) >= 150 and s1 - s0 >= 0.2 and s1 >= 0.6:
+    if len(t) >= 12 and abs(d) >= 150 and s1 - s0 >= 0.2 and s1 >= 0.6:      # (a few starts prove nothing)
         t = [max(0, s + d * 10) for s in t]
         note += ', all moved %+.1f s (then %.2f)' % (d / 100, s1)
     if max(s0, s1) >= 0.55:
         new, how, far = refine(wav, n, t, P)
         note += ', %d in a pause, %d aligned (%d far), %d kept' % (how.count('p'), how.count('a'), far, how.count('-'))
-        if far <= max(2, 0.15 * len(t)):
+        if far <= max(2, 0.15 * len(t)) and all(b > a for a, b in zip(new, new[1:])):
             return new, how, note
     # the starts do not fit this recording: align the whole surah
     r = A.align_wav(wav, n)

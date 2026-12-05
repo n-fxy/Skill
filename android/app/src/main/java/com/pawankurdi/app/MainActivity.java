@@ -66,6 +66,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         drawBehindSystemBars();
+        new Thread(() -> DownloadService.dropOldTafsir(getApplicationContext()), "pawan-taf-rev").start();
 
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);

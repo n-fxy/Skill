@@ -43,3 +43,8 @@ For the whole Quran: 6338 clips, 33 hours, 491 MB; 5033 checked units, a median 
 them between 11.8 and 14.9), three where he speaks well beyond the book's text, none with recitation left.
 
 Al-Fatiha was cut by ear (its `groups/1.json` holds the spans, `"exact": true`).
+
+By hand since: al-Baqarah's first explanation (`1`) now starts at 16.45 s of the lesson, after Minshawi's
+alif-lam-mim (10.2-15.6 s; another take than his murattal file, so tafcut.py had not found it); `"manual"` in
+`groups/2.json`. A surah cut again gets a higher `REV` in manifest.py (`"v"` in data/tafsir.json): the app then
+throws away the clips of it saved before (DownloadService.dropOldTafsir, and downloads.js on the web).
