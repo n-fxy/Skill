@@ -107,6 +107,10 @@ def ntok(words):
 
 
 def align(path, n):
+    return align_wav(audio(path), n)
+
+
+def align_wav(wav, n):
     ayahs = json.load(open(WWW + '/data/q/%d.json' % n))['a']
     words, owner = [], []           # owner: the ayah of each word (0 = what comes before ayah 1)
     pre = [ISTI] + ([BASMALA] if n not in (1, 9) else [])
@@ -117,7 +121,7 @@ def align(path, n):
         for w in plain(a).split():
             words.append(roman(w)); owner.append(i)
     owner = np.array(owner)
-    em = emissions(audio(path))
+    em = emissions(wav)
     T = len(em)
     if T * (2 * ntok(words) + 1) <= LIMIT:
         start, sc = align_words(em, words)

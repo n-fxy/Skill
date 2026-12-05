@@ -5,8 +5,9 @@
      "i": [surahs whose file starts with the isti'adha]}
 
 Timings come from the mp3quran.net API (ayat_timing); a surah whose timings do not list every ayah once, in
-order, gets null (the player then shows no ayah for it). For a reciter mp3quran has none for, they come from
-timings/<id>.json when there is one: found by aligning the Quran's text with the recording (aligner/README.md). Sizes are the Content-Length of the surah files on
+order, gets null (the player then shows no ayah for it). timings/<id>.json, when there is one, has the surahs
+whose starts were found in the recording itself (aligner/README.md): for a reciter mp3quran has none for, or
+mp3quran's moved to the pause just before each ayah's first sound. Sizes are the Content-Length of the surah files on
 the CDN, so the app can say how much a download takes.
 
     python3 android/tools/build_reciters.py [CACHE_DIR]
@@ -129,10 +130,11 @@ def main():
     with ThreadPoolExecutor(16) as pool:
         for key, read, folder in RECITERS:
             times = list(pool.map(lambda s: timing(cache, read, s), range(1, 115))) if read else [[]] * 114
-            computed = json.loads((COMPUTED / f'{key}.json').read_text()) if not read and (COMPUTED / f'{key}.json').exists() else None
+            computed = json.loads((COMPUTED / f'{key}.json').read_text()) if (COMPUTED / f'{key}.json').exists() else None
             if computed:
-                times = [[{'ayah': a, 'start_time': ms} for a, ms in enumerate(computed['t'].get(str(s), []), 1)]
-                         for s in range(1, 115)]
+                # (with mp3quran's timings the surahs not in it stay as mp3quran has them)
+                times = [[{'ayah': a, 'start_time': ms} for a, ms in enumerate(computed['t'][str(s)], 1)]
+                         if str(s) in computed['t'] else (d if read else []) for s, d in enumerate(times, 1)]
             sizes = list(pool.map(lambda s: size(folder, s), range(1, 115)))
             t, missing = [], []
             for s, d in enumerate(times, 1):
@@ -144,7 +146,7 @@ def main():
                 t.append(st if ok else None)
                 if not ok:
                     missing.append(s)
-            isti = {s for s in ISTI if key in ISTI[s]} | set(computed['isti'] if computed else [])
+            isti = {s for s in ISTI if key in ISTI[s]} | set(computed.get('isti', []) if computed else [])
             out = {'t': t, 's': sizes, 'i': sorted(isti)}
             (OUT / f'{key}.json').write_text(json.dumps(out, separators=(',', ':')))
             print(f'{key}: {sum(sizes) / 1e9:.2f} GB, surahs without timing: {"all" if not (read or computed) else missing}')

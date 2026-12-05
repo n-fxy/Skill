@@ -1,26 +1,35 @@
-# Ayah timings for reciters mp3quran has none for
+# Ayah starts found in the recordings
 
 The player follows the ayahs, and the audio tafsir pauses the reciter between them, with each surah's ayah start
-times. mp3quran.net gives them for most reciters; for the others (Maher al-Muaiqly's murattal, Peshawa Qadir
-Kurdi, Muhammad al-Luhaidan, Badr al-Turki, Muhammad al-Muhaisni) they are found here, from the recordings.
+times (`www/data/rec/<id>.json`). mp3quran.net gives them for most reciters, but they are often a little early (in
+the long vowel that ends the ayah before, so the tafsir cut the reciter off), and for some surahs they were made for
+another edit of the recording (Raad Kurdi's ar-Rahman: every start 47 s late). For some reciters it has none.
+The tools here find them in the recordings themselves, with torchaudio's MMS forced aligner (MMS_FA: a wav2vec2
+model trained on speech in 1100 languages) and the pauses of the recording.
 
-1. **align.py**: the surah's text, romanised, is aligned with the recording by torchaudio's MMS forced aligner
-   (MMS_FA: a wav2vec2 model trained on speech in 1100 languages). A star token before every word takes in what is
-   not in the text (the isti'adha or basmala when it is not said, a pause, an ayah said twice). Each ayah's start is
-   its first word's first letter. A long surah is aligned three minutes of text at a time.
+    pip install torch torchaudio uroman      # and ffmpeg
 
-       pip install torch torchaudio uroman
-       python3 align.py AUDIO_DIR OUT_DIR $(seq 1 114)      # AUDIO_DIR/001.mp3 ... -> OUT_DIR/001.json ...
+- **refine.py ID** (reciters mp3quran has timings for): fetches each surah file, and
+  1. finds the shift that puts the most starts in a pause of the recording; when it is more than 1.5 s and clearly
+     better than none, every start moves by it;
+  2. moves a start that lies well inside a pause to just before the pause's end (half the pause, at most 0.25 s,
+     before the sound); any other start is looked for again, by aligning the last words of the ayah before and the
+     first words of its own ayah with 3 s of the recording either side, and goes just before its first word;
+  3. when the starts still do not fit the recording, aligns the whole surah as below; a surah that does not pass
+     post.py's check then is left without timings.
+- **align.py AUDIO_DIR OUT_DIR SURAH...** (reciters mp3quran has none for): aligns the surah's whole text,
+  romanised, with the recording. A star token before every word takes in what is not in the text (an isti'adha or
+  basmala not said, a pause, an ayah said twice); a long surah goes three minutes of text at a time. About 8 times
+  faster than real time on four cores (BF16=1: twice that, a little less sure). Then
+  **post.py AUDIO_DIR OUT_DIR ID** moves each start into the pause before it, and leaves out a surah whose ayahs are
+  not all there in order, or are often far longer or shorter, in their share of the surah, than with the other
+  reciters; it also notes the surahs whose recording starts with the isti'adha.
 
-   About 8 times faster than real time on four cores (BF16=1: twice that).
-2. **post.py**: moves each start back into the pause before it (at most 0.25 s, as mp3quran's are), so the tafsir
-   pauses the reciter between two ayahs, and leaves out a surah whose ayahs are not all there in order, or whose
-   ayahs are often far longer or shorter, in their share of the surah, than with the reciters mp3quran has timings
-   for. It also notes the surahs whose recording starts with the isti'adha.
+Both write `../timings/<id>.json` (`{"t": {surah: [start ms of each ayah]}, ...}`); then
+`python3 android/tools/build_reciters.py` puts them in `www/data/rec/<id>.json`. Al-Fatiha keeps the starts in
+`FIXED` (checked by ear).
 
-       python3 post.py AUDIO_DIR OUT_DIR ID                 # -> ../timings/ID.json
-
-3. `python3 android/tools/build_reciters.py` puts them in `www/data/rec/ID.json`.
-
-Checked against mp3quran's own timings for Khalid al-Jalil and Idrees Abkar (surahs 50 to 70, 1500 ayahs):
-see the numbers in the commit that added this.
+Checked against the whole-surah alignment of Raad Kurdi's surahs 50 to 70 (361 ayahs): mp3quran's starts were in
+the pause before their ayah for 89.5% of the ayahs and had the ayah before still sounding just before them for
+11.9%; refined, 93.9% and 5.8% (most of the rest join two ayahs without a pause). align.py's starts against
+mp3quran's for Khalid al-Jalil (surahs 56 to 60): 95% within half a second, 97% within a second.
