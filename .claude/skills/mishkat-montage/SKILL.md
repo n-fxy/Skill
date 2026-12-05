@@ -166,6 +166,18 @@ shaped correctly, account name correct. Send the video to the user.
 8. **Cover:** deliver an Instagram cover with every video (`cover.py`). Title = the
    topic in Badini, the main icon (plus up to two side icons), the key phrase, and an
    optional Arabic line.
+   **Caption too, every time** (owner: "the caption you wrote, make it every time"). With
+   the video and cover, send a ready-to-paste post caption in Badini, in a code block, and
+   save it as `caption.txt` in the work folder:
+   - Line 1 is a curiosity question about the topic, ending with 🤍 (e.g. «کێ بوو ئەو
+     زەلامێ ئیسلام ب وی ئاشکرا بووی؟ 🤍»).
+   - The key quote, exactly as the speaker says it (Arabic in «»), with who said it.
+   - «🎙 ماموستا …» with the speaker's name from the name card.
+   - A question that invites comments, ending «👇».
+   - «سەیڤ بکە و بۆ هەڤالێن خۆ فرێکە.»
+   - 4–5 relevant hashtags: #ئیسلام, one or two for the topic, #بادینی, #دهۆک.
+
+   Never add a hadith, verse or claim the speaker didn't say.
 9. **No push-in zoom.** The page frame, background and logo stay fixed for the whole
    scene; only icons, text and ornaments move (house.py sets `zoom` to 0 unless a
    scene asks for it).
