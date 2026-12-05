@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ku-Arab" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سیستەمێ مەعرەزێ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;800&family=Noto+Sans+Arabic:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday counter tool for a car showroom in Zakho, Kurdish Badini, right to left
+   IDEA the showroom's printed contract pad: blue framed header, yellow carbon copies, the white number plate as the key to every record
+   PICTURE a giant number plate that is the search box; on each car page, its chain of owners with dates and prices
+   COLOUR white ground, contract blue #1d4f91 in full-width bands, carbon yellow for contract stubs, red #c62a2f for money still owed
+   TYPE Noto Kufi Arabic 800 for titles + Noto Sans Arabic for text, Barlow Condensed for plate numerals
+   LAYOUT blue band: brand + nav, title, plate search, live results; then figures and car cards; phone stacks everything in one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1322);--ink:light-dark(#14213a,#e6ecf6);--mut:light-dark(#56627a,#9eabc3);--line:light-dark(#d9dfeb,#24334d);--card:light-dark(#f5f7fb,#111c30);--hero:light-dark(#1d4f91,#123563);--link:light-dark(#1d4f91,#8bb8f6);--paper:light-dark(#fbf0b8,#2a2713);--paperln:light-dark(#e3d47a,#4d4521);--red:light-dark(#c62a2f,#ff8080);--ok:light-dark(#1f7a4d,#62d49c);--yel:#f6d34a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 'Noto Sans Arabic','Segoe UI',Tahoma,sans-serif;overflow-x:clip}
+a{color:var(--link)}
+h1,h2,h3{font-family:'Noto Kufi Arabic','Noto Sans Arabic',Tahoma,sans-serif;line-height:1.35;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,4.2vw,42px);font-weight:800}
+h2{font-size:20px;font-weight:800}
+h3{font-size:17px;font-weight:600}
+.band{padding:clamp(20px,3.4vw,44px) max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.ltr{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.top{background:var(--hero);color:#fff;padding:10px max(5vw,16px)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.brand .ic{width:42px;height:42px;border-radius:10px;background:#fff;color:#1d4f91;display:grid;place-items:center}
+.brand b{font:800 18px/1.3 'Noto Kufi Arabic',Tahoma,sans-serif;display:block}
+.brand small{display:block;font-size:13px;opacity:.85}
+.nav{display:flex;flex-wrap:wrap;gap:4px}
+.nav a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:600;font-size:15px;min-height:40px;display:inline-flex;align-items:center}
+.nav a:hover{background:rgba(255,255,255,.12)}
+.nav a.on{background:#fff;color:#1d4f91}
+.nav a.new{background:var(--yel);color:#14213a}
+.hero{background:var(--hero);color:#fff;padding-top:clamp(14px,3vw,36px)}
+.hero .hint{margin:10px 0 0;opacity:.9;font-size:15px}
+.sbox{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;max-width:820px}
+.plate{display:inline-flex;align-items:stretch;direction:ltr;background:#fff;color:#111;border:2px solid #111;border-radius:6px;font:700 20px/1 'Barlow Condensed','Arial Narrow',sans-serif;overflow:hidden;vertical-align:middle;white-space:nowrap}
+.plate .ps{font:600 8px/1.15 'Barlow Condensed',sans-serif;font-style:normal;background:#1d4f91;color:#fff;padding:3px 4px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.plate b{padding:5px 7px;font-weight:700}
+.plate .pc{border-right:2px solid #111}
+.plate .pl{padding-inline:4px;color:#1d4f91}
+.plate.none{font:600 14px 'Noto Sans Arabic',sans-serif;padding:4px 8px;color:#56627a;border-style:dashed}
+.plate.lg{font-size:38px;border-width:3px;border-radius:9px}
+.plate.lg .ps{font-size:12px;padding:6px 8px}
+.plate.lg b{padding:6px 12px}
+.plate.xl{flex:1 1 380px;font-size:clamp(34px,6vw,58px);border-width:4px;border-radius:12px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.plate.xl .ps{font-size:13px;padding:6px 10px}
+.plate.xl input{all:unset;flex:1;min-width:0;padding:10px 16px;text-align:center;font:inherit;color:#111;letter-spacing:.02em}
+.plate.xl input::placeholder{color:#b6bcc8}
+.plate.xl:focus-within{outline:4px solid var(--yel);outline-offset:3px}
+.sbtn{min-height:60px;padding:0 30px;border:0;border-radius:12px;background:var(--yel);color:#14213a;font:800 18px 'Noto Kufi Arabic',Tahoma,sans-serif;cursor:pointer}
+.sbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.rp{margin-top:14px;max-width:820px;background:var(--bg);color:var(--ink);border-radius:12px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.ri{display:flex;align-items:center;gap:14px;padding:10px;border-radius:8px;color:inherit;text-decoration:none}
+.ri:hover,.ri:focus-visible{background:var(--card)}
+.ri b{display:block}
+.ri small{display:block;color:var(--mut);font-size:14px}
+.rp .empty{margin:8px 10px}
+.rp .btn{margin:0 10px 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stat{background:var(--bg);padding:14px 16px}
+.stat span{display:block;font-size:14px;color:var(--mut)}
+.stat b{display:block;font:700 clamp(26px,3vw,34px)/1.1 'Barlow Condensed',sans-serif;direction:ltr;text-align:right;white-space:nowrap}
+.stat b.red{color:var(--red)}
+.sech{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:28px 0 14px}
+.cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.car{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card);cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color .15s}
+.car:hover,.car:focus-visible{border-color:var(--link);outline:none}
+.car p{margin:0;font-size:15px;color:var(--mut)}
+.car p b{color:var(--ink)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.35);vertical-align:-2px;margin-inline-end:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px 'Noto Sans Arabic',Tahoma,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--link)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.btn.pri{background:#1d4f91;border-color:#1d4f91;color:#fff}
+.btn.warn{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.btn[disabled]{opacity:.55;cursor:wait}
+.back{display:inline-block;margin-bottom:12px;text-decoration:none;font-weight:600}
+.carhead .row{display:flex;gap:18px 26px;align-items:center;flex-wrap:wrap}
+.carhead .meta{flex:1 1 280px}
+.carhead .meta p{margin:4px 0 0;color:var(--mut)}
+.chainband{background:var(--paper);border-block:1px solid var(--paperln)}
+.chain{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px 0;margin-top:16px}
+.nd{display:flex;flex-direction:column;align-items:center;gap:4px;width:150px;text-align:center;color:inherit;text-decoration:none;padding:4px}
+.nd b{font-size:15px;line-height:1.4}
+.nd small{font-size:13px;color:var(--mut)}
+.nd .t{display:flex;flex-direction:column}
+.av{width:58px;height:58px;flex:none;border-radius:50%;background:var(--bg);border:3px solid #1d4f91;display:grid;place-items:center;font:800 22px 'Noto Kufi Arabic',sans-serif;color:var(--link)}
+.av.sm{width:40px;height:40px;font-size:16px;border-width:2px}
+.nd.now .av{background:#1d4f91;color:#fff}
+.nd.now small{color:var(--ink);font-weight:700}
+.lk{flex:1 1 110px;max-width:220px;display:flex;flex-direction:column;align-items:center;padding-top:12px;font-size:14px;text-align:center}
+.lk .ar{align-self:stretch;height:4px;background:#1d4f91;border-radius:2px;position:relative;margin:0 4px 8px 18px}
+.lk .ar::after{content:'';position:absolute;left:-14px;top:50%;transform:translateY(-50%);border:8px solid transparent;border-right:10px solid #1d4f91}
+.lk b{font:700 20px/1.1 'Barlow Condensed',sans-serif;direction:ltr}
+.lk small{color:var(--mut)}
+.lk em{font-style:normal;font-size:13px;background:var(--bg);border-radius:6px;padding:0 6px;margin-top:2px}
+.delta{margin:16px 0 0;font-size:15px}
+.delta b{direction:ltr;unicode-bidi:isolate}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px}
+.specs{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 18px;margin:14px 0 0}
+.specs dt{color:var(--mut);font-size:15px}
+.specs dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.tl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.stub{background:var(--paper);border:1px solid var(--paperln);border-top:3px dashed var(--paperln);border-radius:10px;padding:12px 16px;cursor:pointer;color:var(--ink)}
+.stub:hover,.stub:focus-visible{border-color:#1d4f91;outline:none}
+.stub .h{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:14px;color:var(--mut)}
+.stub .h b{color:var(--ink)}
+.stub p{margin:6px 0 0}
+.tag{background:#1d4f91;color:#fff;border-radius:6px;padding:0 8px;font-size:13px;font-weight:600}
+.tag.sw2{background:#7a4a00}
+.owed{color:var(--red);font-weight:700}
+.paid{color:var(--ok);font-weight:600}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.tools input{max-width:360px}
+.scroll{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{font-size:14px;color:var(--mut);font-weight:600;text-align:start;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
+.tbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tbody tr{cursor:pointer}
+.tbl tbody tr:hover{background:var(--card)}
+.tbl .n{text-align:end;white-space:nowrap;direction:ltr}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.pcard{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;color:inherit;text-decoration:none;background:var(--card)}
+.pcard:hover{border-color:var(--link)}
+.pcard small{display:block;color:var(--mut);font-size:14px}
+.form{max-width:900px}
+.fs{border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;margin:0 0 16px;background:var(--card)}
+.fs legend{font:800 17px 'Noto Kufi Arabic',sans-serif;padding:0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 16px}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 16px}
+.fl{display:block}
+.fl>span{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+.fl.wide{grid-column:1/-1}
+input,select,textarea{font:16px 'Noto Sans Arabic',Tahoma,sans-serif;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+input.ltrin{direction:ltr;text-align:right}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.seg label{cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;font-weight:600}
+.seg input:checked+span{background:#1d4f91;color:#fff}
+.seg input:focus-visible+span{outline:2px solid var(--link);outline-offset:-4px}
+.phint{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.known{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--paper);border:1px solid var(--paperln);border-radius:10px;padding:8px 12px;font-size:15px}
+.calc{font-size:15px;color:var(--mut);margin-top:6px}
+.calc b{font:700 22px 'Barlow Condensed',sans-serif;direction:ltr;display:inline-block}
+.bar{position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.err{color:var(--red);font-weight:600}
+.scan{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px dashed var(--link);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.scan p{margin:0;flex:1 1 240px;font-size:15px}
+.dealbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.confirm{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:color-mix(in srgb,var(--red) 10%,var(--bg));border:1px solid var(--red);border-radius:10px;padding:10px 14px;margin-bottom:16px}
+.foot{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+.empty{color:var(--mut)}
+.emptybox{border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center}
+.emptybox p{margin:0 0 14px}
+.load{color:var(--mut)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:#14213a;color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;max-width:calc(100vw - 32px)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.sheetwrap{background:var(--card);border-radius:14px;padding:clamp(8px,2vw,20px)}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+.nav{width:100%}.nav a{padding:6px 10px;font-size:14px}
+.sbtn{flex:1 1 100%;min-height:52px}
+.plate.lg{font-size:30px}
+.chain{flex-direction:column;align-items:stretch;gap:0}
+.nd{flex-direction:row;width:auto;text-align:start;gap:12px}
+.lk{flex-direction:row;max-width:none;align-items:center;gap:10px;padding:0 0 0 0;margin-inline-start:31px;text-align:start;min-height:56px}
+.lk .ar{align-self:stretch;width:4px;height:auto;margin:0 0 10px}
+.lk .ar::after{left:50%;top:auto;bottom:-14px;transform:translateX(-50%);border:8px solid transparent;border-top:10px solid #1d4f91}
+.tbl{font-size:14px}
+.stack thead{display:none}
+.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px}
+.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px}
+.stack td.n{direction:rtl}
+.specs{grid-template-columns:minmax(0,9em) minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.top,.hero,.foot,.dealbar,.back,.noprint,#toast{display:none!important}.band{padding:0}.sheetwrap{background:#fff;padding:0}}
+</style>
+<style id="sheetcss"></style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#home">
+      <span class="ic"><svg width="30" height="16" viewBox="0 0 48 24" aria-hidden="true"><path d="M3 18v-5l6-1.5L15.5 5h15L39 11.5l6 1.3V18h-4.2a4.6 4.6 0 0 0-9 0H16.2a4.6 4.6 0 0 0-9 0z" fill="currentColor"/><circle cx="11.7" cy="18.4" r="3.3" fill="currentColor"/><circle cx="36.3" cy="18.4" r="3.3" fill="currentColor"/></svg></span>
+      <span><b id="bname">مەعرەزا ترومبێلان</b><small id="baddr">کڕین و فروتن و گهورینا ترومبێلان</small></span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#home" data-v="home">ترومبێل</a>
+      <a href="#deals" data-v="deals">گرێبەست</a>
+      <a href="#people" data-v="people">کڕیار و فروشیار</a>
+      <a href="#setup" data-v="setup">ڕێکخستن</a>
+      <a href="#new" data-v="form" class="new">+ گرێبەستا نوی</a>
+    </nav>
+  </div>
+</header>
+<main id="app"><section class="band"><p class="load">داتا تێتە بارکرن…</p></section></main>
+<footer class="band foot"><div class="wrap" id="foot"></div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const KEY='showroom-v1';
+const FONTS='https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;800&family=Noto+Sans+Arabic:wght@400;600;700&display=swap';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AR='٠١٢٣٤٥٦٧٨٩',FA='۰۱۲۳۴۵۶۷۸۹';
+const digits=s=>String(s??'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[۰-۹]/g,d=>FA.indexOf(d));
+const num=v=>{const n=parseFloat(digits(v).replace(/[^\d.\-]/g,''));return isFinite(n)?n:0};
+const plateKey=p=>digits(p).toUpperCase().replace(/[^0-9A-Zؠ-ە]/g,'');
+const vinKey=v=>{const k=digits(v).toUpperCase().replace(/[^0-9A-Z]/g,'');return k.length>=6?k:''};
+const normName=s=>String(s??'').replace(/[ً-ٟـ‌‍\s]/g,'').replace(/[يىێ]/g,'ی').replace(/ك/g,'ک').replace(/[ەةھ]/g,'ه').replace(/[أإآ]/g,'ا').replace(/ۆ/g,'و').replace(/ڵ/g,'ل').replace(/ڕ/g,'ر').replace(/پ/g,'ب').toLowerCase();
+const h36=s=>{let h=5381;for(const c of s)h=(h*33+c.codePointAt(0))>>>0;return h.toString(36)};
+const slug=k=>/^[0-9A-Z]+$/.test(k)?k.toLowerCase():'x'+h36(k);
+const usd=n=>n?'$'+Math.round(n).toLocaleString('en-US'):'—';
+const iqd=n=>n?Math.round(n).toLocaleString('en-US')+' دینار':'—';
+const DAYS=['ئێکشەمبی','دووشەمبی','سێشەمبی','چارشەمبی','پێنجشەمبی','ئەینی','شەمبی'];
+const pd=d=>{const m=String(d||'').match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const dayOf=d=>{const t=pd(d);return t?DAYS[t.getDay()]:''};
+const fdate=d=>{const t=pd(d);return t?`${t.getDate()}/${t.getMonth()+1}/${t.getFullYear()}`:'—'};
+const p2=n=>String(n).padStart(2,'0');
+const today=()=>{const t=new Date();return `${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}`};
+const nowTime=()=>{const t=new Date();return `${p2(t.getHours())}:${p2(t.getMinutes())}`};
+const getK=(o,k)=>k.split('.').reduce((a,p)=>a==null?a:a[p],o);
+const setK=(o,k,v)=>{const ps=k.split('.');let a=o;for(const p of ps.slice(0,-1))a=(a[p]??={});a[ps[ps.length-1]]=v};
+const initial=n=>(String(n||'').trim()[0])||'؟';
+const newId=()=>'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const NUMK=new Set(['price','paid','feeS','feeB','penalty','km']);
+const COLORS={'سپی':'#f5f5f5','سبی':'#f5f5f5','ابیض':'#f5f5f5','ڕەش':'#151515','اسود':'#151515','سۆر':'#c62a2f','احمر':'#c62a2f','شین':'#1d4f91','ازرق':'#1d4f91','زیڤی':'#c0c4cc','فضی':'#c0c4cc','خۆلەمێشی':'#7d838c','ڕەساسی':'#7d838c','رصاصی':'#7d838c','کەسک':'#2e7d32','اخضر':'#2e7d32','زەر':'#e8c21a','قاوەیی':'#6d4c41','بێژ':'#d8c7a5','بیج':'#d8c7a5','مۆر':'#5b2a86'};
+const CK=Object.fromEntries(Object.entries(COLORS).map(([k,v])=>[normName(k),v]));
+const sw=c=>{const v=CK[normName(c)];return v?`<i class="sw" style="background:${v}"></i>`:''};
+const CARF=[['plate','ژمارە'],['make','جۆر'],['body','شێوە'],['year','مودێل'],['vin','ژمارا شاسی'],['engine','ژمارا ماتۆری'],['color','ڕەنگ'],['km','کیلۆمەتر'],['gear','گێر'],['fuel','سووتەمەنی'],['owner','خودان ل هاتن و چوونێ'],['ownerPhone','موبایلا خودانی'],['reg','ژمارا سالنامێ'],['cond','ڕەوشا ترومبێلێ']];
+const LTRK=new Set(['plate','vin','engine','ownerPhone','reg','km','year']);
+const DEF={name:'مەعرەزا ترومبێلان',addr:'زاخۆ',phone:'',writer:'',terms:[
+'لایێ ئێکێ سوزێ ددەت کو ترومبێلێ تومار بکەت ل ڕێڤەبەریا هاتن و چوونێ بناڤێ لایێ دوویێ پشتی گەهشتنا هەمی پارەیی، و پشتی بۆرینا هەیڤەکێ فروشیار نە بەرپرسە ژ پرسا تومارکرنا ترومبێلێ.',
+'بکر ترومبێل ب چاڤێن خۆ دیت و ب هەمی کێماسیێن وێ ڤە قەبیل کر، و هەردوو لا ب هەمی کێماسیان ڕازینە.',
+'هەر لایەکێ ژ هەردوو لایان ژ ڕێکەفتنێ پاشڤە بێت، دێ سزایەکێ دەتە لایێ دی کو دبیتە {penalty}.',
+'هەردوو لا سوزێ ددەن کو ترومبێلێ تومار بکەن لسەر ناڤێ لایێ دی د ماوێ (10) دە ڕۆژان دا، و مەعرەز نە بەرپرسە ژ تەحویلێ.']};
+const MAKES=['MG5','MG ZS','MG RX5','Toyota Land Cruiser','Toyota Camry','Toyota Corolla','Toyota Hilux','Hyundai Elantra','Hyundai Sonata','Hyundai Tucson','Hyundai Santa Fe','Kia Sportage','Kia K5','Kia Cerato','Nissan Patrol','Nissan Sunny','Chevrolet Malibu','Chevrolet Tahoe','GMC Yukon','Ford Taurus','Changan CS35','Geely Coolray','Haval H6','BMW','Mercedes'];
+const DL={make:MAKES,body:['صالون','جیپ','پیکاب','ڤان','هاچباک','کۆپە','لۆری'],gear:['ئۆتۆماتیک','عادی'],fuel:['بەنزین','دیزل','هایبرید','کارەبا'],color:['سپی','ڕەش','زیڤی','خۆلەمێشی','سۆر','شین','کەسک','قاوەیی','بێژ','زەر']};
+
+const S={mode:'boot',db:null,dl:null,sample:null,contracts:[],settings:{...DEF},ver:0,view:'',q:'',edit:null,loaded:false};
+let MC=null,MV=-1;
+function model(){
+  if(MV===S.ver&&MC)return MC;
+  const C=S.contracts.slice().sort((a,b)=>((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||'')));
+  const es=[];
+  for(const c of C){
+    es.push({c,car:c.car||{},from:c.s||{},to:c.b||{}});
+    if(c.type==='swap'&&c.car2&&(c.car2.plate||c.car2.vin||c.car2.make))es.push({c,car:c.car2,from:c.b||{},to:c.s||{},swap:1});
+  }
+  const par=es.map((_,i)=>i),find=i=>par[i]===i?i:(par[i]=find(par[i])),seen={};
+  es.forEach((e,i)=>{
+    const ks=[];const pk=plateKey(e.car.plate);if(pk)ks.push('p:'+pk);const vk=vinKey(e.car.vin);if(vk)ks.push('v:'+vk);
+    if(!ks.length)ks.push('c:'+e.c.id+(e.swap?'b':''));
+    for(const k of ks){if(k in seen)par[find(i)]=find(seen[k]);else seen[k]=i}
+  });
+  const G={};es.forEach((e,i)=>{(G[find(i)]??=[]).push(e)});
+  const cars=Object.values(G).map(list=>{
+    const car={};for(const e of list)for(const [k,v] of Object.entries(e.car))if(v!==''&&v!=null)car[k]=v;
+    const last=list[list.length-1];if(last.car.plate)car.plate=last.car.plate;
+    const keys=[...new Set(list.map(e=>plateKey(e.car.plate)).filter(Boolean))];
+    const vk=list.map(e=>vinKey(e.car.vin)).find(Boolean)||'';
+    const plates=[...new Set(list.map(e=>e.car.plate).filter(Boolean))];
+    const id=plateKey(car.plate)?slug(plateKey(car.plate)):vk?'v'+vk.toLowerCase():'c'+list[0].c.id+(list[0].swap?'b':'');
+    return {id,es:list,car,last,owner:last.to||{},keys,vk,plates};
+  });
+  cars.sort((a,b)=>((b.last.c.date||'')+(b.last.c.time||'')).localeCompare((a.last.c.date||'')+(a.last.c.time||'')));
+  const byKey={};
+  for(const car of cars){byKey[car.id]=car;car.keys.forEach(k=>byKey[slug(k)]=car);if(car.vk)byKey['v'+car.vk.toLowerCase()]=car}
+  const P={};
+  for(const c of C)for(const [side,role] of [['s','sold'],['b','bought']]){
+    const p=c[side];if(!p||!p.name)continue;const k=normName(p.name);
+    const o=(P[k]??={key:k,id:'p'+h36(k),name:p.name,phones:[],addr:'',deals:[]});
+    const ph=digits(p.phone).replace(/\D/g,'');if(ph&&!o.phones.includes(ph))o.phones.push(ph);
+    if(p.addr)o.addr=p.addr;o.deals.push({c,role});
+  }
+  const people=Object.values(P).sort((a,b)=>b.deals.length-a.deals.length||a.name.localeCompare(b.name,'ar'));
+  MC={C,cars,byKey,people};MV=S.ver;return MC;
+}
+const carOf=(M,c,second)=>{const x=(second?c.car2:c.car)||{};const pk=plateKey(x.plate),vk=vinKey(x.vin);return (pk&&M.byKey[slug(pk)])||(vk&&M.byKey['v'+vk.toLowerCase()])||M.byKey['c'+c.id+(second?'b':'')]||null};
+const carTitle=x=>[x.make,x.body,x.year].filter(Boolean).join(' · ')||'ترومبێل';
+const owed=c=>Math.max(0,num(c.price)-num(c.paid));
+
+function plateParts(p){const s=digits(p).toUpperCase().replace(/[\s\-_/.]+/g,' ').trim();const m=s.match(/^(\d{1,3}) ?([A-Zؠ-ە]{1,3}) ?(\d{1,7})$/);return m?[m[1],m[2],m[3]]:null}
+function plate(p,cls=''){
+  if(!p)return '<span class="plate none">بێ ژمارە</span>';
+  const q=plateParts(p);
+  const inner=q?`<b class="pc">${esc(q[0])}</b><b class="pl">${esc(q[1])}</b><b class="pn">${esc(q[2])}</b>`:`<b class="pn">${esc(p)}</b>`;
+  return `<span class="plate ${cls}" dir="ltr"><i class="ps">IRQ<br>KR</i>${inner}</span>`;
+}
+
+function search(q,M){
+  const raw=q.trim();if(!raw)return {cars:[],people:[],exact:null};
+  const pk=plateKey(raw),nk=normName(raw),dk=digits(raw).replace(/\D/g,'');
+  const hasName=/[ؠ-ە]{2,}/.test(raw)&&!plateParts(raw);
+  const exact=pk?M.cars.find(car=>car.keys.includes(pk)||car.vk===pk):null;
+  const cars=M.cars.filter(car=>(pk&&!hasName&&(car.keys.some(k=>k.includes(pk))||(car.vk&&car.vk.includes(pk))))
+    ||(hasName&&(normName(car.car.make).includes(nk)||normName(car.car.owner).includes(nk)||car.es.some(e=>normName(e.from.name).includes(nk)||normName(e.to.name).includes(nk))))
+    ||(!hasName&&/[a-z]/i.test(raw)&&normName(car.car.make).includes(nk))
+    ||(dk.length>=5&&car.es.some(e=>digits(e.from.phone).includes(dk)||digits(e.to.phone).includes(dk))));
+  if(exact){cars.splice(cars.indexOf(exact),1);cars.unshift(exact)}
+  const people=hasName||dk.length>=5?M.people.filter(p=>(hasName&&p.key.includes(nk))||(dk.length>=5&&p.phones.some(x=>x.includes(dk)))):[];
+  return {cars,people,exact};
+}
+
+/* ---------- views ---------- */
+function homeV(){
+  return `<section class="hero band"><div class="wrap">
+  <h1>ژمارا ترومبێلێ بنڤیسە، هەمی مێژوویا وێ ببینە</h1>
+  <form class="sbox" id="sf" role="search" autocomplete="off">
+    <label class="plate xl" for="q"><i class="ps">IRQ<br>KR</i><input id="q" type="search" placeholder="24 M 28143" aria-label="ژمارا ترومبێلێ" enterkeyhint="search"></label>
+    <button class="sbtn" type="submit">بگەڕێ</button>
+  </form>
+  <p class="hint">دشێی ناڤێ کڕیاری، موبایل یان ژمارا شاسی ژی بنڤیسی. Enter لێدە دا ڕاستەوخۆ بچیە مێژوویا ترومبێلێ.</p>
+  <div id="res"></div>
+  </div></section>
+  <section class="band"><div class="wrap"><div id="hb"></div></div></section>`;
+}
+function paintHome(){
+  const M=model();
+  const tot=M.C.reduce((a,c)=>a+num(c.price),0),fees=M.C.reduce((a,c)=>a+num(c.feeS)+num(c.feeB),0),ow=M.C.reduce((a,c)=>a+owed(c),0);
+  const stats=`<div class="stats">
+  <div class="stat"><span>ترومبێل</span><b>${M.cars.length}</b></div>
+  <div class="stat"><span>گرێبەست</span><b>${M.C.length}</b></div>
+  <div class="stat"><span>کۆیێ بهایێ فروتنێ</span><b>${usd(tot)}</b></div>
+  <div class="stat"><span>کۆیێ سزایان (دینار)</span><b>${fees?Math.round(fees).toLocaleString('en-US'):'—'}</b></div>
+  <div class="stat"><span>پارێن مای ل سەر خەلکی</span><b class="${ow?'red':''}">${usd(ow)}</b></div></div>`;
+  const cards=M.cars.length?`<div class="cars">${M.cars.slice(0,60).map(carCard).join('')}</div>`:`<div class="emptybox"><p>هێشتا چ گرێبەست نەهاتینە تومارکرن. ئێکەم گرێبەستێ زێدە بکە، ترومبێل ب خۆ دێ ب ژمارا خۆ ڤە دیار بیت.</p><a class="btn pri" href="#new">+ گرێبەستا نوی</a></div>`;
+  $('#hb').innerHTML=stats+`<div class="sech"><h2>ترومبێلێن دوماهیێ</h2><span class="empty">کلیک ل سەر ترومبێلێ بکە دا مێژوویا وێ ببینی</span></div>`+cards;
+  paintRes();
+}
+function carCard(car){
+  const c=car.last.c;
+  return `<article class="car" tabindex="0" data-go="car-${esc(car.id)}">
+  <div>${plate(car.car.plate)}</div>
+  <h3>${esc(carTitle(car.car))}</h3>
+  <p>${sw(car.car.color)}${esc(car.car.color||'')}${car.car.color?' · ':''}${car.es.length} گرێبەست</p>
+  <p>خودانێ نوکە: <b>${esc(car.owner.name||'—')}</b></p>
+  <p>دوماهیک بها: <b class="ltr">${usd(num(c.price))}</b> · ${fdate(c.date)}</p></article>`;
+}
+function paintRes(){
+  const el=$('#res');if(!el)return;const q=S.q||'';
+  if(!q.trim()){el.innerHTML='';return}
+  const r=search(q,model());
+  if(!r.cars.length&&!r.people.length){el.innerHTML=`<div class="rp"><p class="empty">چ ترومبێل یان کەس ب ڤێ نەهاتە دیتن.</p><a class="btn pri" href="#new">+ گرێبەستا نوی</a></div>`;return}
+  el.innerHTML=`<div class="rp">${r.cars.slice(0,8).map(car=>`<a class="ri" href="#car-${esc(car.id)}">${plate(car.car.plate)}<span><b>${esc(carTitle(car.car))}</b><small>خودانێ نوکە: ${esc(car.owner.name||'—')} · ${car.es.length} گرێبەست</small></span></a>`).join('')}${r.people.slice(0,5).map(p=>`<a class="ri" href="#person-${esc(p.id)}"><span class="av sm">${esc(initial(p.name))}</span><span><b>${esc(p.name)}</b><small>${p.deals.length} گرێبەست${p.phones[0]?' · <span class="ltr">'+esc(p.phones[0])+'</span>':''}</small></span></a>`).join('')}</div>`;
+}
+
+function carV(id){
+  const M=model(),car=M.byKey[id];
+  if(!car)return nf('ئەڤ ترومبێلە نەهاتە دیتن.');
+  const owners=[car.es[0].from,...car.es.map(e=>e.to)],L=owners.length-1;
+  const pid=o=>o&&o.name?'p'+h36(normName(o.name)):'';
+  const node=(o,i)=>{const t=`<span class="av">${esc(initial(o.name))}</span><span class="t"><b>${esc(o.name||'نەدیار')}</b><small>${i===L?'خودانێ نوکە':i===0?'خودانێ بەرێ':'خودان'}</small></span>`;return pid(o)?`<a class="nd ${i===L?'now':''}" href="#person-${pid(o)}">${t}</a>`:`<div class="nd">${t}</div>`};
+  const link=e=>`<div class="lk"><span class="ar"></span><span><b>${usd(num(e.c.price))}</b><br><small>${fdate(e.c.date)}</small>${e.c.type==='swap'?'<br><em>ب گهورینێ</em>':''}</span></div>`;
+  const chain=owners.map((o,i)=>(i?link(car.es[i-1]):'')+node(o,i)).join('');
+  const sales=car.es.filter(e=>e.c.type!=='swap'&&num(e.c.price)),prices=sales.map(e=>num(e.c.price));
+  let delta='';
+  if(prices.length>1){const d=prices[prices.length-1]-prices[0];delta=`<p class="delta">بهایێ وێ ژ <b>${usd(prices[0])}</b> بوو <b>${usd(prices[prices.length-1])}</b>، ${d<0?'کێمبوونا':'زێدەبوونا'} <b class="${d<0?'owed':'paid'}">${usd(Math.abs(d))}</b> د ${sales.length} فروتنان دا.</p>`}
+  const x=car.car;
+  const specs=CARF.filter(([k])=>k!=='plate'&&x[k]).map(([k,l])=>`<dt>${l}</dt><dd${LTRK.has(k)?' class="ltr" style="text-align:right"':''}>${k==='color'?sw(x[k]):''}${esc(k==='km'?Number(x[k]).toLocaleString('en-US'):x[k])}</dd>`).join('');
+  const tl=car.es.slice().reverse().map(e=>stub(e.c,e.swap)).join('');
+  return `<section class="band carhead"><div class="wrap">
+  <a class="back" href="#home">→ زڤڕین بۆ هەمی ترومبێلان</a>
+  <div class="row">${plate(x.plate,'lg')}
+  <div class="meta"><h1>${esc(carTitle(x))}</h1><p>${sw(x.color)}${esc(x.color||'')}${x.vin?` · شاسی <span class="ltr">${esc(x.vin)}</span>`:''}</p>${car.plates.length>1?`<p>ژمارێن وێ: ${car.plates.map(p=>plate(p)).join(' ')}</p>`:''}</div>
+  <a class="btn pri" href="#new-from-${esc(car.id)}">+ گرێبەستەکا نوی بۆ ئەڤێ ترومبێلێ</a></div></div></section>
+  <section class="band chainband"><div class="wrap"><h2>زنجیرا خودانان</h2><div class="chain">${chain}</div>${delta}</div></section>
+  <section class="band"><div class="wrap two">
+  <div><h2>وەسفێن ترومبێلێ</h2><dl class="specs">${specs||'<dd class="empty">چ وەسف نەهاتینە نڤیسین.</dd>'}</dl></div>
+  <div><h2>هەمی گرێبەست (${car.es.length})</h2><ol class="tl">${tl}</ol></div></div></section>`;
+}
+function stub(c,second){
+  const o=owed(c),from=second?c.b:c.s,to=second?c.s:c.b;
+  return `<li class="stub" tabindex="0" data-go="deal-${esc(c.id)}">
+  <div class="h"><b>ژمارە ${esc(c.no||'—')}</b><span>${dayOf(c.date)} ${fdate(c.date)}${c.time?' · <span class="ltr">'+esc(c.time)+'</span>':''}</span><span class="tag ${c.type==='swap'?'sw2':''}">${c.type==='swap'?'گهورین':'فروتن'}</span></div>
+  <p>${esc((from||{}).name||'—')} ← <b>${esc((to||{}).name||'—')}</b></p>
+  <p><b class="ltr">${usd(num(c.price))}</b> · ${o?`<span class="owed">مای <span class="ltr">${usd(o)}</span></span>`:num(c.price)?'<span class="paid">هەمی پارە هاتیە وەرگرتن</span>':''}</p></li>`;
+}
+
+function dealRows(list,M){
+  return list.map(c=>{const car=carOf(M,c),o=owed(c);return `<tr data-go="deal-${esc(c.id)}">
+  <td data-l="ژمارە">${esc(c.no||'—')}</td><td data-l="مێژوو" class="n">${fdate(c.date)}</td>
+  <td data-l="ترومبێل">${car?`<a href="#car-${esc(car.id)}">${plate((c.car||{}).plate)}</a>`:plate((c.car||{}).plate)}</td>
+  <td data-l="جۆر">${esc(carTitle(c.car||{}))}</td><td data-l="فروشیار">${esc((c.s||{}).name||'')}</td><td data-l="بکر">${esc((c.b||{}).name||'')}</td>
+  <td data-l="بها" class="n">${usd(num(c.price))}</td><td data-l="مای" class="n ${o?'owed':''}">${o?usd(o):'—'}</td></tr>`}).join('');
+}
+const dealHead='<thead><tr><th>ژمارە</th><th>مێژوو</th><th>ترومبێل</th><th>جۆر</th><th>فروشیار</th><th>بکر</th><th>بها</th><th>مای</th></tr></thead>';
+function dealsV(){
+  return `<section class="band"><div class="wrap"><div class="sech" style="margin-top:0"><h1>هەمی گرێبەست</h1><a class="btn pri" href="#new">+ گرێبەستا نوی</a></div>
+  <div class="tools"><input id="df" type="search" placeholder="فلتەر: ناڤ، ژمارە، جۆر…" aria-label="فلتەر"><label class="btn sm"><input type="checkbox" id="donly" style="width:auto;min-height:0"> تنێ یێن پارە ل سەر مای</label></div>
+  <div id="dl"></div></div></section>`;
+}
+function paintDeals(){
+  const M=model(),f=normName(($('#df')||{}).value||''),only=($('#donly')||{}).checked;
+  const list=M.C.slice().reverse().filter(c=>(!only||owed(c)>0)&&(!f||normName([c.no,(c.s||{}).name,(c.b||{}).name,(c.car||{}).plate,(c.car||{}).make,(c.car||{}).vin,(c.car2||{}).plate].join(' ')).includes(f)));
+  $('#dl').innerHTML=list.length?`<div class="scroll"><table class="tbl stack">${dealHead}<tbody>${dealRows(list,M)}</tbody></table></div>`:`<p class="empty">چ گرێبەست نەهاتنە دیتن.</p>`;
+}
+function peopleV(){
+  return `<section class="band"><div class="wrap"><h1>کڕیار و فروشیار</h1>
+  <div class="tools"><input id="pf" type="search" placeholder="ناڤ یان موبایل…" aria-label="گەڕیان"></div><div id="pl"></div></div></section>`;
+}
+function paintPeople(){
+  const M=model(),f=normName(($('#pf')||{}).value||''),dk=digits(($('#pf')||{}).value||'').replace(/\D/g,'');
+  const list=M.people.filter(p=>!f||p.key.includes(f)||(dk.length>=4&&p.phones.some(x=>x.includes(dk))));
+  $('#pl').innerHTML=list.length?`<div class="people">${list.map(p=>{const b=p.deals.filter(d=>d.role==='bought').length;return `<a class="pcard" href="#person-${esc(p.id)}"><span class="av sm">${esc(initial(p.name))}</span><span><b>${esc(p.name)}</b><small>${p.phones[0]?'<span class="ltr">'+esc(p.phones[0])+'</span> · ':''}کڕی ${b} · فروتی ${p.deals.length-b}</small></span></a>`}).join('')}</div>`:'<p class="empty">چ کەس نەهاتنە دیتن.</p>';
+}
+function personV(id){
+  const M=model(),p=M.people.find(x=>x.id===id);
+  if(!p)return nf('ئەڤ کەسە نەهاتە دیتن.');
+  const list=p.deals.map(d=>d.c).filter((c,i,a)=>a.indexOf(c)===i).reverse();
+  const bought=p.deals.filter(d=>d.role==='bought'),sold=p.deals.filter(d=>d.role==='sold');
+  const ow=bought.reduce((a,d)=>a+owed(d.c),0);
+  return `<section class="band"><div class="wrap"><a class="back" href="#people">→ زڤڕین</a>
+  <div class="carhead"><div class="row"><span class="av">${esc(initial(p.name))}</span><div class="meta"><h1>${esc(p.name)}</h1><p>${p.phones.map(x=>'<span class="ltr">'+esc(x)+'</span>').join(' · ')}${p.addr?' · '+esc(p.addr):''}</p></div></div></div>
+  <div class="stats" style="margin:18px 0"><div class="stat"><span>ترومبێلێن کڕین</span><b>${bought.length}</b></div><div class="stat"><span>ترومبێلێن فروتین</span><b>${sold.length}</b></div><div class="stat"><span>پارێن ل سەر مای</span><b class="${ow?'red':''}">${usd(ow)}</b></div></div>
+  <div class="scroll"><table class="tbl stack">${dealHead}<tbody>${dealRows(list,M)}</tbody></table></div></div></section>`;
+}
+function nf(msg){return `<section class="band"><div class="wrap"><a class="back" href="#home">→ زڤڕین</a><p class="empty">${msg}</p></div></section>`}
+
+/* ---------- contract sheet ---------- */
+const SHEET_CSS=`.sheet{background:#fff;color:#111;max-width:860px;margin:0 auto;padding:22px;border:1px solid #cfd6e4;border-radius:6px;font:15px/1.75 'Noto Sans Arabic',Tahoma,sans-serif;direction:rtl}
+.sheet *{box-sizing:border-box}
+.sh-head{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;border:4px double #1d4f91;padding:12px 16px;border-radius:4px}
+.sh-name{font:800 22px/1.35 'Noto Kufi Arabic',Tahoma,sans-serif;color:#1d4f91;display:block}
+.sh-sub{color:#c62a2f;font-weight:600}
+.sh-ph{direction:ltr;unicode-bidi:isolate;font-weight:700;color:#1d4f91}
+.sh-title{text-align:center;color:#c62a2f;font:800 20px/1.5 'Noto Kufi Arabic',Tahoma,sans-serif;margin:14px 0 8px}
+.sh-meta{display:flex;flex-wrap:wrap;gap:4px 22px;justify-content:space-between;border-bottom:1px solid #cfd6e4;padding-bottom:6px}
+.sh-sec{margin:12px 0 2px;color:#1d4f91;font:700 16px/1.5 'Noto Kufi Arabic',Tahoma,sans-serif}
+.sh-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:2px 18px;padding:4px 0;border-bottom:1px dotted #b8c2d6}
+.sh-row i{font-style:normal;color:#56627a}
+.sh-row b{font-weight:700;overflow-wrap:anywhere}
+.sh-l{direction:ltr;unicode-bidi:isolate}
+.sh-terms{margin:12px 0 0;padding-inline-start:22px;font-size:14px}
+.sh-terms li{margin-bottom:4px}
+.sh-sign{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px;text-align:center;font-size:14px}
+.sh-sign div{border-top:1px solid #111;padding-top:6px}
+.sh-sign b{display:block}`;
+function sheetHTML(c){
+  const st=S.settings,P=(t,p)=>{p=p||{};return `<div class="sh-sec">${t}</div><div class="sh-row"><div><i>ناڤ: </i><b>${esc(p.name)}</b></div><div><i>خوجهی: </i><b>${esc(p.addr)}</b></div><div><i>موبایل: </i><b class="sh-l">${esc(p.phone)}</b></div><div><i>کار: </i><b>${esc(p.job)}</b></div></div>`};
+  const CAR=(t,x)=>{x=x||{};const r=CARF.filter(([k])=>x[k]).map(([k,l])=>`<div><i>${l}: </i><b${LTRK.has(k)?' class="sh-l"':''}>${esc(x[k])}</b></div>`).join('');return r?`<div class="sh-sec">${t}</div><div class="sh-row">${r}</div>`:''};
+  const pen=num(c.penalty)?usd(num(c.penalty)):'(            )';
+  const terms=(st.terms||[]).filter(Boolean).map(t=>`<li>${esc(t).replace('{penalty}',esc(pen))}</li>`).join('');
+  return `<div class="sheet"><div class="sh-head"><div><span class="sh-name">${esc(st.name)}</span><span class="sh-sub">بۆ کڕین و فروتنا هەمی جۆرێن ترومبێلا${st.addr?' — '+esc(st.addr):''}</span></div>${st.phone?`<span class="sh-ph">${esc(st.phone)}</span>`:''}</div>
+  <div class="sh-title">ڕێکەفتنا ${c.type==='swap'?'گهورینا':'فروتنا'} ترومبێلا</div>
+  <div class="sh-meta"><span>ژمارە: <b>${esc(c.no||'')}</b></span><span>ڕۆژ: <b>${dayOf(c.date)}</b></span><span>مێژوو: <b class="sh-l">${fdate(c.date)}</b></span><span>دەمژمێر: <b class="sh-l">${esc(c.time||'')}</b></span></div>
+  ${P('لایێ ئێکێ (فروشیار)',c.s)}${P('لایێ دوویێ (بکر)',c.b)}
+  ${CAR('ترومبێلا لایێ ئێکێ کو دایە لایێ دوویێ',c.car)}${c.type==='swap'?CAR('ترومبێلا لایێ دوویێ کو دایە لایێ ئێکێ',c.car2):''}
+  <div class="sh-sec">پارە</div><div class="sh-row"><div><i>بهایێ ترومبێلێ: </i><b class="sh-l">${usd(num(c.price))}</b></div><div><i>ژێ هاتە وەرگرتن: </i><b class="sh-l">${usd(num(c.paid))}</b></div><div><i>یێ مایی: </i><b class="sh-l">${usd(owed(c))}</b></div><div><i>هەتا مێژوویا: </i><b class="sh-l">${c.due?fdate(c.due):'—'}</b></div></div>
+  <div class="sh-row"><div><i>سزایێ لسەر ترومبێلا لایێ ئێکێ: </i><b>${iqd(num(c.feeS))}</b></div><div><i>سزایێ لسەر ترومبێلا لایێ دوویێ: </i><b>${iqd(num(c.feeB))}</b></div></div>
+  ${c.notes?`<div class="sh-sec">تێبینی</div><div>${esc(c.notes)}</div>`:''}
+  ${terms?`<ol class="sh-terms">${terms}</ol>`:''}
+  <div class="sh-sign"><div>لایێ ئێکێ (فروشیار)<b>${esc((c.s||{}).name||'')}</b></div><div>لایێ دوویێ (بکر)<b>${esc((c.b||{}).name||'')}</b></div><div>نڤیسەر<b>${esc(c.writer||'')}</b></div></div></div>`;
+}
+function dealV(id){
+  const c=S.contracts.find(x=>x.id===id);if(!c)return nf('ئەڤ گرێبەستە نەهاتە دیتن.');
+  const M=model(),car=carOf(M,c),car2=c.type==='swap'?carOf(M,c,1):null;
+  return `<section class="band"><div class="wrap">
+  <a class="back" href="#deals">→ هەمی گرێبەست</a>
+  <div class="dealbar">${car?`<a class="btn pri" href="#car-${esc(car.id)}">مێژوویا ترومبێلێ ${plate((c.car||{}).plate)}</a>`:''}${car2?`<a class="btn" href="#car-${esc(car2.id)}">مێژوویا ترومبێلا دوویێ</a>`:''}
+  <a class="btn" href="#edit-${esc(c.id)}">دەستکاری</a><button class="btn" id="pr">چاپکرن / داگرتن</button><button class="btn warn" id="del">ژێبرن</button></div>
+  <div id="cf"></div>
+  <div class="sheetwrap">${sheetHTML(c)}</div></div></section>`;
+}
+
+/* ---------- form ---------- */
+function F(k,label,o={}){
+  const v=getK(S.edit,k)??'',id='f-'+k.replace('.','-');
+  const list=o.dl?` list="dl-${o.dl}"`:'',cls=o.ltr?' class="ltrin"':'';
+  const ctl=o.area?`<textarea id="${id}" data-k="${k}" rows="2">${esc(v)}</textarea>`:`<input id="${id}" data-k="${k}" type="${o.type||'text'}" value="${esc(v)}"${list}${cls}${o.im?` inputmode="${o.im}"`:''}${o.ph?` placeholder="${esc(o.ph)}"`:''}>`;
+  return `<label class="fl${o.wide?' wide':''}" for="${id}"><span>${label}</span>${ctl}</label>`;
+}
+const partyF=(p,t)=>`<fieldset class="fs"><legend>${t}</legend><div class="grid">${F(p+'.name','ناڤ',{wide:1})}${F(p+'.addr','خوجهی')}${F(p+'.phone','موبایل',{type:'tel',ltr:1,ph:'0750 000 0000'})}${F(p+'.job','کار')}</div></fieldset>`;
+const carF=(p,t,id,hidden)=>`<fieldset class="fs" id="${id}"${hidden?' hidden':''}><legend>${t}</legend><div class="grid">
+${F(p+'.plate','ژمارا ترومبێلێ',{ltr:1,ph:'24 M 28143'})}${F(p+'.make','جۆر',{dl:'make',ph:'MG5'})}${F(p+'.body','شێوە',{dl:'body'})}${F(p+'.year','مودێل (سال)',{im:'numeric',ltr:1,ph:'2025'})}
+${F(p+'.vin','ژمارا شاسی',{ltr:1})}${F(p+'.engine','ژمارا ماتۆری',{ltr:1})}${F(p+'.color','ڕەنگ',{dl:'color'})}${F(p+'.km','کیلۆمەتر',{im:'numeric',ltr:1})}
+${F(p+'.gear','گێر',{dl:'gear'})}${F(p+'.fuel','سووتەمەنی',{dl:'fuel'})}${F(p+'.reg','ژمارا سالنامێ',{ltr:1})}${F(p+'.owner','ناڤێ خودانی ل هاتن و چوونێ')}
+${F(p+'.ownerPhone','موبایلا خودانی',{type:'tel',ltr:1})}${F(p+'.cond','ڕەوشا ترومبێلێ (ڕەنگ، تەسادم، کێماسی)',{area:1,wide:1})}</div>
+${p==='car'?'<div class="phint" id="phint"></div>':''}</fieldset>`;
+function formV(id,fromCar){
+  const M=model();
+  if(id){const c=S.contracts.find(x=>x.id===id);if(!c)return nf('ئەڤ گرێبەستە نەهاتە دیتن.');S.edit=JSON.parse(JSON.stringify(c))}
+  else{
+    const nos=S.contracts.map(c=>parseInt(digits(c.no),10)).filter(n=>n>0);
+    S.edit={id:newId(),no:String(nos.length?Math.max(...nos)+1:1),type:'sale',date:today(),time:nowTime(),s:{},b:{},car:{},car2:{},writer:S.settings.writer||''};
+    const car=fromCar&&M.byKey[fromCar];
+    if(car){const x={...car.car};delete x.km;S.edit.car=x;S.edit.s={...car.owner}}
+  }
+  const D=S.edit;
+  return `<section class="band"><div class="wrap form">
+  <a class="back" href="${id?'#deal-'+esc(id):'#home'}">→ پاشڤە</a>
+  <h1 style="margin-bottom:16px">${id?'دەستکاریا گرێبەستا ژمارە '+esc(D.no):'گرێبەستا نوی'}</h1>
+  <div class="scan" id="scan" hidden><p>وێنەیێ گرێبەستەکا کاغەزی هەلبژێرە، Claude دێ خانان بۆ تە پڕکەت. بەری پاشەکەفتکرنێ بپشکنە.</p><label class="btn" for="scanf">خواندن ژ وێنەیێ</label><input id="scanf" type="file" accept="image/*" hidden><span id="scanst" class="empty"></span></div>
+  <form id="cform" novalidate>
+  <fieldset class="fs"><legend>زانیاریێن گرێبەستێ</legend><div class="grid">
+  <div class="fl wide"><span>جۆرێ ڕێکەفتنێ</span><div class="seg"><label><input type="radio" name="type" value="sale"${D.type!=='swap'?' checked':''}><span>فروتن</span></label><label><input type="radio" name="type" value="swap"${D.type==='swap'?' checked':''}><span>گهورین</span></label></div></div>
+  ${F('no','ژمارا گرێبەستێ',{ltr:1})}<label class="fl" for="f-date"><span>مێژوو · <b id="dayname">${dayOf(D.date)}</b></span><input id="f-date" data-k="date" type="date" value="${esc(D.date)}"></label>${F('time','دەمژمێر',{type:'time'})}</div></fieldset>
+  <div class="cols2">${partyF('s','لایێ ئێکێ (فروشیار)')}${partyF('b','لایێ دوویێ (بکر)')}</div>
+  ${carF('car','ترومبێلا لایێ ئێکێ','fcar')}${carF('car2','ترومبێلا لایێ دوویێ (یا دهێتە گهورین)','fcar2',D.type!=='swap')}
+  <fieldset class="fs"><legend>پارە</legend><div class="grid">
+  ${F('price','بهایێ ترومبێلێ ($)',{im:'decimal',ltr:1})}<div class="fl">${F('paid','ژێ هاتە وەرگرتن ($)',{im:'decimal',ltr:1})}<button type="button" class="btn sm" id="allpaid" style="margin-top:6px">هەمی هاتە وەرگرتن</button></div>
+  ${F('due','پارێ مای هەتا مێژوویا',{type:'date'})}<div class="fl"><span>یێ مایی</span><div class="calc"><b id="rem">—</b></div></div></div></fieldset>
+  <fieldset class="fs"><legend>سزا و تێبینی</legend><div class="grid">
+  ${F('feeS','سزایێ ترومبێلا لایێ ئێکێ (دینار)',{im:'numeric',ltr:1,ph:'170000'})}${F('feeB','سزایێ ترومبێلا لایێ دوویێ (دینار)',{im:'numeric',ltr:1})}
+  ${F('penalty','سزایێ پاشڤەبوونێ ($)',{im:'decimal',ltr:1})}${F('writer','نڤیسەر')}${F('notes','تێبینی',{area:1,wide:1})}</div></fieldset>
+  <div class="bar"><button class="btn pri" type="submit" id="save">پاشەکەفتکرن</button><a class="btn" href="${id?'#deal-'+esc(id):'#home'}">پاشڤە</a><span id="ferr" class="err"></span></div>
+  </form>
+  ${Object.entries(DL).map(([k,a])=>`<datalist id="dl-${k}">${a.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`).join('')}
+  </div></section>`;
+}
+function collect(){
+  const o={s:{},b:{},car:{},car2:{}};
+  $$('#cform [data-k]').forEach(el=>{const k=el.dataset.k;let v=el.value.trim();if(NUMK.has(k.split('.').pop()))v=v===''?'':num(v);setK(o,k,v)});
+  o.type=(($('input[name=type]:checked')||{}).value)||'sale';
+  return o;
+}
+function fillForm(obj,onlyEmpty){
+  $$('#cform [data-k]').forEach(el=>{const v=getK(obj,el.dataset.k);if(v==null||v==='')return;if(onlyEmpty&&el.value.trim())return;el.value=String(v)});
+  if(obj.type==='swap'||obj.type==='sale'){const r=$(`input[name=type][value=${obj.type}]`);if(r)r.checked=true}
+  formSync();
+}
+function formSync(){
+  const t=(($('input[name=type]:checked')||{}).value)||'sale';$('#fcar2').hidden=t!=='swap';
+  $('#dayname').textContent=dayOf($('#f-date').value);
+  const pr=num($('#f-price').value),pa=num($('#f-paid').value),r=Math.max(0,pr-pa),el=$('#rem');
+  el.textContent=pr?usd(r):'—';el.className=r?'owed':'paid';
+  plateHint();
+}
+function plateHint(){
+  const v=$('#f-car-plate').value.trim(),pk=plateKey(v),vk=vinKey($('#f-car-vin').value),M=model();
+  const car=(pk&&M.byKey[slug(pk)])||(vk&&M.byKey['v'+vk.toLowerCase()]);
+  const other=car&&car.es.some(e=>e.c.id!==S.edit.id);
+  $('#phint').innerHTML=(v?plate(v):'')+(other?`<div class="known"><span>ئەڤ ترومبێلە ${car.es.length} گرێبەست هەنە، خودانێ نوکە <b>${esc(car.owner.name||'—')}</b></span><button type="button" class="btn sm" id="fillcar">زانیاریێن وێ پڕبکە</button><a class="btn sm" href="#car-${esc(car.id)}">مێژوو</a></div>`:'');
+  const b=$('#fillcar');if(b)b.onclick=()=>{const x={...car.car};delete x.km;fillForm({car:x},true);if(!$('#f-s-name').value.trim())fillForm({s:car.owner},true);toast('زانیاری هاتنە پڕکرن')};
+}
+async function onSave(e){
+  e.preventDefault();
+  const o=collect(),D=S.edit,err=$('#ferr');
+  if(!o.car.plate&&!o.car.vin){err.textContent='ژمارا ترومبێلێ یان ژمارا شاسی پێدڤییە.';$('#f-car-plate').focus();return}
+  if(!o.date){err.textContent='مێژوو پێدڤییە.';return}
+  err.textContent='';
+  const c={...o,id:D.id,car2:o.type==='swap'?o.car2:{},created:D.created||Date.now(),updated:Date.now()};
+  const btn=$('#save');btn.disabled=true;
+  try{await saveContract(c);toast('گرێبەست هاتە پاشەکەفتکرن');go('deal-'+c.id)}
+  catch(er){err.textContent=errMsg(er)}
+  finally{btn.disabled=false}
+}
+async function doScan(file){
+  const st=$('#scanst');if(!file||!S.sample)return;
+  st.textContent='Claude وێنەیێ دخوینیت… (دبیت نیڤ خولەک ببیت)';
+  const prompt=`This photo is a car sale or exchange contract from a car showroom in Duhok/Zakho, Kurdistan Region of Iraq, written in Kurdish (Badini) in Arabic script, partly handwritten. Read it carefully and reply with ONLY one JSON object of exactly this shape:
+{"no":"","type":"sale","date":"YYYY-MM-DD","time":"HH:MM","s":{"name":"","addr":"","phone":"","job":""},"b":{"name":"","addr":"","phone":"","job":""},"car":{"plate":"","make":"","body":"","year":"","vin":"","engine":"","color":"","km":"","owner":"","ownerPhone":"","reg":"","cond":""},"car2":{"plate":"","make":"","body":"","year":"","vin":"","color":""},"price":"","paid":"","due":"","feeS":"","feeB":"","penalty":"","notes":"","writer":""}
+Rules: s = لایێ ئێکێ (seller), b = لایێ دوویێ (buyer). type is "swap" only if a second car (گهورین) is filled in, else "sale". car.owner is the registered owner at the traffic directorate (ناڤێ خودانی ل ڕێڤەبەریا هاتن و چوونێ). car.reg is the registration booklet number (ژمارا سالنامێ). price and paid are US dollars, numbers only; if the contract says everything (هەمی) was received, paid equals price. feeS/feeB are the dinar fees (سزایێ لسەر ترومبێلا لایێ ئێکێ / دوویێ), numbers only. Write all digits as Western 0-9. Plate like "24 M 28143". Keep names in their original Arabic-script spelling. Use "" for anything empty, missing or unreadable; never guess.`;
+  try{
+    const out=await S.sample.json(prompt,{images:[file]});
+    if(out&&typeof out==='object'){fillForm(JSON.parse(JSON.stringify(out)),false);st.textContent='خانە هاتنە پڕکرن. هیڤیە هەمیان بپشکنە بەری پاشەکەفتکرنێ.'}
+    else st.textContent='نەشیا بخوینیت، دیسا بکە.';
+  }catch(e){
+    const c=e&&e.code;
+    if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','images_unavailable'].includes(c)){$('#scan').hidden=true;S.sample=null}
+    st.textContent=c==='rate_limited'?'گەلەک داخوازی هەبوون، پشتی کێمەکێ دیسا بکە.':c==='image_rejected'?'ئەڤ وێنە نەهاتە وەرگرتن، وێنەیەکێ دی هەلبژێرە.':'نەشیا وێنەیێ بخوینیت، دیسا بکە.';
+  }
+}
+
+/* ---------- setup ---------- */
+function setupV(){
+  const st=S.settings;
+  return `<section class="band"><div class="wrap form"><h1 style="margin-bottom:16px">ڕێکخستن</h1>
+  <fieldset class="fs"><legend>زانیاریێن مەعرەزێ ل سەر گرێبەستێ</legend><div class="grid">
+  <label class="fl wide" for="st-name"><span>ناڤێ مەعرەزێ</span><input id="st-name" value="${esc(st.name)}"></label>
+  <label class="fl" for="st-addr"><span>ناڤ و نیشان</span><input id="st-addr" value="${esc(st.addr)}"></label>
+  <label class="fl" for="st-phone"><span>موبایل</span><input id="st-phone" class="ltrin" value="${esc(st.phone)}"></label>
+  <label class="fl" for="st-writer"><span>نڤیسەرێ گرێبەستان</span><input id="st-writer" value="${esc(st.writer)}"></label>
+  <label class="fl wide" for="st-terms"><span>مەرجێن گرێبەستێ، هەر مەرجەک ل سەر ڕێزەکێ. {penalty} دێ بیتە سزایێ پاشڤەبوونێ.</span><textarea id="st-terms" rows="7">${esc((st.terms||[]).join('\n'))}</textarea></label></div>
+  <div class="bar" style="position:static;border:0;padding-bottom:0"><button class="btn pri" id="st-save">پاشەکەفتکرن</button></div></fieldset>
+  <fieldset class="fs"><legend>پاراستنا داتایێ</legend>
+  <p style="margin-top:0">${S.mode==='db'?'هەمی گرێبەست ل سەر Claude دهێنە پاشەکەفتکرن و ل سەر هەمی ئامیرێن تە دیار دبن.':'گرێبەست تنێ د ڤی براوسەری دا دهێنە پاشەکەفتکرن. کۆپیەکا پاشەکەفت (backup) بگرە.'} ${S.contracts.length} گرێبەست.</p>
+  <div class="tools"><button class="btn" id="exp">کۆپیا پاشەکەفت داگرە (JSON)</button><label class="btn" for="imp">ڤەگەڕاندن ژ فایلێ</label><input type="file" id="imp" accept=".json,application/json" hidden><span id="impst" class="empty"></span></div></fieldset>
+  </div></section>`;
+}
+
+/* ---------- storage ---------- */
+function persist(){if(S.mode!=='local')return;try{localStorage.setItem(KEY,JSON.stringify({contracts:S.contracts,settings:S.settings}))}catch(e){}}
+function bump(){S.ver++;onData()}
+function upsertLocal(c){const i=S.contracts.findIndex(x=>x.id===c.id);if(i>=0)S.contracts[i]=c;else S.contracts.push(c)}
+async function saveContract(c){
+  const prev=S.contracts.slice();upsertLocal(c);S.ver++;
+  if(S.mode==='db'){try{await S.db.collection('contracts').doc(c.id).set(JSON.parse(JSON.stringify(c)))}catch(e){S.contracts=prev;S.ver++;throw e}}
+  else persist();
+}
+async function deleteContract(id){
+  const prev=S.contracts.slice();S.contracts=S.contracts.filter(x=>x.id!==id);S.ver++;
+  if(S.mode==='db'){try{await S.db.collection('contracts').doc(id).delete()}catch(e){S.contracts=prev;S.ver++;throw e}}
+  else persist();
+}
+async function saveSettings(st){
+  const prev=S.settings;S.settings=st;brand();
+  if(S.mode==='db'){try{await S.db.doc('meta/settings').set(st)}catch(e){S.settings=prev;brand();throw e}}
+  else persist();
+}
+const errMsg=e=>{const c=e&&e.code;return c==='invalid_argument'?'دەستوورا تە بۆ تومارکرنێ نینە، یان داتا خەلەتە.':c==='quota_exceeded'?'جهێ پاشەکەفتکرنێ تژی بوو.':'پاشەکەفتکرن سەرنەکەفت، دیسا بکە.'};
+function cleanContract(o){if(!o||typeof o!=='object'||Array.isArray(o))return null;const c=JSON.parse(JSON.stringify(o));for(const k of ['s','b','car','car2'])if(!c[k]||typeof c[k]!=='object')c[k]={};c.id=/^[A-Za-z0-9_-]{4,60}$/.test(c.id||'')?c.id:newId();return c}
+async function saveFile(name,data){
+  if(S.dl){try{await S.dl.save({filename:name,data});toast('فایل هاتە پاشەکەفتکرن');return}catch(e){if(e&&e.code==='declined')return;}}
+  if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;document.body.append(a);a.click();a.remove();return}
+  try{await navigator.clipboard.writeText(data);toast('داگرتن ل ڤێرە نینە، هاتە کۆپیکرن')}catch(e){toast('داگرتن ل ڤێرە نینە')}
+}
+function sheetDoc(c){return `<!DOCTYPE html><html lang="ku-Arab" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>گرێبەست ${esc(c.no||'')}</title><link href="${FONTS}" rel="stylesheet"><style>body{margin:0;padding:16px;background:#eef1f6}${SHEET_CSS}.pbtn{display:block;margin:0 auto 12px;font:600 16px sans-serif;padding:10px 24px;cursor:pointer}@media print{body{background:#fff;padding:0}.pbtn{display:none}.sheet{border:0}}</style></head><body><button class="pbtn" onclick="print()">چاپکرن</button>${sheetHTML(c)}</body></html>`}
+
+/* ---------- shell ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+function go(h){if(location.hash==='#'+h)route();else location.hash=h}
+function brand(){$('#bname').textContent=S.settings.name||DEF.name;$('#baddr').textContent=(S.settings.addr?S.settings.addr+' · ':'')+'کڕین و فروتن و گهورینا ترومبێلان'}
+function foot(){$('#foot').textContent=(S.mode==='db'?'داتا ل سەر Claude پاشەکەفت دبیت و ل سەر هەمی ئامیران وەکی ئێکە.':S.mode==='local'?'داتا تنێ د ڤی براوسەری دا پاشەکەفت دبیت. ژ ڕێکخستنێ کۆپیەکا پاشەکەفت بگرە.':'')+(S.loaded?' '+S.contracts.length+' گرێبەست.':'')}
+function view(html,name,keep){
+  S.view=name;$('#app').innerHTML=html;
+  $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===name||(name==='car'&&a.dataset.v==='home')||(name==='deal'&&a.dataset.v==='deals')||(name==='person'&&a.dataset.v==='people')));
+  if(!keep)window.scrollTo(0,0);
+  bind(name);foot();
+}
+function route(keep){
+  const h=decodeURIComponent(location.hash.slice(1))||'home';let m;
+  if(!S.loaded)return view(`<section class="band"><div class="wrap"><p class="load">${S.slow?'داتا هێشتا نەگەهشتییە، هیڤیە کێمەکێ بسەکنە یان پەیوەندیا ئینتەرنێتێ بپشکنە.':'داتا تێتە بارکرن…'}</p></div></section>`,'load',keep);
+  if(h==='deals')return view(dealsV(),'deals',keep);
+  if(h==='people')return view(peopleV(),'people',keep);
+  if(h==='setup')return view(setupV(),'setup',keep);
+  if(h==='new')return view(formV(null),'form',keep);
+  if((m=h.match(/^new-from-(.+)$/)))return view(formV(null,m[1]),'form',keep);
+  if((m=h.match(/^edit-(.+)$/)))return view(formV(m[1]),'form',keep);
+  if((m=h.match(/^car-(.+)$/)))return view(carV(m[1]),'car',keep);
+  if((m=h.match(/^deal-(.+)$/)))return view(dealV(m[1]),'deal',keep);
+  if((m=h.match(/^person-(.+)$/)))return view(personV(m[1]),'person',keep);
+  view(homeV(),'home',keep);
+}
+function onData(){
+  brand();foot();
+  if(S.view==='form'){if($('#phint'))plateHint();return}
+  if(S.view==='setup')return;
+  if(S.view==='home')return paintHome();
+  if(S.view==='deals')return paintDeals();
+  if(S.view==='people')return paintPeople();
+  route(true);
+}
+function bind(name){
+  if(name==='home'){const q=$('#q');q.value=S.q;q.oninput=()=>{S.q=q.value;paintRes()};
+    $('#sf').onsubmit=e=>{e.preventDefault();S.q=q.value;const r=search(q.value,model());if(r.exact)go('car-'+r.exact.id);else if(r.cars.length===1&&!r.people.length)go('car-'+r.cars[0].id);else if(!r.cars.length&&r.people.length===1)go('person-'+r.people[0].id);else paintRes()};
+    paintHome()}
+  if(name==='deals'){$('#df').oninput=paintDeals;$('#donly').onchange=paintDeals;paintDeals()}
+  if(name==='people'){$('#pf').oninput=paintPeople;paintPeople()}
+  if(name==='deal'){
+    const id=decodeURIComponent(location.hash.slice(1)).replace(/^deal-/,''),c=S.contracts.find(x=>x.id===id);if(!c)return;
+    $('#pr').onclick=()=>{if(!window.claude){window.print();return}saveFile(`گرێبەست-${(c.no||c.id)}.html`.replace(/[\\/:*?"<>|]/g,'-'),sheetDoc(c))};
+    $('#del').onclick=()=>{$('#cf').innerHTML=`<div class="confirm"><span>ئەرێ تو پشتڕاستی دێ ڤێ گرێبەستێ ژێبەی؟ ئەڤ کارە ناهێتە ڤەگەڕاندن.</span><button class="btn warn" id="dy">بەلێ، ژێببە</button><button class="btn" id="dn">نەخێر</button></div>`;
+      $('#dn').onclick=()=>$('#cf').innerHTML='';
+      $('#dy').onclick=async()=>{try{await deleteContract(id);toast('گرێبەست هاتە ژێبرن');go('deals')}catch(e){toast(errMsg(e))}}};
+  }
+  if(name==='form'){
+    const f=$('#cform');f.onsubmit=onSave;f.addEventListener('input',formSync);f.addEventListener('change',formSync);
+    $('#allpaid').onclick=()=>{$('#f-paid').value=$('#f-price').value;formSync()};
+    if(S.sample){$('#scan').hidden=false;$('#scanf').onchange=e=>doScan(e.target.files[0])}
+    if(S.draft&&S.draft.id===S.edit.id){fillForm(S.draft,false);S.draft=null}
+    formSync();
+  }
+  if(name==='setup'){
+    $('#st-save').onclick=async()=>{const st={name:$('#st-name').value.trim()||DEF.name,addr:$('#st-addr').value.trim(),phone:$('#st-phone').value.trim(),writer:$('#st-writer').value.trim(),terms:$('#st-terms').value.split('\n').map(x=>x.trim()).filter(Boolean)};try{await saveSettings(st);toast('ڕێکخستن هاتە پاشەکەفتکرن')}catch(e){toast(errMsg(e))}};
+    $('#exp').onclick=()=>saveFile(`showroom-backup-${today()}.json`,JSON.stringify({app:'showroom',version:1,exported:today(),settings:S.settings,contracts:S.contracts},null,1));
+    $('#imp').onchange=async e=>{const file=e.target.files[0];if(!file)return;const st=$('#impst');
+      try{const j=JSON.parse(await file.text());const arr=(Array.isArray(j)?j:j.contracts||[]).map(cleanContract).filter(Boolean);
+        let n=0;for(const c of arr){st.textContent=`${n}/${arr.length}…`;await saveContract(c);n++}
+        if(j.settings&&typeof j.settings==='object'&&!Array.isArray(j.settings))await saveSettings({...DEF,...JSON.parse(JSON.stringify(j.settings))});
+        st.textContent=`${n} گرێبەست هاتنە ڤەگەڕاندن.`;S.ver++;foot()}
+      catch(er){st.textContent=er&&er.code?errMsg(er):'فایل نە یێ دروستە.'}};
+  }
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('a,button,input,label,select,textarea'))return;
+  const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-go]')&&!e.target.matches('tr')){go(e.target.dataset.go)}});
+window.addEventListener('hashchange',()=>route());
+
+function useLocal(){
+  S.mode='local';
+  try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j){S.contracts=(j.contracts||[]).map(cleanContract).filter(Boolean);S.settings={...DEF,...(j.settings||{})}}}catch(e){}
+  S.loaded=true;S.ver++;brand();route();
+}
+function start(hot){
+  if(hot&&hot.draft)S.draft=hot.draft;
+  if(hot&&hot.q)S.q=hot.q;
+  const cl=window.claude;
+  if(!cl||!cl.use){useLocal();return}
+  S.mode='wait';route();
+  const slow=setTimeout(()=>{if(!S.loaded){S.slow=true;route()}},10000);
+  cl.use('db').then(db=>{
+    if(!db){clearTimeout(slow);useLocal();return}
+    S.db=db;S.mode='db';
+    db.collection('contracts').onSnapshot(snap=>{
+      S.contracts=snap.docs.map(d=>cleanContract({...d.data(),id:d.id})).filter(Boolean);
+      if(!S.loaded&&!snap.metadata.fromCache){clearTimeout(slow);S.loaded=true;S.ver++;route();return}
+      if(!S.loaded&&snap.size){S.loaded=true;S.ver++;route();return}
+      if(S.loaded)bump();
+    },err=>{clearTimeout(slow);if(!S.loaded){S.loaded=true;S.ver++;route()}toast('پەیوەندی ب داتایێ ڤە نەما، لاپەڕێ نوی بکە.')});
+    db.doc('meta/settings').onSnapshot(d=>{if(d.exists){S.settings={...DEF,...d.data()};brand();if(S.loaded&&S.view==='deal')route(true)}},()=>{});
+  },()=>{clearTimeout(slow);useLocal()});
+  cl.use('downloads').then(d=>{S.dl=d},()=>{});
+  cl.use('sample').then(async s=>{if(!s)return;try{const l=await s.limits();if(l&&l.images){S.sample=s;const b=$('#scan');if(b&&S.view==='form'){b.hidden=false;$('#scanf').onchange=e=>doScan(e.target.files[0])}}}catch(e){}},()=>{});
+}
+$('#sheetcss').textContent=SHEET_CSS;
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({q:S.q,draft:S.view==='form'&&$('#cform')?{...collect(),id:S.edit.id}:null}));
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+}
+</script>
+</body>
+</html>
