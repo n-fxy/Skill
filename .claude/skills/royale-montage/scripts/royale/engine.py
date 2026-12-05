@@ -13,6 +13,7 @@ from .audio import build_mix
 from .particles import Particles
 from .scenes import Ctx, make_scene
 from .subs import Subtitles
+from .tag import NameTag
 from .util import clamp01
 
 
@@ -76,6 +77,7 @@ class Timeline:
             if wl and scfg.get("enabled", True) else None
         self.particles = Particles(W, H, self.ctx.u, density=float(plan.get("particles", 1.0))) \
             if float(plan.get("particles", 1.0)) > 0 else None
+        self.tag = NameTag(meta["tag"], W, H, self.ctx.u, base) if meta.get("tag") else None
         self.nframes = int(math.ceil(self.total * self.fps))
 
     def scene_index(self, t):
@@ -123,6 +125,8 @@ class Timeline:
             dom = cur
         if self.subs and dom.subs:
             self.subs.draw(img, t)
+        if self.tag and type(dom).__name__ != "OutroScene":
+            self.tag.draw(img, t)
         if self.particles and pa > 0:
             self.particles.draw(img, t, ("near",), pa)
         if t < 0.2:

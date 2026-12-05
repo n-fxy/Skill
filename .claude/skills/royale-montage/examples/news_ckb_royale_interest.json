@@ -1,10 +1,14 @@
 {
  "meta": {
   "lang": "ckb",
-  "account": "General",
+  "account": "janaral",
   "width": 1080,
   "fps": 30,
-  "music": "cr:battle"
+  "music": "cr:battle",
+  "tag": {
+   "text": "janaral",
+   "icon": "draw:crown"
+  }
  },
  "words": "words.json",
  "subtitles": {
@@ -177,7 +181,8 @@
    "start": 41.3,
    "bg": "cr:royales_9th_birthday",
    "dim": 0.35,
-   "blur": 5
+   "blur": 5,
+   "avatar_icon": "draw:crown"
   }
  ]
 }

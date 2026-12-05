@@ -123,6 +123,11 @@ correct. Send the video to the user.
 }
 ```
 
+`meta.tag`: the channel name tag shown in the top-right corner on every frame (gold-ringed
+badge with an icon + white game-style label, a shine sweeps over it; hidden during the outro):
+`"tag": {"text": "janaral", "icon": "draw:crown", "pos": "right"}` (or just `"tag": "janaral"`).
+The user's account is **janaral** — use it for `account` and `tag` unless told otherwise.
+
 `audio` may be left out (no voice): the video is then timed by `words.json` and the
 scenes, and the music defaults to `cr:battle` (set `"music": "none"` for silence).
 `music`: a file, `cr:battle` (game battle loop), `cr:menu`, `cr:loop`, or `none`;
