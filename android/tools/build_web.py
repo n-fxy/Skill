@@ -4,6 +4,8 @@
   * docs/app/          the same screens as the Android app (app/src/main/assets/www), for iPhone and
                        browsers: adhan recordings as .m4a (Safari cannot play .ogg everywhere) and an
                        offline service worker whose cache names change whenever the files change.
+                       docs/app/tafsir/ also holds the audio tafsir of every surah after al-Fatiha (made by
+                       tools/tafsir/, too big for the app: the app plays them from here or saves them).
   * docs/download/     the signed Android APK (when it has been built), and its version on the site.
 
 Run after changing anything in www/ or res/raw/, and after building a release APK:
@@ -27,21 +29,26 @@ OUT = DOCS / 'app'
 AUDIO = OUT / 'audio'
 
 
-def digest(paths):
+def digest(paths, by_size=False):
     h = hashlib.sha256()
     for p in sorted(paths):
         h.update(str(p.relative_to(OUT)).encode())
-        h.update(p.read_bytes())
+        h.update(str(p.stat().st_size).encode() if by_size else p.read_bytes())  # (thousands of clips: their sizes)
     return h.hexdigest()[:10]
 
 
 def copy_app():
     OUT.mkdir(parents=True, exist_ok=True)
-    for p in OUT.iterdir():  # keep the converted audio, replace the rest
-        if p.name == 'audio':
+    for p in OUT.iterdir():  # keep the converted audio and the site's own tafsir clips, replace the rest
+        if p.name in ('audio', 'tafsir'):
             continue
         shutil.rmtree(p) if p.is_dir() else p.unlink()
     for p in WWW.iterdir():
+        if p.name == 'tafsir':   # the app's own surahs (al-Fatiha) replace theirs among the site's
+            for d in p.iterdir():
+                shutil.rmtree(OUT / 'tafsir' / d.name, ignore_errors=True)
+                shutil.copytree(d, OUT / 'tafsir' / d.name)
+            continue
         (shutil.copytree if p.is_dir() else shutil.copy2)(p, OUT / p.name)
 
 
@@ -125,6 +132,13 @@ async function savedResponse(req) {
   try { return await fetch(u.href, range ? { headers: { Range: range } } : {}); } catch (err) { return Response.error(); }
 }
 
+// The audio tafsir: a surah saved for offline listening (js/downloads.js, "pawan-taf"), else as any clip.
+async function tafResponse(req) {
+  const hit = await (await caches.open('pawan-taf')).match(req.url, { ignoreSearch: true });
+  if (hit) return ranged(req, hit, 'audio/mp4');
+  return audioResponse(req, TAFSIR);
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -133,7 +147,7 @@ self.addEventListener('fetch', (e) => {
   const scope = new URL(self.registration.scope);
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
   if (url.pathname.includes('/audio/')) { e.respondWith(audioResponse(req)); return; }
-  if (url.pathname.includes('/tafsir/')) { e.respondWith(audioResponse(req, TAFSIR, 'audio/mpeg')); return; }
+  if (url.pathname.includes('/tafsir/')) { e.respondWith(tafResponse(req)); return; }
   e.respondWith((async () => {
     const key = req.mode === 'navigate' ? new URL('index.html', scope).href : req.url;
     const hit = await caches.match(key, { ignoreSearch: req.mode === 'navigate' });
@@ -156,7 +170,7 @@ def write_sw():
     rel = lambda p: p.relative_to(OUT).as_posix()
     core = ['./'] + [rel(p) for p in sorted(shell)]
     (OUT / 'sw.js').write_text(SW % {
-        'shell': digest(shell), 'data': digest(quran + lazy), 'audio': digest(audio), 'tafsir': digest(tafsir),
+        'shell': digest(shell), 'data': digest(quran + lazy), 'audio': digest(audio), 'tafsir': digest(tafsir, by_size=True),
         'core': json.dumps(core, ensure_ascii=False), 'quran': json.dumps([rel(p) for p in quran])})
     print('sw.js:', len(core), 'core files,', len(quran), 'surahs,', len(audio), 'recordings,', len(tafsir), 'tafsir clips')
 

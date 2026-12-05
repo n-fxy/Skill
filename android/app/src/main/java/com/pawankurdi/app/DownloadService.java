@@ -32,7 +32,9 @@ import java.util.Locale;
 /**
  * Saves surah recordings on the phone, one after the other, so they can be listened to without internet.
  * Files: noBackupFilesDir/quran/<reciter>/<NNN>.mp3 (kept out of cloud backups; a partial file ends in .part and is
- * continued next time). Runs in the foreground with one progress notification; the screens read its state.
+ * continued next time). The audio tafsir ("taf") is saved the same way, a folder per surah with one file per clip
+ * (quran/taf/<NNN>/<clip>.m4a) and "ok" once all are there. Runs in the foreground with one progress
+ * notification; the screens read its state.
  */
 public class DownloadService extends Service {
     static final String ACTION_ADD = "add";
@@ -47,10 +49,17 @@ public class DownloadService extends Service {
     static volatile int surah, done, total;
     static volatile long got, size;
 
+    /** Mamosta Tahsin's audio tafsir, saved like a reciter. */
+    static final String TAF = "taf";
+
     private static final class Job {
         final String rid, base;
         final int surah;
-        Job(String rid, String base, int surah) { this.rid = rid; this.base = base; this.surah = surah; }
+        final String[] clips;   // the audio tafsir: its clips for the surah
+        final long bytes;
+        Job(String rid, String base, int surah, String[] clips, long bytes) {
+            this.rid = rid; this.base = base; this.surah = surah; this.clips = clips; this.bytes = bytes;
+        }
     }
 
     private final ArrayDeque<Job> queue = new ArrayDeque<>(); // guarded by itself, like worker and gen
@@ -71,6 +80,41 @@ public class DownloadService extends Service {
         return new File(dir(c, rid), String.format(Locale.ROOT, "%03d.mp3", s));
     }
 
+    /** Where a clip of the audio tafsir ("tafsir/002/b.m4a") is kept once saved. */
+    static File tafFile(Context c, String path) {
+        String rel = path.startsWith("tafsir/") ? path.substring(7) : path;
+        return new File(dir(c, TAF), rel.matches("\\d{3}/[0-9a-z]{1,8}\\.m4a") ? rel : "-");
+    }
+
+    private static File tafDir(Context c, int s) { return new File(dir(c, TAF), String.format(Locale.ROOT, "%03d", s)); }
+
+    static boolean isSaved(Context c, String rid, int s) {
+        return TAF.equals(rid) ? new File(tafDir(c, s), "ok").isFile() : file(c, rid, s).isFile();
+    }
+
+    /** Each surah's audio tafsir, from data/tafsir.json in the app: {surah: {"i", "o", "b", "a": [ayahs], "z": bytes}}. */
+    private static org.json.JSONObject tafClips(Context c) {
+        try (InputStream in = c.getAssets().open("www/data/tafsir.json")) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[16 * 1024];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            org.json.JSONObject all = new org.json.JSONObject(out.toString("UTF-8")).optJSONObject("s");
+            return all == null ? new org.json.JSONObject() : all;
+        } catch (IOException | org.json.JSONException e) {
+            return new org.json.JSONObject();
+        }
+    }
+
+    /** The file names of a surah's clips, as js/recite.js plays them. */
+    private static String[] clipsOf(org.json.JSONObject m) {
+        List<String> out = new ArrayList<>();
+        for (String k : new String[] {"i", "o", "b"}) if (m.optInt(k) == 1) out.add("o".equals(k) ? "0" : k);
+        org.json.JSONArray a = m.optJSONArray("a");
+        for (int i = 0; a != null && i < a.length(); i++) out.add(String.valueOf(a.optInt(i)));
+        return out.toArray(new String[0]);
+    }
+
     /** Bytes that can still be written where the recordings are kept. */
     @SuppressLint("UsableSpace") // the older way only for Android 7, which has no getAllocatableBytes
     static long free(Context c) {
@@ -89,9 +133,10 @@ public class DownloadService extends Service {
         List<Integer> out = new ArrayList<>();
         File[] fs = dir(c, rid).listFiles();
         if (fs == null) return out;
+        boolean taf = TAF.equals(rid);
         for (File f : fs) {
             String n = f.getName();
-            if (n.matches("\\d{3}\\.mp3")) {
+            if (taf ? n.matches("\\d{3}") && new File(f, "ok").isFile() : n.matches("\\d{3}\\.mp3")) {
                 int s = Integer.parseInt(n.substring(0, 3));
                 if (s >= 1 && s <= 114) out.add(s);
             }
@@ -106,8 +151,13 @@ public class DownloadService extends Service {
         File d = dir(c, rid);
         File[] fs = d.listFiles();
         if (fs == null) return true;
-        String prefix = s > 0 ? String.format(Locale.ROOT, "%03d.", s) : "";
-        for (File f : fs) if (f.getName().startsWith(prefix) && !f.delete()) return false;
+        String prefix = s > 0 ? String.format(Locale.ROOT, TAF.equals(rid) ? "%03d" : "%03d.", s) : "";
+        for (File f : fs) {
+            if (!f.getName().startsWith(prefix)) continue;
+            File[] inside = f.isDirectory() ? f.listFiles() : null;   // a surah of the audio tafsir
+            if (inside != null) for (File x : inside) if (!x.delete()) return false;
+            if (!f.delete()) return false;
+        }
         if (s == 0) //noinspection ResultOfMethodCallIgnored
             d.delete();
         return true;
@@ -139,9 +189,12 @@ public class DownloadService extends Service {
                 total = 0;
             }
             if (!rid.isEmpty() && base != null && base.startsWith("https://") && list != null) {
+                org.json.JSONObject taf = TAF.equals(rid) ? tafClips(this) : null;
                 for (int s : list) {
-                    if (s < 1 || s > 114 || file(this, rid, s).isFile() || queued(rid, s)) continue;
-                    queue.add(new Job(rid, base, s));
+                    if (s < 1 || s > 114 || isSaved(this, rid, s) || queued(rid, s)) continue;
+                    org.json.JSONObject m = taf == null ? null : taf.optJSONObject(String.valueOf(s));
+                    if (taf != null && m == null) continue;  // no audio tafsir for this surah
+                    queue.add(new Job(rid, base, s, m == null ? null : clipsOf(m), m == null ? 0 : m.optLong("z")));
                     total++;
                 }
             }
@@ -241,11 +294,32 @@ public class DownloadService extends Service {
     private static final class NoSpace extends IOException { }
 
     private void fetch(Job j, int myGen) throws IOException {
-        File f = file(this, j.rid, j.surah), part = new File(f.getPath() + ".part");
+        if (j.clips == null) {
+            got = 0;
+            fetchFile(j.base + String.format(Locale.ROOT, "%03d.mp3", j.surah), file(this, j.rid, j.surah), myGen, true);
+            return;
+        }
+        // the audio tafsir: each clip of the surah, then "ok"
+        File d = tafDir(this, j.surah);
+        if (!d.isDirectory() && !d.mkdirs()) throw new IOException("mkdir");
+        got = 0;
+        size = j.bytes;
+        for (String k : j.clips) {
+            File f = new File(d, k + ".m4a");
+            if (!f.isFile()) fetchFile(j.base + String.format(Locale.ROOT, "%03d/%s.m4a", j.surah, k), f, myGen, false);
+            else got += f.length();
+        }
+        if (!new File(d, "ok").createNewFile() && !new File(d, "ok").isFile()) throw new IOException("ok");
+    }
+
+    /** Downloads url into f (continuing a .part file). whole: f is the job's only file (its size is the job's). */
+    private void fetchFile(String url, File f, int myGen, boolean whole) throws IOException {
+        File part = new File(f.getPath() + ".part");
         File d = f.getParentFile();
         if (d != null && !d.isDirectory() && !d.mkdirs()) throw new IOException("mkdir");
         long have = part.isFile() ? part.length() : 0;
-        HttpURLConnection c = (HttpURLConnection) new URL(j.base + String.format(Locale.ROOT, "%03d.mp3", j.surah)).openConnection();
+        long before = got;
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         current = c;
         try {
             c.setConnectTimeout(20000);
@@ -261,9 +335,9 @@ public class DownloadService extends Service {
             String type = c.getContentType();
             if (type != null && type.startsWith("text/")) throw new IOException("not audio");
             long len = c.getContentLengthLong();
-            size = len < 0 ? 0 : have + len;
+            if (whole) size = len < 0 ? 0 : have + len;
             if (len > 0 && free(this) < len + 50L * 1024 * 1024) throw new NoSpace();
-            got = have;
+            got = before + have;
             byte[] buf = new byte[64 * 1024];
             try (InputStream in = c.getInputStream(); FileOutputStream out = new FileOutputStream(part, have > 0)) {
                 int n;
@@ -278,8 +352,11 @@ public class DownloadService extends Service {
                 if (m.contains("ENOSPC") || m.contains("No space")) throw new NoSpace();
                 throw e;
             }
-            if (size > 0 && part.length() != size) throw new IOException("short");
+            if (len > 0 && part.length() != have + len) throw new IOException("short");
             if (!part.renameTo(f)) throw new IOException("rename");
+        } catch (IOException e) {
+            got = before;   // the next try counts this file again
+            throw e;
         } finally {
             current = null;
             c.disconnect();

@@ -71,22 +71,30 @@
   for a surah whose timings did not match the ayah count) and the size of each surah file; rebuild them with
   `tools/build_reciters.py` (keep its list in step with `P.RECITERS`).
 - Audio tafsir (setting `recTaf`, on by default; switch in the reciter list and in Settings): the reciter reads an
-  ayah, then Mamosta Tahsin Doski's explanation of it plays, then the next ayah. `www/data/tafsir.json` lists, per
-  surah, the clips in `www/tafsir/NNN/` (`i` = his isti'adha, `0` = the opening, `N` = after ayah N; cut from his
-  lessons with the reciter's voice removed). `recite.js` turns them into cues (`cuesOf`): pause points at the start
-  of the next ayah in the reciter's file, or `-1` = at its end. His isti'adha plays only after a reciter who says
-  one (`"i"` in `data/rec/<reciter>.json`); with the others the opening plays before the recitation. The cues go to
-  `ReciteService` in `recPlay` (`cues`), which pauses its MediaPlayer at each one and plays the clips from the
-  app's assets with a second MediaPlayer; `recState()` gives `taf` (the ayah explained, 0 = opening, -1 = none).
-  In the browser a second `<audio>` does it, and `sw.js` keeps the clips once heard. A reciter without ayah
-  timings for the surah (maher) gets no tafsir. Al-Fatiha's ayah starts were checked against the audio of every
-  reciter and corrected where mp3quran's were inside an ayah (`FIXED` and `ISTI` in `tools/build_reciters.py`).
+  ayah, then Mamosta Tahsin Doski's explanation of it plays, then the next ayah, for the whole Quran.
+  `www/data/tafsir.json` lists, per surah, the clips in `tafsir/NNN/` (`i` = his isti'adha, `0` = his opening
+  words, `b` = his basmala, `N` = after ayah N; `z` = their bytes). Al-Fatiha's are in the app (`www/tafsir/001/`),
+  the others only on the website (`docs/app/tafsir/`, about 600 MB), streamed or saved for offline listening.
+  They were cut from his recorded lessons, which play Minshawi's murattal one ayah (or a few) at a time and then
+  explain: `tools/tafsir/` finds Minshawi's recitation in each lesson and keeps what lies between (see its README).
+  `recite.js` turns the list into cues (`cuesOf`): pause points at the start of the next ayah in the reciter's file,
+  or `-1` = at its end. His isti'adha plays only after a reciter who says one (`"i"` in `data/rec/<reciter>.json`;
+  al-Fatiha only); his basmala after the reciter's. `ReciteService` builds the same cues itself from the same
+  `data/` files (`recPlay` only says `taf`), pauses its MediaPlayer at each one and plays the clips with a second
+  MediaPlayer: saved, in the app, or from the website; `recState()` gives `taf` (the ayah explained, 0 = before
+  ayah 1, -1 = none). In the browser a second `<audio>` does it, and `sw.js` keeps the clips once heard. A reciter
+  without ayah timings for the surah (maher) gets no tafsir. Al-Fatiha's ayah starts were checked against the audio
+  of every reciter (`FIXED` and `ISTI` in `tools/build_reciters.py`); Minshawi's at-Tawbah timings come from
+  quran.com (mp3quran has none).
 - Offline listening: `www/js/downloads.js` (`P.dl`, the `#/downloads` screen). In the app `DownloadService.java`
   (foreground `dataSync` service, one surah after the other, resumes `.part` files with a Range request, one progress
   notification with "stop") saves to `noBackupFilesDir/quran/<reciter>/NNN.mp3`, kept out of cloud backups;
   `ReciteService` plays that file when it is there. Bridge: `dlStart(json)`, `dlCancel()`, `dlState()`,
   `dlSaved(rid)`, `dlDelete(rid, surah)`. In the browser the files go to the Cache Storage `pawan-rec` and the
   player asks for them with `?saved=1`, which `sw.js` answers from that cache (in byte ranges for Safari).
+  The audio tafsir is saved the same way under the id `taf` (the screen's second tab): all clips of a surah, in
+  `quran/taf/NNN/` with an `ok` file once complete (the list comes from `data/tafsir.json` in the app); on the web
+  in the Cache Storage `pawan-taf` with a `tafsir/NNN/ok` entry, which `sw.js` answers first.
 
 Website and iPhone: `python3 android/tools/build_web.py` publishes the same screens to `docs/app/`
 (pawankurdi.pages.dev/app, for iPhone via Safari → Add to Home Screen, and any browser) and the

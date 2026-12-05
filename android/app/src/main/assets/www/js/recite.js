@@ -2,7 +2,8 @@
    when each ayah starts in those files, so the screen can follow the ayah being read and start from any ayah.
    The audio tafsir (data/tafsir.json, clips in tafsir/<surah>/): after the reciter reads an ayah, the reciter pauses
    and Mamosta Tahsin Doski explains it, then the next ayah is read. His isti'adha is heard only with a reciter
-   who says it too.
+   who says it too; his basmala after the reciter's. Al-Fatiha's clips are in the app, the others on the website
+   (or saved by js/downloads.js).
    In the Android app a native service plays (also with the screen off); on the web <audio> elements do. */
 (function () {
   'use strict';
@@ -76,19 +77,40 @@
   }
   loadTaf();
   P.tafAudio = { load: loadTaf, has: function (surah) { return !!(TAF && TAF.s[surah]); },
-    by: function () { return (TAF && TAF.by) || 'مامۆستا تەحسین ئیبراهیم دۆسکی'; } };
+    by: function () { return (TAF && TAF.by) || 'مامۆستا تەحسین ئیبراهیم دۆسکی'; },
+    /** The file names of a surah's clips, in the order they are heard. */
+    clips: function (surah) {
+      var m = TAF && TAF.s[surah]; if (!m) return [];
+      var dir = 'tafsir/' + ('00' + surah).slice(-3) + '/', ext = '.' + (TAF.x || 'm4a');
+      return (m.i ? ['i'] : []).concat(m.o ? ['0'] : [], m.b ? ['b'] : [], m.a).map(function (k) { return dir + k + ext; });
+    },
+    /** Bytes of each surah's clips (0 for a surah without), for the downloads screen. */
+    sizes: function () {
+      var out = []; for (var n = 1; n <= 114; n++) out.push(TAF && TAF.s[n] ? TAF.s[n].z || 1 : 0);
+      return out;
+    } };
   function tafOn() { return P.settings.recTaf !== false; }
   /** Where the tafsir pauses this reciter's surah file: [{at: ms, or -1 at the end of the file; ayah: the ayah
       explained, 0 for the opening; clips: [paths]}], or null when there is no tafsir for it (or no ayah timings). */
   function cuesOf(rid, surah) {
     var m = TAF && TAF.s[surah], s = startsOf(rid, surah);
     if (!m || !s || !tafOn()) return null;
-    var dir = 'tafsir/' + ('00' + surah).slice(-3) + '/', out = [];
-    var ist = (ISTI[rid] || []).indexOf(surah) >= 0;
-    // the opening: his isti'adha after the reciter's, or (with a reciter who does not say it) the opening alone, first
-    var head = (ist && m.i ? ['i'] : []).concat(m.o ? ['0'] : []);
-    if (head.length) out.push({ at: ist ? s[0] : 0, ayah: 0, clips: head.map(function (k) { return dir + k + '.mp3'; }) });
-    m.a.forEach(function (k) { out.push({ at: k < s.length ? s[k] : -1, ayah: k, clips: [dir + k + '.mp3'] }); });
+    var dir = 'tafsir/' + ('00' + surah).slice(-3) + '/', ext = '.' + (TAF.x || 'm4a'), out = [];
+    function clip(k) { return dir + k + ext; }
+    var head = [];
+    if (m.i) {
+      // al-Fatiha: his isti'adha after the reciter's, then his opening words (first, with a reciter who does not say it)
+      var ist = (ISTI[rid] || []).indexOf(surah) >= 0;
+      head = (ist ? ['i'] : []).concat(m.o ? ['0'] : []);
+      if (head.length) out.push({ at: ist ? s[0] : 0, ayah: 0, clips: head.map(clip) });
+    } else {
+      // his opening words before the reciter starts, and his basmala after the reciter's
+      head = m.o ? ['0'] : [];
+      if (m.b && s[0] <= 300) head.push('b');
+      if (head.length) out.push({ at: 0, ayah: 0, clips: head.map(clip) });
+      if (m.b && s[0] > 300) out.push({ at: s[0], ayah: 0, clips: [clip('b')] });
+    }
+    m.a.forEach(function (k) { out.push({ at: k < s.length ? s[k] : -1, ayah: k, clips: [clip(k)] }); });
     return out;
   }
   /** The cues still ahead when the file plays from ms. */
@@ -238,12 +260,10 @@
       var url = CDN + r.dir, ms = msOf(r.id, surah, ayah);
       if (native) {
         Promise.all([loadTimes(r.id), Q.loadIndex(), loadTaf()]).then(function () {
-          // the tafsir's pauses for every surah that has one, so it goes on when the next surah starts by itself
-          var all = {};
-          Object.keys(TAF.s).forEach(function (k) { var c = cuesOf(r.id, +k); if (c) all[k] = c; });
+          // the service finds the tafsir's pauses itself (the same data/ files), also for the next surahs
           N.recPlay(JSON.stringify({ base: url, rid: r.id, name: r.name, surah: surah, ms: msOf(r.id, surah, ayah) || 0,
             auto: P.settings.recAuto !== false, names: Q.index.surahs.map(function (x) { return Q.plainName(x.n); }),
-            cues: all, by: P.tafAudio.by() }));
+            taf: tafOn(), by: P.tafAudio.by() }));
           poll(true);
           tafNote(r.id, surah);
         });
@@ -257,7 +277,7 @@
         playEl(a);
         if (TAF && TAF.s[surah] && tafOn()) {
           // Safari lets an <audio> make sound only after a tap started it: start the tafsir's one now, silently
-          var t = tafAudio(); t.muted = true; t.src = 'tafsir/' + ('00' + surah).slice(-3) + '/' + TAF.s[surah].a[0] + '.mp3';
+          var t = tafAudio(); t.muted = true; t.src = P.tafAudio.clips(surah)[0];
           var pr = t.play();
           if (pr && pr.then) pr.then(function () { if (inTaf < 0) quietTaf(); t.muted = false; }, function () { t.muted = false; });
         }
@@ -346,7 +366,7 @@
   function tafRow() {
     var on = tafOn();
     return '<div class="lrow taf-row"><span>تەفسیرا دەنگی ل دیڤ هەر ئایەتەکێ<small>' + esc(P.tafAudio.by()) +
-      ' – نوکە بۆ سوورەتا فاتیحە</small></span><div class="seg"><button type="button" data-taf="1" aria-pressed="' + on +
+      '</small></span><div class="seg"><button type="button" data-taf="1" aria-pressed="' + on +
       '">بەلێ</button><button type="button" data-taf="0" aria-pressed="' + !on + '">نە</button></div></div>';
   }
   function tafClick(e, box) {
@@ -365,6 +385,12 @@
     if (TAF && TAF.s[surah] && tafOn() && !startsOf(rid, surah)) {
       P.toast('ئەڤ قارئە دەمێن ئایەتان نینن، لەو تەفسیرا دەنگی ل گەل نائێت. قارئەکێ دی هەلبژێرە.', 5000);
     }
+  }
+
+  /** What is heard before the first ayah: his opening words, or (only) his basmala. */
+  function openingName(surah) {
+    var m = TAF && TAF.s[surah];
+    return m && !m.o && m.b ? 'بسم الله الرحمن الرحیم' : 'پێشەکی';
   }
 
   // ---------- a player bar on every screen ----------
@@ -386,7 +412,7 @@
       $('.rb-play', bar).innerHTML = st.playing && st.buffering ? '<i class="spin"></i>' : icon(st.playing ? 'pause' : 'play');
     }
     $('.rb-info b', bar).textContent = 'سوورەتا ' + Q.plainName(st.surah) +
-      (st.taf === 0 ? ' – پێشەکی' : st.taf > 0 ? ' – تەفسیرا ئایەتا ' + kn(st.taf) : st.ayah ? ' – ئایەتا ' + kn(st.ayah) : '');
+      (st.taf === 0 ? ' – ' + openingName(st.surah) : st.taf > 0 ? ' – تەفسیرا ئایەتا ' + kn(st.taf) : st.ayah ? ' – ئایەتا ' + kn(st.ayah) : '');
     $('.rb-info small', bar).textContent = st.taf >= 0 ? P.tafAudio.by() : P.reciter(st.rid).name;
     bar.classList.toggle('taf', st.taf >= 0);
   }

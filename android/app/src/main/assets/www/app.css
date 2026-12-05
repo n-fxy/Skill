@@ -440,6 +440,7 @@ body.rec-on.reading .view { padding-bottom: calc(84px + var(--sab)); }
 .reciter-pick .spacer { flex: 1; }
 
 /* ---------- saving recitations for offline listening (#/downloads) ---------- */
+.dl-mode { margin: 0 0 10px; }
 .dl-intro { margin: 0 2px 10px; }
 .dl-top { margin-bottom: 12px; }
 .dl-sum { font: 500 15px/1.6 var(--f-ui); margin: 4px 2px 8px; }

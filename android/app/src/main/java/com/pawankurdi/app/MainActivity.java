@@ -304,9 +304,7 @@ public class MainActivity extends Activity {
                         .putExtra("base", base).putExtra("rid", o.optString("rid")).putExtra("name", o.optString("name"))
                         .putExtra("surah", o.optInt("surah", 1)).putExtra("ms", o.optInt("ms", 0))
                         .putExtra("auto", o.optBoolean("auto", true)).putExtra("names", names)
-                        .putExtra("by", o.optString("by"));
-                org.json.JSONObject cues = o.optJSONObject("cues");
-                if (cues != null) s.putExtra("cues", cues.toString());
+                        .putExtra("by", o.optString("by")).putExtra("taf", o.optBoolean("taf", false));
                 if (Build.VERSION.SDK_INT >= 26) startForegroundService(s); else startService(s);
             } catch (org.json.JSONException | RuntimeException ignored) {
                 // nothing starts; the screen sees an inactive state

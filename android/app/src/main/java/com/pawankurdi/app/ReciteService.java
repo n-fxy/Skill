@@ -28,10 +28,16 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 import org.json.JSONArray;
@@ -41,8 +47,9 @@ import org.json.JSONObject;
 /**
  * Recitation of the Quran: plays one surah file at a time in the foreground, so it keeps playing with the screen
  * off: the copy saved by DownloadService when there is one, else streamed from mp3quran.net. The screens start it, send commands and read its state through MainActivity.
- * With the audio tafsir the screens also send cues: where to pause the reciter (between two ayahs) and which of
- * Mamosta Tahsin's clips (assets/www/tafsir/) to play there before the reciter goes on.
+ * With the audio tafsir on, the reciter pauses between two ayahs (data/rec/<reciter>.json says where) and one of
+ * Mamosta Tahsin's clips plays there (data/tafsir.json lists them): saved by DownloadService, in the app
+ * (al-Fatiha) or from the website. Then the reciter goes on.
  */
 public class ReciteService extends Service implements AudioManager.OnAudioFocusChangeListener {
     static final String ACTION_PLAY = "play";
@@ -76,7 +83,9 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     private BroadcastReceiver noisy;
 
     // the audio tafsir
-    private JSONObject allCues = new JSONObject();
+    private boolean tafOn;
+    private JSONObject tafList, times;    // data/tafsir.json, and data/rec/<reciter>.json
+    private String timesOf = "";
     private int[] cueAt = new int[0], cueAyah = new int[0];
     private String[][] cueClips = new String[0][];
     private int cue;                     // the next one
@@ -123,8 +132,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
             String[] n = intent.getStringArrayExtra("names");
             if (n != null) names = n;
             autoNext = intent.getBooleanExtra("auto", true);
-            try { allCues = new JSONObject(str(intent.getStringExtra("cues")).isEmpty() ? "{}" : intent.getStringExtra("cues")); }
-            catch (JSONException e) { allCues = new JSONObject(); }
+            tafOn = intent.getBooleanExtra("taf", false);
             tafBy = str(intent.getStringExtra("by"));
             active = true;
             startForegroundNow();
@@ -267,33 +275,80 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     }
 
     // ---------- the audio tafsir ----------
-    /** The cues of a surah still ahead when its file plays from ms. */
+    private JSONObject asset(String path) {
+        try (InputStream in = getAssets().open(path)) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[16 * 1024];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            return new JSONObject(new String(out.toByteArray(), StandardCharsets.UTF_8));
+        } catch (IOException | JSONException e) {
+            return null;
+        }
+    }
+
+    private static boolean has(JSONArray a, int v) {
+        for (int i = 0; a != null && i < a.length(); i++) if (a.optInt(i) == v) return true;
+        return false;
+    }
+
+    /** The cues of a surah still ahead when its file plays from ms (the same as cuesOf in js/recite.js). */
     private void loadCues(int s, int ms) {
-        JSONArray a = allCues.optJSONArray(String.valueOf(s));
-        int n = a == null ? 0 : a.length(), k = 0;
+        List<int[]> when = new ArrayList<>();      // {at, ayah}
+        List<String[]> what = new ArrayList<>();
+        JSONObject m = null;
+        JSONArray st = null;
+        if (tafOn) {
+            if (tafList == null) tafList = asset("www/data/tafsir.json");
+            if (!reciterId.equals(timesOf)) {
+                times = asset("www/data/rec/" + DownloadService.safe(reciterId) + ".json");
+                timesOf = reciterId;
+            }
+            JSONObject all = tafList == null ? null : tafList.optJSONObject("s");
+            JSONArray t = times == null ? null : times.optJSONArray("t");
+            m = all == null ? null : all.optJSONObject(String.valueOf(s));
+            st = t == null ? null : t.optJSONArray(s - 1);
+        }
+        if (m != null && st != null && st.length() > 0) {
+            String dir = String.format(Locale.ROOT, "tafsir/%03d/", s), ext = "." + tafList.optString("x", "m4a");
+            int first = st.optInt(0);
+            List<String> head = new ArrayList<>();
+            if (m.optInt("i") == 1) {
+                // al-Fatiha: his isti'adha after the reciter's, then his opening words (first, with a reciter without it)
+                boolean ist = has(times.optJSONArray("i"), s);
+                if (ist) head.add("i");
+                if (m.optInt("o") == 1) head.add("0");
+                if (!head.isEmpty()) { when.add(new int[] {ist ? first : 0, 0}); what.add(head.toArray(new String[0])); }
+            } else {
+                // his opening words before the reciter starts, and his basmala after the reciter's
+                if (m.optInt("o") == 1) head.add("0");
+                boolean basmala = m.optInt("b") == 1;
+                if (basmala && first <= 300) head.add("b");
+                if (!head.isEmpty()) { when.add(new int[] {0, 0}); what.add(head.toArray(new String[0])); }
+                if (basmala && first > 300) { when.add(new int[] {first, 0}); what.add(new String[] {"b"}); }
+            }
+            JSONArray a = m.optJSONArray("a");
+            for (int i = 0; a != null && i < a.length(); i++) {
+                int k = a.optInt(i);
+                when.add(new int[] {k < st.length() ? st.optInt(k) : AT_END, k});
+                what.add(new String[] {String.valueOf(k)});
+            }
+            for (String[] keys : what) for (int i = 0; i < keys.length; i++) keys[i] = dir + keys[i] + ext;
+        }
+        int n = when.size(), k = 0;
         int[] at = new int[n], ayah = new int[n];
         String[][] cl = new String[n][];
         for (int i = 0; i < n; i++) {
-            JSONObject c = a.optJSONObject(i);
-            if (c == null) continue;
-            int t = c.optInt("at", -1);
-            t = t < 0 ? AT_END : t;
+            int t = when.get(i)[0];
             if (!(t > ms || (ms == 0 && t == 0))) continue;
-            JSONArray f = c.optJSONArray("clips");
-            String[] list = new String[f == null ? 0 : f.length()];
-            int m = 0;
-            for (int j = 0; j < list.length; j++) {
-                String path = f.optString(j);
-                if (path.matches("tafsir/\\d{3}/[0-9a-z]{1,8}\\.mp3")) list[m++] = path;
-            }
             at[k] = t;
-            ayah[k] = c.optInt("ayah", 0);
-            cl[k] = java.util.Arrays.copyOf(list, m);
+            ayah[k] = when.get(i)[1];
+            cl[k] = what.get(i);
             k++;
         }
-        cueAt = java.util.Arrays.copyOf(at, k);
-        cueAyah = java.util.Arrays.copyOf(ayah, k);
-        cueClips = java.util.Arrays.copyOf(cl, k);
+        cueAt = Arrays.copyOf(at, k);
+        cueAyah = Arrays.copyOf(ayah, k);
+        cueClips = Arrays.copyOf(cl, k);
         cue = 0;
     }
 
@@ -349,10 +404,17 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                     .build());
             taf.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
-            try (AssetFileDescriptor fd = getAssets().openFd("www/" + c)) {
-                taf.setDataSource(fd);  // in the app
-            } catch (IOException notInApp) {
-                taf.setDataSource(SITE + c);
+            File saved = DownloadService.tafFile(this, c);
+            if (saved.isFile()) {
+                // downloaded for listening without internet
+                try (FileInputStream in = new FileInputStream(saved)) { taf.setDataSource(in.getFD()); }
+            } else {
+                try (AssetFileDescriptor fd = getAssets().openFd("www/" + c)) {
+                    taf.setDataSource(fd);  // in the app
+                } catch (IOException notInApp) {
+                    if (!online()) throw new IOException("offline");  // the next clip, or the reciter, at once
+                    taf.setDataSource(SITE + c);
+                }
             }
             final MediaPlayer mine = taf;
             buffering = true;
@@ -469,7 +531,14 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     private String title() {
         String n = surah >= 1 && surah <= names.length ? names[surah - 1] : String.valueOf(surah);
         int t = tafAyah;
-        return "سوورەتا " + n + (t == 0 ? " – پێشەکی" : t > 0 ? " – تەفسیرا ئایەتا " + kurdish(t) : "");
+        return "سوورەتا " + n + (t == 0 ? " – " + opening() : t > 0 ? " – تەفسیرا ئایەتا " + kurdish(t) : "");
+    }
+
+    /** What is heard before the first ayah: his opening words, or (only) his basmala. */
+    private String opening() {
+        JSONObject all = tafList == null ? null : tafList.optJSONObject("s");
+        JSONObject m = all == null ? null : all.optJSONObject(String.valueOf(surah));
+        return m != null && m.optInt("o") != 1 && m.optInt("b") == 1 ? "بسم الله الرحمن الرحیم" : "پێشەکی";
     }
 
     private String artist() {

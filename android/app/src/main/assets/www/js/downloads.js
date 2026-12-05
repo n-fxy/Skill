@@ -1,15 +1,24 @@
-/* Saving recitations on the phone, to listen without internet.
+/* Saving recitations on the phone, to listen without internet: a reciter's surahs, or the audio tafsir's clips
+   (Mamosta Tahsin, "taf": all the clips of a surah at once).
    Android app: DownloadService keeps the files and ReciteService plays them. Web app: the browser's Cache Storage
-   ("pawan-rec"), and sw.js answers the player's "?saved" requests from it. The screen is #/downloads. */
+   ("pawan-rec", "pawan-taf"), and sw.js answers the player from it. The screen is #/downloads. */
 (function () {
   'use strict';
   var P = window.Pawan, Q = P.Q, $ = P.$, $$ = P.$$, esc = P.esc, icon = P.icon, kn = P.kn;
   var N = window.PawanNative, native = !!(P.hasNative() && N && N.dlStart);
-  var CDN = 'https://cdn.mp3quran.net/audio/', CACHE = 'pawan-rec';
+  var CDN = 'https://cdn.mp3quran.net/audio/', CACHE = 'pawan-rec', TCACHE = 'pawan-taf';
+  var SITE = 'https://pawankurdi.pages.dev/app/';
   var webOk = !native && 'caches' in window && 'serviceWorker' in navigator && window.isSecureContext;
 
   function pad(s) { return ('00' + s).slice(-3); }
   function fileUrl(r, s) { return CDN + r.dir + pad(s) + '.mp3'; }
+  /** The audio tafsir, listed with the reciters on the downloads screen. */
+  function tafR() { return { id: 'taf', name: 'تەفسیرا دەنگی – ' + P.tafAudio.by(), taf: true }; }
+  function who(rid) { return rid === 'taf' ? tafR() : P.reciter(rid); }
+  function abs(path) { return new URL(path, location.href).href; }
+  /** What a web download of one surah fetches, and the cache that keeps it. */
+  function urlsOf(r, s) { return r.taf ? P.tafAudio.clips(s).map(abs) : [fileUrl(r, s)]; }
+  function cacheOf(r) { return r.taf ? TCACHE : CACHE; }
   function names() { return Q.index.surahs.map(function (x) { return Q.plainName(x.n); }); }
 
   // saved surahs per reciter, in memory so the player knows at once (on iPhone only a tap may start the sound)
@@ -21,14 +30,18 @@
   var wq = [], wgen = 0, wctrl = null;
 
   function webRefresh() {
-    return caches.open(CACHE).then(function (c) { return c.keys(); }).then(function (reqs) {
+    return Promise.all([CACHE, TCACHE].map(function (n) {
+      return caches.open(n).then(function (c) { return c.keys(); });
+    })).then(function (v) {
       SAVED = {};
-      reqs.forEach(function (q) {
+      v[0].forEach(function (q) {
         P.RECITERS.forEach(function (r) {
           var pre = CDN + r.dir;
           if (q.url.indexOf(pre) === 0) mark(r.id, parseInt(q.url.slice(pre.length), 10), true);
         });
       });
+      // a surah of the audio tafsir is saved once its "ok" is there (after all its clips)
+      v[1].forEach(function (q) { var m = /\/tafsir\/(\d{3})\/ok$/.exec(q.url); if (m) mark('taf', +m[1], true); });
     }).catch(function () {});
   }
   function webStart(r, list) {
@@ -51,46 +64,66 @@
     if (my !== wgen) return;
     var s = wq.shift();
     if (!s) { ws.running = false; return; }
-    var url = fileUrl(r, s), tries = 0;
-    ws.surah = s;
+    var urls = urlsOf(r, s), i = 0, tries = 0;
+    ws.surah = s; ws.got = 0; ws.size = r.taf ? P.tafAudio.sizes()[s - 1] : 0;
+    var base = 0; // bytes of the clips already saved
     (function attempt() {
-      ws.got = 0; ws.size = 0;
+      if (i >= urls.length) {
+        // all there: the tafsir's surah is marked as saved
+        var done = r.taf ? caches.open(TCACHE).then(function (c) { return c.put(abs('tafsir/' + pad(s) + '/ok'), new Response('1')); })
+          : Promise.resolve();
+        done.then(function () {
+          mark(r.id, s, true);
+          if (my !== wgen) return;
+          ws.done++;
+          webNext(r, my);
+        }, fail);
+        return;
+      }
+      var url = urls[i];
+      ws.got = base;
+      if (!r.taf) ws.size = 0;
       wctrl = 'AbortController' in window ? new AbortController() : null;
-      fetch(url, { mode: 'cors', cache: 'no-store', signal: wctrl && wctrl.signal }).then(function (res) {
-        if (!res.ok) throw new Error('http ' + res.status);
-        var len = +res.headers.get('Content-Length') || 0, body = res;
-        ws.size = len;
-        if (res.body && window.TransformStream) {
-          body = new Response(res.body.pipeThrough(new TransformStream({
-            transform: function (chunk, c) { ws.got += chunk.length; c.enqueue(chunk); }
-          })), { headers: { 'Content-Type': 'audio/mpeg' } });
-        }
-        return caches.open(CACHE).then(function (c) {
-          return c.put(url, body).then(function () {
-            if (len && ws.got && ws.got !== len) { c.delete(url); throw new Error('short'); }
+      caches.open(cacheOf(r)).then(function (c) {
+        return c.match(url).then(function (hit) {
+          if (hit) return hit.blob().then(function (b) { base += b.size; });   // saved before
+          return fetch(url, { mode: 'cors', cache: 'no-store', signal: wctrl && wctrl.signal }).then(function (res) {
+            if (!res.ok) throw new Error('http ' + res.status);
+            var len = +res.headers.get('Content-Length') || 0, body = res, got = 0;
+            if (!r.taf) ws.size = len;
+            if (res.body && window.TransformStream) {
+              body = new Response(res.body.pipeThrough(new TransformStream({
+                transform: function (chunk, ct) { got += chunk.length; ws.got = base + got; ct.enqueue(chunk); }
+              })), { headers: { 'Content-Type': r.taf ? 'audio/mp4' : 'audio/mpeg' } });
+            }
+            return c.put(url, body).then(function () {
+              if (len && got && got !== len) { c.delete(url); throw new Error('short'); }
+              base += len || got;
+            });
           });
         });
       }).then(function () {
-        mark(r.id, s, true);
         if (my !== wgen) return;
-        ws.done++;
-        webNext(r, my);
-      }).catch(function (e) {
+        i++; tries = 0;
+        attempt();
+      }).catch(fail);
+      function fail(e) {
         if (my !== wgen) return;
         if (e && (e.name === 'QuotaExceededError' || /quota/i.test(e.message || ''))) { webStop('space'); return; }
         if (++tries < 4) setTimeout(function () { if (my === wgen) attempt(); }, 3000 * tries);
         else webStop('net');
-      });
+      }
     })();
   }
   function webRemove(rid, s) {
-    var r = P.reciter(rid);
-    return caches.open(CACHE).then(function (c) {
-      if (s) return c.delete(fileUrl(r, s)).then(function () { mark(rid, s, false); });
+    var r = who(rid);
+    return caches.open(cacheOf(r)).then(function (c) {
+      if (s && !r.taf) return c.delete(fileUrl(r, s)).then(function () { mark(rid, s, false); });
+      var pre = r.taf ? abs('tafsir/' + (s ? pad(s) + '/' : '')) : CDN + r.dir;
       return c.keys().then(function (reqs) {
-        return Promise.all(reqs.filter(function (q) { return q.url.indexOf(CDN + r.dir) === 0; })
+        return Promise.all(reqs.filter(function (q) { return q.url.indexOf(pre) === 0; })
           .map(function (q) { return c.delete(q); }));
-      }).then(function () { SAVED[rid] = {}; });
+      }).then(function () { if (s) mark(rid, s, false); else SAVED[rid] = {}; });
     }).then(function () { return true; }, function () { return false; });
   }
 
@@ -102,7 +135,7 @@
     /** Reads again what is saved (all reciters, or one). */
     refresh: function (rid) {
       if (native) {
-        (rid ? [P.reciter(rid)] : P.RECITERS).forEach(function (r) {
+        (rid ? [who(rid)] : P.RECITERS.concat([tafR()])).forEach(function (r) {
           var list = []; try { list = JSON.parse(N.dlSaved(r.id)); } catch (e) {}
           SAVED[r.id] = {}; list.forEach(function (s) { mark(r.id, s, true); });
         });
@@ -111,10 +144,10 @@
       return webOk ? webRefresh() : Promise.resolve();
     },
     start: function (rid, list) {
-      var r = P.reciter(rid);
+      var r = who(rid);
       if (native) {
         return Q.loadIndex().then(function () {
-          N.dlStart(JSON.stringify({ rid: r.id, base: CDN + r.dir, name: r.name, surahs: list }));
+          N.dlStart(JSON.stringify({ rid: r.id, base: r.taf ? SITE + 'tafsir/' : CDN + r.dir, name: r.name, surahs: list }));
         });
       }
       if (webOk) webStart(r, list);
@@ -145,12 +178,16 @@
   };
 
   P.views.downloads = function (el) {
-    var r = P.reciter(), sizes = null, timer = null, paintedTop = '', paintedList = '', lastDone = -1;
+    // what is saved here: a reciter's surahs, or the audio tafsir's ("#/downloads?taf")
+    var mode = /taf/.test(location.hash) ? 'taf' : 'rec';
+    var r = mode === 'taf' ? tafR() : P.reciter(), sizes = null, timer = null, paintedTop = '', paintedList = '', lastDone = -1;
     var asked = {}, askedAt = 0; // what was asked here, shown as waiting until it is saved
     el.innerHTML = '<header class="bar"><button class="icon-btn" data-back aria-label="پاش">' + icon('back') + '</button>' +
       '<h1>دابەزاندنا قورئانێ</h1></header>' +
       '<div class="wrap">' +
-        '<p class="note small dl-intro">سوورەتان ل سەر مۆبایلا خۆ دابەزینە، پاشان بێ ئینتەرنێت گوهداری بکە.</p>' +
+        '<div class="seg dl-mode" id="dMode"><button type="button" data-m="rec">دەنگێ قارئی</button>' +
+          '<button type="button" data-m="taf">تەفسیرا دەنگی</button></div>' +
+        '<p class="note small dl-intro" id="dIntro"></p>' +
         '<div class="card dl-top">' +
           '<button class="act reciter-pick" id="dRec" type="button">' + icon('listen') + '<span class="spacer"></span>' + icon('chev') + '</button>' +
           '<div class="dl-sum" id="dSum"></div>' +
@@ -170,16 +207,24 @@
     }
 
     function load() {
-      r = P.reciter(); sizes = null; paintedTop = paintedList = '';
+      var want = r = mode === 'taf' ? tafR() : P.reciter();
+      sizes = null; paintedTop = paintedList = '';
+      $$('[data-m]', el).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.m === mode); });
+      $('#dRec', el).hidden = mode === 'taf';
       $('#dRec .spacer', el).textContent = r.name;
-      Promise.all([P.recSizes(r.id), Q.loadIndex(), P.dl.refresh()]).then(function (v) {
-        if (P.reciter().id !== r.id) return;
+      $('#dIntro', el).textContent = mode === 'taf' ?
+        'تەفسیرا دەنگی یا ' + P.tafAudio.by() + ' ل سەر مۆبایلا خۆ دابەزینە. سوورەتێ ب دەنگێ قارئی ژی دابەزینە، پاشان هەردوو بێ ئینتەرنێت پێکڤە دهێن.' :
+        'سوورەتان ل سەر مۆبایلا خۆ دابەزینە، پاشان بێ ئینتەرنێت گوهداری بکە.';
+      var sz = mode === 'taf' ? P.tafAudio.load().then(function () { return P.tafAudio.sizes(); }) : P.recSizes(r.id);
+      Promise.all([sz, Q.loadIndex(), P.dl.refresh()]).then(function (v) {
+        if (r !== want) return;
         sizes = v[0] || []; paint();
       });
     }
     function missing(from, to) {
       var out = [];
-      for (var s = from; s <= to; s++) if (!P.dl.isSaved(r.id, s)) out.push(s);
+      // (a surah without the audio tafsir has nothing to save)
+      for (var s = from; s <= to; s++) if (!P.dl.isSaved(r.id, s) && !(r.taf && !sizes[s - 1])) out.push(s);
       return out;
     }
     function sum(list) { return list.reduce(function (a, s) { return a + (sizes[s - 1] || 0); }, 0); }
@@ -200,7 +245,7 @@
       if (top !== paintedTop) {
         paintedTop = top;
         $('#dSum', el).innerHTML = have ?
-          '<b>' + kn(have) + '</b> ژ ١١٤ سوورەتان ل سەر مۆبایلێ نە <small>· ' + size(savedBytes) + '</small>' :
+          '<b>' + kn(have) + '</b> ژ ' + kn(sizes.filter(Boolean).length) + ' سوورەتان ل سەر مۆبایلێ نە <small>· ' + size(savedBytes) + '</small>' :
           'هێشتا چ سوورەت نەهاتینە دابەزاندن.';
         var prog = $('#dProg', el);
         prog.hidden = !mine;
@@ -212,7 +257,7 @@
         var btns = '';
         if (mine) btns = '<button class="btn" data-do="stop">' + icon('close') + 'راوەستاندن</button>';
         else if (st.running) {
-          btns = '<p class="note small">نوکە سوورەتێن ' + esc(P.reciter(st.rid).name) + ' دهێنە دابەزاندن.</p>' +
+          btns = '<p class="note small">نوکە ' + (st.rid === 'taf' ? 'تەفسیرا دەنگی' : 'سوورەتێن ' + esc(P.reciter(st.rid).name)) + ' دهێنە دابەزاندن.</p>' +
             '<button class="btn" data-do="stop">' + icon('close') + 'راوەستاندن</button>';
         } else {
           if (all.length) btns += '<button class="btn btn-primary" data-do="all">' + icon('download') + 'هەمی سوورەتان دابەزینە <small>' + size(sum(all)) + '</small></button>';
@@ -227,7 +272,8 @@
 
       var list = [];
       for (s = 1; s <= 114; s++) {
-        list.push(P.dl.isSaved(r.id, s) ? 'y' : mine && st.surah === s ? 'n' : (mine || fresh) && asked[s] ? 'w' : '-');
+        list.push(P.dl.isSaved(r.id, s) ? 'y' : mine && st.surah === s ? 'n' : (mine || fresh) && asked[s] ? 'w' :
+          r.taf && !sizes[s - 1] ? 'x' : '-');
       }
       var key = list.join('');
       if (key !== paintedList) {
@@ -237,6 +283,7 @@
           var act = k === 'y' ? '<button class="icon-btn dl-act saved" data-x="del" aria-label="ژێبرن">✓</button>'
             : k === 'n' ? '<span class="dl-act"><i class="spin"></i></span>'
             : k === 'w' ? '<span class="dl-act wait">…</span>'
+            : k === 'x' ? '<span class="dl-act wait">–</span>'
             : '<button class="icon-btn dl-act" data-x="get" aria-label="دابەزاندن">' + icon('download') + '</button>';
           return '<div class="item dl-item" data-s="' + x.n + '"><span class="num">' + kn(x.n) + '</span>' +
             '<div class="main" data-x="play"><div class="title">' + esc(Q.plainName(x.n)) + '</div>' +
@@ -256,6 +303,10 @@
       paintedTop = ''; paint();
     }
     $('#dRec', el).addEventListener('click', function () { P.reciterSheet(load); });
+    $('#dMode', el).addEventListener('click', function (e) {
+      var b = e.target.closest('[data-m]'); if (!b || b.dataset.m === mode) return;
+      mode = b.dataset.m; load();
+    });
     $('#dBtns', el).addEventListener('click', function (e) {
       var b = e.target.closest('[data-do]'); if (!b) return;
       var d = b.dataset.do;
@@ -267,7 +318,7 @@
             function () { get(list); });
         } else get(list);
       } else if (d === 'del') {
-        P.confirm('هەمی سوورەتێن ' + r.name + ' ژ مۆبایلێ ژێببەی؟', 'بەلێ، ژێببە', function () {
+        P.confirm((r.taf ? 'هەمی تەفسیرا دەنگی' : 'هەمی سوورەتێن ' + r.name) + ' ژ مۆبایلێ ژێببەی؟', 'بەلێ، ژێببە', function () {
           P.dl.remove(r.id, 0).then(function () { paintedTop = paintedList = ''; paint(); });
         });
       }
@@ -277,7 +328,8 @@
       var s = parseInt(b.closest('.dl-item').dataset.s, 10), x = b.dataset.x;
       if (x === 'get') get([s]);
       else if (x === 'play') {
-        if (r.id !== P.settings.reciter) P.setSetting('reciter', r.id);
+        if (!r.taf && r.id !== P.settings.reciter) P.setSetting('reciter', r.id);
+        if (r.taf && P.settings.recTaf === false) P.setSetting('recTaf', true);
         P.save('recPicked', true);
         P.rec.play(s, 1);
       } else if (x === 'del') {
