@@ -128,6 +128,13 @@ badge with an icon + white game-style label, a shine sweeps over it; hidden duri
 `"tag": {"text": "Janaral", "icon": "draw:crown", "pos": "right"}` (or just `"tag": "Janaral"`).
 The user's account is **Janaral** (capital J — never "General") — use it for `account` and `tag` unless told otherwise.
 
+`meta.socials`: the user's pages, shown at the end of the outro as app-style badges
+(Instagram, YouTube, TikTok, Facebook, Telegram, Snapchat) with labels and one `@handle` pill.
+The user's pages (always add them):
+`"socials": [{"platform": "instagram", "handle": "janaral_cr"}, {"platform": "youtube", "handle": "janaral_cr"},
+{"platform": "tiktok", "handle": "janaral_cr"}]` — instagram.com/janaral_cr · youtube.com/@janaral_cr ·
+tiktok.com/@janaral_cr. Give the outro ≈ 5 s (`"end"` = start + 5) so all badges are seen.
+
 `audio` may be left out (no voice): the video is then timed by `words.json` and the
 scenes, and the music defaults to `cr:battle` (set `"music": "none"` for silence).
 `music`: a file, `cr:battle` (game battle loop), `cr:menu`, `cr:loop`, or `none`;

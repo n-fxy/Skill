@@ -8,7 +8,21 @@
   "tag": {
    "text": "Janaral",
    "icon": "draw:crown"
-  }
+  },
+  "socials": [
+   {
+    "platform": "instagram",
+    "handle": "janaral_cr"
+   },
+   {
+    "platform": "youtube",
+    "handle": "janaral_cr"
+   },
+   {
+    "platform": "tiktok",
+    "handle": "janaral_cr"
+   }
+  ]
  },
  "words": "words.json",
  "subtitles": {
@@ -180,9 +194,10 @@
    "type": "outro",
    "start": 41.3,
    "bg": "cr:royales_9th_birthday",
-   "dim": 0.35,
+   "dim": 0.45,
    "blur": 5,
-   "avatar_icon": "draw:crown"
+   "avatar_icon": "draw:crown",
+   "end": 46.3
   }
  ]
 }

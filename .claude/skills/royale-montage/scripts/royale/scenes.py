@@ -611,8 +611,23 @@ class OutroScene(Scene):
         if handle:
             h = handle if handle.startswith("@") else "@" + handle
             self.handle = plain(h, int(54 * self.u), (255, 255, 255), stroke=int(2 * self.u))
+        # the user's own pages: [{"platform": "instagram", "handle": "name"}, ...]
+        from .social import NAMES, badge
+        socials = sp.get("socials", m.get("socials")) or []
+        self.socials = []
+        bs = int(150 * self.u)
+        for so in socials:
+            self.socials.append(dict(badge=badge(so["platform"], bs),
+                                     label=plain(NAMES.get(so["platform"].lower(), so["platform"]), int(34 * self.u),
+                                                 (255, 255, 255), stroke=int(3 * self.u)),
+                                     handle=so.get("handle")))
+        handles = {so["handle"] for so in self.socials if so.get("handle")}
+        if self.socials and not handle and len(handles) == 1:
+            h = handles.pop()
+            self.handle = plain("@" + h.lstrip("@"), int(54 * self.u), (255, 255, 255), stroke=int(2 * self.u))
+        self.y_av, self.y_name, self.y_handle = (0.31, 0.50, 0.775) if self.socials else (0.36, 0.58, 0.665)
         self.avatar = self.make_avatar(sp.get("logo", m.get("logo")), name)
-        self.burst = Burst(self.W / 2, 0.36 * self.H, self.u, n=22, seed=5, power=1.2)
+        self.burst = Burst(self.W / 2, self.y_av * self.H, self.u, n=22, seed=5, power=1.2)
         self.tag = plain(sp["tagline"], int(40 * self.u), (255, 240, 200), stroke=int(2 * self.u)) \
             if sp.get("tagline", m.get("tagline")) and (sp.get("tagline") or m.get("tagline")) else None
         if self.tag is None and m.get("tagline"):
@@ -656,26 +671,45 @@ class OutroScene(Scene):
         self.draw_header(img, tl, self.header, 0.14, 0.0)
         p = ease_back(clamp01((tl - 0.1) / 0.45), 1.6)
         if tl > 0.1:
-            place(img, self.avatar, self.W / 2, 0.36 * self.H + math.sin(tl * 2) * 8 * u, 0.3 + 0.7 * p,
-                  clamp01((tl - 0.1) / 0.08))
+            place(img, self.avatar, self.W / 2, self.y_av * self.H + math.sin(tl * 2) * 8 * u,
+                  (0.3 + 0.7 * p) * (0.86 if self.socials else 1.0), clamp01((tl - 0.1) / 0.08))
         self.burst.draw(img, tl - 0.15)
         if self.name is not None and tl > 0.45:
             q = ease_back(clamp01((tl - 0.45) / 0.3), 2.0)
-            place_text(img, self.name, self.W / 2, 0.58 * self.H, 0.5 + 0.5 * q, clamp01((tl - 0.45) / 0.08))
-        if self.handle is not None and tl > 0.75:
-            q = ease_back(clamp01((tl - 0.75) / 0.3), 2.0)
+            place_text(img, self.name, self.W / 2, self.y_name * self.H, 0.5 + 0.5 * q, clamp01((tl - 0.45) / 0.08))
+        n = len(self.socials)
+        if n:
+            gap = 70 * u
+            bw = self.socials[0]["badge"].width
+            x0 = self.W / 2 - (n * bw + (n - 1) * gap) / 2 + bw / 2
+            for i, so in enumerate(self.socials):
+                at = 0.85 + 0.18 * i
+                if tl < at:
+                    continue
+                q = ease_back(clamp01((tl - at) / 0.32), 2.2)
+                x = x0 + i * (bw + gap)
+                y = 0.632 * self.H + math.sin(tl * 2.4 + i) * 6 * u
+                place(img, so["badge"], x, y, 0.3 + 0.7 * q, clamp01((tl - at) / 0.08))
+                place(img, so["label"], x, y + bw * 0.58, 1.0, clamp01((tl - at - 0.1) / 0.2))
+        hat = 0.75 if not n else 0.85 + 0.18 * n + 0.1
+        if self.handle is not None and tl > hat:
+            q = ease_back(clamp01((tl - hat) / 0.3), 2.0)
             hw, hh = int(self.handle.width + 70 * u), int(self.handle.height + 40 * u)
             pill = Image.new("RGBA", (hw, hh), C["pill"] + (0,))
             pill.putalpha(rrect_mask(hw, hh, hh // 2).point(lambda v: int(v * 0.85)))
             ImageDraw.Draw(pill).rounded_rectangle((1, 1, hw - 2, hh - 2), hh // 2, outline=C["gold"] + (255,),
                                                    width=max(2, int(4 * u)))
             pill.alpha_composite(self.handle, ((hw - self.handle.width) // 2, (hh - self.handle.height) // 2))
-            place(img, pill, self.W / 2, 0.665 * self.H, 0.6 + 0.4 * q, clamp01((tl - 0.75) / 0.08))
+            place(img, pill, self.W / 2, self.y_handle * self.H, 0.6 + 0.4 * q, clamp01((tl - hat) / 0.08))
         if self.tag is not None and tl > 1.0:
             place(img, self.tag, self.W / 2, 0.74 * self.H, 1.0, clamp01((tl - 1.0) / 0.3))
 
     def sfx(self):
-        return [(0.0, "pop", 0.8), (0.12, "coin", 1.0), (0.45, "pop", 0.8), (0.75, "pop", 0.6), (0.3, "sparkle", 1.0)]
+        ev = [(0.0, "pop", 0.8), (0.12, "coin", 1.0), (0.45, "pop", 0.8), (0.3, "sparkle", 1.0)]
+        n = len(self.socials)
+        ev += [(0.85 + 0.18 * i, "pop", 0.7) for i in range(n)]
+        ev.append((0.75 if not n else 0.95 + 0.18 * n, "pop", 0.6))
+        return ev
 
 
 TYPES = {"hype": HypeScene, "prize": HypeScene, "clip": ClipScene, "footage": ClipScene,
