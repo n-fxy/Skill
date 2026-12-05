@@ -140,8 +140,21 @@ appended automatically after the voice when `meta.account` is set.
 | `clip` (`footage`) | the user's gameplay at full screen | `header`, `lines`; subtitles on unless `lines` given |
 | `outro` | closing | from `meta`: `account`, `handle`, `logo`, `tagline`, `cta` (default «فۆلۆو بکە!»); `avatar_icon` when there is no logo (default `tower_king_blue`) |
 
-Common fields: `bg` (`vault` warm gold treasury · `arena` royal blue · `purple` magic ·
-`dark` · `rays` turning sunburst · `footage` · or an image path), `video` (per-scene
+**Clash Royale scene art backgrounds (preferred — the user wants the videos to look like
+real Clash Royale content):** `bg: "cr:<name>"` uses official season loading-screen art from
+`assets/cr_bg` with a slow push-in and drift: `treasures_of_the_old_king` (King statue on a
+mountain of gold), `goblin_world` (golden pyramid), `goblins_gambit`, `the_heist`, `fight_night`,
+`siege_and_swish`, `stone_cold`, `khaos`, `midnight_mischief`, `honor_and_exile`, `the_undead_march`,
+`evolution_origins`, `10th_anniversary`, `royales_9th_birthday` (all characters + logo, good for the
+outro), `industrious_goblin`, `back_to_drool`, `balloon_festival`, `bone_pit`, `chill_beach`,
+`clash_a_rama`, `cozy_clashmas`, `dress_to_empress`, `explosive_valentine`, `fire_and_ice`,
+`minion_academy`, `muskets_at_dawn`, `naughty_or_nice`, `rock_and_rule`, `runic_mountain`,
+`when_hogs_fly`. Use a different one per scene, matching the topic (gold → treasures / goblin
+world, battles → fight night / siege, sad → undead march). Panels blur and dim it.
+Never use another creator's video as the background; the user's own recordings are fine.
+
+Common fields: `bg` (`cr:<scene art>` · `vault` warm gold treasury · `arena` royal blue ·
+`purple` magic · `dark` · `rays` turning sunburst · `footage` · or an image path), `video` (per-scene
 footage file), `src_start` (time in the footage; default = synced to the timeline),
 `speed`, `clean` ([y0, y1] band, fraction of height, where burned-in captions of the
 source clip are inpainted away), `blur`, `dim`, `zoom`, `transition` (`slide` default ·

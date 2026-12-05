@@ -6,6 +6,216 @@
   "h": 277,
   "src": "wiki:Banner_Token.png"
  },
+ "bg_10th_anniversary": {
+  "file": "../cr_bg/10th_anniversary.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1634,
+  "src": "wiki loading screen"
+ },
+ "bg_back_to_drool": {
+  "file": "../cr_bg/back_to_drool.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1635,
+  "src": "wiki loading screen"
+ },
+ "bg_balloon_festival": {
+  "file": "../cr_bg/balloon_festival.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1633,
+  "src": "wiki loading screen"
+ },
+ "bg_bone_pit": {
+  "file": "../cr_bg/bone_pit.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1608,
+  "src": "wiki loading screen"
+ },
+ "bg_chill_beach": {
+  "file": "../cr_bg/chill_beach.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1639,
+  "src": "wiki loading screen"
+ },
+ "bg_clash_a_rama": {
+  "file": "../cr_bg/clash_a_rama.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1611,
+  "src": "wiki loading screen"
+ },
+ "bg_cozy_clashmas": {
+  "file": "../cr_bg/cozy_clashmas.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1801,
+  "src": "wiki loading screen"
+ },
+ "bg_dress_to_empress": {
+  "file": "../cr_bg/dress_to_empress.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1636,
+  "src": "wiki loading screen"
+ },
+ "bg_evolution_origins": {
+  "file": "../cr_bg/evolution_origins.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1625,
+  "src": "wiki loading screen"
+ },
+ "bg_explosive_valentine": {
+  "file": "../cr_bg/explosive_valentine.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1458,
+  "src": "wiki loading screen"
+ },
+ "bg_fight_night": {
+  "file": "../cr_bg/fight_night.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1634,
+  "src": "wiki loading screen"
+ },
+ "bg_fire_and_ice": {
+  "file": "../cr_bg/fire_and_ice.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1632,
+  "src": "wiki loading screen"
+ },
+ "bg_goblin_world": {
+  "file": "../cr_bg/goblin_world.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1808,
+  "src": "wiki loading screen"
+ },
+ "bg_goblins_gambit": {
+  "file": "../cr_bg/goblins_gambit.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1808,
+  "src": "wiki loading screen"
+ },
+ "bg_honor_and_exile": {
+  "file": "../cr_bg/honor_and_exile.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1633,
+  "src": "wiki loading screen"
+ },
+ "bg_industrious_goblin": {
+  "file": "../cr_bg/industrious_goblin.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1614,
+  "src": "wiki loading screen"
+ },
+ "bg_khaos": {
+  "file": "../cr_bg/khaos.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1634,
+  "src": "wiki loading screen"
+ },
+ "bg_midnight_mischief": {
+  "file": "../cr_bg/midnight_mischief.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1634,
+  "src": "wiki loading screen"
+ },
+ "bg_minion_academy": {
+  "file": "../cr_bg/minion_academy.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1632,
+  "src": "wiki loading screen"
+ },
+ "bg_muskets_at_dawn": {
+  "file": "../cr_bg/muskets_at_dawn.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1884,
+  "src": "wiki loading screen"
+ },
+ "bg_naughty_or_nice": {
+  "file": "../cr_bg/naughty_or_nice.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1587,
+  "src": "wiki loading screen"
+ },
+ "bg_rock_and_rule": {
+  "file": "../cr_bg/rock_and_rule.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1635,
+  "src": "wiki loading screen"
+ },
+ "bg_royales_9th_birthday": {
+  "file": "../cr_bg/royales_9th_birthday.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1893,
+  "src": "wiki loading screen"
+ },
+ "bg_runic_mountain": {
+  "file": "../cr_bg/runic_mountain.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1901,
+  "src": "wiki loading screen"
+ },
+ "bg_siege_and_swish": {
+  "file": "../cr_bg/siege_and_swish.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1634,
+  "src": "wiki loading screen"
+ },
+ "bg_stone_cold": {
+  "file": "../cr_bg/stone_cold.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1634,
+  "src": "wiki loading screen"
+ },
+ "bg_the_heist": {
+  "file": "../cr_bg/the_heist.jpg",
+  "kind": "bg",
+  "w": 640,
+  "h": 955,
+  "src": "wiki loading screen"
+ },
+ "bg_the_undead_march": {
+  "file": "../cr_bg/the_undead_march.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1872,
+  "src": "wiki loading screen"
+ },
+ "bg_treasures_of_the_old_king": {
+  "file": "../cr_bg/treasures_of_the_old_king.jpg",
+  "kind": "bg",
+  "w": 640,
+  "h": 914,
+  "src": "wiki loading screen"
+ },
+ "bg_when_hogs_fly": {
+  "file": "../cr_bg/when_hogs_fly.jpg",
+  "kind": "bg",
+  "w": 1080,
+  "h": 1634,
+  "src": "wiki loading screen"
+ },
  "book_of_books": {
   "file": "book_of_books.png",
   "kind": "reward",

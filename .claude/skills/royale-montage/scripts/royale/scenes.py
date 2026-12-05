@@ -79,6 +79,19 @@ class Ctx:
         return out
 
 
+def bg_art_path(name):
+    """'cr:goblin_world', 'bg_goblin_world' or 'goblin_world' -> path of the pack's scene art, else None."""
+    if not isinstance(name, str):
+        return None
+    key = name[3:] if name.startswith("cr:") else name
+    key = key if key.startswith("bg_") else "bg_" + key
+    meta = cr_manifest().get(key)
+    if meta and meta.get("kind") == "bg":
+        from .icons import CR_DIR
+        return os.path.join(CR_DIR, meta["file"])
+    return None
+
+
 def is_emote(name):
     r = resolve(str(name)) if name else ""
     return r.startswith("emote_") or cr_manifest().get(r, {}).get("kind") in ("emote", "emote_anim")
@@ -142,8 +155,15 @@ class Scene:
             self.speed = float(spec.get("speed", 1.0))
             clean = spec.get("clean", ctx.meta.get("clean_text"))
             self.reader = ctx.reader(src, self.src_offset, clean)
+        elif bg_art_path(bg):                       # official Clash Royale scene art (assets/cr_bg)
+            self._still = Image.open(bg_art_path(bg)).convert("RGB")
+            if "dim" not in spec:
+                self.dim = max(self.dim, 0.12)
+            if "zoom" not in spec:
+                self.zoom = 0.09
         elif os.path.splitext(bg)[1].lower() in IMG_EXT:
             self._still = Image.open(ctx.path(bg)).convert("RGB")
+        self.pan = (1 if int(self.start * 10) % 2 == 0 else -1) * float(spec.get("pan", 1.0))
         self.prepare()
 
     @property
@@ -163,12 +183,16 @@ class Scene:
             if z > 1.002:
                 cw, ch = W / z, H / z
                 fr = fr.resize((W, H), Image.BILINEAR, box=((W - cw) / 2, (H - ch) / 2, (W + cw) / 2, (H + ch) / 2))
-        elif self._still is not None:
+        elif self._still is not None:              # slow push-in + sideways drift (Ken Burns)
             im = self._still
-            s = max(W / im.width, H / im.height) * (1.0 + self.zoom * clamp01(tl / max(0.5, self.dur)))
+            q = clamp01(tl / max(0.5, self.dur))
+            s = max(W / im.width, H / im.height) * (1.0 + self.zoom * q)
             cw, ch = W / s, H / s
-            fr = im.resize((W, H), Image.BILINEAR, box=((im.width - cw) / 2, (im.height - ch) / 2,
-                                                        (im.width + cw) / 2, (im.height + ch) / 2))
+            slack = (im.width - cw) / 2
+            x0 = (im.width - cw) / 2 + self.pan * slack * 0.8 * (q - 0.5)
+            x0 = min(max(0.0, x0), max(0.0, im.width - cw))
+            y0 = max(0.0, (im.height - ch) / 2)
+            fr = im.resize((W, H), Image.BILINEAR, box=(x0, y0, min(im.width, x0 + cw), min(im.height, y0 + ch)))
             fr = vivid(fr)
         else:
             fr = self.ctx.proc_bg(self.bg).frame(self.start + tl)

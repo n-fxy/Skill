@@ -1,0 +1,10 @@
+Clash Royale images in this folder are the property of Supercell.
+
+This content is not affiliated with, endorsed, sponsored, or specifically approved by
+Supercell and Supercell is not responsible for it. For more information see Supercell's
+Fan Content Policy: https://supercell.com/en/fan-content-policy/
+
+Collected with scripts/fetch_cr_assets.py from the Clash Royale Fandom wiki
+(clashroyale.fandom.com) and RoyaleAPI's asset repository
+(github.com/RoyaleAPI/cr-api-assets). Sources per file are listed in manifest.json.
+Use them only for unofficial, non-commercial fan content.
