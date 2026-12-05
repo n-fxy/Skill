@@ -1,0 +1,31 @@
+{
+ "meta": {"lang": "ckb", "account": "General", "width": 1080, "fps": 30, "music": "cr:battle"},
+ "words": "words.json",
+ "subtitles": {"enabled": true, "mode": "chunk", "max_words": 4, "size": 56, "y": 0.80},
+ "scenes": [
+  {"type": "hype", "start": 0.0, "bg": "rays", "icon": "gold_crate_hd", "icon_size": 0.40, "subs": true,
+   "lines": ["ڕۆیاڵ", "ئینتەرێست"]},
+  {"type": "hype", "start": 2.45, "bg": "arena", "icon": "emote_king_angry", "subs": true,
+   "lines": ["هەمووان", "دڵخۆش نین!"]},
+  {"type": "count", "start": 4.85, "bg": "purple", "value": 30, "count": 0.9, "icon": "emote_baby_dragon_yawn",
+   "subs": true, "lines": ["ڕۆژ", "یاریت نەکردبێت"]},
+  {"type": "hype", "start": 7.45, "bg": "vault", "icon": "chr_knight", "subs": true, "lines": ["تەنها", "یەک شەڕ"]},
+  {"type": "hype", "start": 10.35, "bg": "rays", "icon": "emote_king_laugh", "subs": true,
+   "lines": ["پاشا", "سوودی گۆڵد"]},
+  {"type": "count", "start": 13.05, "bg": "vault", "transition": "zoom", "value": 2000000, "count": 1.4,
+   "icon": "gold_crate_big", "subs": true, "lines": ["گۆڵدیان", "وەرگرت!"]},
+  {"type": "hype", "start": 16.45, "bg": "arena", "icon": "emote_king_scream", "subs": true,
+   "lines": ["تەنها بە", "یەک شەڕ!"]},
+  {"type": "hype", "start": 18.65, "bg": "purple", "icon": "emote_goblin_cry", "subs": true, "lines": ["دوو", "کێشە!"]},
+  {"type": "panel", "start": 20.85, "bg": "vault", "header": "کێشەی یەکەم", "subs": true,
+   "card": {"title": "بەپێی گۆڵدی تۆ", "accent": "red",
+            "items": [{"icon": "gold_crate_small", "top": "گۆڵدی کەم", "label": "خەڵاتی کەم", "pal": "red"},
+                      {"icon": "gold_crate_big", "top": "گۆڵدی زۆر", "label": "خەڵاتی زۆر", "pal": "green"}]}},
+  {"type": "hype", "start": 27.75, "bg": "arena", "icon": "emote_king_cry", "header": "کێشەی دووەم", "subs": true,
+   "lines": ["هیچیان", "وەرنەگرت!"]},
+  {"type": "hype", "start": 32.25, "bg": "rays", "transition": "zoom", "icon": "card_archer_queen", "subs": true,
+   "lines": ["ئیڤۆڵوشنی", "ئارچەر کوین"]},
+  {"type": "hype", "start": 35.75, "bg": "arena", "icon": "emote_mega_knight_thumbs", "icon_at": 0.1,
+   "icon_size": 0.62, "subs": true, "end": 41.2, "lines": ["ڕاکەت لە", "کۆمێنت بنووسە"]}
+ ]
+}
