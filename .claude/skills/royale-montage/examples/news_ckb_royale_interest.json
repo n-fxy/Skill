@@ -31,7 +31,7 @@
    "type": "hype",
    "start": 2.45,
    "bg": "cr:fight_night",
-   "icon": "emote_king_angry",
+   "icon": "emote_barbarian_scream_anim",
    "subs": true,
    "lines": [
     "هەمووان",
@@ -44,7 +44,7 @@
    "bg": "cr:stone_cold",
    "value": 30,
    "count": 0.9,
-   "icon": "emote_baby_dragon_yawn",
+   "icon": "emote_king_tears_anim",
    "subs": true,
    "lines": [
     "ڕۆژ",
@@ -66,7 +66,7 @@
    "type": "hype",
    "start": 10.35,
    "bg": "cr:goblin_world",
-   "icon": "emote_king_laugh",
+   "icon": "emote_king_laugh_big_anim",
    "subs": true,
    "lines": [
     "پاشا",
@@ -91,7 +91,7 @@
    "type": "hype",
    "start": 16.45,
    "bg": "cr:khaos",
-   "icon": "emote_king_scream",
+   "icon": "emote_barbarian_hype_anim",
    "subs": true,
    "lines": [
     "تەنها بە",

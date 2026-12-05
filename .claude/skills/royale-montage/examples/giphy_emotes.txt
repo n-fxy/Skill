@@ -1,0 +1,26 @@
+# GIPHY sticker id         pack name  (animated Clash Royale emotes, transparent)
+8D8IfJeYXd2RGF0vGb  emote_goblin_laugh_anim
+F4qIU2XTI3h7veg595  emote_king_cry_anim
+JCo4TsdsqmHum9v5dL  emote_barbarian_laugh_anim
+LmdE2N79txZ10nPtPc  emote_goblin_cool_anim
+QZzSaoCBKaMjsKj7p9  cr_logo_anim
+RMlLEra8fRDP38oM60  emote_hog_confused_anim
+SSh05SdxIcSH86YHIP emote_king_laugh_big_anim
+WlWVs7GTXwDTOTy0ZA  emote_barbarian_king_anim
+WobKKxW5i4M6hS8PxD  emote_skeleton_love_anim
+Wpw10isV2yXoWwMMCw  emote_king_crown_anim
+YSfn0hyjX5xkRzgvaW  emote_goblin_fine_anim
+dlcsX9QHdmjcL3DeVt  emote_king_hmm_anim
+hWdPJwIDnKGvSj6dAC  emote_princess_sad_anim
+iDyV8bxy1A7unp7QdH  emote_sad_cry_anim
+jkLW2OFVEDdohHZBsW  emote_king_happy_anim
+kOuhJ2X7Du3gpEOTh8  emote_king_tears_anim
+kZk4a84nrWKOezzGuS  emote_king_gray_anim
+rHG8ao0mYEKdlKvb8T  emote_king_thumbs_anim
+vMWUEo3iJVSkwtJTH2  emote_skeleton_sword_anim
+xzP7wYisdPv9GfoDaU  emote_goblin_smirk_anim
+yBiAHinocup4FQEqKL  emote_barbarian_wink_anim
+zy6ts0cxT5l9PydjzM  emote_barbarian_hype_anim
+2ZSftK41FsuNEVftvZ  emote_goblin_cry_anim
+2a0OWnpvyqxW3hJahV  emote_barbarian_scream_anim
+50XYdOKiV8KhX7WjJY  emote_king_trophy_anim

@@ -192,6 +192,19 @@ loop (it starts on the empty bubble) and re-colours by region (skin, blue sleeve
 impact lines; `--colors skin=#…,sleeve=#…,lines=#…`, `--gray` to keep grey). The pack has
 `emote_mega_knight_thumbs_anim` (4 s loop). Give the scene ≥ 4 s so the whole move plays.
 
+**Animated emotes from GIPHY (best — real in-game motion, transparent):** the pack has 25
+(`examples/giphy_emotes.txt`): `emote_goblin_laugh_anim`, `emote_goblin_cool_anim` (sunglasses),
+`emote_goblin_fine_anim` (on fire), `emote_goblin_smirk_anim`, `emote_goblin_cry_anim`,
+`emote_king_laugh_big_anim`, `emote_king_cry_anim`, `emote_king_tears_anim`, `emote_king_hmm_anim`,
+`emote_king_happy_anim`, `emote_king_crown_anim`, `emote_king_thumbs_anim`, `emote_king_trophy_anim`,
+`emote_king_gray_anim`, `emote_barbarian_laugh_anim`, `emote_barbarian_wink_anim`,
+`emote_barbarian_hype_anim` (hands up), `emote_barbarian_scream_anim`, `emote_barbarian_king_anim`,
+`emote_hog_confused_anim`, `emote_skeleton_love_anim`, `emote_skeleton_sword_anim`,
+`emote_princess_sad_anim`, `emote_sad_cry_anim`, `cr_logo_anim` (animated Clash Royale logo).
+A still emote with an `_anim` twin (`emote_goblin_cry`, `emote_king_cry`, `emote_barbarian_scream`)
+plays the animation automatically. More: find sticker ids on giphy.com (the pages block scripts —
+use a web fetch), then `python3 $SK/scripts/fetch_giphy.py <id> --as emote_<what>_anim`.
+
 **Emotes move.** Any `emote_*` icon is animated automatically (hop, squash-and-stretch,
 wiggle). Emotes listed in `scripts/royale/anim.py` → `EMOTE_PARTS` also move a part and play
 the game's entrance: `emote_mega_knight_thumbs` (empty bubble pops → Mega Knight pops in →
