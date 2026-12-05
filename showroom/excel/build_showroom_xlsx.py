@@ -114,7 +114,7 @@ def input_cell(ws, ref, size=16):
     c.border = Border(left=med, right=med, top=med, bottom=med)
 
 
-def build(out, contracts, search_plate, people_key, print_no):
+def make_workbook(contracts, search_plate, people_key, print_no):
     wb = Workbook()
     try:
         wb._named_styles['Normal'].font = Font(name=FONT, size=11)
@@ -573,7 +573,11 @@ def build(out, contracts, search_plate, people_key, print_no):
                     c.number_format = ';;;'
     p.row_dimensions[5].height = 36
     wb.active = 0
-    wb.save(out)
+    return wb
+
+
+def build(out, contracts, search_plate, people_key, print_no):
+    make_workbook(contracts, search_plate, people_key, print_no).save(out)
 
 
 if __name__ == '__main__':

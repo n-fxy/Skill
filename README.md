@@ -66,3 +66,24 @@ Google Sheets). The web app's "داگرتن بۆ ئێکسێلی" button exports 
 the same column order, ready to paste from row 2 of the contracts sheet.
 
     python showroom/excel/build_showroom_xlsx.py out.xlsx [contracts.json] [plate]
+
+### Excel with an entry form (.xlsm)
+
+`showroom/excel/showroom-form-template.xlsm` adds a **فۆرم** sheet in front: a blue
+panel with gold-on-blue labels and white boxes for every field of the contract.
+Its buttons run VBA macros:
+
+- **زێدەکرن**: checks the form (plate or chassis number required, no duplicate
+  contract number) and saves it as a new row on the contracts sheet.
+- **بینە ب ژمارێ** / **نووکرن**: load a saved contract by its number, then save changes.
+- **پاقژکرن**: empties the form and fills in the next contract number, date and time.
+- **چاپکرن** / **مێژوویا ترومبێلێ**: open the printable contract or the car's history.
+- Clicking **فروتن** / **گهورین** picks the type; the exchange-car boxes fade out for a sale.
+
+Built by `showroom/excel/build_showroom_xlsm.py`. That script writes the VBA project
+itself (`vba_project.py`, following MS-OVBA and MS-CFB): source only, so Excel compiles
+it on open. The VBA is ASCII; the Kurdish messages it shows are in hidden column M of
+the form sheet. Excel blocks macros in downloaded files: right-click the file →
+Properties → Unblock, then Enable Content.
+
+    python showroom/excel/build_showroom_xlsm.py out.xlsm [contracts.json]
