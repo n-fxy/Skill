@@ -53,6 +53,14 @@ W=work_<name>; mkdir -p $W
 # 1. Inspect: voice.wav, info.json (speech segments, pauses), contact.jpg
 python3 $SK/scripts/prep.py INPUT.mp4 -o $W
 
+# 2a. No voice from the user? Make a Sorani AI voice-over (offline VITS model, exact word times):
+#     pip install torch torchaudio torchcodec --index-url https://download.pytorch.org/whl/cpu
+#     pip install coqui-tts
+#     python3 $SK/scripts/tts_ckb.py --text script.txt -o $W --speed 1.12 --pause 0.3
+#     -> $W/voice.wav + words.json + phrases.json (start of every line: put scene starts there,
+#        ~0.2 s before). One phrase per line; spell names in Kurdish letters (no Latin);
+#        digits are spelled out automatically. The voice is a male read-speech voice
+#        (VITS Open Bible Central Kurdish, CC BY-SA 4.0): suggest crediting it in the caption.
 # 2b. Voice made with a text-to-speech app and sent as a SCREEN RECORDING of the app?
 #    Read the script off the screen (crop + upscale a frame), and take the phrase times from
 #    the app's moving word highlight (track its colour box per frame, a new box = a new word),
