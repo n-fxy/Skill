@@ -733,23 +733,37 @@ def icon_armor(s, u):
     return orn.premul_resize(img, (int(s), int(s)))
 
 
-def icon_scale(s, u):
-    """Balance scale (two pans level): 'equal / alike'."""
+def icon_scale(s, u, tilt=0.0):
+    """Balance scale: 'equal / alike'. `tilt` (degrees, + = right pan down) swings the beam;
+    the pans always hang straight down from the beam ends."""
     n = int(s * SS)
     img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     w = max(1, int(3 * u * SS))
     brass, dark = C["gold"] + (255,), C["gold_dark"] + (255,)
-    cx = n / 2
+    cx, py = n / 2, n * 0.27
+    a = math.radians(tilt)
+    ca, sa = math.cos(a), math.sin(a)
     d.polygon([(cx - n * 0.16, n * 0.86), (cx + n * 0.16, n * 0.86), (cx + n * 0.08, n * 0.80), (cx - n * 0.08, n * 0.80)], fill=brass, outline=dark)
     d.rectangle([cx - n * 0.018, n * 0.22, cx + n * 0.018, n * 0.80], fill=brass, outline=dark, width=w // 2)
     d.polygon(orn.star_pts(cx, n * 0.17, n * 0.05, n * 0.022, 8), fill=brass)
-    d.rounded_rectangle([n * 0.16, n * 0.255, n * 0.84, n * 0.285], radius=n * 0.01, fill=brass, outline=dark)
-    for side in (-1, 1):
-        px = cx + side * n * 0.30
-        d.line([(px, n * 0.28), (px - n * 0.11, n * 0.56)], fill=dark, width=w)
-        d.line([(px, n * 0.28), (px + n * 0.11, n * 0.56)], fill=dark, width=w)
-        d.chord([px - n * 0.15, n * 0.46, px + n * 0.15, n * 0.66], 0, 180, fill=brass, outline=dark, width=w)
+    # beam (rotates about the pivot) + pointer needle
+    L, hw = n * 0.34, n * 0.016
+    ends = [(cx + side * L * ca, py + side * L * sa) for side in (-1, 1)]
+    nx, ny = -sa, ca
+    (x0, y0), (x1, y1) = ends
+    d.polygon([(x0 + nx * hw, y0 + ny * hw), (x1 + nx * hw, y1 + ny * hw), (x1 - nx * hw, y1 - ny * hw),
+               (x0 - nx * hw, y0 - ny * hw)], fill=brass, outline=dark)
+    for (ex, ey) in ends:
+        d.ellipse([ex - hw * 1.3, ey - hw * 1.3, ex + hw * 1.3, ey + hw * 1.3], fill=brass, outline=dark)
+    tipx, tipy = cx + sa * n * 0.10, py - ca * n * 0.10
+    d.polygon([(cx - ca * n * 0.012, py - sa * n * 0.012), (tipx, tipy),
+               (cx + ca * n * 0.012, py + sa * n * 0.012)], fill=dark)
+    d.ellipse([cx - n * 0.022, py - n * 0.022, cx + n * 0.022, py + n * 0.022], fill=C["gold_light"] + (255,), outline=dark)
+    for (px, pyy) in ends:
+        d.line([(px, pyy), (px - n * 0.11, pyy + n * 0.28)], fill=dark, width=w)
+        d.line([(px, pyy), (px + n * 0.11, pyy + n * 0.28)], fill=dark, width=w)
+        d.chord([px - n * 0.15, pyy + n * 0.18, px + n * 0.15, pyy + n * 0.38], 0, 180, fill=brass, outline=dark, width=w)
     return orn.premul_resize(img, (int(s), int(s)))
 
 
@@ -800,7 +814,276 @@ def icon_crown(s, u):
     return orn.premul_resize(img, (int(s), int(s)))
 
 
-ICONS = {"scale": icon_scale, "prayer_rug": icon_prayer_rug, "crown": icon_crown, "helmet": icon_helmet, "armor": icon_armor, "flag": icon_flag, "swords": icon_swords, "tasbih": icon_tasbih, "heart": icon_heart, "quran": icon_quran, "sun": icon_sun, "moon": icon_moon,
+def _mask_outline(img, m, color, px):
+    edge = m.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.MaxFilter(int(px) | 1))
+    img.alpha_composite(orn.fill_mask(edge, Image.new("RGB", m.size, color)))
+
+
+def _capsule(d, p0, p1, w, fill=255):
+    d.line([p0, p1], fill=fill, width=int(w))
+    for (x, y) in (p0, p1):
+        d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=fill)
+
+
+def icon_worshipper(s, u):
+    """A worshipper in sujood (prostration) on a prayer rug, side view: worship / عیبادەت."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    w = max(1, int(3 * u * SS))
+    rug = [(n * 0.06, n * 0.86), (n * 0.94, n * 0.86), (n * 0.88, n * 0.79), (n * 0.12, n * 0.79)]
+    d.polygon(rug, fill=(140, 30, 30, 255), outline=C["gold"] + (255,))
+    d.line([(n * 0.15, n * 0.825), (n * 0.85, n * 0.825)], fill=C["gold"] + (255,), width=w)
+    for k in range(8):
+        x = n * (0.10 + k * 0.115)
+        d.line([(x, n * 0.86), (x - n * 0.01, n * 0.885)], fill=C["gold_pale"] + (255,), width=w)
+    m = Image.new("L", (n, n), 0)
+    dm = ImageDraw.Draw(m)
+    sh, hip, knee, ankle, toe = (0.38, 0.60), (0.68, 0.47), (0.61, 0.745), (0.84, 0.735), (0.885, 0.785)
+    P = lambda q: (q[0] * n, q[1] * n)  # noqa: E731
+    _capsule(dm, P(sh), P(hip), n * 0.15)
+    _capsule(dm, P(hip), P(knee), n * 0.13)
+    _capsule(dm, P(knee), P(ankle), n * 0.085)
+    _capsule(dm, P(ankle), P(toe), n * 0.05)
+    _capsule(dm, P((0.27, 0.70)), P(sh), n * 0.075)                # neck
+    hx, hy, hr = n * 0.25, n * 0.71, n * 0.068
+    dm.ellipse([hx - hr, hy - hr, hx + hr, hy + hr], fill=255)
+    robe = orn.gradient_img(n, n, [(0, (52, 78, 128)), (1, (26, 42, 78))], "v")
+    img.alpha_composite(orn.fill_mask(m, robe))
+    _mask_outline(img, m, (16, 26, 50), 3 * u * SS)
+    # arm: shoulder -> elbow (raised) -> palm flat on the rug beside the head
+    am = Image.new("L", (n, n), 0)
+    da = ImageDraw.Draw(am)
+    _capsule(da, P((0.40, 0.62)), P((0.45, 0.735)), n * 0.06)
+    _capsule(da, P((0.45, 0.735)), P((0.33, 0.775)), n * 0.05)
+    img.alpha_composite(orn.fill_mask(am, orn.gradient_img(n, n, [(0, (64, 92, 144)), (1, (36, 56, 98))], "v")))
+    _mask_outline(img, am, (16, 26, 50), 2 * u * SS)
+    d = ImageDraw.Draw(img)
+    d.chord([hx - hr * 1.02, hy - hr * 1.02, hx + hr * 1.02, hy + hr * 1.02], 120, 300, fill=(246, 242, 232, 255))  # white cap
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_worshippers(s, u):
+    """A row of worshippers standing in prayer, seen from behind, facing a mihrab: people worshipping."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    w = max(1, int(3 * u * SS))
+    arch = [(n * 0.20, n * 0.80), (n * 0.20, n * 0.38)]
+    for t in np.linspace(0, 1, 30):
+        a = math.pi * (1 - t)
+        arch.append((n * 0.5 + n * 0.30 * math.cos(a), n * 0.38 - n * 0.24 * math.sin(a) ** 0.75))
+    arch += [(n * 0.80, n * 0.38), (n * 0.80, n * 0.80)]
+    d.polygon(arch, fill=(24, 62, 66, 255), outline=C["gold"] + (255,), width=w * 2)
+    d.line([(n * 0.5, n * 0.16), (n * 0.5, n * 0.27)], fill=C["gold"] + (255,), width=w)
+    d.polygon([(n * 0.47, n * 0.27), (n * 0.53, n * 0.27), (n * 0.545, n * 0.31), (n * 0.5, n * 0.345), (n * 0.455, n * 0.31)],
+              fill=C["gold_light"] + (255,), outline=C["gold_dark"] + (255,))
+    img.alpha_composite(orn.glow(int(n * 0.08), (255, 214, 140), 0.6), (int(n * 0.5 - n * 0.16), int(n * 0.31 - n * 0.16)))
+    d = ImageDraw.Draw(img)
+    d.rectangle([n * 0.04, n * 0.80, n * 0.96, n * 0.92], fill=(140, 30, 30, 255), outline=C["gold"] + (255,), width=w)
+    for x in (0.26, 0.50, 0.74):
+        cx = n * x
+        m = Image.new("L", (n, n), 0)
+        dm = ImageDraw.Draw(m)
+        dm.polygon([(cx - n * 0.085, n * 0.535), (cx + n * 0.085, n * 0.535), (cx + n * 0.105, n * 0.875), (cx - n * 0.105, n * 0.875)], fill=255)
+        dm.ellipse([cx - n * 0.088, n * 0.49, cx + n * 0.088, n * 0.58], fill=255)
+        img.alpha_composite(orn.fill_mask(m, orn.gradient_img(n, n, [(0, (250, 247, 238)), (1, (214, 208, 192))], "h")))
+        _mask_outline(img, m, (120, 110, 92), 2 * u * SS)
+        d = ImageDraw.Draw(img)
+        for fx in (-0.035, 0.035):
+            d.line([(cx + n * fx, n * 0.60), (cx + n * fx * 1.3, n * 0.86)], fill=(190, 182, 164, 255), width=w)
+        hr = n * 0.052
+        d.ellipse([cx - hr, n * 0.445 - hr, cx + hr, n * 0.445 + hr], fill=(70, 48, 34, 255))
+        d.chord([cx - hr, n * 0.445 - hr, cx + hr, n * 0.445 + hr], 180, 360, fill=(250, 248, 240, 255))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_medal(s, u):
+    """A gold star medal on a ribbon: a great virtue / merit (منقەبە)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    w = max(1, int(3 * u * SS))
+    for side, col in ((-1, (150, 32, 30)), (1, (28, 64, 120))):
+        strap = [(n * (0.5 + side * 0.22), n * 0.06), (n * (0.5 + side * 0.08), n * 0.06),
+                 (n * (0.5 - side * 0.04), n * 0.44), (n * (0.5 + side * 0.10), n * 0.44)]
+        d.polygon(strap, fill=col + (255,), outline=C["gold_dark"] + (255,))
+        d.line([strap[0], strap[3]], fill=C["gold"] + (255,), width=w)
+    d.rounded_rectangle([n * 0.36, n * 0.40, n * 0.64, n * 0.47], radius=n * 0.02, fill=C["gold"] + (255,), outline=C["gold_dark"] + (255,), width=w)
+    cx, cy = n * 0.5, n * 0.66
+    m = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(m).polygon(orn.star_pts(cx, cy, n * 0.27, n * 0.205, 8, rot=math.pi / 8), fill=255)
+    img.alpha_composite(orn.fill_mask(m, orn.gold_fill(n, n, radial=True)))
+    d = ImageDraw.Draw(img)
+    d.polygon(orn.star_pts(cx, cy, n * 0.27, n * 0.205, 8, rot=math.pi / 8), outline=C["gold_dark"] + (255,), width=w)
+    r = n * 0.15
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(26, 46, 92, 255), outline=C["gold_dark"] + (255,), width=w)
+    d.ellipse([cx - r * 0.86, cy - r * 0.86, cx + r * 0.86, cy + r * 0.86], outline=C["gold"] + (255,), width=w)
+    d.polygon(orn.star_pts(cx, cy, r * 0.62, r * 0.28, 8), fill=C["gold_light"] + (255,))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_mosque(s, u):
+    """A mosque (gold dome, crescent, minaret): becoming Muslim / Islam."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    w = max(1, int(3 * u * SS))
+    stone, stone_d, edge = (222, 198, 154, 255), (186, 156, 108, 255), (110, 80, 44, 255)
+    # minaret
+    d.rectangle([n * 0.15, n * 0.30, n * 0.25, n * 0.86], fill=stone, outline=edge, width=w)
+    d.rectangle([n * 0.125, n * 0.40, n * 0.275, n * 0.44], fill=C["gold"] + (255,), outline=edge, width=w)
+    d.polygon([(n * 0.15, n * 0.30), (n * 0.25, n * 0.30), (n * 0.20, n * 0.16)], fill=C["gold"] + (255,), outline=edge)
+    d.line([(n * 0.20, n * 0.16), (n * 0.20, n * 0.11)], fill=edge, width=w)
+    for y in (0.52, 0.66):
+        d.rounded_rectangle([n * 0.18, n * y, n * 0.22, n * (y + 0.07)], radius=n * 0.02, fill=(40, 58, 92, 255))
+    # hall
+    d.rectangle([n * 0.30, n * 0.52, n * 0.86, n * 0.86], fill=stone, outline=edge, width=w)
+    d.rectangle([n * 0.30, n * 0.52, n * 0.86, n * 0.56], fill=stone_d, outline=edge, width=w)
+    # dome (onion) on a drum
+    d.rectangle([n * 0.40, n * 0.46, n * 0.76, n * 0.53], fill=stone_d, outline=edge, width=w)
+    cx = n * 0.58
+    dm = Image.new("L", (n, n), 0)
+    pts = [(cx - n * 0.19, n * 0.47)]
+    for t in np.linspace(0, 1, 50):
+        a = math.pi * t
+        pts.append((cx - n * 0.19 * math.cos(a), n * 0.47 - n * 0.22 * math.sin(a)))
+    pts.append((cx + n * 0.19, n * 0.47))
+    ImageDraw.Draw(dm).polygon(pts, fill=255)
+    ImageDraw.Draw(dm).polygon([(cx - n * 0.05, n * 0.27), (cx, n * 0.19), (cx + n * 0.05, n * 0.27)], fill=255)
+    img.alpha_composite(orn.fill_mask(dm, orn.gold_fill(n, n, radial=True)))
+    _mask_outline(img, dm, (120, 84, 30), 2 * u * SS)
+    d = ImageDraw.Draw(img)
+    # crescent finial
+    d.line([(cx, n * 0.19), (cx, n * 0.14)], fill=edge, width=w)
+    r = n * 0.04
+    cm = Image.new("L", (n, n), 0)
+    dc = ImageDraw.Draw(cm)
+    dc.ellipse([cx - r, n * 0.10 - r, cx + r, n * 0.10 + r], fill=255)
+    dc.ellipse([cx - r * 0.55, n * 0.10 - r * 1.15, cx + r * 1.35, n * 0.10 + r * 0.75], fill=0)
+    img.alpha_composite(orn.fill_mask(cm, Image.new("RGB", (n, n), C["gold"])))
+    d = ImageDraw.Draw(img)
+    # arched door and windows
+    door = [(n * 0.52, n * 0.86), (n * 0.52, n * 0.70)]
+    for t in np.linspace(0, 1, 20):
+        a = math.pi * (1 - t)
+        door.append((n * 0.58 + n * 0.06 * math.cos(a), n * 0.70 - n * 0.07 * math.sin(a) ** 0.7))
+    door += [(n * 0.64, n * 0.70), (n * 0.64, n * 0.86)]
+    d.polygon(door, fill=(40, 58, 92, 255), outline=C["gold"] + (255,))
+    for x in (0.37, 0.79):
+        d.rounded_rectangle([n * (x - 0.035), n * 0.63, n * (x + 0.035), n * 0.76], radius=n * 0.03, fill=(40, 58, 92, 255))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def _door_frame(n, w):
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    stone, edge = (214, 190, 146, 255), (112, 84, 50, 255)
+    outer = [(n * 0.18, n * 0.90), (n * 0.18, n * 0.36)]
+    inner = [(n * 0.27, n * 0.90), (n * 0.27, n * 0.40)]
+    for t in np.linspace(0, 1, 40):
+        a = math.pi * (1 - t)
+        outer.append((n * 0.5 + n * 0.32 * math.cos(a), n * 0.36 - n * 0.26 * math.sin(a)))
+        inner.append((n * 0.5 + n * 0.23 * math.cos(a), n * 0.40 - n * 0.20 * math.sin(a)))
+    outer += [(n * 0.82, n * 0.36), (n * 0.82, n * 0.90)]
+    inner += [(n * 0.73, n * 0.40), (n * 0.73, n * 0.90)]
+    d.polygon(outer, fill=stone, outline=edge, width=w)
+    for k in range(9):                                       # voussoir joints
+        a = math.pi * (k + 0.5) / 9
+        d.line([(n * 0.5 + n * 0.23 * math.cos(a), n * 0.40 - n * 0.20 * math.sin(a)),
+                (n * 0.5 + n * 0.32 * math.cos(a), n * 0.36 - n * 0.26 * math.sin(a))], fill=edge, width=max(1, w // 2))
+    d.rectangle([n * 0.12, n * 0.89, n * 0.88, n * 0.93], fill=(170, 144, 100, 255), outline=edge, width=w)
+    return img, inner
+
+
+def icon_door_closed(s, u):
+    """An old arched wooden door, shut with a padlock: hiding / fear (ڤەشارتن)."""
+    n = int(s * SS)
+    w = max(1, int(3 * u * SS))
+    img, inner = _door_frame(n, w)
+    m = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(m).polygon(inner, fill=255)
+    img.alpha_composite(orn.fill_mask(m, orn.gradient_img(n, n, [(0, (124, 78, 40)), (1, (82, 50, 24))], "h")))
+    d = ImageDraw.Draw(img)
+    iron = (52, 44, 40, 255)
+    for x in (0.38, 0.62):
+        d.line([(n * x, n * 0.30), (n * x, n * 0.89)], fill=(70, 42, 20, 255), width=w)
+    d.line([(n * 0.5, n * 0.20), (n * 0.5, n * 0.89)], fill=(40, 24, 12, 255), width=w * 2)
+    for y in (0.46, 0.76):
+        d.rectangle([n * 0.27, n * y, n * 0.73, n * (y + 0.025)], fill=iron)
+        for x in np.linspace(0.30, 0.70, 7):
+            r = n * 0.012
+            d.ellipse([n * x - r, n * (y + 0.0125) - r, n * x + r, n * (y + 0.0125) + r], fill=(150, 140, 128, 255))
+    # padlock across the two leaves
+    cx, cy = n * 0.5, n * 0.63
+    d.arc([cx - n * 0.06, cy - n * 0.13, cx + n * 0.06, cy - n * 0.01], 180, 360, fill=(120, 124, 132, 255), width=w * 3)
+    d.line([(cx - n * 0.06, cy - n * 0.07), (cx - n * 0.06, cy - n * 0.02)], fill=(120, 124, 132, 255), width=w * 3)
+    d.line([(cx + n * 0.06, cy - n * 0.07), (cx + n * 0.06, cy - n * 0.02)], fill=(120, 124, 132, 255), width=w * 3)
+    d.rounded_rectangle([cx - n * 0.085, cy - n * 0.03, cx + n * 0.085, cy + n * 0.10], radius=n * 0.02,
+                        fill=C["gold"] + (255,), outline=C["gold_dark"] + (255,), width=w)
+    d.ellipse([cx - n * 0.016, cy + n * 0.01, cx + n * 0.016, cy + n * 0.043], fill=(40, 30, 20, 255))
+    d.polygon([(cx - n * 0.008, cy + n * 0.035), (cx + n * 0.008, cy + n * 0.035), (cx, cy + n * 0.07)], fill=(40, 30, 20, 255))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_door_open(s, u):
+    """The same arched door thrown open, light pouring out: openness / strength (ئاشکرایی)."""
+    n = int(s * SS)
+    w = max(1, int(3 * u * SS))
+    img, inner = _door_frame(n, w)
+    m = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(m).polygon(inner, fill=255)
+    light = orn.gradient_img(n, n, [(0, (255, 250, 226)), (0.6, (255, 226, 150)), (1, (244, 190, 96))], "v")
+    img.alpha_composite(orn.fill_mask(m, light))
+    # light spilling onto the floor
+    fl = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(fl).polygon([(n * 0.27, n * 0.90), (n * 0.73, n * 0.90), (n * 0.98, n * 0.99), (n * 0.02, n * 0.99)], fill=150)
+    img.alpha_composite(orn.fill_mask(fl.filter(ImageFilter.GaussianBlur(n * 0.01)), Image.new("RGB", (n, n), (255, 222, 140))))
+    rays = Image.new("L", (n, n), 0)
+    dr = ImageDraw.Draw(rays)
+    for k in range(9):
+        a = math.pi * (0.12 + 0.76 * k / 8)
+        dr.line([(n * 0.5, n * 0.55), (n * 0.5 + n * 0.5 * math.cos(a), n * 0.55 - n * 0.5 * math.sin(a))], fill=90, width=max(1, int(n * 0.012)))
+    rays = Image.composite(Image.new("L", (n, n), 0), rays, m)       # rays only outside the doorway
+    img.alpha_composite(orn.fill_mask(rays.filter(ImageFilter.GaussianBlur(n * 0.006)), Image.new("RGB", (n, n), (240, 190, 90))))
+    d = ImageDraw.Draw(img)
+    # two leaves swung open (seen edge-on, narrow, at the jambs)
+    for side in (-1, 1):
+        jx = n * (0.5 + side * 0.23)
+        leaf = [(jx, n * 0.89), (jx, n * 0.36), (jx - side * n * 0.075, n * 0.42), (jx - side * n * 0.075, n * 0.95)]
+        d.polygon(leaf, fill=(112, 70, 34, 255), outline=(60, 36, 16, 255))
+        for y in (0.52, 0.80):
+            d.line([(jx, n * y), (jx - side * n * 0.075, n * (y + 0.04))], fill=(52, 44, 40, 255), width=w * 2)
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_arm(s, u):
+    """A flexed arm in a sleeve: strength (قووەت / هێز)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    m = Image.new("L", (n, n), 0)
+    dm = ImageDraw.Draw(m)
+    _capsule(dm, (n * 0.22, n * 0.72), (n * 0.64, n * 0.72), n * 0.17)          # upper arm
+    dm.ellipse([n * 0.30, n * 0.50, n * 0.62, n * 0.76], fill=255)              # biceps
+    _capsule(dm, (n * 0.66, n * 0.70), (n * 0.63, n * 0.36), n * 0.15)          # forearm
+    dm.rounded_rectangle([n * 0.50, n * 0.16, n * 0.76, n * 0.40], radius=n * 0.08, fill=255)   # fist
+    skin = orn.gradient_img(n, n, [(0, (236, 192, 150)), (1, (196, 140, 98))], "v")
+    img.alpha_composite(orn.fill_mask(m, skin))
+    _mask_outline(img, m, (120, 74, 44), 3 * u * SS)
+    d = ImageDraw.Draw(img)
+    w = max(1, int(3 * u * SS))
+    for k in range(3):                                                          # fingers
+        y = n * (0.22 + k * 0.055)
+        d.arc([n * 0.47, y - n * 0.03, n * 0.60, y + n * 0.03], 270, 90, fill=(140, 90, 56, 255), width=w)
+    d.arc([n * 0.36, n * 0.53, n * 0.58, n * 0.70], 200, 330, fill=(250, 214, 176, 255), width=w * 2)   # highlight
+    # sleeve with a gold cuff
+    d.rounded_rectangle([n * 0.06, n * 0.58, n * 0.30, n * 0.86], radius=n * 0.04, fill=(34, 56, 104, 255), outline=(16, 26, 50, 255), width=w)
+    d.rectangle([n * 0.26, n * 0.58, n * 0.31, n * 0.86], fill=C["gold"] + (255,), outline=C["gold_dark"] + (255,), width=w)
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+ICONS = {"worshipper": icon_worshipper, "worshippers": icon_worshippers, "medal": icon_medal, "mosque": icon_mosque,
+         "door_closed": icon_door_closed, "door_open": icon_door_open, "arm": icon_arm, "scale": icon_scale, "prayer_rug": icon_prayer_rug, "crown": icon_crown, "helmet": icon_helmet, "armor": icon_armor, "flag": icon_flag, "swords": icon_swords, "tasbih": icon_tasbih, "heart": icon_heart, "quran": icon_quran, "sun": icon_sun, "moon": icon_moon,
          "shield": icon_shield, "bolt": icon_bolt, "storm": icon_storm, "lantern": icon_lantern,
          "mountain": icon_mountain, "drone": icon_drone, "cannon": icon_cannon}
 

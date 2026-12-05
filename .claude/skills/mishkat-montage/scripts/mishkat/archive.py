@@ -194,17 +194,37 @@ def drop_in(img, sprite, cx, cy, p, u, rot=0.0, shadow_op=0.55):
 class _Card:
     """A vintage icon on a deckled paper card with a label tag; shared by icon and pair."""
 
-    def __init__(self, scene, icon, label, size, rot, seed):
+    def __init__(self, scene, icon, label, size, rot, seed, label2=None):
         u = scene.u
-        self.u, self.size, self.rot = u, size, rot
+        self.u, self.size, self.rot, self.seed = u, size, rot, seed
         ic = vintage(house.ICONS[icon](size, u), seed=seed)
-        card = deckled_card(size * 1.14, size * 1.14, seed, u=u)
-        card.alpha_composite(ic, (int(size * 0.07), int(size * 0.07)))
-        self.card = card
-        self.tag = hanging_tag(label, 54 * u if size > 400 * u else 46 * u, u) if label else None
+        self.base = deckled_card(size * 1.14, size * 1.14, seed, u=u)
+        self.card = self.compose(ic)
+        tsize = 54 * u if size > 400 * u else 46 * u
+        self.tag = hanging_tag(label, tsize, u) if label else None
+        self.tag2 = hanging_tag(label2, tsize, u) if label2 else None
         self.pin = pin_sprite(u)
 
-    def draw(self, img, cx, cy, t0, t, strike=None, circle=None, tag_side=-1):
+    def compose(self, icon_sprite):
+        card = self.base.copy()
+        card.alpha_composite(icon_sprite, (int(self.size * 0.07), int(self.size * 0.07)))
+        return card
+
+    def _draw_tag(self, img, tag, cx, cy, half, pt, tag_side, alpha=1.0):
+        u = self.u
+        ax, ay = cx + tag_side * self.card.width * 0.30, cy + half - 34 * u
+        swing = 9 * math.exp(-4 * pt) * math.cos(9 * pt) + 4 * tag_side
+        tx, ty = ax + tag_side * 30 * u, ay + 118 * u
+        d = ImageDraw.Draw(img)
+        d.line([(ax, ay), (tx, ty - tag.height / 2)], fill=(214, 182, 120, int(230 * ease_out(min(1, pt * 3)))),
+               width=max(1, int(3 * u)))
+        place(img, self.pin, ax, ay, 1, ease_out(min(1, pt * 3)))
+        tg = rot_sprite(tag, swing)
+        a = ease_out(min(1, pt * 2)) * alpha
+        place(img, S.shadow_sprite(tg, 8 * u, 0.45), tx + 5 * u, ty + 8 * u, 1, a)
+        place(img, tg, tx, ty, 1, a)
+
+    def draw(self, img, cx, cy, t0, t, strike=None, circle=None, tag_side=-1, tag_at=None, tag2_at=None):
         u = self.u
         p = prog(t, t0, t0 + 0.45)
         if p <= 0:
@@ -216,38 +236,62 @@ class _Card:
             red_x(img, cx, cy, self.size * 0.36, ease_io(prog(t, strike, strike + 0.4)), u, seed=7)
         if circle is not None:
             red_ellipse(img, cx, cy, self.size * 0.66, self.size * 0.62, ease_io(prog(t, circle, circle + 0.6)), u, seed=3)
+        ta = t0 + 0.5 if tag_at is None else tag_at
+        swap = self.tag2 is not None and tag2_at is not None
         if self.tag is not None:
-            pt = prog(t, t0 + 0.5, t0 + 1.4)
+            pt = prog(t, ta, ta + 0.9)
+            out = 1.0 - (ease_io(prog(t, tag2_at, tag2_at + 0.25)) if swap else 0.0)
+            if pt > 0 and out > 0:
+                self._draw_tag(img, self.tag, cx, cy, half, pt, tag_side, out)
+        if swap:
+            pt = prog(t, tag2_at + 0.15, tag2_at + 1.05)
             if pt > 0:
-                ax, ay = cx + tag_side * self.card.width * 0.30, cy + half - 34 * u
-                swing = 9 * math.exp(-4 * pt) * math.cos(9 * pt) + 4 * tag_side
-                tx, ty = ax + tag_side * 30 * u, ay + 118 * u
-                d = ImageDraw.Draw(img)
-                d.line([(ax, ay), (tx, ty - self.tag.height / 2)], fill=(214, 182, 120, int(230 * ease_out(min(1, pt * 3)))),
-                       width=max(1, int(3 * u)))
-                place(img, self.pin, ax, ay, 1, ease_out(min(1, pt * 3)))
-                tg = rot_sprite(self.tag, swing)
-                place(img, S.shadow_sprite(tg, 8 * u, 0.45), tx + 5 * u, ty + 8 * u, 1, ease_out(min(1, pt * 2)))
-                place(img, tg, tx, ty, 1, ease_out(min(1, pt * 2)))
+                self._draw_tag(img, self.tag2, cx, cy, half, pt, tag_side)
 
 
-def _heading(scene):
-    hd = scene.spec.get("heading")
+def _heading(scene, key="heading"):
+    hd = scene.spec.get(key)
     if not hd:
         return None
     u = scene.u
-    return S.TextBlock([hd], "label_bold", float(scene.spec.get("heading_size", 110)) * u, gold=True,
-                       glow=(14 * u, (255, 200, 110), 0.3, 0), shadow=(5 * u, 0, 3 * u, (0, 0, 0), 0.7))
+    size = float(scene.spec.get(key + "_size", scene.spec.get("heading_size", 110))) * u
+    tb = S.TextBlock([hd], "label_bold", size, gold=True,
+                     glow=(14 * u, (255, 200, 110), 0.3, 0), shadow=(5 * u, 0, 3 * u, (0, 0, 0), 0.7))
+    if tb.w > scene.W * 0.86:                       # long phrase: shrink to fit the board
+        size *= scene.W * 0.86 / tb.w
+        tb = S.TextBlock([hd], "label_bold", size, gold=True,
+                         glow=(14 * u, (255, 200, 110), 0.3, 0), shadow=(5 * u, 0, 3 * u, (0, 0, 0), 0.7))
+    return tb
 
 
-def _draw_heading(scene, img, tb, t):
+def _draw_heading(scene, img, tb, t, t0=0.0, out_at=None, divider=True):
+    """Gold heading revealed right-to-left from t0 (scene-relative); fades out from out_at."""
     if tb is None:
         return
     u = scene.u
-    r = tb.reveal(ease_io(prog(t, 0.05, 0.8)), soft=70 * u)
+    alpha = 1.0 - (ease_io(prog(t, out_at, out_at + 0.3)) if out_at is not None else 0.0)
+    if alpha <= 0:
+        return
+    r = tb.reveal(ease_io(prog(t, t0 + 0.05, t0 + 0.8)), soft=70 * u)
     if r is not None:
-        place(img, r, scene.W / 2, scene.H * 0.15)
-    place(img, orn.divider_reveal(scene._div, ease_out(prog(t, 0.6, 1.1))), scene.W / 2, scene.H * 0.15 + tb.h / 2 + 22 * u)
+        place(img, r, scene.W / 2, scene.H * 0.15, 1, alpha)
+    if divider:
+        place(img, orn.divider_reveal(scene._div, ease_out(prog(t, t0 + 0.6, t0 + 1.1))), scene.W / 2,
+              scene.H * 0.15 + tb.h / 2 + 22 * u, 1, alpha)
+
+
+def _scale_tilt(spec, start, t):
+    """Beam angle (deg) of an animated scale: rocks and settles level at `balance_at`,
+    then drops to `tip` degrees (heavy side down, with a bounce) at `tip_at`."""
+    b = float(spec["balance_at"]) - start if spec.get("balance_at") is not None else None
+    tp = float(spec["tip_at"]) - start if spec.get("tip_at") is not None else None
+    ang = 0.0
+    if b is not None and t < b:
+        ang = 11.0 * math.cos(2 * math.pi * t / 1.5) * (1 - max(0.0, t) / b) ** 1.3
+    if tp is not None and t >= tp:
+        dt = t - tp
+        ang = float(spec.get("tip", 16)) * (1 - math.exp(-4.5 * dt) * math.cos(7.5 * dt))
+    return ang
 
 
 class ArchiveIcon(S.Scene):
@@ -255,24 +299,43 @@ class ArchiveIcon(S.Scene):
     default_bg = "archive"
     default_transition = "dissolve"
 
+    def _rel(self, key):
+        v = self.spec.get(key)
+        return None if v is None else float(v) - self.start
+
     def prepare(self):
         u = self.u
         seed = int(self.start * 10) % 97
         rot = float(self.spec.get("rot", ((seed % 7) - 3) * 1.2))
-        self.cardobj = _Card(self, self.spec.get("icon", "shield"), self.spec.get("label"),
-                             float(self.spec.get("size", 500)) * u, rot, seed)
+        self.icon = self.spec.get("icon", "shield")
+        self.cardobj = _Card(self, self.icon, self.spec.get("label"),
+                             float(self.spec.get("size", 500)) * u, rot, seed, label2=self.spec.get("label2"))
         self.head = _heading(self)
+        self.head2 = _heading(self, "heading2")
         self._div = orn.divider(420 * u, u)
         self.seal = wax_seal(64 * u, self.spec.get("seal"), seed, u) if self.spec.get("seal") is not None else None
+        self.animated = self.icon == "scale" and (self.spec.get("balance_at") is not None or self.spec.get("tip_at") is not None)
+        self._frames = {}
+
+    def _card_at(self, t):
+        q = round(_scale_tilt(self.spec, self.start, t) * 4) / 4
+        if q not in self._frames:
+            c = self.cardobj
+            self._frames[q] = c.compose(vintage(house.ICONS["scale"](c.size, self.u, tilt=q), seed=c.seed))
+        return self._frames[q]
 
     def draw(self, img, t):
         W, H, u = self.W, self.H, self.u
-        _draw_heading(self, img, self.head, t)
-        cy = H * (0.43 if self.head else 0.40)
-        st = self.spec.get("strike_at")
-        ci = self.spec.get("circle_at")
-        self.cardobj.draw(img, W / 2, cy, 0.0, t, strike=None if st is None else float(st) - self.start,
-                          circle=None if ci is None else float(ci) - self.start)
+        h0 = self._rel("heading_at") or 0.0
+        h2 = self._rel("heading2_at") if self.head2 is not None else None
+        _draw_heading(self, img, self.head, t, max(0.0, h0), out_at=h2)
+        if h2 is not None:
+            _draw_heading(self, img, self.head2, t, h2 + 0.2)
+        cy = H * (0.43 if (self.head or self.head2) else 0.40)
+        if self.animated:
+            self.cardobj.card = self._card_at(t)
+        self.cardobj.draw(img, W / 2, cy, 0.0, t, strike=self._rel("strike_at"), circle=self._rel("circle_at"),
+                          tag_at=self._rel("label_at"), tag2_at=self._rel("label2_at"))
         if self.seal is not None:
             ta = float(self.spec.get("seal_at", self.start + 1.0)) - self.start
             ps = prog(t, ta, ta + 0.25)
@@ -288,6 +351,8 @@ class ArchiveIcon(S.Scene):
             out.append((float(st) - self.start, "paper", 0.5))
         if self.spec.get("seal") is not None:
             out.append((float(self.spec.get("seal_at", self.start + 1.0)) - self.start, "thud", 0.8))
+        if self.spec.get("tip_at") is not None:
+            out.append((float(self.spec["tip_at"]) - self.start, "thud", 0.5))
         return out + super().sfx()
 
 

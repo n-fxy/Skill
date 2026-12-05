@@ -110,7 +110,11 @@ shaped correctly, account name correct. Send the video to the user.
    portrait as a pinned photo; `quote`/`hadith` become a letter with a headpiece and a wax
    seal after the reveal. Subtitles go plain (cream Kufi, dark shadow, gold keywords) on
    the board's darkened bottom. Optional `heading` (big gold title at the top, e.g. the
-   speaker's key phrase) on `icon`/`pair`. **Transitions** (owner: "a nice effect between
+   speaker's key phrase) on `icon`/`pair`; on `icon` it can wait for his word (`heading_at`) and
+   change mid-scene (`heading2`, `heading2_at`), and the tag can wait (`label_at`) and swap
+   (`label2`, `label2_at`). An `icon: "scale"` moves when asked to (owner: "make it move"):
+   `balance_at` = it rocks and settles level on that word («وەکێکە»), `tip_at` + `tip` (degrees,
+   + = right pan down) = it drops to one side on that word («فەرقییەک»). **Transitions** (owner: "a nice effect between
    sections, from the old times, like the era of our Prophet ﷺ", then "too many, and the
    door/tent/lamp are heavy", then "keep dust and fronds only sometimes, the rest like
    before", then "varied; the yellow one came too often"): on every cut (leave `transition`
@@ -171,7 +175,16 @@ shaped correctly, account name correct. Send the video to the user.
    an `icon` medallion with his word as the label (e.g. a helmet for «کوڕێ تەلحەی», armour
    for «هۆسا دژوار»); draw a new icon in `house.py` when none fits. Only if no picture is
    possible, give the ornamental scene a gold caption from his words (`text`,
-   `text_role: "label_bold"`, `text_at` = the word's time).
+   `text_role: "label_bold"`, `text_at` = the word's time). The owner asked for a picture
+   even for an abstract phrase («منقەبەکا گەلەک مەزن» → a medal), so use ornamental scenes
+   rarely. A heading alone is empty too: when he talks for seconds before the named things
+   appear, show an icon for what he says meanwhile (e.g. the scale tipping on «فەرقییەک»,
+   a mosque and the Qur'an for «بسرمان دبن / مەنهەجێ سەلەفی»).
+   **Icons the owner chose** (use them for these ideas): worship / عیبادەت → a person
+   praying (`worshipper` in sujood, `worshippers` in a row), never a prayer rug alone;
+   honour / عیززەت → `flag` (not a shield); strength / قووەت / هێز → `arm` (not armour);
+   hiding and fear / ڤەشارتن و ترس → `door_closed`; openness / ئاشکرایی → `door_open`
+   (not cloud and sun); a great virtue / منقەبە → `medal`.
 12. **Soft ending.** Never let the clip stop on the last word: fade the voice over the
    last ~0.2 s (`afade=t=out`), pad ~0.8 s of silence (`apad`), start the outro
    ~0.5 s after the last word with `"transition": "light", "tdur": 1.2`.
@@ -254,7 +267,9 @@ Scene types (all fields optional except those in the example):
 
 Icons (`house.ICONS`): tasbih, heart, quran, sun, moon, shield, bolt, storm, lantern,
 mountain, drone, cannon, flag (battle standard), swords, helmet (warrior), armor (breastplate),
-scale (balance: equal/alike), prayer_rug (worship), crown (an empire/state). In a `pair`, each item may
+scale (balance: equal/alike, can move), prayer_rug, crown (an empire/state), worshipper (sujood:
+worship), worshippers (a row praying: people worshipping), medal (a great virtue), mosque (Islam,
+becoming Muslim), door_closed (hiding, fear), door_open (openness), arm (strength). In a `pair`, each item may
 have its own `strike_at`. `hadith`/`quote` and `verse` accept `lines` (explicit line
 breaks; `text` must equal the lines joined by spaces). `"watermark": false` hides the
 logo on one scene.
