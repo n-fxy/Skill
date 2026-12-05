@@ -13,10 +13,10 @@ class Subtitles:
     def __init__(self, words, W, H, u, cfg=None, keywords=None):
         cfg = cfg or {}
         self.W, self.H, self.u = W, H, u
-        self.mode = cfg.get("mode", "word")
-        self.size = int(cfg.get("size", 62) * u)
-        self.y = cfg.get("y", 0.75)
-        self.max_words = cfg.get("max_words", 3)
+        self.mode = cfg.get("mode", "chunk")        # user preference: whole phrase, spoken word gold
+        self.size = int(cfg.get("size", 56 if self.mode == "chunk" else 62) * u)
+        self.y = cfg.get("y", 0.80 if self.mode == "chunk" else 0.75)
+        self.max_words = cfg.get("max_words", 4)
         kws = set(k.strip() for k in (keywords or []))
         self.words = []
         for w in words:

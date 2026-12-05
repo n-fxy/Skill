@@ -20,11 +20,42 @@ description: >-
 A procedural motion-graphics engine (Python + PIL + ffmpeg) that turns a narrated clip
 into a fast, colourful, Clash Royale–style gaming video. You write a scene plan (JSON)
 from the narration; the engine renders everything. Items on screen are real Clash
-Royale images from the bundled pack (`assets/cr`, fan-content use); backgrounds are
-drawn by code. The user's own gameplay footage, screenshots and posters can be used as
-backgrounds and panels.
+Royale images from the bundled pack (`assets/cr`, fan-content use), backgrounds are
+official Clash Royale scene art (`assets/cr_bg`) moving slowly, emotes are animated
+(`assets/cr_anim`). The user's own gameplay footage, screenshots and posters can be used
+as backgrounds and panels.
 
 Skill root: the folder containing this file (call it `$SK`). Scripts are in `$SK/scripts`.
+
+## The user's standing preferences (from their feedback — always apply)
+
+1. **Account:** the channel is **Janaral** (capital J — never "General"). Every video gets
+   `"tag": "Janaral"` (name tag in the corner on every frame), `"account": "Janaral"` and the
+   outro with their pages `@janaral_cr` on Instagram, YouTube and TikTok (`meta.socials`, below).
+   Don't ask for the account again.
+2. **Language:** video text and voice in **Sorani** (`"lang": "ckb"`) unless asked otherwise.
+   The user writes in Badini: reply in Badini, **short** (they said long explanations are not
+   needed) — what was done, what to check, one question at most.
+3. **Look like real Clash Royale content:** official scene art backgrounds (default, a different
+   one per scene), real game items, real animated emotes (`*_anim`: GIPHY stickers or the
+   user's game recordings). No code-drawn icons or plain colour backgrounds unless asked.
+4. **Emotes must move like in the game.** Prefer `*_anim` emotes; if the user sends a recording
+   of an emote, reproduce exactly that motion, in colour (`emote_from_recording.py`).
+5. **Subtitles:** everything said is subtitled in every scene: the whole phrase in a dark pill,
+   the word being spoken in gold (`mode: "chunk"`, the default), timed exactly to the voice.
+   Write Sorani with correct spelling (not the broken spelling of TTS apps).
+6. **Voice:** if the user sends a voice (or a screen recording of a TTS app), use it and take
+   the word times from it. If there is no voice, make the **Sorani AI voice** (`tts_ckb.py`) —
+   the user asked for this. Music: the game's battle music, ducked under the voice.
+7. **Prizes, numbers, rules** only from the user. If their message and their voice disagree,
+   follow the voice and tell them in one line.
+8. **Never reuse another creator's video** (e.g. Tryaz): no re-uploading, no removing or
+   replacing their name/watermark. Offer an original video on the same topic instead (own
+   script from the public facts, official art, Janaral branding) — the user accepted this.
+9. User pictures of items: cut out the background (`cutout.py`, `--rect` for busy pictures),
+   add reusable items to the pack. Prefer a clean wiki version of the same item if it exists.
+10. Deliver MP4 (GIF only when asked). Remind once about the Supercell fan-content line and,
+    when the AI voice is used, crediting the voice model.
 
 ## What to collect before editing (ask once, briefly, in the user's language)
 
@@ -32,8 +63,8 @@ Skill root: the folder containing this file (call it `$SK`). Scripts are in `$SK
    video **without a voice** (captions + game music only). Then ask only for the text.
 2. **The narration text** — Whisper has no Kurdish, so for Kurdish always ask for the
    script (or read it from burned-in subtitles). `*word*` marks a keyword (gold).
-3. **Account name + @handle** for the outro (and optional logo image). Never use another
-   creator's name, handle or logo.
+3. Account: known (Janaral, @janaral_cr — see preferences); a logo image only if they send one.
+   Never use another creator's name, handle or logo.
 4. Optional: the user's **gameplay clips** (background footage), **images** (screenshots,
    giveaway posters, promo art of items — cut them out with `cutout.py`, see below), a
    **music** file. Without footage the engine uses its own animated backgrounds; without
@@ -105,16 +136,18 @@ correct. Send the video to the user.
 
 ```json
 {
-  "meta": {"account": "ناڤێ پەیجێ", "handle": "page_name", "logo": null, "lang": "ku",
-           "source_video": "gameplay.mp4", "clean_text": null,
-           "music": "cr:battle", "tagline": null, "cta": null},
+  "meta": {"account": "Janaral", "tag": "Janaral", "lang": "ckb", "music": "cr:battle",
+           "socials": [{"platform": "instagram", "handle": "janaral_cr"},
+                       {"platform": "youtube", "handle": "janaral_cr"},
+                       {"platform": "tiktok", "handle": "janaral_cr"}],
+           "logo": null, "source_video": null, "clean_text": null, "tagline": null, "cta": null},
   "audio": "voice.wav",
   "words": "words.json",
   "keywords": ["زێڕ"],
-  "subtitles": {"enabled": true, "mode": "word", "size": 62, "y": 0.75},
+  "subtitles": {"enabled": true, "mode": "chunk", "max_words": 4, "size": 56, "y": 0.80},
   "particles": 1.0,
   "scenes": [
-    {"type": "hype", "start": 0.0, "bg": "vault", "icon": "pass_royale", "lines": ["15 پاس", "ڕۆیاڵ"]},
+    {"type": "hype", "start": 0.0, "bg": "cr:treasures_of_the_old_king", "icon": "pass_royale", "lines": ["15 پاس", "ڕۆیاڵ"]},
     {"type": "hype", "start": 1.6, "icon": "gold_crate_big", "lines": ["پتر_ژ 4 ملیۆن", "زێڕ"]},
     {"type": "hype", "start": 8.3, "bg": "rays", "icon": "chest_legendary", "transition": "zoom",
      "lines": ["مەزنترین", "گیڤئەوەی", "کلاش ڕۆیاڵێ"]},
@@ -126,7 +159,7 @@ correct. Send the video to the user.
     {"type": "panel", "start": 17.0, "header": "پۆستێ گیڤئەوەی", "image": "poster.jpg"},
     {"type": "count", "start": 24.4, "value": 1000, "suffix": "+", "icon": "chest_kinglegendary", "lines": ["هەمی خەلات"]},
     {"type": "clip", "start": 26.0, "bg": "footage", "header": "ل پرۆفایلێ من"},
-    {"type": "outro", "start": 30.5}
+    {"type": "outro", "start": 30.5, "end": 35.5}
   ]
 }
 ```
@@ -158,7 +191,7 @@ appended automatically after the voice when `meta.account` is set.
 | `panel` (`card`) | "how to enter", rules, tasks, reward tables, screenshots | `header`, and either `image` (user screenshot/poster, framed) or `card` (built info card: `title`, `subtitle`, `items` [`icon`, `top`, `label`, `at`, `pal`], `footer` {`title`, `text`}, `accent` green/gold/blue/red); subtitles on |
 | `count` (`number`) | big numbers (gold, trophies, winners) | `value`, `from`, `count` (s), `prefix`, `suffix`, `decimals`, `icon` (default gold crate), `lines` |
 | `clip` (`footage`) | the user's gameplay at full screen | `header`, `lines`; subtitles on unless `lines` given |
-| `outro` | closing | from `meta`: `account`, `handle`, `logo`, `tagline`, `cta` (default «فۆلۆو بکە!»); `avatar_icon` when there is no logo (default `tower_king_blue`) |
+| `outro` | closing | from `meta`: `account`, `handle`, `socials`, `logo`, `tagline`, `cta` (default «فۆڵۆو بکە!» in Sorani); `avatar_icon` when there is no logo (default `draw:crown`, same as the tag); default bg `cr:royales_9th_birthday` dimmed; give it `"end"` = start + 5 |
 
 **Clash Royale scene art backgrounds (preferred — the user wants the videos to look like
 real Clash Royale content):** `bg: "cr:<name>"` uses official season loading-screen art from
@@ -283,9 +316,12 @@ logo or handle.
   item for each prize (Pass Royale → `pass_royale`, gold → `gold_crate_big`, lucky chests
   → `lucky_chest*`, emotes → an `emote_*`, tower skins → a `tower_*`, wild cards →
   `wild_*`, a card or troop → `card_*` / `chr_*`, winners → `trophy` or `chr_*`).
-  Alternate `vault`, `purple`, `arena` backgrounds (or the user's footage).
-- **Big announcement** ("biggest giveaway", "new update"): `hype` with `bg: rays`,
-  `chest_legendary` / `chest_kinglegendary` / a `chr_*` render, `transition: zoom`.
+  Leave `bg` out (scene art is picked automatically, a different one per scene) or choose a
+  `cr:` art that fits the line (gold → `treasures_of_the_old_king` / `goblin_world`, battle →
+  `fight_night` / `siege_and_swish`, sad → `the_undead_march`, evolution → `evolution_origins`).
+- **Big announcement** ("biggest giveaway", "new update"): `hype` with a bright scene art
+  (or `bg: rays`), `cr_party_king` / `chest_legendary` / a `chr_*` render, `transition: zoom`.
+- **Reactions** ("not happy", "nothing!", "LOL"): an animated emote (`emote_*_anim`) as the icon.
 - **Explanations, rules, tasks, how to enter:** `panel` scenes with a short gold header
   (≤ 3 words) and a built `card` (or the user's screenshot); change panel when the
   narration moves to the next task.
@@ -301,11 +337,12 @@ logo or handle.
 |---|---|
 | lettering | Noto Kufi Arabic Black (Kurdish/Arabic) and Lilita One (Latin, digits): vertical gold gradient `#FFF8A0 → #FFDC32 → #FFAC00 → #EC7400` or white→ice-blue, dark purple-black outline (`#1A0E26`), 3D extrude, glossy band, soft drop shadow |
 | motion | words pop with a back-ease (scale 0.35→1, small rise) on the spoken beat; icons pop + wobble, then bob; coin bursts; panels pop and float; slide transitions with motion blur |
-| backgrounds | warm gold treasury with bokeh and coin heaps, royal-blue arena with crown pattern, magic purple, turning sunburst rays, or the user's footage (vivid grade; blurred + dimmed behind panels) |
+| backgrounds | official Clash Royale scene art (default, slow push-in + drift, slightly dimmed), or the user's footage; code-drawn gold treasury / royal-blue arena / purple / sunburst rays only on request; blurred + dimmed behind panels |
+| branding | "Janaral" name tag (gold-ringed crown badge + white label, shine sweep) in the top-right corner of every scene; outro with crown badge, name and Instagram / YouTube / TikTok badges + @janaral_cr |
 | items | real Clash Royale images (assets/cr) with a warm glow, popping in with a wobble, then bobbing |
 | particles | falling, spinning game gold coins plus floating cards and emotes in three depth layers (big blurred ones only at the edges); bursts of gold and gems |
 | cards | navy panel, gold rim, gold title, white sub-labels, icons in a grid (right-to-left for Kurdish/Arabic), footer box with a green outline |
-| subtitles | white Kufi in a dark rounded pill at 75 % height, keywords gold |
+| subtitles | the whole phrase (≤ 4 words) in white Kufi in a dark rounded pill at 80 % height, the spoken word gold, in every scene (outro excepted) |
 | sound | voice + the game's own UI sounds (assets/cr_audio: click pops, card fly-in, swipe, gold, chest land, count, achievement) with synthesized fallbacks; game music or the user's music, ducked under speech; −14 LUFS |
 
 ## Troubleshooting

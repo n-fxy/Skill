@@ -125,7 +125,7 @@ def split_words(text):
 # ------------------------------------------------------------------ scenes
 
 class Scene:
-    default_bg = "vault"
+    default_bg = "art"
     default_subs = True
     default_blur = 0.0
     default_dim = 0.0
@@ -141,7 +141,7 @@ class Scene:
         self.subs = spec.get("subs", self.default_subs)
         self.particles = spec.get("particles", True)
         bg = spec.get("bg") or (("footage" if (ctx.meta.get("source_video") or spec.get("video"))
-                                 else self.default_bg))
+                                 else self.pick_default_bg()))
         self.bg = bg
         self.blur = float(spec.get("blur", self.default_blur))
         self.dim = float(spec.get("dim", self.default_dim))
@@ -165,6 +165,20 @@ class Scene:
             self._still = Image.open(ctx.path(bg)).convert("RGB")
         self.pan = (1 if int(self.start * 10) % 2 == 0 else -1) * float(spec.get("pan", 1.0))
         self.prepare()
+
+    ART = ["treasures_of_the_old_king", "goblin_world", "fight_night", "siege_and_swish", "khaos",
+           "goblins_gambit", "honor_and_exile", "stone_cold", "midnight_mischief", "evolution_origins",
+           "10th_anniversary", "industrious_goblin", "the_heist", "back_to_drool", "rock_and_rule"]
+
+    def pick_default_bg(self):
+        """Official Clash Royale scene art by default (the user wants real-CR-looking videos)."""
+        if self.default_bg != "art":
+            return self.default_bg
+        n = getattr(self.ctx, "_art_n", 0)          # a different picture for each scene, in order
+        self.ctx._art_n = n + 1
+        k = n % len(self.ART)
+        name = "cr:" + self.ART[k]
+        return name if bg_art_path(name) else "vault"
 
     @property
     def dur(self):
@@ -261,7 +275,7 @@ class Captioned(Scene):
 
 class HypeScene(Captioned):
     """Floating reward icon + big two-line caption (the 'prize list' look)."""
-    default_subs = False
+    default_subs = True     # the user wants everything said subtitled
 
     def prepare(self):
         sp = self.spec
@@ -544,7 +558,7 @@ def wrap_plain(text, size, max_w, color=(255, 255, 255)):
 
 class CountScene(Captioned):
     """Big gold number counting up + caption below (e.g. 4,000,000 زێڕ)."""
-    default_subs = False
+    default_subs = True     # the user wants everything said subtitled
 
     def prepare(self):
         sp = self.spec
@@ -592,13 +606,17 @@ class CountScene(Captioned):
 
 class OutroScene(Scene):
     """Avatar ring + account name + @handle pill + call-to-action header."""
-    default_bg = "rays"
+    default_bg = "cr:royales_9th_birthday"     # all characters + Clash Royale logo, dimmed
     default_subs = False
+    default_blur = 5.0
+    default_dim = 0.45
 
     def prepare(self):
         sp, m = self.spec, self.ctx.meta
         if self.bg == "footage" and not sp.get("bg"):
-            self.bg = "rays"
+            self.bg = self.default_bg if bg_art_path(self.default_bg) else "rays"
+            if bg_art_path(self.bg):
+                self._still = Image.open(bg_art_path(self.bg)).convert("RGB")
         lang = m.get("lang", "ku")
         cta = sp.get("header", m.get("cta") or {"ku": "فۆلۆو بکە!", "ckb": "فۆڵۆو بکە!", "ar": "تابعنا!"}.get(
             lang, "FOLLOW!"))
@@ -657,7 +675,7 @@ class OutroScene(Scene):
                           (im.height - d2) // 2 + d2))
         else:
             im = vgrad(d2, d2, [(70, 60, 150), (40, 30, 100), (20, 16, 60)]).convert("RGBA")
-            ic = icon(self.spec.get("avatar_icon", "tower_king_blue"), int(d2 * 0.72))
+            ic = icon(self.spec.get("avatar_icon", "draw:crown"), int(d2 * 0.72))
             im.alpha_composite(ic, ((d2 - ic.width) // 2, (d2 - ic.height) // 2 - int(d2 * 0.04)))
         mk3 = Image.new("L", (d2 * 2, d2 * 2), 0)
         ImageDraw.Draw(mk3).ellipse((0, 0, d2 * 2 - 1, d2 * 2 - 1), fill=255)
