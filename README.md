@@ -70,7 +70,18 @@ the same column order, ready to paste from row 2 of the contracts sheet.
 ### Excel with an entry form (.xlsm)
 
 `showroom/excel/showroom-form-template.xlsm` adds a **فۆرم** sheet in front: a blue
-panel with gold-on-blue labels and white boxes for every field of the contract.
+panel with gold-on-blue labels and white boxes, three fields to a row:
+
+- contract number, sale/exchange choice; date, day (from the date) and time side by side;
+- seller, buyer and the registered owner (خودانێ سەنەوییێ): name, mobile next to it,
+  and where they live;
+- car: plate, make, model, engine number and chassis number, each with a
+  "درستە / نە درستە" choice (red when not correct), colour;
+- money: bought for, sold for, profit (calculated), received, owed, due date;
+  fine in dinars with a "واصل / غیر واصل" choice;
+- notes 1 and 2 come from the settings sheet and print on every contract; note 3 is
+  free text per contract.
+
 Its buttons run VBA macros:
 
 - **زێدەکرن**: checks the form (plate or chassis number required, no duplicate
@@ -78,12 +89,14 @@ Its buttons run VBA macros:
 - **بینە ب ژمارێ** / **نووکرن**: load a saved contract by its number, then save changes.
 - **پاقژکرن**: empties the form and fills in the next contract number, date and time.
 - **چاپکرن** / **مێژوویا ترومبێلێ**: open the printable contract or the car's history.
-- Clicking **فروتن** / **گهورین** picks the type; the exchange-car boxes fade out for a sale.
+
+The summary sheet totals purchases, sales and profit and lists fines not marked
+واصل, with the seller's name and mobile.
 
 Built by `showroom/excel/build_showroom_xlsm.py`. That script writes the VBA project
 itself (`vba_project.py`, following MS-OVBA and MS-CFB): source only, so Excel compiles
-it on open. The VBA is ASCII; the Kurdish messages it shows are in hidden column M of
+it on open. The VBA is ASCII; the Kurdish messages it shows are in hidden column N of
 the form sheet. Excel blocks macros in downloaded files: right-click the file →
 Properties → Unblock, then Enable Content.
 
-    python showroom/excel/build_showroom_xlsm.py out.xlsm [contracts.json]
+    python showroom/excel/build_showroom_xlsm.py out.xlsm [contracts.json|-] [instagram]

@@ -620,12 +620,13 @@ async function saveFile(name,data){
   if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;document.body.append(a);a.click();a.remove();return}
   try{await navigator.clipboard.writeText(data);toast('داگرتن ل ڤێرە نینە، هاتە کۆپیکرن')}catch(e){toast('داگرتن ل ڤێرە نینە')}
 }
-const XL=[['no','ژمارا گرێبەستێ'],['type','جۆرێ ڕێکەفتنێ'],['date','مێژوو'],['day','ڕۆژ'],['time','دەمژمێر'],['s.name','فروشیار: ناڤ'],['s.addr','فروشیار: خوجهی'],['s.phone','فروشیار: موبایل'],['s.job','فروشیار: کار'],['b.name','بکر: ناڤ'],['b.addr','بکر: خوجهی'],['b.phone','بکر: موبایل'],['b.job','بکر: کار'],['car.plate','ژمارا ترومبێلێ'],['car.make','جۆر'],['car.body','شێوە'],['car.year','مودێل'],['car.vin','ژمارا شاسی'],['car.engine','ژمارا ماتۆری'],['car.color','ڕەنگ'],['car.km','کیلۆمەتر'],['car.gear','گێر'],['car.fuel','سووتەمەنی'],['car.owner','خودان ل هاتن و چوونێ'],['car.ownerPhone','موبایلا خودانی'],['car.reg','ژمارا سالنامێ'],['car.cond','ڕەوشا ترومبێلێ'],['car2.plate','گهورین: ژمارا ترومبێلا دوویێ'],['car2.make','گهورین: جۆر'],['car2.year','گهورین: مودێل'],['car2.vin','گهورین: شاسی'],['car2.color','گهورین: ڕەنگ'],['price','بها ($)'],['paid','وەرگرتی ($)'],['rem','مای ($)'],['due','هەتا مێژوویا'],['feeS','سزایێ ترومبێلا لایێ ئێکێ (دینار)'],['feeB','سزایێ ترومبێلا لایێ دوویێ (دینار)'],['penalty','سزایێ پاشڤەبوونێ ($)'],['notes','تێبینی'],['writer','نڤیسەر']];
-const KEEP0=new Set(['no','s.phone','b.phone','car.ownerPhone','car.reg']);
+const XL=[["no","ژمارا گرێبەستێ"],["type","جۆرێ ڕێکەفتنێ"],["date","مێژوو"],["day","ڕۆژ"],["time","دەمژمێر"],["s.name","ناڤێ فروشیاری"],["s.phone","موبایلا فروشیاری"],["s.addr","فروشیار ل کیڤە دژیت"],["b.name","ناڤێ بکری"],["b.phone","موبایلا بکری"],["b.addr","بکر ل کیڤە دژیت"],["car.owner","ناڤێ خودانێ سەنەوییێ"],["car.ownerPhone","موبایلا خودانێ سەنەوییێ"],["car.ownerAddr","خودانێ سەنەوییێ ل کیڤە دژیت"],["car.plate","ژمارا ترومبێلێ"],["car.make","جۆر"],["car.year","مودێل"],["car.color","ڕەنگ"],["car.engine","ژمارا ماتۆری"],["car.engineOk","ژمارا ماتۆری درستە؟"],["car.vin","ژمارا شاسی"],["car.vinOk","ژمارا شاسی درستە؟"],["car2.plate","گهورین: ژمارا ترومبێلا دوویێ"],["car2.make","گهورین: جۆر"],["car2.year","گهورین: مودێل"],["car2.vin","گهورین: شاسی"],["car2.color","گهورین: ڕەنگ"],["buy","ب چەندێ هاتیە کڕین ($)"],["price","ب چەندێ هاتیە فروتن ($)"],["profit","فایدە ($)"],["paid","وەرگرتی ($)"],["rem","مای ($)"],["due","هەتا مێژوویا"],["fine","غەرامە (دینار)"],["fineSt","غەرامە: واصل / غیر واصل"],["notes","تێبینی ٣"],["writer","نڤیسەر"]];
+const KEEP0=new Set(['no','s.phone','b.phone','car.ownerPhone']);
 function csvText(){
   const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=model().C.map(c=>XL.map(([k])=>{
-    let v=k==='type'?(c.type==='swap'?'گهورین':'فروتن'):k==='day'?dayOf(c.date):k==='rem'?(num(c.price)?owed(c):''):getK(c,k);
+    let v=k==='type'?(c.type==='swap'?'گهورین':'فروتن'):k==='day'?dayOf(c.date):k==='rem'?(num(c.price)?owed(c):''):
+      k==='fine'?((num(c.feeS)+num(c.feeB))||''):k==='profit'?(num(c.buy)&&num(c.price)?num(c.price)-num(c.buy):''):getK(c,k);
     if(k==='car2.plate'&&c.type!=='swap')v='';
     v=v??'';
     return KEEP0.has(k)&&/^0\d/.test(String(v))?cell('="'+v+'"'):cell(v);

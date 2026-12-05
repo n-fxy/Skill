@@ -3,7 +3,7 @@ entry form sheet (blue panel, gold-on-blue labels, white boxes) whose buttons sa
 update and print contracts.
 
 Usage:
-    python build_showroom_xlsm.py OUT.xlsm [contracts.json]
+    python build_showroom_xlsm.py OUT.xlsm [contracts.json|-] [instagram]
 
 The VBA is plain ASCII: every text the user sees lives in hidden cells on the form sheet,
 so the Kurdish wording can be changed there without opening the VBA editor.
@@ -29,44 +29,41 @@ NAVY, BAND, GOLD, PANEL, EDGE = '1F3864', '2F5597', 'FFC000', 'DCE6F2', '8EA9DB'
 COLNO = {k: i + 1 for i, (k, *_r) in enumerate(COLS)}
 KIND = {k: kind for k, _h, _w, kind in COLS}
 
-# form layout: rows of (label, key, cell) on the right half (C, D:E) and the left half (G, H:I)
-SECTIONS = [
-    ('زانیاریێن گرێبەستێ', None, [
-        (('ژمارا گرێبەستێ', 'no'), ('مێژوو', 'date')),
-        (('جۆرێ ڕێکەفتنێ', 'type'), ('دەمژمێر', 'time')),
-        (('ڕۆژ', 'day'), ('نڤیسەر', 'writer')),
+# three label/box pairs per row: (C,D) (F,G) (I,J); E and H are gaps
+PAIRS = [('C', 'D'), ('F', 'G'), ('I', 'J')]
+SECTIONS = [  # (title, rows); a row item is (label, key), None for an empty slot, or a special
+    ('زانیاریێن گرێبەستێ', [
+        [('ژمارا گرێبەستێ', 'no'), ('جۆرێ ڕێکەفتنێ', 'type'), 'swapbox'],
+        [('مێژوو', 'date'), ('ڕۆژ', 'day'), ('دەمژمێر', 'time')],
     ]),
-    ('فروشیار — لایێ ئێکێ', 'بکر — لایێ دوویێ', [
-        (('ناڤ', 's_name'), ('ناڤ', 'b_name')),
-        (('خوجهی', 's_addr'), ('خوجهی', 'b_addr')),
-        (('موبایل', 's_phone'), ('موبایل', 'b_phone')),
-        (('کار', 's_job'), ('کار', 'b_job')),
+    ('فروشیار، بکر و خودانێ سەنەوییێ', [
+        [('ناڤێ فروشیاری', 's_name'), ('موبایل', 's_phone'), ('ل کیڤە دژیت', 's_addr')],
+        [('ناڤێ بکری', 'b_name'), ('موبایل', 'b_phone'), ('ل کیڤە دژیت', 'b_addr')],
+        [('ناڤێ خودانێ سەنەوییێ', 'owner'), ('موبایل', 'ownerPhone'), ('ل کیڤە دژیت', 'ownerAddr')],
     ]),
-    ('ترومبێل', None, [
-        (('ژمارا ترومبێلێ', 'plate'), ('جۆر', 'make')),
-        (('شێوە', 'body'), ('مودێل', 'year')),
-        (('ژمارا شاسی', 'vin'), ('ژمارا ماتۆری', 'engine')),
-        (('ڕەنگ', 'color'), ('کیلۆمەتر', 'km')),
-        (('گێر', 'gear'), ('سووتەمەنی', 'fuel')),
-        (('خودان ل هاتن و چوونێ', 'owner'), ('موبایلا خودانی', 'ownerPhone')),
-        (('ژمارا سالنامێ', 'reg'), ('ڕەوشا ترومبێلێ', 'cond')),
+    ('ترومبێل', [
+        [('ژمارا ترومبێلێ', 'plate'), ('جۆر', 'make'), ('مودێل', 'year')],
+        [('ژمارا ماتۆری', 'engine'), ('ماتۆر درستە؟', 'engineOk'), ('ڕەنگ', 'color')],
+        [('ژمارا شاسی', 'vin'), ('شاسی درستە؟', 'vinOk'), None],
     ]),
-    ('ترومبێلا گهورینێ — تنێ ل گهورینێ', None, [
-        (('ژمارا ترومبێلێ', 'p2'), ('جۆر', 'm2')),
-        (('مودێل', 'y2'), ('ژمارا شاسی', 'v2')),
-        (('ڕەنگ', 'c2'), None),
+    ('ترومبێلا گهورینێ — تنێ ل گهورینێ', [
+        [('ژمارا ترومبێلێ', 'p2'), ('جۆر', 'm2'), ('مودێل', 'y2')],
+        [('ژمارا شاسی', 'v2'), ('ڕەنگ', 'c2'), None],
     ]),
-    ('پارە و سزا', None, [
-        (('بها ($)', 'price'), ('وەرگرتی ($)', 'paid')),
-        (('مای ($)', 'rem'), ('هەتا مێژوویا', 'due')),
-        (('سزایێ ترومبێلا لایێ ئێکێ (دینار)', 'feeS'), ('سزایێ ترومبێلا لایێ دوویێ (دینار)', 'feeB')),
-        (('سزایێ پاشڤەبوونێ ($)', 'pen'), None),
-        (('تێبینی', 'notes'), 'wide'),
+    ('پارە و غەرامە', [
+        [('ب چەندێ کڕی ($)', 'buy'), ('ب چەندێ فروت ($)', 'price'), ('فایدە ($)', 'profit')],
+        [('وەرگرتی ($)', 'paid'), ('مای ($)', 'rem'), ('هەتا مێژوویا', 'due')],
+        [('غەرامە (دینار)', 'fine'), ('غەرامە', 'fineSt'), None],
+    ]),
+    ('تێبینی', [
+        ['note1'], ['note2'], ['note3'],
+        [('نڤیسەر', 'writer'), None, None],
     ]),
 ]
-FORMULA_KEYS = {'day', 'rem'}          # shown on the form, computed, never written
-LISTS = {'body': 'F', 'gear': 'G', 'fuel': 'H', 'color': 'I', 'c2': 'I', 'make': 'J', 'm2': 'J'}
-MESSAGES = [  # Msg(1).. in the VBA, kept in M6.. on the form sheet
+FORMULA_KEYS = {'day', 'rem', 'profit'}   # shown on the form, computed, never written
+LISTS = {'engineOk': 'F', 'vinOk': 'F', 'fineSt': 'G', 'color': 'H', 'c2': 'H', 'make': 'I', 'm2': 'I'}
+STATE = 'N'                               # hidden column with the form's state and texts
+MESSAGES = [  # Msg(1).. in the VBA, kept in N6.. on the form sheet
     '✔ گرێبەست هاتە زێدەکرن. ژمارا وێ:',
     'ژمارا ترومبێلێ یان ژمارا شاسی بنڤیسە.',
     'ئەڤ ژمارا گرێبەستێ بەری نوکە هاتیە تومارکرن. ژمارەکا دی بنڤیسە، یان «بینە» و پاشی «نووکرن» بکاربینە.',
@@ -76,16 +73,16 @@ MESSAGES = [  # Msg(1).. in the VBA, kept in M6.. on the form sheet
     'پێشی ژمارا گرێبەستێ بنڤیسە و «بینە» بکە، پاشی «نووکرن».',
     'فۆرم پاقژ بوو. ژمارا گرێبەستا نوی:',
     f'جهێ گرێبەستان تژی بوو ({R2 - R1 + 1} ڕێز).',
-    'بها، پارە، سزا و کیلۆمەتر دڤێت تنێ ژمارە بن.',
+    'بها، پارە و غەرامە دڤێت تنێ ژمارە بن.',
     'ژمارا گرێبەستێ بنڤیسە.',
     'ڕێزێن پەرا «گرێبەست» هاتینە گوهۆڕین. دیسا «بینە» بکە، پاشی «نووکرن».',
 ]
 BUTTONS = [  # column, macro, text, primary
     ('C', 'AddContract', 'زێدەکرن', True), ('D', 'UpdateContract', 'نووکرن', False),
-    ('E', 'ClearForm', 'پاقژکرن', False), ('G', 'LoadContract', 'بینە ب ژمارێ', False),
-    ('H', 'PrintContract', 'چاپکرن', False), ('I', 'ShowHistory', 'مێژوویا ترومبێلێ', False),
+    ('F', 'ClearForm', 'پاقژکرن', False), ('G', 'LoadContract', 'بینە ب ژمارێ', False),
+    ('I', 'PrintContract', 'چاپکرن', False), ('J', 'ShowHistory', 'مێژوویا ترومبێلێ', False),
 ]
-WIDTHS = {'A': 2, 'B': 2.5, 'C': 19, 'D': 15, 'E': 15, 'F': 2.5, 'G': 19, 'H': 15, 'I': 15, 'J': 2.5, 'K': 2}
+WIDTHS = {'A': 2, 'B': 2.5, 'C': 17, 'D': 20, 'E': 1.5, 'F': 17, 'G': 20, 'H': 1.5, 'I': 17, 'J': 20, 'K': 2.5, 'L': 2}
 CODENAMES = {SF: 'shForm', SG: 'shGuide', SC: 'shData', SH: 'shHist', SP: 'shPeople', SS: 'shSum',
              SPR: 'shPrint', SET: 'shSet'}
 
@@ -101,91 +98,98 @@ def add_form(wb, next_no):
     ws.sheet_properties.tabColor = NAVY
     for col, w in WIDTHS.items():
         ws.column_dimensions[col].width = w
-    ws.column_dimensions['M'].hidden = True
+    ws.column_dimensions[STATE].hidden = True
     thin = Side(style='thin', color=EDGE)
     box = Border(left=thin, right=thin, top=thin, bottom=thin)
     rtl = dict(vertical='center', wrap_text=True, readingOrder=2)
+    navy = Side(style='thin', color=NAVY)
 
-    def label(ref, text):
+    def label(ref, text, size=11):
         c = ws[ref]; c.value = text
-        c.font = Font(name=FONT, size=11, bold=True, color=GOLD)
+        c.font = Font(name=FONT, size=size, bold=True, color=GOLD)
         c.fill = fill(BAND); c.alignment = Alignment(horizontal='center', **rtl)
-        c.border = Border(left=Side(style='thin', color=NAVY), right=Side(style='thin', color=NAVY),
-                          top=Side(style='thin', color=NAVY), bottom=Side(style='thin', color=NAVY))
+        c.border = Border(left=navy, right=navy, top=navy, bottom=navy)
 
-    def box_input(rng, fmt='@', bg='FFFFFF', bold=False):
-        first = rng.split(':')[0]
+    def box_input(rng, fmt='@', bg='FFFFFF', bold=False, size=12, align='right'):
         if ':' in rng:
             ws.merge_cells(rng)
         for row in ws[rng] if ':' in rng else [[ws[rng]]]:
             for c in row:
                 c.fill = fill(bg); c.border = box
-                c.font = Font(name=FONT, size=12, bold=bold, color='111111')
-                c.alignment = Alignment(horizontal='right', indent=1, **rtl)
+                c.font = Font(name=FONT, size=size, bold=bold, color='111111')
+                c.alignment = Alignment(horizontal=align, indent=1 if align == 'right' else 0, **rtl)
                 c.number_format = fmt
-        return ws[first]
+        return ws[rng.split(':')[0]]
 
-    cells, row = {}, 5
-    section_rows = []
-    for head_r, head_l, lines in SECTIONS:
+    cells, row, section_rows = {}, 5, []
+    for title, lines in SECTIONS:
         ws.row_dimensions[row].height = 26
         section_rows.append(row)
-        for text, rng in ((head_r, 'C{0}:E{0}' if head_l else 'C{0}:I{0}'), (head_l, 'G{0}:I{0}')):
-            if not text:
-                continue
-            rng = rng.format(row)
-            ws.merge_cells(rng)
-            c = ws[rng.split(':')[0]]; c.value = text
-            c.font = Font(name=FONT, size=13, bold=True, color=NAVY)
-            c.alignment = Alignment(horizontal='right', indent=1, **rtl)
-            for cc in ws[rng][0]:
-                cc.border = Border(bottom=Side(style='medium', color=BAND))
+        ws.merge_cells(f'C{row}:J{row}')
+        c = ws[f'C{row}']; c.value = title
+        c.font = Font(name=FONT, size=13, bold=True, color=NAVY)
+        c.alignment = Alignment(horizontal='right', indent=1, **rtl)
+        for cc in ws[f'C{row}:J{row}'][0]:
+            cc.border = Border(bottom=Side(style='medium', color=BAND))
         row += 1
-        for right, left in lines:
+        for items in lines:
             ws.row_dimensions[row].height = 30
-            for half, spec in ((0, right), (1, left)):
-                lab, inp = ('C', 'D{0}:E{0}') if half == 0 else ('G', 'H{0}:I{0}')
-                if spec == 'wide':
+            if items[0] in ('note1', 'note2', 'note3'):
+                n = int(items[0][-1])
+                label(f'C{row}', "١٢٣"[n - 1], size=14)
+                if n < 3:      # fixed notes come from the settings sheet
+                    c = box_input(f'D{row}:J{row}', 'General', bg='F2F2F2', size=11)
+                    c.value = f'={q(SET)}!$B${8 + n}&""'
+                    cells[items[0]] = f'D{row}'
+                else:
+                    box_input(f'D{row}:J{row}')
+                    cells['notes'] = f'D{row}'
+                    ws.row_dimensions[row].height = 40
+                row += 1
+                continue
+            for (lab, inp), item in zip(PAIRS, items):
+                if item is None:
                     continue
-                if spec is None:
+                if item == 'swapbox':          # second radio box, filling the third pair
+                    c = box_input(f'{lab}{row}:{inp}{row}', 'General', align='center')
+                    c.value = f'=IF(${STATE}$2=2,"●  ","○  ")&{q(SET)}!$E$19'
+                    cells['swapbox'] = f'{lab}{row}'
                     continue
-                text, key = spec
+                text, key = item
                 label(f'{lab}{row}', text)
                 if key == 'type':
-                    for ref, n in ((f'D{row}', 1), (f'E{row}', 2)):
-                        c = box_input(ref)
-                        c.value = f'=IF($M$2={n},"●  ","○  ")&{q(SET)}!$E${17 + n}'
-                        c.alignment = Alignment(horizontal='center', **rtl)
-                        c.number_format = 'General'
-                    cells[key] = f'D{row}'
+                    c = box_input(f'{inp}{row}', 'General', align='center')
+                    c.value = f'=IF(${STATE}$2=1,"●  ","○  ")&{q(SET)}!$E$18'
+                    cells['type'] = f'{inp}{row}'
                     continue
-                rng = (inp if left != 'wide' else 'D{0}:I{0}').format(row)
-                fmt = {'day': 'General', 'rem': '$#,##0'}.get(key) or FMT.get(KIND[key], '@')
-                c = box_input(rng, fmt, bg='F2F2F2' if key in FORMULA_KEYS else 'FFFFFF',
-                              bold=key in ('no', 'plate', 'rem'))
-                cells[key] = rng.split(':')[0]
-            if left == 'wide':
-                ws.row_dimensions[row].height = 46
+                fmt = {'day': 'General', 'rem': '$#,##0', 'profit': '+$#,##0;-$#,##0;0'}.get(key) or FMT.get(KIND[key], '@')
+                c = box_input(f'{inp}{row}', fmt, bg='F2F2F2' if key in FORMULA_KEYS else 'FFFFFF',
+                              bold=key in ('no', 'plate', 'rem', 'profit'), size=11 if key in ('vin', 'v2') else 12)
+                if key in ('vin', 'v2'):       # 17 characters: shrink rather than wrap
+                    c.alignment = Alignment(horizontal='right', indent=1, vertical='center', shrink_to_fit=True, readingOrder=2)
+                cells[key] = f'{inp}{row}'
             row += 1
         row += 1                                   # gap after each section
     last_field_row = row - 2
 
     # computed boxes
-    d, p, pd = cells['date'], cells['price'], cells['paid']
+    d = cells['date']
     ws[cells['day']] = (f'=IF(ISNUMBER({d}),CHOOSE(WEEKDAY({d}),"ئێکشەمبی","دووشەمبی","سێشەمبی",'
                         f'"چارشەمبی","پێنجشەمبی","ئەینی","شەمبی"),"")')
+    p, pd, b = cells['price'], cells['paid'], cells['buy']
     ws[cells['rem']] = f'=IF(ISNUMBER({p}),MAX(0,{p}-N({pd})),"")'
     ws[cells['rem']].font = Font(name=FONT, size=12, bold=True, color=base.RED)
+    ws[cells['profit']] = f'=IF(AND(ISNUMBER({b}),ISNUMBER({p})),{p}-{b},"")'
     ws[cells['no']] = str(next_no)
 
     # title band
-    ws.merge_cells('C3:I3')
+    ws.merge_cells('C3:J3')
     ws['C3'] = 'فۆرما تومارکرنا گرێبەستان'
     ws['C3'].font = Font(name=FONT, size=20, bold=True, color=GOLD)
     ws['C3'].fill = fill(NAVY)
     ws['C3'].alignment = Alignment(horizontal='center', **rtl)
     ws.row_dimensions[3].height = 44
-    ws.merge_cells('C4:I4')
+    ws.merge_cells('C4:J4')
     ws['C4'] = 'خانێن سپی پڕ بکە، پاشی «زێدەکرن». بۆ گوهۆڕینا گرێبەستەکا کەڤن: ژمارا وێ بنڤیسە و «بینە» بکە.'
     ws['C4'].font = Font(name=FONT, size=10, color=NAVY)
     ws['C4'].alignment = Alignment(horizontal='center', **rtl)
@@ -195,7 +199,7 @@ def add_form(wb, next_no):
     status = f'C{btn_row + 2}'
     ws.row_dimensions[btn_row].height = 40
     ws.row_dimensions[btn_row + 1].height = 6
-    ws.merge_cells(f'{status}:I{btn_row + 2}')
+    ws.merge_cells(f'{status}:J{btn_row + 2}')
     ws[status] = 'خانێن سپی پڕ بکە، پاشی دوگمەیا «زێدەکرن» بکە.'
     ws[status].font = Font(name=FONT, size=12, bold=True, color=NAVY)
     ws[status].fill = fill('FFFFFF')
@@ -204,49 +208,58 @@ def add_form(wb, next_no):
     ws.row_dimensions[btn_row + 2].height = 34
     bottom = btn_row + 3
 
-    # light blue panel with a thick navy frame (B2:J<bottom>)
+    # light blue panel with a thick navy frame (B2:K<bottom>)
     edge = Side(style='thick', color=NAVY)
     for r in range(2, bottom + 1):
-        for col in 'BCDEFGHIJ':
+        for col in 'BCDEFGHIJK':
             c = ws[f'{col}{r}']
             if c.fill is None or c.fill.fgColor.rgb in (None, '00000000'):
                 c.fill = fill(PANEL)
-            b = copy(c.border)
-            c.border = Border(left=edge if col == 'J' else b.left, right=edge if col == 'B' else b.right,
-                              top=edge if r == 2 else b.top, bottom=edge if r == bottom else b.bottom)
+            bd = copy(c.border)
+            c.border = Border(left=edge if col == 'K' else bd.left, right=edge if col == 'B' else bd.right,
+                              top=edge if r == 2 else bd.top, bottom=edge if r == bottom else bd.bottom)
+    ws.row_dimensions[1].height = 10
     ws.row_dimensions[2].height = 10
     ws.row_dimensions[bottom].height = 10
-    ws.row_dimensions[1].height = 10
     for r in range(1, bottom + 1):                 # fixed heights: hidden helper text can't stretch rows
         if ws.row_dimensions[r].height is None:
             ws.row_dimensions[r].height = 12
 
-    # hidden state and texts (column M)
-    ws['M1'] = 'state'
-    ws['M2'] = 1                    # 1 = sale, 2 = exchange
-    ws['M3'] = None                 # data row of the contract on the form
-    ws['M4'] = None                 # its contract number when it was loaded
+    # hidden state and texts
+    ws[f'{STATE}1'] = 'state'
+    ws[f'{STATE}2'] = 1                 # 1 = sale, 2 = exchange
     for i, text in enumerate(MESSAGES, start=6):
-        ws[f'M{i}'] = text
+        ws[f'{STATE}{i}'] = text
     for r in range(1, 6 + len(MESSAGES)):          # wrapped text never spills out of the hidden column
-        ws[f'M{r}'].alignment = Alignment(wrap_text=True, vertical='top')
+        ws[f'{STATE}{r}'].alignment = Alignment(wrap_text=True, vertical='top')
+    ws[f'{STATE}4'].number_format = '@'            # loaded contract number stays text (keeps 001569)
 
     # exchange boxes fade out unless the type is exchange; the chosen radio is highlighted
-    ex_rows = [r for r in range(section_rows[3] + 1, section_rows[4] - 1)]
-    grey = FormulaRule(formula=['$M$2<>2'], fill=fill('E4E9F2'), font=Font(color='A6B3C9'))
+    ex_rows = range(section_rows[3] + 1, section_rows[4] - 1)
+    grey = FormulaRule(formula=[f'${STATE}$2<>2'], fill=fill('E4E9F2'), font=Font(color='A6B3C9'))
     for r in ex_rows:
-        ws.conditional_formatting.add(f'C{r}:I{r}', grey)
-    t = cells['type']; tr = int(t[1:])
-    ws.conditional_formatting.add(f'D{tr}', FormulaRule(formula=['$M$2=1'], fill=fill('FFF2CC'),
-                                                        font=Font(bold=True, color=NAVY)))
-    ws.conditional_formatting.add(f'E{tr}', FormulaRule(formula=['$M$2=2'], fill=fill('FFF2CC'),
-                                                        font=Font(bold=True, color=NAVY)))
+        ws.conditional_formatting.add(f'C{r}:J{r}', grey)
+    for ref, n in ((cells['type'], 1), (cells['swapbox'], 2)):
+        ws.conditional_formatting.add(ref, FormulaRule(formula=[f'${STATE}$2={n}'], fill=fill('FFF2CC'),
+                                                       font=Font(bold=True, color=NAVY)))
+    for k in ('engineOk', 'vinOk'):
+        ws.conditional_formatting.add(cells[k], FormulaRule(formula=[f'TRIM({cells[k]})={q(SET)}!$F$19'],
+                                                            fill=fill(base.RED), font=Font(bold=True, color='FFFFFF')))
+        ws.conditional_formatting.add(cells[k], FormulaRule(formula=[f'TRIM({cells[k]})={q(SET)}!$F$18'],
+                                                            font=Font(bold=True, color='1F7A4D')))
+    f, fs = cells['fine'], cells['fineSt']
+    ws.conditional_formatting.add(fs, FormulaRule(formula=[f'TRIM({fs})={q(SET)}!$G$18'], font=Font(bold=True, color='1F7A4D')))
+    ws.conditional_formatting.add(fs, FormulaRule(formula=[f'TRIM({fs})={q(SET)}!$G$19'], fill=fill(base.RED),
+                                                  font=Font(bold=True, color='FFFFFF')))
+    pr_ = cells['profit']
+    ws.conditional_formatting.add(pr_, FormulaRule(formula=[f'AND(ISNUMBER({pr_}),{pr_}<0)'], font=Font(bold=True, color=base.RED)))
+    ws.conditional_formatting.add(pr_, FormulaRule(formula=[f'AND(ISNUMBER({pr_}),{pr_}>0)'], font=Font(bold=True, color='1F7A4D')))
     for key, col in LISTS.items():
         dv = DataValidation(type='list', formula1=f"{q(SET)}!${col}$18:${col}$45", allow_blank=True)
         dv.showErrorMessage = False
         dv.add(cells[key])
         ws.add_data_validation(dv)
-    ws.print_area = f'B2:J{bottom}'
+    ws.print_area = f'B2:K{bottom}'
     ws.page_setup.paperSize = ws.PAPERSIZE_A4
     ws.page_setup.orientation = 'portrait'
     ws.page_setup.fitToWidth = 1; ws.page_setup.fitToHeight = 1
@@ -262,17 +275,16 @@ def vba_modules(cells, status):
     addr = ', '.join(f'"{cells[k]}"' for k in keys)
     cols = ', '.join(str(COLNO[k]) for k in keys)
     numeric = ', '.join(f'"{cells[k]}"' for k in keys if KIND[k] in ('usd', 'iqd', 'int'))
+    calc_cols = ', '.join(str(COLNO[k]) for k in base.CALC)
     form = f'''Option Explicit
 
 ' Entry form of the showroom workbook (generated by build_showroom_xlsm.py).
-' Texts shown to the user are in hidden cells M6:M17 of the form sheet.
+' Texts shown to the user are in hidden cells {STATE}6:{STATE}{5 + len(MESSAGES)} of the form sheet.
 
 Private Const FIRST_ROW As Long = {R1}
 Private Const LAST_ROW As Long = {R2}
 Private Const COL_NO As Long = {COLNO['no']}
 Private Const COL_TYPE As Long = {COLNO['type']}
-Private Const COL_DAY As Long = {COLNO['day']}
-Private Const COL_REM As Long = {COLNO['rem']}
 Private Const LAST_COL As Long = {len(COLS)}
 Private Const STATUS_CELL As String = "{status}"
 Private Const NO_CELL As String = "{cells['no']}"
@@ -282,9 +294,9 @@ Private Const WRITER_CELL As String = "{cells['writer']}"
 Private Const PLATE_CELL As String = "{cells['plate']}"
 Private Const VIN_CELL As String = "{cells['vin']}"
 Private Const FIRST_INPUT As String = "{cells['s_name']}"
-Private Const TYPE_CELL As String = "M2"
-Private Const ROW_CELL As String = "M3"
-Private Const LOADED_NO_CELL As String = "M4"
+Private Const TYPE_CELL As String = "{STATE}2"
+Private Const ROW_CELL As String = "{STATE}3"
+Private Const LOADED_NO_CELL As String = "{STATE}4"
 
 Private Function FormCells() As Variant
     FormCells = Array({addr})
@@ -299,7 +311,7 @@ Private Function NumberCells() As Variant
 End Function
 
 Private Function Msg(ByVal n As Long) As String
-    Msg = CStr(shForm.Range("M" & (5 + n)).Value)
+    Msg = CStr(shForm.Range("{STATE}" & (5 + n)).Value)
 End Function
 
 Private Sub ShowMsg(ByVal text As String, ByVal ok As Boolean)
@@ -325,6 +337,15 @@ Private Function FormNo() As String
     FormNo = Trim(CStr(shForm.Range(NO_CELL).Value))
 End Function
 
+Private Function IsCalcCol(ByVal c As Long) As Boolean
+    Select Case c
+        Case {calc_cols}
+            IsCalcCol = True
+        Case Else
+            IsCalcCol = False
+    End Select
+End Function
+
 Private Function DataBlock() As Variant
     DataBlock = shData.Range(shData.Cells(FIRST_ROW, 1), shData.Cells(LAST_ROW, LAST_COL)).Value
 End Function
@@ -335,7 +356,7 @@ Private Function NextDataRow() As Long
     v = DataBlock()
     For r = UBound(v, 1) To LBound(v, 1) Step -1
         For c = 1 To LAST_COL
-            If c <> COL_DAY And c <> COL_REM Then
+            If Not IsCalcCol(c) Then
                 If Not Blank(v(r, c)) Then
                     NextDataRow = FIRST_ROW + r - LBound(v, 1) + 1
                     Exit Function
@@ -574,7 +595,7 @@ End Sub
     return mods
 
 
-def drawing_xml(btn_row, radio_row):
+def drawing_xml(btn_row, radio_row, hotspots):
     px = lambda w: int(w * 7 + 0.5)               # column width -> pixels (Calibri 11 default font)
     emu = 9525
     height = 40 * 96 // 72 - 10                   # button height in pixels inside a 40pt row
@@ -584,15 +605,16 @@ def drawing_xml(btn_row, radio_row):
         bg, fg = (NAVY, GOLD) if primary else (BAND, GOLD)
         parts.append(f'''<xdr:oneCellAnchor><xdr:from><xdr:col>{ord(col) - 65}</xdr:col><xdr:colOff>{5 * emu}</xdr:colOff><xdr:row>{btn_row - 1}</xdr:row><xdr:rowOff>{5 * emu}</xdr:rowOff></xdr:from><xdr:ext cx="{width * emu}" cy="{height * emu}"/><xdr:sp macro="[0]!{macro}" textlink=""><xdr:nvSpPr><xdr:cNvPr id="{i}" name="btn{macro}"/><xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr><a:prstGeom prst="roundRect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="{bg}"/></a:solidFill><a:ln w="{19050 if primary else 9525}"><a:solidFill><a:srgbClr val="{GOLD if primary else NAVY}"/></a:solidFill></a:ln></xdr:spPr><xdr:txBody><a:bodyPr vertOverflow="clip" horzOverflow="clip" wrap="square" lIns="36000" rIns="36000" tIns="0" bIns="0" rtlCol="1" anchor="ctr"/><a:lstStyle/><a:p><a:pPr algn="ctr" rtl="1"/><a:r><a:rPr lang="ar-IQ" sz="{1400 if primary else (1100 if len(text) > 12 else 1200)}" b="1"><a:solidFill><a:srgbClr val="{fg}"/></a:solidFill><a:latin typeface="{FONT}"/><a:cs typeface="{FONT}"/></a:rPr><a:t>{escape(text)}</a:t></a:r></a:p></xdr:txBody></xdr:sp><xdr:clientData fPrintsWithSheet="0"/></xdr:oneCellAnchor>''')
     # clear click areas over the sale / exchange boxes (fully transparent fill stays clickable)
-    for i, (col, macro) in enumerate((('D', 'SetSale'), ('E', 'SetSwap')), start=len(BUTTONS) + 2):
-        width, high = px(WIDTHS[col]) - 4, 30 * 96 // 72 - 4
+    for i, (cols, macro) in enumerate(hotspots, start=len(BUTTONS) + 2):
+        col = cols[0]
+        width, high = sum(px(WIDTHS[c]) for c in cols) - 4, 30 * 96 // 72 - 4
         parts.append(f'''<xdr:oneCellAnchor><xdr:from><xdr:col>{ord(col) - 65}</xdr:col><xdr:colOff>{2 * emu}</xdr:colOff><xdr:row>{radio_row - 1}</xdr:row><xdr:rowOff>{2 * emu}</xdr:rowOff></xdr:from><xdr:ext cx="{width * emu}" cy="{high * emu}"/><xdr:sp macro="[0]!{macro}" textlink=""><xdr:nvSpPr><xdr:cNvPr id="{i}" name="pick{macro[3:]}"/><xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="FFFFFF"><a:alpha val="0"/></a:srgbClr></a:solidFill><a:ln><a:noFill/></a:ln></xdr:spPr></xdr:sp><xdr:clientData fPrintsWithSheet="0"/></xdr:oneCellAnchor>''')
     return ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
             '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" '
             'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">' + ''.join(parts) + '</xdr:wsDr>')
 
 
-def add_buttons(path, sheet_name, btn_row, radio_row):
+def add_buttons(path, sheet_name, btn_row, radio_row, hotspots):
     """Attach a drawing with macro buttons to one sheet of a saved workbook."""
     src = zipfile.ZipFile(path)
     files = {n: src.read(n) for n in src.namelist()}
@@ -607,7 +629,7 @@ def add_buttons(path, sheet_name, btn_row, radio_row):
     while f'xl/drawings/drawing{n}.xml' in files:
         n += 1
     drawing = f'xl/drawings/drawing{n}.xml'
-    files[drawing] = drawing_xml(btn_row, radio_row).encode('utf-8')
+    files[drawing] = drawing_xml(btn_row, radio_row, hotspots).encode('utf-8')
     rel_path = sheet_path.replace('worksheets/', 'worksheets/_rels/') + '.rels'
     rel = (f'<Relationship Id="rIdBtn1" Type="http://schemas.openxmlformats.org/officeDocument/2006/'
            f'relationships/drawing" Target="../drawings/drawing{n}.xml"/>')
@@ -662,8 +684,8 @@ def next_number(contracts):
     return best + 1
 
 
-def build(out, contracts, search_plate='', people_key='', print_no=''):
-    wb = base.make_workbook(contracts, search_plate, people_key, print_no)
+def build(out, contracts, search_plate='', people_key='', print_no='', shop=None):
+    wb = base.make_workbook(contracts, search_plate, people_key, print_no, shop)
     ws, cells, status, btn_row = add_form(wb, next_number(contracts))
     update_guide(wb)
     wb.code_name = 'ThisWorkbook'
@@ -683,7 +705,9 @@ def build(out, contracts, search_plate='', people_key='', print_no=''):
     for sheet in wb.worksheets:
         sheet.sheet_view.tabSelected = sheet.title == SF
     wb.save(out)
-    add_buttons(out, SF, btn_row, int(cells['type'][1:]))
+    t, sw = cells['type'], cells['swapbox']
+    hotspots = [([t[0]], 'SetSale'), ([sw[0], chr(ord(sw[0]) + 1)], 'SetSwap')]
+    add_buttons(out, SF, btn_row, int(t[1:]), hotspots)
     return cells, status, btn_row
 
 
@@ -696,10 +720,13 @@ if __name__ == '__main__':
             'no': '1', 'type': 'sale', 'date': '2026-12-01', 'time': '10:30',
             's': {'name': 'ئازاد سلێمان', 'addr': 'زاخۆ', 'phone': '07500000001'},
             'b': {'name': 'دلشاد ئەحمەد', 'addr': 'دهۆک', 'phone': '07500000002'},
-            'car': {'plate': '24 M 11111', 'make': 'MG5', 'body': 'صالون', 'year': '2025', 'color': 'سپی'},
-            'price': 10000, 'paid': 9000, 'due': '2027-01-01', 'feeS': 150000,
+            'car': {'plate': '24 M 11111', 'make': 'MG5', 'year': '2025', 'color': 'سپی', 'engine': 'E123456',
+                    'engineOk': 'درستە', 'vin': 'LSJA00000S0000001', 'vinOk': 'درستە',
+                    'owner': 'ئازاد سلێمان', 'ownerPhone': '07500000001', 'ownerAddr': 'زاخۆ'},
+            'buy': 9500, 'price': 10000, 'paid': 9000, 'due': '2027-01-01', 'fine': 150000, 'fineSt': 'غیر واصل',
             'notes': 'ڕێزا نموونە: ژێببە و گرێبەستێن خۆ تومار بکە.'}]
+    shop = {'instagram': sys.argv[3]} if len(sys.argv) > 3 else None
     plate = (data[0].get('car') or {}).get('plate', '') if data else ''
     who = ((data[0].get('b') or {}).get('name') or '') if data else ''
-    build(out, data, plate, who, str(data[0].get('no', '')) if data else '')
+    build(out, data, plate, who, str(data[0].get('no', '')) if data else '', shop)
     print('wrote', out)
