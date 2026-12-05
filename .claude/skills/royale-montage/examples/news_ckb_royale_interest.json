@@ -1,12 +1,12 @@
 {
  "meta": {
   "lang": "ckb",
-  "account": "janaral",
+  "account": "Janaral",
   "width": 1080,
   "fps": 30,
   "music": "cr:battle",
   "tag": {
-   "text": "janaral",
+   "text": "Janaral",
    "icon": "draw:crown"
   }
  },
