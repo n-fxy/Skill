@@ -38,6 +38,13 @@ RECITERS = [
     ('ajmi', 5, 'ahmad-ajmi/r1'),
     ('qatami', 86, 'nasser-qatami/r1'),
     ('abbad', 81, 'fares-abbad/r1'),
+    ('peshawa', None, 'peshawa-kurdi/r1'),
+    ('abkar', 12, 'idrees-abkar/r1'),
+    ('luhaidan', None, 'muhammad-luhaidan/r1'),
+    ('badr', None, 'badr-turki/r1'),
+    ('jalil', 20, 'khalid-jalil/r1'),
+    ('mousa', 243, 'abdullah-mousa/r1'),
+    ('muhaisni', None, 'muhammad-muhaisni/r1'),
 ]
 # Ayah starts checked against the audio itself. mp3quran's can be up to 1.2 s off (inside the long vowel that ends
 # the ayah before), and husary has none for al-Fatiha. Each start here sits just before the ayah's first sound, so
@@ -84,7 +91,7 @@ FIXED = {
 # surahs: the audio tafsir then plays Mamosta Tahsin's own isti'adha too. {surah: [ids]}
 ISTI = {
     1: ['raad', 'alafasy', 'maher', 'maher2', 'ayyub', 'bukhatir', 'abdulbasit', 'husary', 'minshawi', 'sudais', 'ghamdi',
-        'shatri', 'ajmi'],
+        'shatri', 'ajmi', 'jalil', 'mousa'],
 }
 ROOT = pathlib.Path(__file__).resolve().parents[1] / 'app/src/main/assets/www'
 OUT = ROOT / 'data/rec'

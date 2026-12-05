@@ -83,7 +83,8 @@
   `data/` files (`recPlay` only says `taf`), pauses its MediaPlayer at each one and plays the clips with a second
   MediaPlayer: saved, in the app, or from the website; `recState()` gives `taf` (the ayah explained, 0 = before
   ayah 1, -1 = none). In the browser a second `<audio>` does it, and `sw.js` keeps the clips once heard. A reciter
-  without ayah timings for the surah (maher) gets no tafsir. Al-Fatiha's ayah starts were checked against the audio
+  without ayah timings for the surah (maher; peshawa, luhaidan, badr and muhaisni, which mp3quran has none for) gets
+  no tafsir. Al-Fatiha's ayah starts were checked against the audio
   of every reciter (`FIXED` and `ISTI` in `tools/build_reciters.py`); Minshawi's at-Tawbah timings come from
   quran.com (mp3quran has none).
 - Offline listening: `www/js/downloads.js` (`P.dl`, the `#/downloads` screen). In the app `DownloadService.java`
@@ -95,6 +96,11 @@
   The audio tafsir is saved the same way under the id `taf` (the screen's second tab): all clips of a surah, in
   `quran/taf/NNN/` with an `ok` file once complete (the list comes from `data/tafsir.json` in the app); on the web
   in the Cache Storage `pawan-taf` with a `tafsir/NNN/ok` entry, which `sw.js` answers first.
+- Saving while listening (setting `recKeep`, on by default; switch under the tafsir's in the reciter list and in
+  Settings): the surah being heard is saved too, and its audio tafsir when it plays with that reciter. In the app
+  `Keeper.java` (called by `ReciteService` for each surah it starts from the internet) fetches one file after the
+  other in the background into the same folders (a file still coming ends in `.keep`); on the web `P.dl.keep`
+  puts it into the same caches.
 
 Website and iPhone: `python3 android/tools/build_web.py` publishes the same screens to `docs/app/`
 (pawankurdi.pages.dev/app, for iPhone via Safari → Add to Home Screen, and any browser) and the

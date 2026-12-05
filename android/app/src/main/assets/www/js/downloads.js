@@ -127,6 +127,32 @@
     }).then(function () { return true; }, function () { return false; });
   }
 
+  // ---------- web: saving what is heard, quietly (one surah at a time, next to the downloads above) ----------
+  var kq = [], kbusy = false;
+  function keepNext() {
+    var job = kq.shift();
+    if (!job) { kbusy = false; return; }
+    kbusy = true;
+    var r = job.r, s = job.s, urls = urlsOf(r, s);
+    if (P.dl.isSaved(r.id, s) || (ws.running && ws.rid === r.id)) { keepNext(); return; }
+    caches.open(cacheOf(r)).then(function (c) {
+      return urls.reduce(function (p, url) {
+        return p.then(function () {
+          return c.match(url).then(function (hit) {
+            if (hit) return;
+            return fetch(url, { mode: 'cors', cache: 'no-store' }).then(function (res) {
+              if (!res.ok) throw new Error('http ' + res.status);
+              return c.put(url, res);   // streamed into the cache; a cut connection keeps nothing
+            });
+          });
+        });
+      }, Promise.resolve()).then(function () {
+        return r.taf ? c.put(abs('tafsir/' + pad(s) + '/ok'), new Response('1')) : null;
+      });
+    }).then(function () { mark(r.id, s, true); }, function () { /* the next time it is heard */ })
+      .then(keepNext);
+  }
+
   // ---------- the same calls for both ----------
   P.dl = {
     supported: native || webOk,
@@ -154,6 +180,14 @@
       return Promise.resolve();
     },
     cancel: function () { if (native) N.dlCancel(); else webCancel(); },
+    /** Saves a surah being heard (the Android app does it in ReciteService). */
+    keep: function (rid, s) {
+      if (!webOk || P.dl.isSaved(rid, s)) return;
+      var r = who(rid);
+      if (kq.some(function (j) { return j.r.id === r.id && j.s === s; })) return;
+      kq.push({ r: r, s: s });
+      if (!kbusy) keepNext();
+    },
     state: function () {
       if (native) { try { return JSON.parse(N.dlState()); } catch (e) { return {}; } }
       return ws;

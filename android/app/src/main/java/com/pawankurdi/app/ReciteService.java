@@ -83,7 +83,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     private BroadcastReceiver noisy;
 
     // the audio tafsir
-    private boolean tafOn;
+    private boolean tafOn, keepOn;   // keepOn: save what is heard, for listening without internet
     private JSONObject tafList, times;    // data/tafsir.json, and data/rec/<reciter>.json
     private String timesOf = "";
     private int[] cueAt = new int[0], cueAyah = new int[0];
@@ -133,6 +133,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
             if (n != null) names = n;
             autoNext = intent.getBooleanExtra("auto", true);
             tafOn = intent.getBooleanExtra("taf", false);
+            keepOn = intent.getBooleanExtra("keep", false);
             tafBy = str(intent.getStringExtra("by"));
             active = true;
             startForegroundNow();
@@ -180,6 +181,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
             finish();
             return;
         }
+        if (keepOn) keep(saved);
         try {
             player = new MediaPlayer();
             player.setAudioAttributes(new AudioAttributes.Builder()
@@ -229,6 +231,19 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
         }
         listenNoisy(true);
         update();
+    }
+
+    /** Saves this surah (and its audio tafsir) quietly while it is heard, unless it is saved already. */
+    private void keep(File saved) {
+        if (!online()) return;
+        if (!saved.isFile()) Keeper.keep(this, base + String.format(Locale.ROOT, "%03d.mp3", surah), saved);
+        if (!tafOn || tafList == null || cueAt.length == 0) return;   // no tafsir with this reciter here
+        JSONObject all = tafList.optJSONObject("s"), m = all == null ? null : all.optJSONObject(String.valueOf(surah));
+        String[] cl = m == null ? null : DownloadService.clipsOf(m);
+        if (cl == null || cl.length == 0) return;
+        try { getAssets().open(String.format(Locale.ROOT, "www/tafsir/%03d/%s.m4a", surah, cl[0])).close(); return; }
+        catch (IOException inTheApp) { /* not in the app: from the website */ }
+        Keeper.keepTaf(this, SITE + "tafsir/", surah, cl);
     }
 
     private void surahDone() {

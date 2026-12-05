@@ -93,7 +93,7 @@ public class DownloadService extends Service {
     }
 
     /** Each surah's audio tafsir, from data/tafsir.json in the app: {surah: {"i", "o", "b", "a": [ayahs], "z": bytes}}. */
-    private static org.json.JSONObject tafClips(Context c) {
+    static org.json.JSONObject tafClips(Context c) {
         try (InputStream in = c.getAssets().open("www/data/tafsir.json")) {
             java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
             byte[] buf = new byte[16 * 1024];
@@ -107,7 +107,7 @@ public class DownloadService extends Service {
     }
 
     /** The file names of a surah's clips, as js/recite.js plays them. */
-    private static String[] clipsOf(org.json.JSONObject m) {
+    static String[] clipsOf(org.json.JSONObject m) {
         List<String> out = new ArrayList<>();
         for (String k : new String[] {"i", "o", "b"}) if (m.optInt(k) == 1) out.add("o".equals(k) ? "0" : k);
         org.json.JSONArray a = m.optJSONArray("a");

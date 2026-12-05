@@ -13,6 +13,7 @@
 
   P.RECITERS = [
     { id: 'raad', name: 'رەعد محەمەد کوردی', dir: 'raad-kurdi/r1/', kurd: true },
+    { id: 'peshawa', name: 'پێشەوا قادر کوردی', dir: 'peshawa-kurdi/r1/', kurd: true },
     { id: 'alafasy', name: 'مشاری ڕاشد العفاسی', dir: 'mishary-alafasy/r1/' },
     { id: 'maher', name: 'ماهر المعیقلی – مرتل', dir: 'maher-muaiqly/r1/' },
     { id: 'maher2', name: 'ماهر المعیقلی – مجود', dir: 'maher-muaiqly/r3/' },
@@ -28,7 +29,13 @@
     { id: 'shatri', name: 'ئەبوبەکر الشاطری', dir: 'abubakr-shatri/r1/' },
     { id: 'ajmi', name: 'ئەحمەد العجمی', dir: 'ahmad-ajmi/r1/' },
     { id: 'qatami', name: 'ناصر القطامی', dir: 'nasser-qatami/r1/' },
-    { id: 'abbad', name: 'فارس عباد', dir: 'fares-abbad/r1/' }
+    { id: 'abbad', name: 'فارس عباد', dir: 'fares-abbad/r1/' },
+    { id: 'abkar', name: 'ئیدریس أبکر', dir: 'idrees-abkar/r1/' },
+    { id: 'luhaidan', name: 'محمد اللحیدان', dir: 'muhammad-luhaidan/r1/' },
+    { id: 'badr', name: 'بدر الترکی', dir: 'badr-turki/r1/' },
+    { id: 'jalil', name: 'خالد الجلیل', dir: 'khalid-jalil/r1/' },
+    { id: 'mousa', name: 'عبداللە الموسی', dir: 'abdullah-mousa/r1/' },
+    { id: 'muhaisni', name: 'محمد المحیسنی', dir: 'muhammad-muhaisni/r1/' }
   ];
   P.reciter = function (id) {
     var want = id || P.settings.reciter;
@@ -90,6 +97,8 @@
       return out;
     } };
   function tafOn() { return P.settings.recTaf !== false; }
+  /** Save what is heard on the phone too, so it plays without internet the next time. */
+  function keepOn() { return P.settings.recKeep !== false; }
   /** Where the tafsir pauses this reciter's surah file: [{at: ms, or -1 at the end of the file; ayah: the ayah
       explained, 0 for the opening; clips: [paths]}], or null when there is no tafsir for it (or no ayah timings). */
   function cuesOf(rid, surah) {
@@ -263,7 +272,7 @@
           // the service finds the tafsir's pauses itself (the same data/ files), also for the next surahs
           N.recPlay(JSON.stringify({ base: url, rid: r.id, name: r.name, surah: surah, ms: msOf(r.id, surah, ayah) || 0,
             auto: P.settings.recAuto !== false, names: Q.index.surahs.map(function (x) { return Q.plainName(x.n); }),
-            taf: tafOn(), by: P.tafAudio.by() }));
+            taf: tafOn(), by: P.tafAudio.by(), keep: keepOn() && !!(P.dl && P.dl.supported) }));
           poll(true);
           tafNote(r.id, surah);
         });
@@ -286,6 +295,11 @@
           var m = msOf(r.id, surah, ayah) || 0;
           if (ms === null && m) webSeek(m); else setCues(cuesOf(r.id, surah), m);
           tafNote(r.id, surah);
+          // saved quietly while it is heard (the tafsir too, when it plays with this reciter)
+          if (keepOn() && P.dl && P.dl.keep) {
+            P.dl.keep(r.id, surah);
+            if (surah > 1 && cuesOf(r.id, surah)) P.dl.keep('taf', surah);
+          }
         });
       }
       if (ayah > 1 && TABLE[r.id] && !startsOf(r.id, surah)) P.toast('ل ڤێ سوورەتێ ژ دەستپێکێ دهێتە خواندن', 3500);
@@ -346,7 +360,7 @@
         '<span class="spacer">' + esc(r.name) + '</span>' + (r.kurd ? '<span class="tag">کورد</span>' : '') +
         (P.dl && P.dl.count(r.id) ? '<span class="tag saved">' + icon('download') + kn(P.dl.count(r.id)) + '</span>' : '') +
         (r.id === cur ? '<b class="ok">✓</b>' : '') + '</button>';
-    }).join('') + '</div>' + tafRow() + '<p class="note small">دەنگ ژ ئینتەرنێتێ دهێت (mp3quran.net)، یان ژ سوورەتێن تە دابەزاندین.</p>' +
+    }).join('') + '</div>' + tafRow() + keepRow() + '<p class="note small">دەنگ ژ ئینتەرنێتێ دهێت (mp3quran.net)، یان ژ سوورەتێن تە دابەزاندین.</p>' +
       (P.dl && P.dl.supported && !/^#\/downloads/.test(location.hash) ?
         '<a class="act" href="#/downloads">' + icon('download') + '<span class="spacer">دابەزاندن بۆ گوهداریکرنا بێ ئینتەرنێت</span>' + icon('chev') + '</a>' : ''), function (sh) {
       sh.addEventListener('click', function (e) {
@@ -369,7 +383,21 @@
       '</small></span><div class="seg"><button type="button" data-taf="1" aria-pressed="' + on +
       '">بەلێ</button><button type="button" data-taf="0" aria-pressed="' + !on + '">نە</button></div></div>';
   }
+  /** The switch for saving what is heard. */
+  function keepRow() {
+    if (!(P.dl && P.dl.supported)) return '';
+    var on = keepOn();
+    return '<div class="lrow taf-row"><span>پاراستنا سوورەتێ دەمێ گوهداری دکەی<small>دا کو جارا دی بێ ئینتەرنێت ژی بهێت</small>' +
+      '</span><div class="seg"><button type="button" data-keep="1" aria-pressed="' + on +
+      '">بەلێ</button><button type="button" data-keep="0" aria-pressed="' + !on + '">نە</button></div></div>';
+  }
   function tafClick(e, box) {
+    var k = e.target.closest('[data-keep]');
+    if (k) {
+      $$('[data-keep]', box).forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.keep === k.dataset.keep); });
+      P.setSetting('recKeep', k.dataset.keep === '1');
+      return true;
+    }
     var b = e.target.closest('[data-taf]'); if (!b) return false;
     var on = b.dataset.taf === '1';
     $$('[data-taf]', box).forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.taf === b.dataset.taf); });
@@ -379,7 +407,7 @@
     }
     return true;
   }
-  P.tafRow = tafRow; P.tafClick = tafClick;
+  P.tafRow = function () { return tafRow() + keepRow(); }; P.tafClick = tafClick;
   /** Says why the tafsir is not heard with this reciter, when the surah has one. */
   function tafNote(rid, surah) {
     if (TAF && TAF.s[surah] && tafOn() && !startsOf(rid, surah)) {
