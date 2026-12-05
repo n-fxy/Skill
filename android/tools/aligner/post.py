@@ -133,7 +133,7 @@ def main():
         # the isti'adha's five words heard clearly
         if np.mean([s for ms, s in r['pre'][:5]]) > 0.5:
             out['isti'].append(n)
-    path = os.path.join(HERE, '../timings/%s.json' % rid)
+    path = os.path.join(os.environ.get('TIMINGS') or os.path.join(HERE, '../timings'), '%s.json' % rid)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w') as fh:
         json.dump(out, fh, separators=(',', ':'))

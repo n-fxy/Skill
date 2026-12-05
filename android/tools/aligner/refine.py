@@ -140,7 +140,7 @@ def main():
     surahs = [int(x) for x in sys.argv[2:]] or range(1, 115)
     folder = {k: f for k, r, f in RECITERS}[rid]
     T = json.load(open(A.WWW + '/data/rec/%s.json' % rid))['t']
-    path = os.path.join(HERE, '../timings/%s.json' % rid)
+    path = os.path.join(os.environ.get('TIMINGS') or os.path.join(HERE, '../timings'), '%s.json' % rid)
     res = json.load(open(path)) if os.path.exists(path) else {}
     for k in ('t', 'how', 'note', 'left_out'):
         res.setdefault(k, {})
