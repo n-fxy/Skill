@@ -184,7 +184,9 @@ shaped correctly, account name correct. Send the video to the user.
    praying (`worshipper` in sujood, `worshippers` in a row), never a prayer rug alone;
    honour / عیززەت → `flag` (not a shield); strength / قووەت / هێز → `arm` (not armour);
    hiding and fear / ڤەشارتن و ترس → `door_closed`; openness / ئاشکرایی → `door_open`
-   (not cloud and sun); a great virtue / منقەبە → `medal`.
+   (not cloud and sun); a great virtue / منقەبە → `medal`; the Persian state / فارس → `kisra`
+   (the great arch of Kisra's palace) and the Roman state / ڕۆم → `rome` (temple with columns),
+   never crowns (owner: "doesn't fit, give something nicer with more meaning").
 12. **Soft ending.** Never let the clip stop on the last word: fade the voice over the
    last ~0.2 s (`afade=t=out`), pad ~0.8 s of silence (`apad`), start the outro
    ~0.5 s after the last word with `"transition": "light", "tdur": 1.2`.
@@ -269,7 +271,8 @@ Icons (`house.ICONS`): tasbih, heart, quran, sun, moon, shield, bolt, storm, lan
 mountain, drone, cannon, flag (battle standard), swords, helmet (warrior), armor (breastplate),
 scale (balance: equal/alike, can move), prayer_rug, crown (an empire/state), worshipper (sujood:
 worship), worshippers (a row praying: people worshipping), medal (a great virtue), mosque (Islam,
-becoming Muslim), door_closed (hiding, fear), door_open (openness), arm (strength). In a `pair`, each item may
+becoming Muslim), door_closed (hiding, fear), door_open (openness), arm (strength), kisra (Persian
+state: Taq Kasra arch), rome (Roman state: temple front). In a `pair`, each item may
 have its own `strike_at`. `hadith`/`quote` and `verse` accept `lines` (explicit line
 breaks; `text` must equal the lines joined by spaces). `"watermark": false` hides the
 logo on one scene.

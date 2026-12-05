@@ -1082,7 +1082,79 @@ def icon_arm(s, u):
     return orn.premul_resize(img, (int(s), int(s)))
 
 
-ICONS = {"worshipper": icon_worshipper, "worshippers": icon_worshippers, "medal": icon_medal, "mosque": icon_mosque,
+def icon_kisra(s, u):
+    """Taq Kasra (ئیوانا کسرا), the great arch of the Persian palace at Ctesiphon: the Persian state."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    w = max(1, int(3 * u * SS))
+    edge = (104, 66, 34, 255)
+    brick = orn.gradient_img(n, n, [(0, (222, 182, 128)), (1, (176, 128, 78))], "v")
+    m = Image.new("L", (n, n), 0)
+    dm = ImageDraw.Draw(m)
+    dm.rectangle([n * 0.05, n * 0.40, n * 0.95, n * 0.86], fill=255)                 # wings
+    vault = []
+    for t in np.linspace(-1, 1, 60):                                                   # parabolic vault
+        vault.append((n * 0.5 + t * n * 0.22, n * 0.15 + (t * t) * n * 0.71))
+    dm.polygon(vault + [(n * 0.72, n * 0.86), (n * 0.28, n * 0.86)], fill=255)
+    img.alpha_composite(orn.fill_mask(m, brick))
+    _mask_outline(img, m, (104, 66, 34), 3 * u * SS)
+    d = ImageDraw.Draw(img)
+    # tiers of blind arches on the wings
+    for row, (y0, y1) in enumerate(((0.44, 0.56), (0.59, 0.71), (0.74, 0.86))):
+        for side in (-1, 1):
+            for k in range(3):
+                cx = n * (0.5 + side * (0.30 + k * 0.06))
+                hw = n * 0.022
+                arch = [(cx - hw, n * y1), (cx - hw, n * (y0 + 0.03))]
+                for t in np.linspace(0, 1, 12):
+                    a = math.pi * (1 - t)
+                    arch.append((cx + hw * math.cos(a), n * (y0 + 0.03) - n * 0.03 * math.sin(a)))
+                arch += [(cx + hw, n * (y0 + 0.03)), (cx + hw, n * y1)]
+                d.polygon(arch, fill=(150, 104, 60, 255) if row else (162, 116, 70, 255), outline=edge)
+        d.line([(n * 0.05, n * (y0 - 0.015)), (n * 0.28, n * (y0 - 0.015))], fill=edge, width=w)
+        d.line([(n * 0.72, n * (y0 - 0.015)), (n * 0.95, n * (y0 - 0.015))], fill=edge, width=w)
+    # the dark hall inside the vault
+    inner = [(n * 0.5 + t * n * 0.16, n * 0.24 + (t * t) * n * 0.62) for t in np.linspace(-1, 1, 50)]
+    d.polygon(inner, fill=(46, 30, 22, 255), outline=edge)
+    for k in range(10):                                                                # brick courses of the vault ring
+        t = -1 + 2 * (k + 0.5) / 10
+        x_o, y_o = n * 0.5 + t * n * 0.22, n * 0.15 + t * t * n * 0.71
+        x_i, y_i = n * 0.5 + t * n * 0.16, n * 0.24 + t * t * n * 0.62
+        d.line([(x_i, y_i), (x_o, y_o)], fill=(150, 104, 60, 255), width=max(1, w // 2))
+    d.rectangle([n * 0.03, n * 0.86, n * 0.97, n * 0.90], fill=(150, 116, 74, 255), outline=edge, width=w)
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_rome(s, u):
+    """A Roman temple front (pediment, marble columns, steps): the Roman state."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    w = max(1, int(3 * u * SS))
+    edge = (84, 90, 104, 255)
+    marble = (226, 228, 232, 255)
+    d.rectangle([n * 0.16, n * 0.40, n * 0.84, n * 0.78], fill=(96, 104, 122, 255))      # shadowed hall
+    d.polygon([(n * 0.10, n * 0.33), (n * 0.50, n * 0.12), (n * 0.90, n * 0.33)], fill=marble, outline=edge, width=w)
+    d.polygon([(n * 0.20, n * 0.305), (n * 0.50, n * 0.155), (n * 0.80, n * 0.305)], outline=(150, 156, 168, 255), width=w)
+    r = n * 0.045                                                                         # gold laurel wreath
+    d.arc([n * 0.5 - r, n * 0.245 - r, n * 0.5 + r, n * 0.245 + r], 110, 430, fill=C["gold"] + (255,), width=w * 2)
+    d.rectangle([n * 0.09, n * 0.33, n * 0.91, n * 0.40], fill=marble, outline=edge, width=w)
+    d.line([(n * 0.09, n * 0.365), (n * 0.91, n * 0.365)], fill=(170, 176, 188, 255), width=max(1, w // 2))
+    for k in range(6):
+        cx = n * (0.20 + k * 0.12)
+        hw = n * 0.034
+        d.rectangle([cx - hw * 1.3, n * 0.40, cx + hw * 1.3, n * 0.43], fill=marble, outline=edge, width=max(1, w // 2))
+        d.rectangle([cx - hw, n * 0.43, cx + hw, n * 0.76], fill=marble, outline=edge, width=max(1, w // 2))
+        for f in (-0.5, 0.0, 0.5):
+            d.line([(cx + hw * f, n * 0.45), (cx + hw * f, n * 0.74)], fill=(176, 182, 194, 255), width=max(1, w // 2))
+        d.rectangle([cx - hw * 1.3, n * 0.76, cx + hw * 1.3, n * 0.78], fill=marble, outline=edge, width=max(1, w // 2))
+    for k, (x0, x1) in enumerate(((0.10, 0.90), (0.07, 0.93), (0.04, 0.96))):
+        y = n * (0.78 + k * 0.035)
+        d.rectangle([n * x0, y, n * x1, y + n * 0.035], fill=(210 - k * 12, 212 - k * 12, 218 - k * 12, 255), outline=edge, width=max(1, w // 2))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+ICONS = {"kisra": icon_kisra, "rome": icon_rome, "worshipper": icon_worshipper, "worshippers": icon_worshippers, "medal": icon_medal, "mosque": icon_mosque,
          "door_closed": icon_door_closed, "door_open": icon_door_open, "arm": icon_arm, "scale": icon_scale, "prayer_rug": icon_prayer_rug, "crown": icon_crown, "helmet": icon_helmet, "armor": icon_armor, "flag": icon_flag, "swords": icon_swords, "tasbih": icon_tasbih, "heart": icon_heart, "quran": icon_quran, "sun": icon_sun, "moon": icon_moon,
          "shield": icon_shield, "bolt": icon_bolt, "storm": icon_storm, "lantern": icon_lantern,
          "mountain": icon_mountain, "drone": icon_drone, "cannon": icon_cannon}
