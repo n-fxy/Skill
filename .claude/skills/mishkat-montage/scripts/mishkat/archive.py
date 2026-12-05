@@ -220,7 +220,7 @@ class _Card:
             pt = prog(t, t0 + 0.5, t0 + 1.4)
             if pt > 0:
                 ax, ay = cx + tag_side * self.card.width * 0.30, cy + half - 34 * u
-                swing = 9 * math.exp(-4 * pt) * math.cos(9 * pt) - 4 * tag_side * -1
+                swing = 9 * math.exp(-4 * pt) * math.cos(9 * pt) + 4 * tag_side
                 tx, ty = ax + tag_side * 30 * u, ay + 118 * u
                 d = ImageDraw.Draw(img)
                 d.line([(ax, ay), (tx, ty - self.tag.height / 2)], fill=(214, 182, 120, int(230 * ease_out(min(1, pt * 3)))),
@@ -316,7 +316,7 @@ class ArchivePair(S.Scene):
             y = H * (0.41 if k == 0 else 0.47)
             st = it.get("strike_at")
             card.draw(img, x, y, t0, t, strike=None if st is None else float(st) - self.start,
-                      tag_side=-1 if k == 0 else 1)
+                      tag_side=0)    # straight below its own card: long labels never collide
 
     def sfx(self):
         at = self.spec.get("item_at") or []

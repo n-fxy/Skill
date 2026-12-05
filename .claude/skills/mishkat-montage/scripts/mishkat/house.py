@@ -733,7 +733,74 @@ def icon_armor(s, u):
     return orn.premul_resize(img, (int(s), int(s)))
 
 
-ICONS = {"helmet": icon_helmet, "armor": icon_armor, "flag": icon_flag, "swords": icon_swords, "tasbih": icon_tasbih, "heart": icon_heart, "quran": icon_quran, "sun": icon_sun, "moon": icon_moon,
+def icon_scale(s, u):
+    """Balance scale (two pans level): 'equal / alike'."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    w = max(1, int(3 * u * SS))
+    brass, dark = C["gold"] + (255,), C["gold_dark"] + (255,)
+    cx = n / 2
+    d.polygon([(cx - n * 0.16, n * 0.86), (cx + n * 0.16, n * 0.86), (cx + n * 0.08, n * 0.80), (cx - n * 0.08, n * 0.80)], fill=brass, outline=dark)
+    d.rectangle([cx - n * 0.018, n * 0.22, cx + n * 0.018, n * 0.80], fill=brass, outline=dark, width=w // 2)
+    d.polygon(orn.star_pts(cx, n * 0.17, n * 0.05, n * 0.022, 8), fill=brass)
+    d.rounded_rectangle([n * 0.16, n * 0.255, n * 0.84, n * 0.285], radius=n * 0.01, fill=brass, outline=dark)
+    for side in (-1, 1):
+        px = cx + side * n * 0.30
+        d.line([(px, n * 0.28), (px - n * 0.11, n * 0.56)], fill=dark, width=w)
+        d.line([(px, n * 0.28), (px + n * 0.11, n * 0.56)], fill=dark, width=w)
+        d.chord([px - n * 0.15, n * 0.46, px + n * 0.15, n * 0.66], 0, 180, fill=brass, outline=dark, width=w)
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_prayer_rug(s, u):
+    """Prayer rug with a mihrab niche, seen from above, slightly tilted."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    rug = Image.new("RGBA", (int(n * 0.56), int(n * 0.84)), (0, 0, 0, 0))
+    rw, rh = rug.size
+    d = ImageDraw.Draw(rug)
+    w = max(1, int(3 * u * SS))
+    d.rectangle([0, 0, rw - 1, rh - 1], fill=(140, 30, 30, 255))
+    d.rectangle([rw * 0.06, rh * 0.04, rw * 0.94, rh * 0.96], outline=C["gold"] + (255,), width=w)
+    d.rectangle([rw * 0.12, rh * 0.08, rw * 0.88, rh * 0.92], fill=(24, 60, 64, 255))
+    arch = [(rw * 0.18, rh * 0.88), (rw * 0.18, rh * 0.36)]
+    for t in np.linspace(0, 1, 24):
+        a = math.pi * (1 - t)
+        arch.append((rw * 0.5 + rw * 0.32 * math.cos(a), rh * 0.36 - rh * 0.20 * math.sin(a) ** 0.8))
+    arch += [(rw * 0.82, rh * 0.36), (rw * 0.82, rh * 0.88)]
+    d.polygon(arch, fill=(150, 34, 32, 255), outline=C["gold"] + (255,))
+    d.polygon(orn.star_pts(rw * 0.5, rh * 0.55, rw * 0.13, rw * 0.06, 8), fill=C["gold_light"] + (255,))
+    d.ellipse([rw * 0.45, rh * 0.20, rw * 0.55, rh * 0.26], fill=C["gold"] + (255,))
+    for k in range(9):                                      # fringe
+        x = rw * (0.1 + k * 0.1)
+        d.line([(x, 0), (x, -rh * 0.03)], fill=C["gold_pale"] + (255,), width=w)
+    rug = rug.rotate(-8, resample=Image.BICUBIC, expand=True)
+    img.alpha_composite(rug, (int((n - rug.width) / 2), int((n - rug.height) / 2)))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_crown(s, u):
+    """Royal crown: an empire / state."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    m = Image.new("L", (n, n), 0)
+    pts = [(n * 0.18, n * 0.70), (n * 0.14, n * 0.34), (n * 0.32, n * 0.52), (n * 0.40, n * 0.26), (n * 0.50, n * 0.48),
+           (n * 0.60, n * 0.26), (n * 0.68, n * 0.52), (n * 0.86, n * 0.34), (n * 0.82, n * 0.70)]
+    ImageDraw.Draw(m).polygon(pts, fill=255)
+    img.alpha_composite(orn.fill_mask(m, orn.gold_fill(n, n, radial=True)))
+    d = ImageDraw.Draw(img)
+    w = max(1, int(3 * u * SS))
+    d.polygon(pts, outline=C["gold_dark"] + (255,), width=w)
+    d.rounded_rectangle([n * 0.17, n * 0.66, n * 0.83, n * 0.78], radius=n * 0.03, fill=C["gold"] + (255,), outline=C["gold_dark"] + (255,), width=w)
+    for x, col in ((0.30, (160, 30, 30)), (0.50, (30, 90, 140)), (0.70, (30, 120, 70))):
+        d.ellipse([n * x - n * 0.035, n * 0.685, n * x + n * 0.035, n * 0.755], fill=col + (255,), outline=C["gold_dark"] + (255,))
+    for (x, y) in ((0.14, 0.34), (0.40, 0.26), (0.60, 0.26), (0.86, 0.34)):
+        d.ellipse([n * x - n * 0.03, n * y - n * 0.03, n * x + n * 0.03, n * y + n * 0.03], fill=C["gold_pale"] + (255,))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+ICONS = {"scale": icon_scale, "prayer_rug": icon_prayer_rug, "crown": icon_crown, "helmet": icon_helmet, "armor": icon_armor, "flag": icon_flag, "swords": icon_swords, "tasbih": icon_tasbih, "heart": icon_heart, "quran": icon_quran, "sun": icon_sun, "moon": icon_moon,
          "shield": icon_shield, "bolt": icon_bolt, "storm": icon_storm, "lantern": icon_lantern,
          "mountain": icon_mountain, "drone": icon_drone, "cannon": icon_cannon}
 
