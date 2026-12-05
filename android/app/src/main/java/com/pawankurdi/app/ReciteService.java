@@ -11,6 +11,8 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
 import android.content.res.AssetFileDescriptor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.drawable.Icon;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
@@ -81,6 +83,8 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     private MediaSession session;
     private AudioFocusRequest focusRequest;
     private BroadcastReceiver noisy;
+    private Bitmap art;                  // the app's logo, shown with the notification and on the lock screen
+    private String metaOf = "";          // the title and artist last given to the session
 
     // the audio tafsir
     private boolean tafOn, keepOn;   // keepOn: save what is heard, for listening without internet
@@ -566,6 +570,18 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
         return b.toString();
     }
 
+    /** The app's logo (www/icons/icon-512.png), read once; null if it cannot be read. */
+    private Bitmap art() {
+        if (art == null) {
+            try (InputStream in = getAssets().open("www/icons/icon-512.png")) {
+                Bitmap b = BitmapFactory.decodeStream(in);
+                // smaller, as it is sent to the system with every change of the metadata
+                art = b == null ? null : Bitmap.createScaledBitmap(b, 256, 256, true);
+            } catch (IOException | RuntimeException | OutOfMemoryError ignored) { }
+        }
+        return art;
+    }
+
     private PendingIntent action(String a, int code) {
         return PendingIntent.getService(this, code, new Intent(this, ReciteService.class).setAction(a),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
@@ -588,6 +604,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
                 .setColor(0xFF1F4796)
                 .setContentTitle(title())
                 .setContentText(artist())
+                .setLargeIcon(art())
                 .setShowWhen(false)
                 .setOngoing(true)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
@@ -612,10 +629,21 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     private void update() {
         if (!active) return;
         session.setActive(true);
-        session.setMetadata(new MediaMetadata.Builder()
-                .putString(MediaMetadata.METADATA_KEY_TITLE, title())
-                .putString(MediaMetadata.METADATA_KEY_ARTIST, artist())
-                .build());
+        String t = title(), r = artist();
+        if (!(t + "\n" + r).equals(metaOf)) {
+            metaOf = t + "\n" + r;
+            MediaMetadata.Builder m = new MediaMetadata.Builder()
+                    .putString(MediaMetadata.METADATA_KEY_TITLE, t)
+                    .putString(MediaMetadata.METADATA_KEY_ARTIST, r)
+                    .putString(MediaMetadata.METADATA_KEY_ALBUM, "پاوان");
+            Bitmap a = art();
+            if (a != null) {
+                m.putBitmap(MediaMetadata.METADATA_KEY_ART, a)
+                        .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, a)
+                        .putBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON, a);
+            }
+            session.setMetadata(m.build());
+        }
         int pos = Math.max(0, position());
         session.setPlaybackState(new PlaybackState.Builder()
                 .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_STOP)

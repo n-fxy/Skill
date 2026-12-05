@@ -139,6 +139,8 @@
     document.body.classList.toggle('rec-on', st.active);
     subs.slice().forEach(function (f) { try { f(st); } catch (e) {} });
     paintBar();
+    paintPlayer();
+    if (!native) mediaInfo();
   }
   function apply(s) {
     // the service needs a moment to start: an early "not active" is not the end
@@ -341,7 +343,14 @@
       }
       if (!s || a > s.length) { if (d > 0 && st.surah < 114) P.rec.play(st.surah + 1, 1); else if (!s) P.rec.seek(0); return; }
       if (a < 1) { if (st.surah > 1 && startsOf(st.rid, st.surah - 1)) P.rec.play(st.surah - 1, startsOf(st.rid, st.surah - 1).length); else P.rec.seek(0); return; }
-      st.ayah = a; emit();
+      P.rec.go(a);
+    },
+    /** Reads from an ayah of the surah being read (when the reciter has its timings). */
+    go: function (a) {
+      var s = startsOf(st.rid, st.surah);
+      if (!st.active || !s) return;
+      a = Math.max(1, Math.min(s.length, a));
+      st.ayah = a; st.taf = -1; emit();
       // with the tafsir, ayah 1 starts after the opening
       P.rec.seek(a === 1 && !cuesOf(st.rid, st.surah) ? 0 : s[a - 1]);
     },
@@ -377,17 +386,18 @@
   };
 
   /** The switch for the audio tafsir, in the list of reciters and in the settings. */
-  function tafRow() {
+  function tafRow(ic) {
     var on = tafOn();
-    return '<div class="lrow taf-row"><span>تەفسیرا دەنگی ل دیڤ هەر ئایەتەکێ<small>' + esc(P.tafAudio.by()) +
+    return '<div class="lrow taf-row">' + (ic ? icon('book') : '') + '<span>' + (ic ? 'تەفسیرا دەنگی' : 'تەفسیرا دەنگی ل دیڤ هەر ئایەتەکێ') + '<small>' + esc(P.tafAudio.by()) +
       '</small></span><div class="seg"><button type="button" data-taf="1" aria-pressed="' + on +
       '">بەلێ</button><button type="button" data-taf="0" aria-pressed="' + !on + '">نە</button></div></div>';
   }
   /** The switch for saving what is heard. */
-  function keepRow() {
+  function keepRow(ic) {
     if (!(P.dl && P.dl.supported)) return '';
     var on = keepOn();
-    return '<div class="lrow taf-row"><span>پاراستنا سوورەتێ دەمێ گوهداری دکەی<small>دا کو جارا دی بێ ئینتەرنێت ژی بهێت</small>' +
+    return '<div class="lrow taf-row">' + (ic ? icon('download') : '') + '<span>' + (ic ? 'پاراستن بۆ بێ ئینتەرنێت<small>دەمێ گوهداری دکەی</small>' :
+      'پاراستنا سوورەتێ دەمێ گوهداری دکەی<small>دا کو جارا دی بێ ئینتەرنێت ژی بهێت</small>') +
       '</span><div class="seg"><button type="button" data-keep="1" aria-pressed="' + on +
       '">بەلێ</button><button type="button" data-keep="0" aria-pressed="' + !on + '">نە</button></div></div>';
   }
@@ -424,7 +434,8 @@
   // ---------- a player bar on every screen ----------
   var bar = document.createElement('div');
   bar.className = 'rec-bar'; bar.hidden = true;
-  bar.innerHTML = '<button class="rb-play" type="button" aria-label="خواندن / راوەستان"></button>' +
+  bar.innerHTML = '<i class="rb-grip" aria-hidden="true"></i><i class="rb-prog" aria-hidden="true"><i></i></i>' +
+    '<button class="rb-play" type="button" aria-label="خواندن / راوەستان"></button>' +
     '<button class="rb-info" type="button"><b></b><small></small></button>' +
     '<button class="rb-taf" type="button" aria-label="تەفسیرا دەنگی" hidden>تەفسیر</button>' +
     '<button class="rb-prev" type="button" aria-label="ئایەتا بەری">' + icon('prev') + '</button>' +
@@ -448,6 +459,8 @@
     var tb = $('.rb-taf', bar);
     tb.hidden = !P.tafAudio.has(st.surah);
     tb.setAttribute('aria-pressed', tafOn());
+    var c = Q.info(st.surah).c, a = st.taf >= 0 ? st.taf : st.ayah;
+    $('.rb-prog i', bar).style.width = (a > 0 && startsOf(st.rid, st.surah) ? Math.round(a / c * 1000) / 10 : 0) + '%';
   }
   $('.rb-play', bar).addEventListener('click', function () { P.rec.toggle(); });
   $('.rb-prev', bar).addEventListener('click', function () { P.rec.step(-1); });
@@ -463,10 +476,117 @@
     if (on) tafNote(st.rid, st.surah);
     paintBar();
   });
-  $('.rb-info', bar).addEventListener('click', function () {
+  $('.rb-info', bar).addEventListener('click', function () { P.playerSheet(); });
+
+  // ---------- the player, opened from the bar ----------
+  var np = null, dragging = false;
+  function whereText() {
+    var c = Q.info(st.surah).c;
+    if (st.taf === 0) return openingName(st.surah);
+    if (st.taf > 0) return 'تەفسیرا ئایەتا ' + kn(st.taf);
+    return st.ayah && startsOf(st.rid, st.surah) ? 'ئایەتا ' + kn(st.ayah) + ' ژ ' + kn(c) : kn(c) + ' ئایەت';
+  }
+  P.playerSheet = function () {
+    if (!st.active || !Q.index) return;
+    P.openSheet('<div class="np"><div class="np-card">' +
+      '<div class="np-art" aria-hidden="true"><span class="np-num"></span></div>' +
+      '<b class="np-surah"></b><span class="np-where"></span><small class="np-by"></small>' +
+      '<div class="np-range"><input class="np-seek" type="range" min="1" step="1" aria-label="ئایەت">' +
+      '<div class="np-ends"><span>١</span><span class="np-all"></span></div></div>' +
+      '<div class="np-ctl"><button class="np-prev" type="button" aria-label="ئایەتا بەری">' + icon('sk-r') + '</button>' +
+      '<button class="np-play" type="button" aria-label="خواندن / راوەستان"></button>' +
+      '<button class="np-next" type="button" aria-label="ئایەتا پشتی">' + icon('sk-l') + '</button></div></div>' +
+      '<button class="np-row np-rec" type="button">' + icon('listen') + '<span><small>قارئ</small><b></b></span><em>گوهۆڕین</em></button>' +
+      '<div class="np-taf">' + tafRow(true) + '<p class="np-warn" hidden>ئەڤ قارئە دەمێن ئایەتان نینن، لەو تەفسیرا دەنگی ل گەل نائێت. قارئەکێ دی هەلبژێرە.</p></div>' +
+      keepRow(true) +
+      '<div class="np-foot"><button class="btn np-go" type="button">' + icon('quran') + 'سوورەتێ ڤەکە</button>' +
+      '<button class="btn np-stop" type="button">' + icon('stop') + 'راوەستاندن</button></div></div>', function (sh) {
+      np = sh; shownPlay = '';
+      var seek = $('.np-seek', sh);
+      seek.addEventListener('input', function () {
+        dragging = true;
+        $('.np-where', sh).textContent = 'ئایەتا ' + kn(+seek.value) + ' ژ ' + kn(Q.info(st.surah).c);
+        fill(seek);
+      });
+      seek.addEventListener('change', function () { dragging = false; P.rec.go(+seek.value); });
+      sh.addEventListener('click', function (e) {
+        if (tafClick(e, sh)) { paintPlayer(); return; }
+        var b = e.target.closest('button'); if (!b) return;
+        if (b.classList.contains('np-play')) P.rec.toggle();
+        else if (b.classList.contains('np-prev')) P.rec.step(-1);
+        else if (b.classList.contains('np-next')) P.rec.step(1);
+        else if (b.classList.contains('np-rec')) P.reciterSheet(function () { P.playerSheet(); });
+        else if (b.classList.contains('np-go')) {
+          P.closeSheet();
+          location.hash = '#/surah/' + st.surah + (st.ayah > 1 ? '?a=' + (st.taf > 0 ? st.taf : st.ayah) : '');
+        } else if (b.classList.contains('np-stop')) { P.closeSheet(); P.rec.stop(); }
+      });
+      paintPlayer();
+    });
+  };
+  function fill(seek) {
+    var p = seek.max > 1 ? (seek.value - 1) / (seek.max - 1) * 100 : 0;
+    seek.style.setProperty('--p', p + '%');
+  }
+  var shownPlay = '';
+  function paintPlayer() {
+    if (!np) return;
+    if (!document.body.contains(np) || !$('.np', np)) { np = null; return; }
+    if (!st.active) { P.closeSheet(); np = null; return; }
+    if (!Q.index) return;
+    var s = startsOf(st.rid, st.surah), taf = st.taf >= 0;
+    $('.np-card', np).classList.toggle('taf', taf);
+    $('.np-num', np).textContent = kn(st.surah);
+    $('.np-surah', np).textContent = 'سوورەتا ' + Q.plainName(st.surah);
+    if (!dragging) $('.np-where', np).textContent = whereText();
+    $('.np-by', np).textContent = taf ? P.tafAudio.by() : P.reciter(st.rid).name;
+    var key = [st.playing, st.buffering].join();
+    if (key !== shownPlay) {
+      shownPlay = key;
+      $('.np-play', np).innerHTML = st.playing && st.buffering ? '<i class="spin"></i>' : icon(st.playing ? 'pause' : 'play');
+    }
+    var seek = $('.np-seek', np);
+    $('.np-range', np).hidden = !s;
+    if (s && !dragging) {
+      seek.max = s.length; seek.value = Math.max(1, taf ? st.taf || 1 : st.ayah || 1);
+      $('.np-all', np).textContent = kn(s.length);
+      fill(seek);
+    }
+    $('.np-rec b', np).textContent = P.reciter().name;
+    $('.np-taf', np).hidden = !P.tafAudio.has(st.surah);
+    $('.np-warn', np).hidden = !(tafOn() && !s);
     var m = /^#\/surah\/(\d+)/.exec(location.hash);
-    if (m && +m[1] === st.surah) P.reciterSheet(); else location.hash = '#/surah/' + st.surah + (st.ayah > 1 ? '?a=' + st.ayah : '');
-  });
+    $('.np-go', np).hidden = !!(m && +m[1] === st.surah);
+  }
+
+  // ---------- web: the phone's lock screen and media controls ----------
+  var metaKey = '', handlers = false;
+  function mediaInfo() {
+    var ms = navigator.mediaSession;
+    if (!ms || typeof MediaMetadata === 'undefined') return;
+    try {
+      if (!handlers) {
+        handlers = true;
+        ms.setActionHandler('play', function () { if (!st.playing) P.rec.toggle(); });
+        ms.setActionHandler('pause', function () { if (st.playing) P.rec.toggle(); });
+        ms.setActionHandler('previoustrack', function () { P.rec.step(-1); });
+        ms.setActionHandler('nexttrack', function () { P.rec.step(1); });
+        try { ms.setActionHandler('stop', function () { P.rec.stop(); }); } catch (e) {}
+      }
+      if (!st.active || !Q.index) {
+        if (metaKey) { metaKey = ''; ms.metadata = null; ms.playbackState = 'none'; }
+        return;
+      }
+      ms.playbackState = st.playing ? 'playing' : 'paused';
+      var title = 'سوورەتا ' + Q.plainName(st.surah) + ' – ' + whereText(),
+        artist = st.taf >= 0 ? P.tafAudio.by() : P.reciter(st.rid).name;
+      if (title + artist === metaKey) return;
+      metaKey = title + artist;
+      var at = function (f, z) { return { src: new URL('icons/' + f, location.href).href, sizes: z, type: 'image/png' }; };
+      ms.metadata = new MediaMetadata({ title: title, artist: artist, album: 'پاوان',
+        artwork: [at('icon-192.png', '192x192'), at('icon-512.png', '512x512')] });
+    } catch (e) {}
+  }
 
   // the app may have been closed while the service went on playing
   if (native) {

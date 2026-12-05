@@ -62,10 +62,13 @@
   optimisation, ringer, DND and alarm volume; `openSystemSettings("battery"|"exact"|…)`.
   Uses `USE_EXACT_ALARM`; for Google Play this needs the alarm-app declaration, or switch to
   `SCHEDULE_EXACT_ALARM` and ask the user for the "Alarms & reminders" permission.
-- Recitation: `www/js/recite.js` (reciter list, player state, the bottom bar; `P.rec.play(surah, ayah)`)
+- Recitation: `www/js/recite.js` (reciter list, player state, the bottom bar; `P.rec.play(surah, ayah)`;
+  tapping the bar opens the player sheet `P.playerSheet()`: surah, ayah slider (`P.rec.go(ayah)`), big controls,
+  the reciter with a change button, the tafsir and keep switches, open the surah, stop)
   and `ReciteService.java` (foreground `mediaPlayback` service: MediaPlayer streaming one file per surah over
   https, audio focus, pauses when headphones are unplugged and when the adhan starts, MediaSession + media
-  notification, goes on to the next surah). Bridge: `recPlay(json)`, `recCmd(action, ms)`, `recState()`; the
+  notification with the app's logo (`www/icons/icon-512.png`) as artwork, goes on to the next surah). In the
+  browser `navigator.mediaSession` gets the same title, logo and controls. Bridge: `recPlay(json)`, `recCmd(action, ms)`, `recState()`; the
   page polls the state while visible. In the browser an `<audio>` element does the same. The ayah being read comes
   from `data/rec/<reciter>.json` (start of each ayah in ms, built from the mp3quran.net `ayat_timing` API; `null`
   for a surah whose timings did not match the ayah count) and the size of each surah file; rebuild them with

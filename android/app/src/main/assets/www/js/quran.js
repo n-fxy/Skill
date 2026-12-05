@@ -35,7 +35,7 @@
     return getJSON('data/q/' + n + '.json').then(function (d) { Q.cache[n] = d; return d; });
   };
   Q.info = function (n) { return Q.index.surahs[n - 1]; };
-  Q.plainName = function (n) { return Q.info(n).ar.replace(/[ً-ٰٟ]/g, ''); };
+  Q.plainName = function (n) { return Q.info(n).ar.replace(/[\u064b-\u0670\u06d6-\u06ed]/g, ''); };
   Q.typeName = function (t) { return t === 'm' ? 'مەککی' : 'مەدەنی'; };
 
   // ---------- last read & bookmarks ----------
