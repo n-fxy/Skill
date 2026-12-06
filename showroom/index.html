@@ -228,6 +228,7 @@ input.ltrin{direction:ltr;text-align:right}
 <script>
 {
 const KEY='showroom-v1';
+const WHERE=window.Android?'ل سەر ڤێ مۆبایلێ':'د ڤی براوسەری دا';
 const FONTS='https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;800&family=Noto+Sans+Arabic:wght@400;600;700&display=swap';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -624,7 +625,7 @@ function setupV(){
   <label class="fl wide" for="st-n2"><span>تێبینیا ٢ (ل سەر هەمی گرێبەستان)</span><textarea id="st-n2" rows="2">${esc(notesOf()[1]||'')}</textarea></label></div>
   <div class="bar" style="position:static;border:0;padding-bottom:0"><button class="btn pri" id="st-save">پاشەکەفتکرن</button></div></fieldset>
   <fieldset class="fs"><legend>پاراستنا داتایێ</legend>
-  <p style="margin-top:0">${S.mode==='db'?'هەمی گرێبەست ل سەر Claude دهێنە پاشەکەفتکرن و ل سەر هەمی ئامیرێن تە دیار دبن.':'گرێبەست تنێ د ڤی براوسەری دا دهێنە پاشەکەفتکرن. کۆپیەکا پاشەکەفت (backup) بگرە.'} ${S.contracts.length} گرێبەست.</p>
+  <p style="margin-top:0">${S.mode==='db'?'هەمی گرێبەست ل سەر Claude دهێنە پاشەکەفتکرن و ل سەر هەمی ئامیرێن تە دیار دبن.':`گرێبەست تنێ ${WHERE} دهێنە پاشەکەفتکرن. کۆپیەکا پاشەکەفت (backup) بگرە.`} ${S.contracts.length} گرێبەست.</p>
   <div class="tools"><button class="btn pri" id="xls">داگرتن بۆ ئێکسێلی (CSV)</button><button class="btn" id="exp">کۆپیا پاشەکەفت داگرە (JSON)</button><label class="btn" for="imp">ڤەگەڕاندن ژ فایلێ</label><input type="file" id="imp" accept=".json,application/json" hidden><span id="impst" class="empty"></span></div></fieldset>
   </div></section>`;
 }
@@ -651,6 +652,7 @@ async function saveSettings(st){
 const errMsg=e=>{const c=e&&e.code;return c==='invalid_argument'?'دەستوورا تە بۆ تومارکرنێ نینە، یان داتا خەلەتە.':c==='quota_exceeded'?'جهێ پاشەکەفتکرنێ تژی بوو.':'پاشەکەفتکرن سەرنەکەفت، دیسا بکە.'};
 function cleanContract(o){if(!o||typeof o!=='object'||Array.isArray(o))return null;const c=JSON.parse(JSON.stringify(o));for(const k of ['s','b','car','car2'])if(!c[k]||typeof c[k]!=='object')c[k]={};c.id=/^[A-Za-z0-9_-]{4,60}$/.test(c.id||'')?c.id:newId();return c}
 async function saveFile(name,data){
+  if(window.Android&&Android.saveFile){Android.saveFile(name,String(data));return}
   if(S.dl){try{await S.dl.save({filename:name,data});toast('فایل هاتە پاشەکەفتکرن');return}catch(e){if(e&&e.code==='declined')return;}}
   if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;document.body.append(a);a.click();a.remove();return}
   try{await navigator.clipboard.writeText(data);toast('داگرتن ل ڤێرە نینە، هاتە کۆپیکرن')}catch(e){toast('داگرتن ل ڤێرە نینە')}
@@ -675,7 +677,7 @@ function sheetDoc(c){return `<!DOCTYPE html><html lang="ku-Arab" dir="rtl"><head
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function brand(){$('#bname').textContent=S.settings.name||DEF.name;$('#baddr').textContent=(S.settings.addr?S.settings.addr+' · ':'')+'کڕین و فروتن و گهورینا ترومبێلان'}
-function foot(){$('#foot').textContent=(S.mode==='db'?'داتا ل سەر Claude پاشەکەفت دبیت و ل سەر هەمی ئامیران وەکی ئێکە.':S.mode==='local'?'داتا تنێ د ڤی براوسەری دا پاشەکەفت دبیت. ژ ڕێکخستنێ کۆپیەکا پاشەکەفت بگرە.':'')+(S.loaded?' '+S.contracts.length+' گرێبەست.':'')}
+function foot(){$('#foot').textContent=(S.mode==='db'?'داتا ل سەر Claude پاشەکەفت دبیت و ل سەر هەمی ئامیران وەکی ئێکە.':S.mode==='local'?`داتا تنێ ${WHERE} پاشەکەفت دبیت. ژ ڕێکخستنێ کۆپیەکا پاشەکەفت بگرە.`:'')+(S.loaded?' '+S.contracts.length+' گرێبەست.':'')}
 function view(html,name,keep){
   S.view=name;$('#app').innerHTML=html;
   $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===name||(name==='car'&&a.dataset.v==='home')||(name==='deal'&&a.dataset.v==='deals')||(name==='person'&&a.dataset.v==='people')));
@@ -713,7 +715,7 @@ function bind(name){
   if(name==='people'){$('#pf').oninput=paintPeople;paintPeople()}
   if(name==='deal'){
     const id=decodeURIComponent(location.hash.slice(1)).replace(/^deal-/,''),c=S.contracts.find(x=>x.id===id);if(!c)return;
-    $('#pr').onclick=()=>{if(!window.claude){window.print();return}saveFile(`گرێبەست-${(c.no||c.id)}.html`.replace(/[\\/:*?"<>|]/g,'-'),sheetDoc(c))};
+    $('#pr').onclick=()=>{if(window.Android&&Android.print){Android.print(sheetDoc(c),'گرێبەست '+(c.no||''));return}if(!window.claude){window.print();return}saveFile(`گرێبەست-${(c.no||c.id)}.html`.replace(/[\\/:*?"<>|]/g,'-'),sheetDoc(c))};
     $('#del').onclick=()=>{$('#cf').innerHTML=`<div class="confirm"><span>ئەرێ تو پشتڕاستی دێ ڤێ گرێبەستێ ژێبەی؟ ئەڤ کارە ناهێتە ڤەگەڕاندن.</span><button class="btn warn" id="dy">بەلێ، ژێببە</button><button class="btn" id="dn">نەخێر</button></div>`;
       $('#dn').onclick=()=>$('#cf').innerHTML='';
       $('#dy').onclick=async()=>{try{await deleteContract(id);toast('گرێبەست هاتە ژێبرن');go('deals')}catch(e){toast(errMsg(e))}}};

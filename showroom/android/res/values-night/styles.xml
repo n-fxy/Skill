@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="hero_night">#123563</color>
+    <color name="bg_night">#0b1322</color>
+    <style name="App" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@color/hero_night</item>
+        <item name="android:navigationBarColor">@color/bg_night</item>
+        <item name="android:windowBackground">@color/bg_night</item>
+        <item name="android:colorPrimary">@color/hero_night</item>
+        <item name="android:colorAccent">#8bb8f6</item>
+    </style>
+</resources>
