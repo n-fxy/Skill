@@ -21,7 +21,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.worksheet.datavalidation import DataValidation
 
 import build_showroom_xlsx as base
-from build_showroom_xlsx import COLS, FMT, FONT, R1, R2, SC, SET, SG, SH, SP, SPR, SS, q
+from build_showroom_xlsx import COLS, FMT, FONT, R1, R2, SC, SET, SG, SH, SP, SPR, SR, SS, q
 from vba_project import build_vba_project
 
 SF = 'فۆرم'
@@ -84,7 +84,7 @@ BUTTONS = [  # column, macro, text, primary
 ]
 WIDTHS = {'A': 2, 'B': 2.5, 'C': 17, 'D': 20, 'E': 1.5, 'F': 17, 'G': 20, 'H': 1.5, 'I': 17, 'J': 20, 'K': 2.5, 'L': 2}
 CODENAMES = {SF: 'shForm', SG: 'shGuide', SC: 'shData', SH: 'shHist', SP: 'shPeople', SS: 'shSum',
-             SPR: 'shPrint', SET: 'shSet'}
+             SPR: 'shPrint', SET: 'shSet', SR: 'shFind'}
 
 
 def fill(c):
@@ -189,11 +189,16 @@ def add_form(wb, next_no):
     ws['C3'].fill = fill(NAVY)
     ws['C3'].alignment = Alignment(horizontal='center', **rtl)
     ws.row_dimensions[3].height = 44
-    ws.merge_cells('C4:J4')
+    ws.merge_cells('C4:H4')
     ws['C4'] = 'خانێن سپی پڕ بکە، پاشی «زێدەکرن». بۆ گوهۆڕینا گرێبەستەکا کەڤن: ژمارا وێ بنڤیسە و «بینە» بکە.'
     ws['C4'].font = Font(name=FONT, size=10, color=NAVY)
     ws['C4'].alignment = Alignment(horizontal='center', **rtl)
-    ws.row_dimensions[4].height = 30
+    ws.merge_cells('I4:J4')                         # a link, so search works without macros (and on phones)
+    ws['I4'] = f'=HYPERLINK("#{q(SR)}!B3","گەڕیان ب ژمارا ترومبێلێ، ناڤ یان موبایل")'
+    ws['I4'].font = Font(name=FONT, size=11, bold=True, color=GOLD, underline='single')
+    ws['I4'].fill = fill(BAND)
+    ws['I4'].alignment = Alignment(horizontal='center', **rtl)
+    ws.row_dimensions[4].height = 34
 
     btn_row = last_field_row + 2
     status = f'C{btn_row + 2}'
@@ -668,6 +673,7 @@ def update_guide(wb):
         ('ئەڤ فایلە .xlsm ە و دوگمێن وێ ب ماکرۆ کار دکەن. ئەگەر Excel دوگمان ڕاوەستینیت: فایلێ داگرتی ب ڕاستێ ماوسێ کلیک بکە ← Properties ← Unblock ← OK، پاشی فایلی ڤەکە و «Enable Content» بکە.', False),
         ('هەر دەم وەکی .xlsm پاشکەفت بکە (Save)، ئەگەر وەکی .xlsx پاشکەفت بکەی دوگمە کار ناکەن.', False),
         ('ل سەر مۆبایلێ و Google Sheets ماکرۆ کار ناکەن، لێ دکاری ڕاستەوخۆ ل پەرا «گرێبەست» بنڤیسی.', False),
+        ('گەڕیان بێ ماکرۆ ژی کار دکەت: ل پەرا «گەڕیان» یان «مێژوویا ترومبێلێ» بنڤیسە و Enter بکە.', False),
     ]
     for i, (t, h) in enumerate(rows, start=last):
         c = g[f'B{i}']; c.value = t
@@ -701,6 +707,8 @@ def build(out, contracts, search_plate='', people_key='', print_no='', shop=None
                    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
                    '<Override PartName="/xl/vbaProject.bin" ContentType="application/vnd.ms-office.vbaProject"/></Types>')
     wb.vba_archive = zipfile.ZipFile(arc)
+    for name, pos in ((SR, 1), (SH, 2)):           # search tabs right after the form
+        wb.move_sheet(name, offset=pos - wb.sheetnames.index(name))
     wb.active = 0
     for sheet in wb.worksheets:
         sheet.sheet_view.tabSelected = sheet.title == SF

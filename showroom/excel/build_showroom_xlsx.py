@@ -26,6 +26,7 @@ BLUE, RED, YEL, GREY, PAPER, LINE = '1D4F91', 'C62A2F', 'FFF2B3', 'EEF1F6', 'FBF
 
 SG, SC, SH, SP, SS, SPR, SET = ('ڕێنمایی', 'گرێبەست', 'مێژوویا ترومبێلێ', 'کڕیار و فروشیار',
                                 'پوختە', 'چاپا گرێبەستێ', 'ڕێکخستن')
+SR = 'گەڕیان'
 q = lambda s: "'" + s + "'"
 
 # key, header, width, kind
@@ -50,7 +51,10 @@ COLS = [
     ('notes', 'تێبینی ٣', 30, 'text'), ('writer', 'نڤیسەر', 16, 'text'),
 ]
 HELP = ['pk', 'vk', 'pk2', 'vk2', 'sort', 'vinhit', 'vinrow', 'vplate', 'side', 'hrank', 'salerank',
-        'sellhit', 'buyhit', 'prank', 'debt', 'drank', 'fine1', 'frank']
+        'sellhit', 'buyhit', 'prank', 'debt', 'drank', 'fine1', 'frank', 'shit', 'srank']
+SEARCH_IN = ('no', 'plate', 'p2', 'vin', 'v2', 's_name', 's_phone', 'b_name', 'b_phone',
+             'owner', 'ownerPhone', 'make', 'm2')   # fields the search sheet looks in
+SROWS = 50                                            # result rows on the search sheet
 CALC = ('day', 'profit', 'rem')   # computed columns on the contracts sheet
 OK_VALUES, FINE_VALUES = ('درستە', 'نە درستە'), ('واصل', 'غیر واصل')
 C = {k: L(i + 1) for i, (k, *_r) in enumerate(COLS)}
@@ -130,11 +134,12 @@ def make_workbook(contracts, search_plate, people_key, print_no, shop=None):
     lines = [
         ('چاوا کار دکەت', True),
         ('1. هەر گرێبەستەکا نوی ل سەر ڕێزەکا نوی ل پەرا «گرێبەست» بنڤیسە (ژ ڕێزا 2 دەستپێدکەت).', False),
-        ('2. پەرا «مێژوویا ترومبێلێ»: ژمارا ترومبێلێ ل خانەیا زەر بنڤیسە، وەک 24 M 28143. هەمی گرێبەست، خودانێ ئێکێ، خودانێ نوکە و جیاوازیا بهای دیار دبن.', False),
-        ('3. پەرا «کڕیار و فروشیار»: ناڤ یان موبایلا کەسەکی بنڤیسە، هەمی کڕین و فروتنێن وی دیار دبن.', False),
-        ('4. پەرا «پوختە»: کۆیێ کڕین و فروتنێ، فایدە، لیستا پارێن مای ل سەر خەلکی و لیستا غەرامێن غیر واصل.', False),
-        ('5. پەرا «چاپا گرێبەستێ»: ژمارا گرێبەستێ بنڤیسە، گرێبەست وەکی کاغەزێ دیار دبیت، پاشی Ctrl+P بۆ چاپکرنێ.', False),
-        ('6. پەرا «ڕێکخستن»: ناڤێ مەعرەزێ، موبایل، ئینستاگرام، تێبینیێن گرێبەستێ و لیستێن هەلبژارتنێ (جۆر، ڕەنگ...).', False),
+        ('2. پەرا «گەڕیان»: هەر تشتەکی بنڤیسە، ژمارا ترومبێلێ، ناڤ، موبایل، ژمارا شاسی یان ژمارا گرێبەستێ. پارچەک ژی بەسە (وەک 28143). هەمی گرێبەستێن تێدا دیار دبن.', False),
+        ('3. پەرا «مێژوویا ترومبێلێ»: ژمارا ترومبێلێ (یان پارچەکا وێ) ل خانەیا زەر بنڤیسە. هەمی گرێبەست، خودانێ ئێکێ، خودانێ نوکە و جیاوازیا بهای دیار دبن.', False),
+        ('4. پەرا «کڕیار و فروشیار»: ناڤ یان موبایلا کەسەکی بنڤیسە، هەمی کڕین و فروتنێن وی دیار دبن.', False),
+        ('5. پەرا «پوختە»: کۆیێ کڕین و فروتنێ، فایدە، لیستا پارێن مای ل سەر خەلکی و لیستا غەرامێن غیر واصل.', False),
+        ('6. پەرا «چاپا گرێبەستێ»: ژمارا گرێبەستێ بنڤیسە، گرێبەست وەکی کاغەزێ دیار دبیت، پاشی Ctrl+P بۆ چاپکرنێ.', False),
+        ('7. پەرا «ڕێکخستن»: ناڤێ مەعرەزێ، موبایل، ئینستاگرام، تێبینیێن گرێبەستێ و لیستێن هەلبژارتنێ (جۆر، ڕەنگ...).', False),
         ('', False),
         ('خانە و ڕەنگ', True),
         ('خانێن زەر: تو دنڤیسی. ستوونێن خۆلەمێشی ل پەرا «گرێبەست» (ڕۆژ، فایدە، مای) ب خۆ دهێنە حسابکرن، دەست نەدەیێ.', False),
@@ -208,7 +213,7 @@ def make_workbook(contracts, search_plate, people_key, print_no, shop=None):
     for k in HELP:
         ws[f'{C[k]}1'] = k; style(ws[f'{C[k]}1'], 9, color='888888')
     ws.row_dimensions[1].height = 44
-    HK, HV, PK = f"{q(SH)}!$M$3", f"{q(SH)}!$M$4", f"{q(SP)}!$M$3"
+    HK, HV, PK, SK = f"{q(SH)}!$M$3", f"{q(SH)}!$M$4", f"{q(SP)}!$M$3", f"{q(SR)}!$M$3"
     c_ = C
     def rr(k):
         return f'${c_[k]}${R1}:${c_[k]}${R2}'
@@ -240,6 +245,10 @@ def make_workbook(contracts, search_plate, people_key, print_no, shop=None):
             'drank': f'=IF({c_["debt"]}{r}="","",SUMPRODUCT(({rr("debt")}=1)*({rr("sort")}<={c_["sort"]}{r})))',
             'fine1': f'=IF(AND(N({c_["fine"]}{r})>0,TRIM({c_["fineSt"]}{r})<>{q(SET)}!$G$18),1,"")',
             'frank': f'=IF({c_["fine1"]}{r}="","",SUMPRODUCT(({rr("fine1")}=1)*({rr("sort")}<={c_["sort"]}{r})))',
+            # search sheet: the typed text, without spaces, anywhere in the row's names, phones, plates...
+            'shit': (f'=IF(OR({SK}="",{c_["sort"]}{r}=""),"",IF(ISNUMBER(SEARCH({SK},'
+                     + norm('&"|"&'.join(f'{c_[k]}{r}' for k in SEARCH_IN)) + ')),1,""))'),
+            'srank': f'=IF({c_["shit"]}{r}="","",SUMPRODUCT(({rr("shit")}=1)*({rr("sort")}>={c_["sort"]}{r})))',
         }
         for k, f in F.items():
             cell = ws[f'{c_[k]}{r}']; cell.value = f
@@ -331,14 +340,27 @@ def make_workbook(contracts, search_plate, people_key, print_no, shop=None):
 
     # ---------------- car history ----------------
     h = wb.create_sheet(SH, 2); rtl(h, 'F6D34A')
-    title(h, 'مێژوویا ترومبێلێ', 'ژمارا ترومبێلێ یان ژمارا شاسی ل خانەیا زەر بنڤیسە، هەمی گرێبەستێن وێ ترومبێلێ و زنجیرا خودانان دێ دیار بن.', 'L')
+    title(h, 'مێژوویا ترومبێلێ', 'ژمارا ترومبێلێ یان ژمارا شاسی ل خانەیا زەر بنڤیسە (پارچەک ژی بەسە، وەک 28143)، هەمی گرێبەستێن وێ ترومبێلێ و زنجیرا خودانان دێ دیار بن.', 'L')
     h['A3'] = 'ژمارا ترومبێلێ:'; style(h['A3'], 13, True, border=False)
     h.merge_cells('B3:D3'); h['B3'] = search_plate
     input_cell(h, 'B3', 24)
     for col in 'CD':
         h[f'{col}3'].border = copy(h['B3'].border)
     h.row_dimensions[3].height = 46
-    h['M3'] = '=' + norm('B3')
+    # N3 typed key; exact plate/chassis hits, else the one plate (or chassis) that contains it
+    pkr, pk2r, vkr, vk2r = rg('pk'), rg('pk2'), rg('vk'), rg('vk2')
+    first = lambda a, b: f'IFERROR(INDEX({a},MATCH("*"&N3&"*",{a},0)),IFERROR(INDEX({b},MATCH("*"&N3&"*",{b},0)),""))'
+    h['N3'] = '=' + norm('B3')
+    h['N4'] = f'=IF(N3="",0,COUNTIF({pkr},N3)+COUNTIF({pk2r},N3)+COUNTIF({vkr},N3)+COUNTIF({vk2r},N3))'
+    h['N5'] = f'=IF(N3="","",{first(pkr, pk2r)})'
+    h['N6'] = f'=IF(N3="",0,COUNTIF({pkr},"*"&N3&"*")+COUNTIF({pk2r},"*"&N3&"*"))'
+    h['N7'] = f'=IF(N5="",0,COUNTIF({pkr},N5)+COUNTIF({pk2r},N5))'
+    h['N8'] = f'=IF(N3="","",{first(vkr, vk2r)})'
+    h['N9'] = f'=IF(N3="",0,COUNTIF({vkr},"*"&N3&"*")+COUNTIF({vk2r},"*"&N3&"*"))'
+    h['N10'] = f'=IF(N8="",0,COUNTIF({vkr},N8)+COUNTIF({vk2r},N8))'
+    h['N11'] = '=AND(N3<>"",N4=0,OR(N6>N7,AND(N6=0,N9>N10)))'      # part of several cars
+    h['M3'] = '=IF(N3="","",IF(N4>0,N3,IF(AND(N6>0,N6=N7),N5,IF(AND(N6=0,N9>0,N9=N10),N8,N3))))'
+    h.column_dimensions['N'].hidden = True
     h['M4'] = f'=IF(COUNT({rg("vinrow")})=0,"",INDEX({cr("vinhit")},MIN({rg("vinrow")})))'
     h['M9'] = f'=IF(M3="",0,MAX({rg("hrank")}))'
     h['M5'] = f'=IF(M9=0,"",MATCH(M9,{rg("hrank")},0)+1)'
@@ -346,7 +368,8 @@ def make_workbook(contracts, search_plate, people_key, print_no, shop=None):
     h['M7'] = f'=IF(COUNT({rg("salerank")})=0,"",MATCH(MIN({rg("salerank")}),{rg("salerank")},0)+1)'
     h['M8'] = f'=IF(COUNT({rg("salerank")})=0,"",MATCH(MAX({rg("salerank")}),{rg("salerank")},0)+1)'
     h.merge_cells('E3:L3')
-    h['E3'] = '=IF(B3="","",IF(M9=0,"چ گرێبەست ب ڤێ ژمارێ نەهاتنە دیتن.","ئەڤ ترومبێلە "&M9&" گرێبەست هەنە."))'
+    h['E3'] = ('=IF(B3="","",IF(M9=0,IF(N11,"چەند ترومبێلێن جودا ئەڤ ژمارە تێدا هەیە: ژمارێ تمام بنڤیسە، یان ل پەرا «گەڕیان» ببینە.",'
+               '"چ گرێبەست ب ڤێ ژمارێ نەهاتنە دیتن."),"ئەڤ ترومبێلە "&M9&" گرێبەست هەنە."))')
     style(h['E3'], 13, True, BLUE, border=False)
     def okfmt(num_k, ok_k):
         n, ok = pick(num_k, None, "$M$5"), pick(ok_k, None, "$M$5")
@@ -596,8 +619,55 @@ def make_workbook(contracts, search_plate, people_key, print_no, shop=None):
                 if c.value is not None:
                     c.number_format = ';;;'
     p.row_dimensions[5].height = 36
+    search_sheet(wb, val, table_head)
     wb.active = 0
     return wb
+
+
+def search_sheet(wb, val, table_head):
+    """One box: any part of a plate, name, phone, chassis or contract number; newest contracts first."""
+    s = wb.create_sheet(SR, 2); rtl(s, '0B7A75')
+    title(s, 'گەڕیان', 'ژمارا ترومبێلێ، ناڤ، موبایل، ژمارا شاسی یان ژمارا گرێبەستێ ل خانەیا زەر بنڤیسە. پارچەک ژی بەسە، وەک 28143 یان 0750.', 'L')
+    s['A3'] = 'گەڕیان:'; style(s['A3'], 14, True, border=False)
+    s.merge_cells('B3:D3'); input_cell(s, 'B3', 20)
+    for col in 'CD':
+        s[f'{col}3'].border = copy(s['B3'].border)
+    s.row_dimensions[3].height = 46
+    s['M3'] = '=' + norm('B3')
+    s['M4'] = f'=COUNT({rg("srank")})'
+    s.merge_cells('E3:L3')
+    s['E3'] = (f'=IF(B3="","تشتەکی بنڤیسە و Enter بکە.",IF(M4=0,"چ گرێبەست نەهاتنە دیتن.",'
+               f'M4&" گرێبەست هاتنە دیتن"&IF(M4>{SROWS},"، {SROWS} یێن نووترین ل خوارێ نە.",".")))')
+    style(s['E3'], 13, True, BLUE, border=False)
+    s.merge_cells('A4:L4')
+    s['A4'] = f'=HYPERLINK("#{q(SH)}!B3","بۆ هەمی مێژوویا ترومبێلەکێ و زنجیرا خودانان: ژمارا وێ ل پەرا «{SH}» بنڤیسە ←")'
+    style(s['A4'], 11, False, BLUE, border=False)
+    s['A4'].font = font(size=11, color=BLUE, underline='single')
+    s.row_dimensions[4].height = 24
+    heads = ['ڕیز', 'ژمارا گرێبەستێ', 'مێژوو', 'جۆر', 'ژمارا ترومبێلێ', 'ترومبێل', 'فروشیار', 'موبایلا فروشیاری',
+             'بکر', 'موبایلا بکری', 'فروتن ($)', 'مای ($)']
+    table_head(s, 6, heads, [7, 13, 12, 9, 22, 16, 20, 15, 20, 15, 11, 11])
+    s.column_dimensions['M'].hidden = True
+    top, end = 7, 7 + SROWS - 1
+    for r in range(top, end + 1):
+        n = r - top + 1
+        s[f'M{r}'] = f'=IFERROR(MATCH({n},{rg("srank")},0)+1,"")'
+        row = f'$M{r}'
+        cells = {
+            'A': (f'=IF({row}="","",{n})', None), 'B': (f'=IF({row}="","",{val("no", row)})', None),
+            'C': (f'=IF({row}="","",{val("date", row)})', 'd/m/yyyy'), 'D': (f'=IF({row}="","",{val("type", row)})', None),
+            'E': (f'=IF({row}="","",{val("plate", row)}&IF({val("p2", row)}="",""," ⇄ "&{val("p2", row)}))', None),
+            'F': (f'=IF({row}="","",TRIM({val("make", row)}&" "&{val("year", row)}))', None),
+            'G': (f'=IF({row}="","",{val("s_name", row)})', None), 'H': (f'=IF({row}="","",{val("s_phone", row)})', '@'),
+            'I': (f'=IF({row}="","",{val("b_name", row)})', None), 'J': (f'=IF({row}="","",{val("b_phone", row)})', '@'),
+            'K': (f'=IF({row}="","",{val("price", row)})', '$#,##0'), 'L': (f'=IF({row}="","",{val("rem", row)})', '$#,##0'),
+        }
+        for col, (f, fm) in cells.items():
+            c = s[f'{col}{r}']; c.value = f; style(c, fmt=fm, al=CENTER if col in 'ABCDEHJ' else RIGHT)
+    s.conditional_formatting.add(f'L{top}:L{end}', CellIsRule(operator='greaterThan', formula=['0'], font=Font(name=FONT, bold=True, color=RED)))
+    s.conditional_formatting.add(f'A{top}:L{end}', FormulaRule(formula=[f'AND($M{top}<>"",MOD($A{top},2)=0)'], fill=fill('F5F7FB')))
+    s.freeze_panes = 'A7'
+    return s
 
 
 def build(out, contracts, search_plate, people_key, print_no):
