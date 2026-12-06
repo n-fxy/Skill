@@ -33,7 +33,7 @@ SURE = 0.3          # the least sureness of an ayah's words for its start to be 
 
 
 def fetch(rid, n, dst):
-    """The first 2.5 MB of the surah's file (about 100 s at 192 kb/s; ffmpeg decodes what is there)."""
+    """The first 2.5 MB of the surah's file (about 100 s at 192 kb/s; ffmpeg decodes what is there), or BYTES."""
     folder = dict((k, f) for k, _, f in B.RECITERS)[rid]
     if folder.startswith('https://archive.org/download/'):
         item = folder.rsplit('/', 1)[1]
@@ -44,7 +44,7 @@ def fetch(rid, n, dst):
     else:
         base = folder if folder.startswith('https://') else 'https://cdn.mp3quran.net/audio/' + folder
         url = '%s/%03d.mp3' % (base, n)
-    req = urllib.request.Request(url, headers=dict(UA, Range='bytes=0-2500000'))
+    req = urllib.request.Request(url, headers=dict(UA, Range='bytes=0-%d' % int(os.environ.get('BYTES', 2500000))))
     with urllib.request.urlopen(req, timeout=120) as r, open(dst, 'wb') as f:
         f.write(r.read())
 
