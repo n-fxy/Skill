@@ -383,12 +383,12 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
             }
             JSONArray a = m.optJSONArray("a");
             List<String> wait = new ArrayList<>();
-            for (int i = 0; a != null && i < a.length(); i++) {
-                int k = a.optInt(i);
+            for (int k = 1; a != null && k <= st.length(); k++) {
+                if (has(a, k)) wait.add(String.valueOf(k));
+                if (wait.isEmpty()) continue;
                 int next = k < st.length() ? st.optInt(k) : AT_END;
                 int stop = next == AT_END || stops == null ? next : stops.optInt(String.valueOf(k), next);
-                wait.add(String.valueOf(k));
-                if (stop == 0 && i < a.length() - 1) continue;   // no stop after it: with the next stop
+                if (stop == 0 && next != AT_END) continue;   // no stop after it: with the next stop
                 addCue(when, what, whose, past, stop == 0 ? AT_END : stop, wait, -1, 0, dir, ext);
                 // each clip waiting there is not wanted from its next ayah's start on
                 List<Integer> ks = whose.get(whose.size() - 1), from = past.get(past.size() - 1);

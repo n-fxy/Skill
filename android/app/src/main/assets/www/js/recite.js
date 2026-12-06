@@ -139,13 +139,14 @@
     // each ayah's tafsir where the next ayah starts, or where the reciter stops after it (tools/aligner/stops.py);
     // where he goes on into the next ayah without a stop (0), it waits for his next stop, with the ayahs after it
     var wait = [];
-    m.a.forEach(function (k, i) {
+    for (var k = 1; k <= s.length; k++) {
+      if (m.a.indexOf(k) >= 0) wait.push(String(k));
+      if (!wait.length) continue;
       var next = k < s.length ? s[k] : -1, stop = next < 0 || !(k in stops) ? next : stops[k];
-      wait.push(String(k));
-      if (stop === 0 && i < m.a.length - 1) return;
+      if (stop === 0 && next >= 0) continue;
       cue(stop === 0 ? -1 : stop, wait, -1);
       wait = [];
-    });
+    }
     return out;
   }
   /** The cues still ahead when the file plays from ms (without the clips of ayahs skipped). */

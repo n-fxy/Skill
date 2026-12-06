@@ -41,7 +41,7 @@ BEFORE = 60          # a stop may end this long before the next ayah's start, wi
 AFTER = 5            # ... or start at most this long after it (the start is just before the first sound)
 BREATH = 0.55        # a breath: at most this share of the way from silence to voice
 # A short or shallow dip right at the start (a quick stop in a hall's echo, or two ayahs joined through a soft sound)
-# is used only where he would otherwise go on for more than LONG_RUN ayahs without a clear stop.
+# is used only where he would otherwise go on through more than LONG_RUN ayah ends without a clear stop.
 WEAK_PAUSE, WEAK_QUIET, LONG_RUN = 10, 0.55, 2
 MOVE = 2             # frames: a stop this close to the start is the start
 
@@ -85,16 +85,18 @@ def decide(lev, t, first=1):
                     clear[k] = (a, b)
             elif b - a >= WEAK_PAUSE and q <= WEAK_QUIET and a <= f - 3 and b >= f + 3:
                 weak[k] = (a, b)
-    # where he goes on long without a clear stop, the dips there break it up
-    run = 0
+    # where he goes on long without a clear stop, the last dip before it gets too long breaks it up
+    run, last = 0, None
     for k in range(max(1, first), len(t)):
         if k in clear:
-            run = 0
-        elif run >= LONG_RUN and k in weak:
-            clear[k] = weak[k]
-            run = 0
-        else:
-            run += 1
+            run, last = 0, None
+            continue
+        run += 1
+        if k in weak:
+            last = k
+        if run > LONG_RUN and last is not None:
+            clear[last] = weak[last]
+            run, last = k - last, None
     out = {}
     for k in range(first, len(t)):
         f = t[k] // 10
