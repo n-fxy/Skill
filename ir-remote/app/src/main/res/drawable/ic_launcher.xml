@@ -1,0 +1,25 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#111115"
+        android:pathData="M0,0h108v108h-108z" />
+    <!-- remote body -->
+    <path
+        android:fillColor="#FF7A00"
+        android:pathData="M44,14h20a8,8 0 0 1 8,8v64a8,8 0 0 1 -8,8h-20a8,8 0 0 1 -8,-8v-64a8,8 0 0 1 8,-8z" />
+    <!-- power button -->
+    <path
+        android:fillColor="#111115"
+        android:pathData="M54,24m-5,0a5,5 0 1,0 10,0a5,5 0 1,0 -10,0" />
+    <!-- buttons grid -->
+    <path
+        android:fillColor="#111115"
+        android:pathData="M44,38h6v6h-6z M58,38h6v6h-6z M44,50h6v6h-6z M58,50h6v6h-6z M44,62h6v6h-6z M58,62h6v6h-6z M44,74h6v6h-6z M58,74h6v6h-6z" />
+    <!-- IR waves -->
+    <path
+        android:fillColor="#FF7A00"
+        android:pathData="M78,30c6,6 6,16 0,22l-4,-4c4,-4 4,-10 0,-14z" />
+</vector>
