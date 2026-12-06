@@ -46,6 +46,7 @@
   };
 
   $('#sheetBackdrop').addEventListener('click', P.closeSheet);
+  P.sheetDrag();
   if (window.matchMedia) {
     var mq = window.matchMedia('(prefers-color-scheme: dark)');
     if (mq.addEventListener) mq.addEventListener('change', P.syncSystemColors);

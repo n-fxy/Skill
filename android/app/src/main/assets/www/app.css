@@ -256,14 +256,24 @@ body.reading .view { padding-bottom: calc(24px + var(--sab)); }
 .tasbih-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
 /* ---------- sheet / toast ---------- */
-.sheet-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(5, 10, 22, .5); }
+.sheet-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(5, 10, 22, .5); opacity: 0; transition: opacity .3s ease; }
+.sheet-backdrop.on { opacity: 1; }
 .sheet {
-  position: fixed; inset-inline: 0; bottom: 0; z-index: 51; max-height: 82vh; overflow-y: auto;
+  position: fixed; inset-inline: 0; bottom: 0; z-index: 51; max-height: 82vh; overflow-y: auto; overscroll-behavior: contain;
   background: var(--surface); border-radius: 22px 22px 0 0; padding: 10px 16px calc(20px + var(--sab)); box-shadow: 0 -10px 30px rgba(0, 0, 0, .25);
-  animation: up .2s ease-out;
+  transform: translateY(calc(100% + 40px)); transition: transform .38s cubic-bezier(.2, .9, .25, 1); will-change: transform;
 }
-@keyframes up { from { transform: translateY(30px); opacity: 0; } }
+.sheet.on { transform: none; }
+.sheet.drag { transition: none; }
+.sheet.closing { transition: transform .26s cubic-bezier(.45, 0, .85, .55); pointer-events: none; }
+.sheet.swap > * { animation: sheetIn .26s ease-out; }
+@keyframes sheetIn { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .sheet.closing, .sheet-backdrop { transition-duration: .01s; }
+  .sheet.swap > * { animation: none; }
+}
 .sheet .grab { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 10px; }
+.sheet .grab::before { content: ''; display: block; height: 28px; margin: -12px -60px -11px; } /* a bigger place to take it */
 .sheet h3 { margin: 0 0 10px; font: 600 18px var(--f-ui); }
 .sheet .acts { display: grid; gap: 8px; }
 .sheet .act { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); font: 500 16px var(--f-ui); text-align: start; }
