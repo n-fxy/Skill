@@ -71,12 +71,14 @@ def audio(path):
 
 def emissions(wav, keep=None):
     """Log-probabilities per 20 ms frame, in 30 s pieces with 1 s overlap.
-    keep: a file the pieces done so far are saved to every 10 pieces, so that a stopped run goes on from there."""
+    keep: a file the pieces done so far are saved to (every 10 pieces, and at the end), so that a stopped run goes on
+    from there."""
     sr = 16000
     step, over = 30 * sr, sr
     outs = []
     if keep and os.path.exists(keep):
         outs = torch.load(keep)
+    had = len(outs)
     with torch.inference_mode():
         for s in range(len(outs) * step, len(wav), step):
             stop = time.time() > STOP_AT
@@ -97,6 +99,9 @@ def emissions(wav, keep=None):
             f0 = (s - a) // 320
             f1 = f0 + (min(len(wav), s + step) - s) // 320
             outs.append(e[f0:f1])
+    if keep and len(outs) > had:
+        torch.save(outs, keep + '.tmp')                 # all of it, should the alignment after it fail
+        os.replace(keep + '.tmp', keep)
     return torch.cat(outs)
 
 
