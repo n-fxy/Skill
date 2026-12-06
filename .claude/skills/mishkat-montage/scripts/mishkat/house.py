@@ -1159,8 +1159,10 @@ ICONS = {"kisra": icon_kisra, "rome": icon_rome, "worshipper": icon_worshipper, 
          "shield": icon_shield, "bolt": icon_bolt, "storm": icon_storm, "lantern": icon_lantern,
          "mountain": icon_mountain, "drone": icon_drone, "cannon": icon_cannon}
 
-# stylish subtitles: bold Kufi (covers Kurdish letters and Arabic harakat)
-style.FONTS["sub"] = ("ReemKufi[wght].ttf", 700)
+# subtitles: Noto Sans Arabic Bold, the owner's choice: plain, clear on a phone, and it
+# draws every Kurdish letter (ێ ۆ ڕ ڵ ڤ ە) right. Reem Kufi stays for labels and titles.
+style.FONTS["sub"] = ("NotoSansArabic-Bold.ttf", None)
+style.FONTS["sub_reg"] = ("NotoSansArabic-Medium.ttf", None)
 
 
 def make_medal(R, u):

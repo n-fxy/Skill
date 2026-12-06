@@ -9,7 +9,7 @@ description: >-
   zar-afshan manuscript paper, lapis lazuli and night-sky backgrounds with girih
   star lattices, shamsa medallions, mihrab-arch name cards with a hanging lamp,
   gold Qur'an verses, illuminated quote cards, labelled icon medallions that
-  appear when the speaker names each thing, word-by-word Kufi subtitles on a gold
+  appear when the speaker names each thing, word-by-word subtitles (Noto Sans Arabic Bold) on a gold
   plate (Kurdish Badini transcribed automatically), Islamic-geometry transitions,
   NO music (narration + soft paper/air SFX only), the channel logo in the corner,
   an outro with the account and its Instagram/TikTok/YouTube handles, and an
@@ -108,7 +108,7 @@ shaped correctly, account name correct. Send the video to the user.
    `circle_at` draws a red-ink circle around a card; `seal`/`seal_at` stamps a red wax
    seal; `name` becomes a manuscript leaf (name in ink, epithet in red ink) with the
    portrait as a pinned photo; `quote`/`hadith` become a letter with a headpiece and a wax
-   seal after the reveal. Subtitles go plain (cream Kufi, dark shadow, gold keywords) on
+   seal after the reveal. Subtitles go plain (cream Noto Sans Arabic Bold, dark shadow, gold keywords) on
    the board's darkened bottom. Optional `heading` (big gold title at the top, e.g. the
    speaker's key phrase) on `icon`/`pair`; on `icon` it can wait for his word (`heading_at`) and
    change mid-scene (`heading2`, `heading2_at`), and the tag can wait (`label_at`) and swap
@@ -152,7 +152,7 @@ shaped correctly, account name correct. Send the video to the user.
    ask the owner for that one word. Use the word the owner gives, and remove a line
    when he says remove.
 4. **Subtitle look** (classic look; the archive look uses plain subtitles, rule 0):
-   bold Kufi on the gold-framed plate, size 70, `y` 0.77,
+   Noto Sans Arabic Bold on the gold-framed plate, size 70, `y` 0.77,
    `max_words` 6, lines broken at phrase boundaries; keywords gold (dark) / red ink
    (paper) with an underline.
 5. **Colours:** the original palette (lapis, ivory paper, night). The owner rejected
@@ -333,8 +333,8 @@ fractions of the frame).
 | paper | ivory zar-afshan manuscript paper: laid lines, fibres, foxing, **gold flecks**, jadwal frame (gold band + lapis + red rules, corner rosettes) |
 | dark backgrounds | lapis lazuli with gold 8-fold girih lattice; night sky with stars and lamp glow; floating gold motes |
 | palette | lapis `#162852`, gold `#CAA24C`/`#EED082`, turquoise `#288484`, ink `#261A10`, red ink `#A0241C`, ivory `#F8EFD8` |
-| fonts | Reem Kufi Bold (subtitles, icon labels, Kurdish titles), Aref Ruqaa (Arabic titles/names), Amiri / Amiri Quran (quotes / verses / Arabic captions) |
-| subtitles | bold Kufi on a rounded plate (translucent lapis with a double gold frame and end stars; ivory on paper), y ≈ 77 % H, max 2 lines; each word fades/rises in **when spoken** (no dimmed preview); keywords coloured + underline |
+| fonts | Noto Sans Arabic Bold (subtitles: the owner chose it as plain and clear, over Reem Kufi), Reem Kufi Bold (icon labels, Kurdish titles), Aref Ruqaa (Arabic titles/names), Amiri / Amiri Quran (quotes / verses / Arabic captions) |
+| subtitles | Noto Sans Arabic Bold on a rounded plate (translucent lapis with a double gold frame and end stars; ivory on paper), y ≈ 77 % H, max 2 lines; each word fades/rises in **when spoken** (no dimmed preview); keywords coloured + underline |
 | icons | gold-rimmed cream medallions with flat illustrations, Kufi label below, appearing on the spoken word |
 | branding | logo in a gold ring at the top right of every scene; outro with logo medallion, account name, social rows |
 | ornaments | shamsa sunburst, khatam star, mihrab arch + mishkat lamp, hexagonal cartouches, star-row ornaments (**no straight divider lines**) |
