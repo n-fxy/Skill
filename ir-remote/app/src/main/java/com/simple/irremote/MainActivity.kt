@@ -29,6 +29,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        IrCodes.load(this)
         ir = getSystemService(Context.CONSUMER_IR_SERVICE) as? ConsumerIrManager
         hasIr = ir?.hasIrEmitter() == true
 
