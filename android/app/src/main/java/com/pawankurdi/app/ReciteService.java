@@ -29,6 +29,7 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -271,6 +272,8 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
 
     private void resume() {
         if (player == null && tafAyah < 0) return;
+        AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        if (am != null && inCall(am)) { againForCall(); return; }
         playing = true;
         MediaPlayer p = tafAyah >= 0 ? (tafPrepared ? taf : null) : (prepared ? player : null);
         if (p != null && requestFocus()) {
@@ -278,6 +281,19 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
         }
         update();
         watchSoon(0);
+    }
+
+    /**
+     * Played during a call: the system keeps players that were there when the call began silent until it ends (new
+     * ones are heard), so the surah starts again where it was with new ones; in his tafsir, that ayah's tafsir again.
+     */
+    private void againForCall() {
+        int at = pendingSeek;
+        if (player != null && prepared) {
+            try { at = player.getCurrentPosition(); } catch (IllegalStateException ignored) { }
+        }
+        if (tafAyah >= 0 && cue > 0 && cueAt[cue - 1] != AT_END) at = Math.max(0, cueAt[cue - 1] - 1);
+        play(surah, at);
     }
 
     private void seek(int ms) {
@@ -484,6 +500,10 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     }
 
     // ---------- audio focus: pause for calls and other sound, quieter for short sounds ----------
+    /**
+     * True when it may play. During a call the system gives the sound to no one else, but a surah the user starts then
+     * still plays (with the call); the sound is asked for again every few seconds, so it is held once the call is over.
+     */
     private boolean requestFocus() {
         if (focusHeld) return true;
         AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
@@ -502,7 +522,28 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
             r = requestFocusLegacy(am);
         }
         focusHeld = r == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
-        return focusHeld;
+        if (focusHeld) return true;
+        // the call's hold on the sound can outlast it by a moment: asked again for a while after it, too
+        long now = SystemClock.uptimeMillis();
+        if (inCall(am)) refocusUntil = now + 30000;
+        if (now >= refocusUntil) return false;
+        main.removeCallbacks(refocus);
+        main.postDelayed(refocus, 4000);
+        return true;
+    }
+
+    private long refocusUntil;
+
+    private final Runnable refocus = () -> {
+        if (active && playing && !focusHeld) requestFocus();
+    };
+
+    private static boolean inCall(AudioManager am) {
+        int m = am.getMode();
+        return m == AudioManager.MODE_IN_CALL || m == AudioManager.MODE_IN_COMMUNICATION || m == AudioManager.MODE_RINGTONE
+                || (Build.VERSION.SDK_INT >= 30 && m == AudioManager.MODE_CALL_SCREENING)
+                || (Build.VERSION.SDK_INT >= 33 && m == AudioManager.MODE_COMMUNICATION_REDIRECT)
+                || (Build.VERSION.SDK_INT >= 33 && m == AudioManager.MODE_CALL_REDIRECT);
     }
 
     @SuppressWarnings("deprecation")
@@ -675,6 +716,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     }
 
     private void finish() {
+        main.removeCallbacks(refocus);
         active = false;
         playing = false;
         buffering = false;
