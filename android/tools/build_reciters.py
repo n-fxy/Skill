@@ -2,13 +2,16 @@
 """Builds www/data/rec/<reciter>.json for the recitation player and the offline downloads.
 
     {"t": [[start ms of each ayah] or null, ... 114], "s": [file size in bytes, ... 114],
-     "i": [surahs whose file starts with the isti'adha]}
+     "i": [surahs whose file starts with the isti'adha],
+     "c": {surah: {ayah: ms where the reciter stops after it, or 0 where he goes on into the next ayah}}}
 
 Timings come from the mp3quran.net API (ayat_timing); a surah whose timings do not list every ayah once, in
 order, gets null (the player then shows no ayah for it). timings/<id>.json, when there is one, has the surahs
 whose starts were found in the recording itself (aligner/README.md): for a reciter mp3quran has none for, or
 mp3quran's moved to the pause just before each ayah's first sound. Sizes are the Content-Length of the surah files on
 the server (for an archive.org item, the sizes its metadata lists), so the app can say how much a download takes.
+"c" (stops/<id>.json, from aligner/stops.py) is only where that is not the next ayah's start: the audio tafsir
+stops the reciter there, or waits for his next stop.
 
     python3 android/tools/build_reciters.py [CACHE_DIR]
 
@@ -101,6 +104,7 @@ ISTI = {
 }
 ROOT = pathlib.Path(__file__).resolve().parents[1] / 'app/src/main/assets/www'
 COMPUTED = pathlib.Path(__file__).resolve().parent / 'timings'
+STOPS = pathlib.Path(__file__).resolve().parent / 'stops'
 OUT = ROOT / 'data/rec'
 UA = {'User-Agent': 'Mozilla/5.0 (pawan app data build)'}
 
@@ -168,6 +172,9 @@ def main():
                     missing.append(s)
             isti = {s for s in ISTI if key in ISTI[s]} | set(computed.get('isti', []) if computed else [])
             out = {'t': t, 's': sizes, 'i': sorted(isti)}
+            # where the reciter stops after each ayah, for the audio tafsir (aligner/stops.py)
+            if (STOPS / f'{key}.json').exists():
+                out['c'] = json.loads((STOPS / f'{key}.json').read_text())
             (OUT / f'{key}.json').write_text(json.dumps(out, separators=(',', ':')))
             print(f'{key}: {sum(sizes) / 1e9:.2f} GB, surahs without timing: {"all" if not (read or computed) else missing}')
 

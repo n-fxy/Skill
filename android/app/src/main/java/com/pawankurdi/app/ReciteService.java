@@ -39,7 +39,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -94,12 +94,15 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     private boolean tafOn, keepOn;   // keepOn: save what is heard, for listening without internet
     private JSONObject tafList, times;    // data/tafsir.json, and data/rec/<reciter>.json
     private String timesOf = "";
-    private int[] cueAt = new int[0], cueAyah = new int[0];
+    private int[] cueAt = new int[0];
     private String[][] cueClips = new String[0][];
+    private int[][] cueAyahs = new int[0][];   // the ayah each clip explains (0: the opening)
     private int cue;                     // the next one
+    private boolean wholeCue;            // the next loadCues keeps all the clips of the first cue ahead
     private MediaPlayer taf;
     private boolean tafPrepared, endAfterTaf;
     private final ArrayDeque<String> clips = new ArrayDeque<>();
+    private final ArrayDeque<Integer> clipAyahs = new ArrayDeque<>();
     private String tafBy = "";
     private final Runnable watch = this::watchCue;
 
@@ -292,7 +295,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
         if (player != null && prepared) {
             try { at = player.getCurrentPosition(); } catch (IllegalStateException ignored) { }
         }
-        if (tafAyah >= 0 && cue > 0 && cueAt[cue - 1] != AT_END) at = Math.max(0, cueAt[cue - 1] - 1);
+        if (tafAyah >= 0 && cue > 0 && cueAt[cue - 1] != AT_END) { at = Math.max(0, cueAt[cue - 1] - 1); wholeCue = true; }
         play(surah, at);
     }
 
@@ -332,10 +335,17 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
         return false;
     }
 
-    /** The cues of a surah still ahead when its file plays from ms (the same as cuesOf in js/recite.js). */
+    /**
+     * The cues of a surah still ahead when its file plays from ms (the same as cuesOf in js/recite.js). The tafsir of
+     * an ayah stops the reciter where the next ayah starts, or where data/rec/<id>.json "c" has his stop after it
+     * (tools/aligner/stops.py); where he goes on into the next ayah without one ("c" 0), it waits for his next stop,
+     * and the ayahs' explanations play there one after the other.
+     */
     private void loadCues(int s, int ms) {
-        List<int[]> when = new ArrayList<>();      // {at, ayah}
-        List<String[]> what = new ArrayList<>();
+        List<Integer> when = new ArrayList<>();
+        List<List<String>> what = new ArrayList<>();
+        List<List<Integer>> whose = new ArrayList<>();   // the ayah each clip explains
+        List<List<Integer>> past = new ArrayList<>();    // from where in the file a clip is not wanted (the ayah was skipped)
         JSONObject m = null;
         JSONArray st = null;
         if (tafOn) {
@@ -351,6 +361,8 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
         }
         if (m != null && st != null && st.length() > 0) {
             String dir = String.format(Locale.ROOT, "tafsir/%03d/", s), ext = "." + tafList.optString("x", "m4a");
+            JSONObject stops = times.optJSONObject("c");
+            stops = stops == null ? null : stops.optJSONObject(String.valueOf(s));
             int first = st.optInt(0);
             List<String> head = new ArrayList<>();
             if (m.optInt("i") == 1) {
@@ -358,38 +370,76 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
                 boolean ist = has(times.optJSONArray("i"), s);
                 if (ist) head.add("i");
                 if (m.optInt("o") == 1) head.add("0");
-                if (!head.isEmpty()) { when.add(new int[] {ist ? first : 0, 0}); what.add(head.toArray(new String[0])); }
+                addCue(when, what, whose, past, ist ? first : 0, head, 0, 0, dir, ext);
             } else {
-                // his opening words before the reciter starts, and his basmala after the reciter's
+                // his opening words before the reciter starts, and his basmala after the reciter's (before it, when
+                // the reciter goes on from his basmala into the surah without a stop)
                 if (m.optInt("o") == 1) head.add("0");
                 boolean basmala = m.optInt("b") == 1;
-                if (basmala && first <= 300) head.add("b");
-                if (!head.isEmpty()) { when.add(new int[] {0, 0}); what.add(head.toArray(new String[0])); }
-                if (basmala && first > 300) { when.add(new int[] {first, 0}); what.add(new String[] {"b"}); }
+                int after = stops != null && stops.has("0") ? stops.optInt("0") : first;
+                if (basmala && after <= 300) head.add("b");
+                addCue(when, what, whose, past, 0, head, 0, 0, dir, ext);
+                if (basmala && after > 300) addCue(when, what, whose, past, after, Collections.singletonList("b"), 0, 0, dir, ext);
             }
             JSONArray a = m.optJSONArray("a");
+            List<String> wait = new ArrayList<>();
             for (int i = 0; a != null && i < a.length(); i++) {
                 int k = a.optInt(i);
-                when.add(new int[] {k < st.length() ? st.optInt(k) : AT_END, k});
-                what.add(new String[] {String.valueOf(k)});
+                int next = k < st.length() ? st.optInt(k) : AT_END;
+                int stop = next == AT_END || stops == null ? next : stops.optInt(String.valueOf(k), next);
+                wait.add(String.valueOf(k));
+                if (stop == 0 && i < a.length() - 1) continue;   // no stop after it: with the next stop
+                addCue(when, what, whose, past, stop == 0 ? AT_END : stop, wait, -1, 0, dir, ext);
+                // each clip waiting there is not wanted from its next ayah's start on
+                List<Integer> ks = whose.get(whose.size() - 1), from = past.get(past.size() - 1);
+                for (int j = 0; j < ks.size(); j++) from.set(j, ks.get(j) < st.length() ? st.optInt(ks.get(j)) : AT_END);
+                wait = new ArrayList<>();
             }
-            for (String[] keys : what) for (int i = 0; i < keys.length; i++) keys[i] = dir + keys[i] + ext;
         }
-        int n = when.size(), k = 0;
-        int[] at = new int[n], ayah = new int[n];
-        String[][] cl = new String[n][];
-        for (int i = 0; i < n; i++) {
-            int t = when.get(i)[0];
+        List<Integer> at = new ArrayList<>();
+        List<String[]> cl = new ArrayList<>();
+        List<int[]> ay = new ArrayList<>();
+        for (int i = 0; i < when.size(); i++) {
+            int t = when.get(i);
             if (!(t > ms || (ms == 0 && t == 0))) continue;
-            at[k] = t;
-            ayah[k] = when.get(i)[1];
-            cl[k] = what.get(i);
-            k++;
+            boolean all = wholeCue && at.isEmpty();
+            List<String> c = new ArrayList<>();
+            List<Integer> w = new ArrayList<>();
+            for (int j = 0; j < what.get(i).size(); j++) {
+                int from = past.get(i).get(j);
+                if (all || from == 0 || from > ms) { c.add(what.get(i).get(j)); w.add(whose.get(i).get(j)); }
+            }
+            if (c.isEmpty()) continue;
+            int[] wa = new int[w.size()];
+            for (int j = 0; j < wa.length; j++) wa[j] = w.get(j);
+            at.add(t);
+            cl.add(c.toArray(new String[0]));
+            ay.add(wa);
         }
-        cueAt = Arrays.copyOf(at, k);
-        cueAyah = Arrays.copyOf(ayah, k);
-        cueClips = Arrays.copyOf(cl, k);
+        wholeCue = false;
+        cueAt = new int[at.size()];
+        for (int i = 0; i < cueAt.length; i++) cueAt[i] = at.get(i);
+        cueClips = cl.toArray(new String[0][]);
+        cueAyahs = ay.toArray(new int[0][]);
         cue = 0;
+    }
+
+    /** One cue: its clips (file keys), each explaining ayah (or, with -1, the ayah its key names). */
+    private static void addCue(List<Integer> when, List<List<String>> what, List<List<Integer>> whose,
+                               List<List<Integer>> past, int at, List<String> keys, int ayah, int from,
+                               String dir, String ext) {
+        if (keys.isEmpty()) return;
+        List<String> c = new ArrayList<>();
+        List<Integer> w = new ArrayList<>(), p = new ArrayList<>();
+        for (String k : keys) {
+            c.add(dir + k + ext);
+            w.add(ayah >= 0 ? ayah : Integer.parseInt(k));
+            p.add(from);
+        }
+        when.add(at);
+        what.add(c);
+        whose.add(w);
+        past.add(p);
     }
 
     /** Checks the reciter's position often enough to stop right between the two ayahs. */
@@ -417,9 +467,10 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
         if (player != null && prepared) {
             try { if (player.isPlaying()) player.pause(); } catch (IllegalStateException ignored) { }
         }
-        tafAyah = cueAyah[cue];
+        tafAyah = cueAyahs[cue][0];
         clips.clear();
-        for (String c : cueClips[cue]) clips.add(c);
+        clipAyahs.clear();
+        for (int i = 0; i < cueClips[cue].length; i++) { clips.add(cueClips[cue][i]); clipAyahs.add(cueAyahs[cue][i]); }
         cue++;
         nextClip();
     }
@@ -436,7 +487,9 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     private void nextClip() {
         releaseTaf();
         String c = clips.poll();
+        Integer ayah = clipAyahs.poll();
         if (c == null) { endTafsir(); return; }
+        if (ayah != null) tafAyah = ayah;   // the ayahs he went on through are explained one after the other
         try {
             taf = new MediaPlayer();
             taf.setAudioAttributes(new AudioAttributes.Builder()
@@ -494,6 +547,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     private void stopTafsir() {
         main.removeCallbacks(watch);
         clips.clear();
+        clipAyahs.clear();
         releaseTaf();
         tafAyah = -1;
         endAfterTaf = false;
