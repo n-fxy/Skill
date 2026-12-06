@@ -4,11 +4,12 @@ letters (alif-lam-mim, said by their names), and for recordings that start strai
     python3 first.py ID SURAH [SURAH ...]   (AUDIO=dir with NNN.mp3; a surah not there: the first 2.5 MB of its
                                             file is fetched; DRY=1 only prints)
 
-The isti'adha, the basmala (when a "bismillah" is heard before ayah 2) and the first ayahs (about 20 s of them,
+The isti'adha and the basmala (each when heard before ayah 2: "shaytan", "bismillah") and the first ayahs (about 20 s of them,
 by the starts the app has now) are aligned with the recording up to a few seconds after them. A surah that does not
 start with letters and has its basmala is left as it is (the whole surah was aligned with it). Ayah 1's start, and
 the start after an ayah that is only letters, move to what is found (into the pause before it, as post.py does)
-when the aligner is sure of them (of the ayah after it, for an ayah that is only letters). They are written into
+when the aligner is sure of them (of the ayah after it, for an ayah that is only letters), and the ayahs after them
+are found within 1.5 s of where the app has them (else the opening is not what it seems). They are written into
 ../timings/ID.json; then build_reciters.py (or merging them into www/data/rec/ID.json) puts them in the app.
 """
 import json
@@ -78,46 +79,49 @@ def main():
         end = len(wav) if k >= len(cur) else min(len(wav), int((cur[k] / 1000 + 4) * 16000))
         em = A.emissions(wav[:end])
         ayahs = json.load(open(A.WWW + '/data/q/%d.json' % n))['a']
-        # the words before ayah 1 only when a "bismillah" is heard before ayah 2 (at-Tawbah: the isti'adha)
+        # the words before ayah 1 that are heard before ayah 2: the isti'adha ("shaytan") and the basmala ("bismillah")
         upto = em[:int(min(cur[1] if len(cur) > 1 else 1e9, end / 16) / A.FRAME_MS)]
-        choices = (True, False) if n == 9 else (A.basmala_said(upto),)
-        if choices == (True,) and n not in A.OPENING and n != 42:
+        pre = A.opening_said(upto, n)
+        with_pre = A.BASMALA in pre
+        if with_pre and n not in A.OPENING and n != 42:
             print(rid, n, 'basmala, kept', flush=True); continue
-        best = None
-        for with_pre in choices:
-            words, owner = [], []
-            if with_pre:
-                for p in [A.ISTI] + ([A.BASMALA] if n not in (1, 9) else []):
-                    for w in p.split():
-                        words.append(A.roman(w)); owner.append(0)
-            for i in range(1, k + 1):
-                for w in A.ayah_words(n, i, ayahs[i - 1]):
-                    words.append(w); owner.append(i)
-            start, sc, total = A.align_words(em, words, True)
-            owner = np.array(owner)
-            st = [int(start[int(np.flatnonzero(owner == i)[0])] * A.FRAME_MS) for i in range(1, k + 1)]
-            sure = [float(np.mean([sc[j] for j in np.flatnonzero(owner == i)])) for i in range(1, k + 1)]
-            if best is None or total > best[0]:
-                best = (total, st, sure, with_pre)
-        _, st, sure, with_pre = best
+        words, owner = [], []
+        for p in pre:
+            for w in p.split():
+                words.append(A.roman(w)); owner.append(0)
+        for i in range(1, k + 1):
+            for w in A.ayah_words(n, i, ayahs[i - 1]):
+                words.append(w); owner.append(i)
+        start, sc = A.align_words(em, words)
+        owner = np.array(owner)
+        st = [int(start[int(np.flatnonzero(owner == i)[0])] * A.FRAME_MS) for i in range(1, k + 1)]
+        sure = [float(np.mean([sc[j] for j in np.flatnonzero(owner == i)])) for i in range(1, k + 1)]
         lev = post.levels(src)
         if src.startswith(tmp):
             os.remove(src)
         snapped = post.snap(st, post.pauses(lev))
         new = list(cur)
         moved = []
-        for i in range(1, k + 1):
-            if i == 1 or letters_only(n, i - 1) or (n == 42 and i == 3):
-                # an ayah that is only letters is drawn out ("taaa haaa") and the model is never sure of it: it
-                # starts where the words before it end (the basmala, or the start of the recording), so the
-                # words after it are what has to be sure
-                if sure[i - 1] >= SURE or (letters_only(n, i) and i < k and sure[i] >= SURE):
-                    new[i - 1] = snapped[i - 1]
-                    moved.append(i)
+        # the ayahs after these must be found where the app has them: else the opening is not what the alignment
+        # takes it for (a surah said twice, something before it the model does not hear) and is left as it is
+        movable = [i for i in range(1, k + 1) if i == 1 or letters_only(n, i - 1) or (n == 42 and i == 3)]
+        others = [i for i in range(1, k + 1) if i not in movable][:2]
+        off = [abs(snapped[i - 1] - cur[i - 1]) for i in others]
+        if any(d > 1500 for d in off):
+            print(rid, n, 'disagrees, kept', ' '.join('%d: %.2f/%.2f' % (i, cur[i - 1] / 1000, snapped[i - 1] / 1000)
+                                                      for i in others), flush=True)
+            continue
+        for i in movable:
+            # an ayah that is only letters is drawn out ("taaa haaa") and the model is never sure of it: it starts
+            # where the words before it end (the basmala, or the start of the recording), so the words after it are
+            # what has to be sure
+            if sure[i - 1] >= SURE or (letters_only(n, i) and i < k and sure[i] >= SURE):
+                new[i - 1] = snapped[i - 1]
+                moved.append(i)
         if any(b <= a for a, b in zip(new, new[1:])):
             print(rid, n, 'out of order, kept', new[:4]); continue
         comp['t'][str(n)] = new
-        print(rid, n, 'basmala' if with_pre else 'no basmala', ' '.join(
+        print(rid, n, ('isti\'adha+' if A.ISTI in pre else '') + ('basmala' if with_pre else 'no basmala'), ' '.join(
             '%d: %.2f->%.2f (%.2f)' % (i, cur[i - 1] / 1000, new[i - 1] / 1000, sure[i - 1]) for i in moved) or 'unsure',
             flush=True)
         if not os.environ.get('DRY'):

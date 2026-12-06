@@ -11,10 +11,11 @@ A run that is stopped goes on where it was: the model's output so far is kept in
 STOP_AT=t (seconds since 1970) stops it at that time, keeping that output, so that a run fits a time limit.
 
 The basmala (not in the surah's text, except al-Fatiha's first ayah) and an isti'adha may come first: they are
-put in front of the text as words of their own, optional (a star token absorbs what is not there). When no
-"bismillah" is heard before the second ayah, the surah is aligned again without them (a recording that starts
-straight with ayah 1: the words in front otherwise take its first words). The separate letters some surahs start
-with are aligned as they are said ("alif lam mim"), not as written.
+put in front of the text as words of their own. Words that are not said still take the sound after them (in a
+recording that starts straight with ayah 1, its first words; with the basmala alone, the isti'adha takes the
+basmala and the basmala the letters after it), so the surah is aligned again with only those heard (greedy
+decoding) before the second ayah: "shaytan" for the isti'adha, "bismillah" for the basmala. The separate letters
+some surahs start with are aligned as they are said ("alif lam mim"), not as written.
 A long surah is aligned a few minutes at a time: the aligner keeps a table of (frames x tokens).
 """
 import json
@@ -162,14 +163,27 @@ def align(path, n, keep=None):
 def align_wav(wav, n, keep=None):
     em = emissions(wav, keep)
     r = align_em(em, n, True)
-    if n not in (1, 9) and not basmala_said(em[:int(r['t'][min(1, len(r['t']) - 1)] / FRAME_MS)]):
-        # in a recording that starts straight with ayah 1 the isti'adha and basmala, which are not there, take its
-        # first words (ad-Duha's first two ayahs squeezed into half a second, an-Naml's "ta sin" taken for the
-        # basmala's end): aligned again without them; the words before ayah 1 stay as found with them (the
-        # isti'adha's, for "isti" in post.py)
-        r = dict(align_em(em, n, False), pre=r['pre'])
+    said = opening_said(em[:int(r['t'][min(1, len(r['t']) - 1)] / FRAME_MS)], n)
+    if said != opening(n, True):
+        # words before ayah 1 that are not said take the words after them: in a recording that starts straight with
+        # ayah 1, its first words (ad-Duha's first two ayahs squeezed into half a second, an-Naml's "ta sin" taken
+        # for the basmala's end); with the basmala alone, the isti'adha's words take the basmala and the basmala's
+        # the letters after it (al-Hijr's "alif laaam ra"). Aligned again with the words heard; the words before
+        # ayah 1 stay as found with all of them (the isti'adha's, for "isti" in post.py)
+        r = dict(align_em(em, n, said), pre=r['pre'])
     r.pop('windowed'); r.pop('total')
     return r
+
+
+def opening(n, isti, basmala=True):
+    """The words said before ayah 1: the isti'adha, and the basmala (al-Fatiha's is its ayah 1, at-Tawbah has none)."""
+    return ([ISTI] if isti else []) + ([BASMALA] if basmala and n not in (1, 9) else [])
+
+
+def opening_said(em, n):
+    """The words before ayah 1 heard in the opening of a recording (up to its second ayah)."""
+    h = heard(em)
+    return opening(n, re.search(r"sh\w{0,2}t\w{0,2}n", h) is not None, re.search(r"b\w?s\w?m|sm\w?ll", h) is not None)
 
 
 def heard(em):
@@ -185,15 +199,12 @@ def heard(em):
     return ''.join(out)
 
 
-def basmala_said(em):
-    """Whether "bismillah" is heard in these frames (the opening of a recording, up to its second ayah)."""
-    return re.search(r"b\w?s\w?m|sm\w?ll", heard(em)) is not None
-
-
-def align_em(em, n, with_pre):
+def align_em(em, n, pre):
+    """pre: the words before ayah 1 (True: the isti'adha and the basmala)."""
     ayahs = json.load(open(WWW + '/data/q/%d.json' % n))['a']
     words, owner = [], []           # owner: the ayah of each word (0 = what comes before ayah 1)
-    pre = ([ISTI] + ([BASMALA] if n not in (1, 9) else [])) if with_pre else []
+    if pre is True:
+        pre = opening(n, True)
     for p in pre:
         for w in p.split():
             words.append(roman(w)); owner.append(0)
