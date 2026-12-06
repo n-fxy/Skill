@@ -8,6 +8,7 @@
 THREADS=n sets the CPU threads (4), BF16=1 runs the model in bfloat16 (twice as fast, a little less sure),
 QINT8=1 with 8-bit linear layers (1.7 times as fast, the same results).
 A run that is stopped goes on where it was: the model's output so far is kept in OUT_DIR/NNN.json.em.
+STOP_AT=t (seconds since 1970) stops it at that time, keeping that output, so that a run fits a time limit.
 
 The basmala (not in the surah's text, except al-Fatiha's first ayah) and an isti'adha may come first: they are
 put in front of the text as words of their own, optional (a star token absorbs what is not there).
@@ -41,6 +42,11 @@ ISTI = 'اعوذ بالله من الشيطان الرجيم'
 LIMIT = float(os.environ.get('LIMIT', '8e8'))           # frames x states the aligner may take in one go (a byte each)
 BLOCK = 9000           # frames (3 minutes) of text a window holds, when it must be windowed
 FRAME_MS = 20
+STOP_AT = float(os.environ.get('STOP_AT', 'inf'))
+
+
+class Stopped(Exception):
+    pass
 
 
 def plain(s):
@@ -73,9 +79,12 @@ def emissions(wav, keep=None):
         outs = torch.load(keep)
     with torch.inference_mode():
         for s in range(len(outs) * step, len(wav), step):
-            if keep and outs and len(outs) % 10 == 0:
+            stop = time.time() > STOP_AT
+            if keep and outs and (len(outs) % 10 == 0 or stop):
                 torch.save(outs, keep + '.tmp')
                 os.replace(keep + '.tmp', keep)
+            if stop:
+                raise Stopped('stopped at %d s of %d' % (s // sr, len(wav) // sr))
             a = max(0, s - over)
             b = min(len(wav), s + step + over)
             if BF16:
@@ -182,7 +191,11 @@ if __name__ == '__main__':
         if os.path.exists(f):
             continue
         t0 = time.time()
-        r = align(os.path.join(src, '%03d.mp3' % n), n, f + '.em')
+        try:
+            r = align(os.path.join(src, '%03d.mp3' % n), n, f + '.em')
+        except Stopped as e:
+            print(n, e, flush=True)
+            break
         json.dump(r, open(f + '.tmp', 'w'))
         os.replace(f + '.tmp', f)
         if os.path.exists(f + '.em'):
