@@ -20,7 +20,10 @@ model trained on speech in 1100 languages) and the pauses of the recording.
 - **align.py AUDIO_DIR OUT_DIR SURAH...** (reciters mp3quran has none for): aligns the surah's whole text,
   romanised, with the recording. A star token before every word takes in what is not in the text (an isti'adha or
   basmala not said, a pause, an ayah said twice); a long surah goes three minutes of text at a time. About 8 times
-  faster than real time on four cores (BF16=1: twice that, a little less sure). Then
+  faster than real time on four cores (BF16=1: twice that, a little less sure; QINT8=1, the model's linear layers
+  in 8-bit integers: 1.7 times as fast, and 98% of the starts within 0.1 s of the full model's). A run that is
+  stopped goes on where it was: the model's output so far is kept in `OUT_DIR/NNN.json.em`, and `STOP_AT=t`
+  (seconds since 1970) stops a run at that time, so that it fits a time limit. Then
   **post.py AUDIO_DIR OUT_DIR ID** moves each start into the pause before it, and leaves out a surah whose ayahs are
   not all there in order, or are often far longer or shorter, in their share of the surah, than with the other
   reciters; it also notes the surahs whose recording starts with the isti'adha.
