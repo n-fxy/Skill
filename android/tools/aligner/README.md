@@ -37,8 +37,11 @@ model trained on speech in 1100 languages) and the pauses of the recording.
 - **first.py ID SURAH...** finds ayah 1's start again from the opening of the recording only (the first 2.5 MB is
   fetched, or `AUDIO=dir` with `NNN.mp3`): for the surahs that start with letters, and for recordings without a
   basmala; it also moves the start after an ayah that is only letters (al-Baqarah's ayah 2), when the aligner is
-  sure of it (0.3). `DRY=1` only prints. Run for all reciters on the 29 surahs with letters, and on every surah of
-  the reciters aligned here.
+  sure of it (0.3), and only when the ayahs after them are found within 1.5 s of where the app has them (else the
+  opening is not what it seems: Qatami's az-Zalzala is said twice). `DRY=1` only prints. Run for all reciters on
+  the 29 surahs with letters and on every surah without a basmala; where the ayahs after ayah 1 were off too (a
+  recording without a basmala aligned with it), the whole surah was aligned again (align.py, now with only the
+  opening words heard).
 
 Both write `../timings/<id>.json` (`{"t": {surah: [start ms of each ayah]}, ...}`); then
 `python3 android/tools/build_reciters.py` puts them in `www/data/rec/<id>.json`. Al-Fatiha keeps the starts in
