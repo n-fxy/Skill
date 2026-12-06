@@ -55,13 +55,13 @@
   };
 
   // ---------- ayah timings ----------
-  var TABLE = {}, SIZES = {}, ISTI = {}, LOADING = {};
+  var TABLE = {}, SIZES = {}, ISTI = {}, STOPS = {}, LOADING = {};
   function loadTimes(rid) {
     if (rid in TABLE) return Promise.resolve(TABLE[rid]);
     if (!LOADING[rid]) {
       LOADING[rid] = fetch('data/rec/' + rid + '.json')
         .then(function (r) { if (!r.ok) throw new Error('rec'); return r.json(); })
-        .then(function (d) { TABLE[rid] = d.t; SIZES[rid] = d.s || null; ISTI[rid] = d.i || []; return d.t; })
+        .then(function (d) { TABLE[rid] = d.t; SIZES[rid] = d.s || null; ISTI[rid] = d.i || []; STOPS[rid] = d.c || {}; return d.t; })
         .catch(function () { return null; })
         .then(function (t) { delete LOADING[rid]; return t; });
     }
@@ -117,26 +117,49 @@
     var m = TAF && TAF.s[surah], s = startsOf(rid, surah);
     if (!m || !s || !tafOn()) return null;
     var dir = 'tafsir/' + ('00' + surah).slice(-3) + '/', ext = '.' + (TAF.x || 'm4a'), out = [];
-    function clip(k) { return dir + k + ext; }
-    var head = [];
+    var stops = (STOPS[rid] || {})[surah] || {};
+    // a cue: where it stops the reciter, its clips, the ayah each explains (0: the opening), and from where in the
+    // file each is not wanted (that ayah was skipped; 0: always)
+    function cue(at, keys, ayah) {
+      if (keys.length) out.push({ at: at, clips: keys.map(function (k) { return dir + k + ext; }),
+        ayahs: keys.map(function (k) { return ayah >= 0 ? ayah : +k; }),
+        past: keys.map(function (k) { return ayah >= 0 ? 0 : +k < s.length ? s[+k] : -1; }) });
+    }
     if (m.i) {
       // al-Fatiha: his isti'adha after the reciter's, then his opening words (first, with a reciter who does not say it)
       var ist = (ISTI[rid] || []).indexOf(surah) >= 0;
-      head = (ist ? ['i'] : []).concat(m.o ? ['0'] : []);
-      if (head.length) out.push({ at: ist ? s[0] : 0, ayah: 0, clips: head.map(clip) });
+      cue(ist ? s[0] : 0, (ist ? ['i'] : []).concat(m.o ? ['0'] : []), 0);
     } else {
-      // his opening words before the reciter starts, and his basmala after the reciter's
-      head = m.o ? ['0'] : [];
-      if (m.b && s[0] <= 300) head.push('b');
-      if (head.length) out.push({ at: 0, ayah: 0, clips: head.map(clip) });
-      if (m.b && s[0] > 300) out.push({ at: s[0], ayah: 0, clips: [clip('b')] });
+      // his opening words before the reciter starts, and his basmala after the reciter's (before it, when the reciter
+      // goes on from his basmala into the surah without a stop)
+      var after = '0' in stops ? stops[0] : s[0];
+      cue(0, (m.o ? ['0'] : []).concat(m.b && after <= 300 ? ['b'] : []), 0);
+      if (m.b && after > 300) cue(after, ['b'], 0);
     }
-    m.a.forEach(function (k) { out.push({ at: k < s.length ? s[k] : -1, ayah: k, clips: [clip(k)] }); });
+    // each ayah's tafsir where the next ayah starts, or where the reciter stops after it (tools/aligner/stops.py);
+    // where he goes on into the next ayah without a stop (0), it waits for his next stop, with the ayahs after it
+    var wait = [];
+    for (var k = 1; k <= s.length; k++) {
+      if (m.a.indexOf(k) >= 0) wait.push(String(k));
+      if (!wait.length) continue;
+      var next = k < s.length ? s[k] : -1, stop = next < 0 || !(k in stops) ? next : stops[k];
+      if (stop === 0 && next >= 0) continue;
+      cue(stop === 0 ? -1 : stop, wait, -1);
+      wait = [];
+    }
     return out;
   }
-  /** The cues still ahead when the file plays from ms. */
+  /** The cues still ahead when the file plays from ms (without the clips of ayahs skipped). */
   function cuesFrom(list, ms) {
-    return (list || []).filter(function (c) { return c.at < 0 || c.at > ms || (ms === 0 && c.at === 0); });
+    var out = [];
+    (list || []).forEach(function (c) {
+      if (!(c.at < 0 || c.at > ms || (ms === 0 && c.at === 0))) return;
+      var keep = c.clips.map(function (x, i) { return c.past[i] === 0 || c.past[i] < 0 || c.past[i] > ms; });
+      if (keep.indexOf(true) < 0) return;
+      out.push({ at: c.at, clips: c.clips.filter(function (x, i) { return keep[i]; }),
+        ayahs: c.ayahs.filter(function (x, i) { return keep[i]; }) });
+    });
+    return out;
   }
 
   // ---------- state shared with the screens ----------
@@ -191,7 +214,7 @@
   // ---------- web: an <audio> element for the reciter, another for the tafsir ----------
   var au = null, tf = null, pendingMs = 0;
   // wantPlay: playing or paused, as the listener wants it; inTaf: as st.taf
-  var cues = [], inTaf = -1, clipQ = [], endAfterTaf = false, wantPlay = false, watchTimer = null;
+  var cues = [], inTaf = -1, clipQ = [], ayahQ = [], endAfterTaf = false, wantPlay = false, watchTimer = null;
   function webUpd() {
     if (!au || !au.getAttribute('src')) return; // stopped
     var el = inTaf >= 0 ? tf : au;
@@ -238,19 +261,20 @@
   /** Pauses the reciter where the next cue is and plays its clips. */
   function startCue() {
     var c = cues.shift(); if (!c) return;
-    inTaf = c.ayah; clipQ = c.clips.slice();
+    inTaf = c.ayahs[0]; clipQ = c.clips.slice(); ayahQ = c.ayahs.slice();
     au.pause();
     nextClip();
   }
   function nextClip() {
-    var c = clipQ.shift();
+    var c = clipQ.shift(), a = ayahQ.shift();
     if (!c) { endTaf(); return; }
+    if (a !== undefined) inTaf = a; // the ayahs the reciter went on through are explained one after the other
     var t = tafAudio(); t.muted = false; t.src = c;
     if (wantPlay) playEl(t);
     webUpd();
   }
   function endTaf() {
-    inTaf = -1; clipQ = [];
+    inTaf = -1; clipQ = []; ayahQ = [];
     quietTaf();
     if (endAfterTaf) { endAfterTaf = false; surahEnded(); return; }
     if (wantPlay) playEl(au);
@@ -273,7 +297,7 @@
   }
   function webSeek(ms) {
     var a = audio();
-    if (inTaf >= 0 || endAfterTaf) { inTaf = -1; clipQ = []; endAfterTaf = false; quietTaf(); }
+    if (inTaf >= 0 || endAfterTaf) { inTaf = -1; clipQ = []; ayahQ = []; endAfterTaf = false; quietTaf(); }
     if (a.readyState >= 1) a.currentTime = ms / 1000; else pendingMs = ms;
     setCues(cuesOf(st.rid, st.surah), ms);
     if (inTaf < 0 && wantPlay) playEl(a);
@@ -303,7 +327,7 @@
       } else {
         // the phone only lets a tap start sound, so this starts now and finds the ayah afterwards
         var a = audio();
-        quietTaf(); inTaf = -1; clipQ = []; endAfterTaf = false; cues = []; wantPlay = true;
+        quietTaf(); inTaf = -1; clipQ = []; ayahQ = []; endAfterTaf = false; cues = []; wantPlay = true;
         pendingMs = ms || 0;
         // a surah saved for offline listening is answered by sw.js from the browser's storage
         a.src = url + P.recFile(r, surah) + (P.dl && P.dl.isSaved(r.id, surah) ? '?saved=1' : '');
@@ -343,7 +367,7 @@
     stop: function () {
       if (native) N.recCmd('stop', 0);
       else if (au) {
-        wantPlay = false; inTaf = -1; clipQ = []; cues = []; endAfterTaf = false; clearTimeout(watchTimer);
+        wantPlay = false; inTaf = -1; clipQ = []; ayahQ = []; cues = []; endAfterTaf = false; clearTimeout(watchTimer);
         quietTaf();
         au.pause(); au.removeAttribute('src'); au.load();
       }

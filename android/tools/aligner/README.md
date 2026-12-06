@@ -43,6 +43,16 @@ model trained on speech in 1100 languages) and the pauses of the recording.
   recording without a basmala aligned with it), the whole surah was aligned again (align.py, now with only the
   opening words heard).
 
+- **stops.py LEVELS_DIR ID...**: where the audio tafsir may stop the reciter, from the loudness of each recording
+  (`LEVELS_DIR/<id>/NNN.npy`, `post.levels` as float16): a clear pause (0.15 s or more, down to the recording's
+  silence in his long pauses) at each ayah end, or none (he joins the two ayahs), and then the tafsir waits for his
+  next stop (a short dip right at the start breaks up a run of more than two). Writes `../stops/<id>.json` and
+  `"c"` in `www/data/rec/<id>.json` (see its docstring). A dip counts from 6 dB below the voice around it (some
+  recordings, Maher al-Muaiqly's murattal and Idrees Abkar's among them, are pressed into 10 dB from silence to
+  voice, and their pauses are only 8 dB down), and is a stop when it falls near the recording's own silence.
+  Run for all 24 reciters: 0 to 8% of ayah ends without a stop (Abdulbasit, Husary, Minshawi: almost none; Ali
+  Jaber, Raad Kurdi: 7 to 8%), and at most 5 explanations at one stop.
+
 Both write `../timings/<id>.json` (`{"t": {surah: [start ms of each ayah]}, ...}`); then
 `python3 android/tools/build_reciters.py` puts them in `www/data/rec/<id>.json`. Al-Fatiha keeps the starts in
 `FIXED` (checked by ear).

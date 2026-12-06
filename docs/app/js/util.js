@@ -171,11 +171,25 @@
     clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('show'); }, ms || 2200);
   };
 
-  // ---------- bottom sheet ----------
+  // ---------- bottom sheet: slides up, slides down, and can be pulled down to close ----------
+  var shGone = 0, shSwap = 0;
   P.openSheet = function (html, onReady) {
     var sh = P.$('#sheet'), bd = P.$('#sheetBackdrop');
+    var wasUp = !sh.hidden && !sh.classList.contains('closing');
+    clearTimeout(shGone);
+    sh.classList.remove('closing', 'drag'); sh.style.transform = ''; bd.style.opacity = '';
     sh.innerHTML = '<div class="grab"></div>' + html;
-    sh.hidden = false; bd.hidden = false;
+    sh.scrollTop = 0;
+    if (sh.hidden) {
+      sh.hidden = false; bd.hidden = false;
+      void sh.offsetHeight; // laid out below the screen first, so it slides up from there
+    }
+    sh.classList.add('on'); bd.classList.add('on');
+    if (wasUp) {
+      // another sheet in its place: its content comes in softly
+      sh.classList.remove('swap'); void sh.offsetWidth; sh.classList.add('swap');
+      clearTimeout(shSwap); shSwap = setTimeout(function () { sh.classList.remove('swap'); }, 300);
+    }
     if (onReady) onReady(sh);
   };
   P.confirm = function (text, yesLabel, onYes) {
@@ -187,10 +201,51 @@
     });
   };
   P.closeSheet = function () {
-    var sh = P.$('#sheet');
-    if (sh.hidden) return false;
-    sh.hidden = true; P.$('#sheetBackdrop').hidden = true; sh.innerHTML = '';
+    var sh = P.$('#sheet'), bd = P.$('#sheetBackdrop');
+    if (sh.hidden || sh.classList.contains('closing')) return false;
+    sh.classList.add('closing'); sh.classList.remove('on', 'drag', 'swap'); sh.style.transform = '';
+    bd.classList.remove('on'); bd.style.opacity = '';
+    clearTimeout(shGone);
+    shGone = setTimeout(function () {
+      sh.hidden = true; bd.hidden = true; sh.innerHTML = ''; sh.classList.remove('closing');
+    }, 280);
     return true;
+  };
+  /** Pulling the sheet down (from its top, or anywhere when it is scrolled to the top) closes it. */
+  P.sheetDrag = function () {
+    var sh = P.$('#sheet'), bd = P.$('#sheetBackdrop');
+    var x0 = 0, y0 = 0, t0 = 0, dy = 0, maybe = false, on = false;
+    sh.addEventListener('touchstart', function (e) {
+      maybe = false; on = false;
+      if (sh.classList.contains('closing') || e.touches.length !== 1) return;
+      if (e.target.closest('input, textarea, select')) return;
+      var t = e.touches[0];
+      maybe = t.clientY - sh.getBoundingClientRect().top < 48 || sh.scrollTop <= 0;
+      x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); dy = 0;
+    }, { passive: true });
+    sh.addEventListener('touchmove', function (e) {
+      if (!maybe) return;
+      var t = e.touches[0], d = t.clientY - y0;
+      if (!on) {
+        if (Math.abs(t.clientX - x0) > Math.abs(d) || d < -6) { maybe = false; return; }
+        if (d < 10 || sh.scrollTop > 0) return;
+        on = true; sh.classList.add('drag'); y0 += 10; d -= 10;
+      }
+      dy = Math.max(0, d);
+      sh.style.transform = 'translateY(' + dy + 'px)';
+      bd.style.opacity = String(Math.max(0, 1 - dy / sh.offsetHeight));
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    var end = function () {
+      if (!on) { maybe = false; return; }
+      on = false; maybe = false;
+      var fast = dy / Math.max(1, Date.now() - t0) > 0.5 && dy > 40;
+      sh.classList.remove('drag');
+      if (dy > sh.offsetHeight * 0.25 || fast) P.closeSheet();
+      else { sh.style.transform = ''; bd.style.opacity = ''; }
+    };
+    sh.addEventListener('touchend', end);
+    sh.addEventListener('touchcancel', end);
   };
 
   // ---------- native bridge (Android); falls back to web APIs ----------

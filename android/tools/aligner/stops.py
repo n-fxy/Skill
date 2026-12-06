@@ -8,8 +8,8 @@ the next ayah before the explanation. Here every ayah end is looked at in the re
 dB of each 10 ms, as post.levels gives them):
 
 - a clear pause there (at least MIN_PAUSE long, falling to near the recording's silence, around the next ayah's
-  start, or ending a moment before it with only a breath between): the tafsir stops him in it, just before its end (half the pause, at most 0.25 s, before the
-  sound), as the starts are placed;
+  start, or ending a moment before it with only a breath between): the tafsir stops him in it (where the start is,
+  when that is well inside it; else just before its end, half the pause, at most 0.25 s, before the sound);
 - none: he goes on into the next ayah, and the tafsir of this one waits for the next place he does stop, where the
   explanations of the ayahs since play one after the other.
 
@@ -26,9 +26,6 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import post  # noqa: E402
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 REC = os.path.join(HERE, '../../app/src/main/assets/www/data/rec')
 OUT = os.path.join(HERE, '../stops')
@@ -44,6 +41,7 @@ BREATH = 0.55        # a breath: at most this share of the way from silence to v
 # is used only where he would otherwise go on through more than LONG_RUN ayah ends without a clear stop.
 WEAK_PAUSE, WEAK_QUIET, LONG_RUN = 10, 0.55, 2
 MOVE = 2             # frames: a stop this close to the start is the start
+DOWN = 6             # dB below the voice around it: a dip that may be a pause (QUIET decides)
 
 
 def voice(lev):
@@ -57,6 +55,15 @@ def voice(lev):
     return sm, ref
 
 
+def gaps(lev, down=DOWN):
+    """(first, end) frames of each dip at least `down` dB below the voice around it, as post.pauses (which takes
+    9 dB: some recordings are pressed into 10 dB from silence to voice, and their pauses are only 8 dB down)."""
+    sm, ref = voice(lev)
+    v = (sm >= ref - down) & (sm > np.percentile(sm, 95) - 35)
+    e = np.flatnonzero(np.diff(np.concatenate([[0], (~v).astype(np.int8), [0]])))
+    return [(a, b) for a, b in zip(e[::2], e[1::2]) if b - a >= 8]
+
+
 def silence(lev, P):
     """The recording's level in its long pauses (not its quietest frames: some files start with digital silence)."""
     long = [np.percentile(lev[a:b], 25) for a, b in P if b - a >= 30]
@@ -66,7 +73,7 @@ def silence(lev, P):
 def decide(lev, t, first=1):
     """{k: ms or 0} for the boundaries k (the tafsir after ayah k, at the start of ayah k + 1; 0 = before ayah 1)
     whose stop is not t[k]."""
-    P = post.pauses(lev)
+    P = gaps(lev)
     sm, _ = voice(lev)
     floor = silence(lev, P)
     span = max(6.0, np.percentile(lev, 95) - floor)
@@ -104,6 +111,8 @@ def decide(lev, t, first=1):
             out[k] = 0
             continue
         a, b = clear[k]
+        if a + 5 <= f - 3 and f + 8 <= b:
+            continue                    # the start is well inside the pause already
         s = b - min(25, (b - a) // 2)
         if a <= f - 3 < b - 5 and s > f:
             s = f                       # the start is in the pause already; never after it

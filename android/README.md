@@ -102,7 +102,11 @@
   They were cut from his recorded lessons, which play Minshawi's murattal one ayah (or a few) at a time and then
   explain: `tools/tafsir/` finds Minshawi's recitation in each lesson and keeps what lies between (see its README).
   `recite.js` turns the list into cues (`cuesOf`): pause points at the start of the next ayah in the reciter's file,
-  or `-1` = at its end. His isti'adha plays only after a reciter who says one (`"i"` in `data/rec/<reciter>.json`;
+  or `-1` = at its end. Only where the reciter stops himself: `"c"` in `data/rec/<reciter>.json`
+  (`tools/aligner/stops.py`, from the pauses of each recording) moves a pause point into his pause after the ayah,
+  or (0) says he goes on into the next ayah without one; that ayah's clip then waits for his next stop, where the
+  explanations since play one after the other (each cue has `clips` and `ayahs`; a clip whose ayah a seek skipped
+  is left out). The same for his basmala: with no pause after the reciter's, his comes first. His isti'adha plays only after a reciter who says one (`"i"` in `data/rec/<reciter>.json`;
   al-Fatiha only); his basmala after the reciter's. `ReciteService` builds the same cues itself from the same
   `data/` files (`recPlay` only says `taf`), pauses its MediaPlayer at each one and plays the clips with a second
   MediaPlayer: saved, in the app, or from the website; `recState()` gives `taf` (the ayah explained, 0 = before
