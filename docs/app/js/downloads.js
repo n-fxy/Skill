@@ -6,12 +6,14 @@
   'use strict';
   var P = window.Pawan, Q = P.Q, $ = P.$, $$ = P.$$, esc = P.esc, icon = P.icon, kn = P.kn;
   var N = window.PawanNative, native = !!(P.hasNative() && N && N.dlStart);
-  var CDN = 'https://cdn.mp3quran.net/audio/', CACHE = 'pawan-rec', TCACHE = 'pawan-taf';
+  var CACHE = 'pawan-rec', TCACHE = 'pawan-taf';
+  // reciters taken out of the list, whose saved surahs are deleted: Muhammad al-Muhaisni (5.4 to 5.6, by mistake for Rayan)
+  var RETIRED = [{ id: 'muhaisni', base: 'https://cdn.mp3quran.net/audio/muhammad-muhaisni/r1/' }];
   var SITE = 'https://pawankurdi.pages.dev/app/';
   var webOk = !native && 'caches' in window && 'serviceWorker' in navigator && window.isSecureContext;
 
   function pad(s) { return ('00' + s).slice(-3); }
-  function fileUrl(r, s) { return CDN + r.dir + pad(s) + '.mp3'; }
+  function fileUrl(r, s) { return P.recBase(r) + P.recFile(r, s); }
   /** The audio tafsir, listed with the reciters on the downloads screen. */
   function tafR() { return { id: 'taf', name: 'تەفسیرا دەنگی – ' + P.tafAudio.by(), taf: true }; }
   function who(rid) { return rid === 'taf' ? tafR() : P.reciter(rid); }
@@ -48,7 +50,16 @@
     }).catch(function () {});
   }
   function webRefresh() {
-    return dropOldTafsir().then(function () { return webSaved(); });
+    return dropOldTafsir().then(dropRetired).then(function () { return webSaved(); });
+  }
+  function dropRetired() {
+    return caches.open(CACHE).then(function (c) {
+      return c.keys().then(function (keys) {
+        return Promise.all(keys.filter(function (q) {
+          return RETIRED.some(function (r) { return q.url.indexOf(r.base) === 0; });
+        }).map(function (q) { return c.delete(q); }));
+      });
+    }).catch(function () {});
   }
   function webSaved() {
     return Promise.all([CACHE, TCACHE].map(function (n) {
@@ -57,7 +68,7 @@
       SAVED = {};
       v[0].forEach(function (q) {
         P.RECITERS.forEach(function (r) {
-          var pre = CDN + r.dir;
+          var pre = P.recBase(r);
           if (q.url.indexOf(pre) === 0) mark(r.id, parseInt(q.url.slice(pre.length), 10), true);
         });
       });
@@ -140,7 +151,7 @@
     var r = who(rid);
     return caches.open(cacheOf(r)).then(function (c) {
       if (s && !r.taf) return c.delete(fileUrl(r, s)).then(function () { mark(rid, s, false); });
-      var pre = r.taf ? abs('tafsir/' + (s ? pad(s) + '/' : '')) : CDN + r.dir;
+      var pre = r.taf ? abs('tafsir/' + (s ? pad(s) + '/' : '')) : P.recBase(r);
       return c.keys().then(function (reqs) {
         return Promise.all(reqs.filter(function (q) { return q.url.indexOf(pre) === 0; })
           .map(function (q) { return c.delete(q); }));
@@ -182,6 +193,7 @@
     /** Reads again what is saved (all reciters, or one). */
     refresh: function (rid) {
       if (native) {
+        if (!rid) RETIRED.forEach(function (r) { try { N.dlDelete(r.id, 0); } catch (e) {} });
         (rid ? [who(rid)] : P.RECITERS.concat([tafR()])).forEach(function (r) {
           var list = []; try { list = JSON.parse(N.dlSaved(r.id)); } catch (e) {}
           SAVED[r.id] = {}; list.forEach(function (s) { mark(r.id, s, true); });
@@ -194,7 +206,8 @@
       var r = who(rid);
       if (native) {
         return Q.loadIndex().then(function () {
-          N.dlStart(JSON.stringify({ rid: r.id, base: r.taf ? SITE + 'tafsir/' : CDN + r.dir, name: r.name, surahs: list }));
+          N.dlStart(JSON.stringify({ rid: r.id, base: r.taf ? SITE + 'tafsir/' : P.recBase(r),
+            files: r.taf ? null : P.recFiles(r), name: r.name, surahs: list }));
         });
       }
       if (webOk) webStart(r, list);

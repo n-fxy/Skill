@@ -1,4 +1,4 @@
-/* Listening to the Quran: 17 reciters from mp3quran.net, one surah file at a time (or the copy saved by js/downloads.js). data/rec/<id>.json holds
+/* Listening to the Quran: reciters from mp3quran.net (Rayan al-Muhaisni from archive.org), one surah file at a time (or the copy saved by js/downloads.js). data/rec/<id>.json holds
    when each ayah starts in those files, so the screen can follow the ayah being read and start from any ayah.
    The audio tafsir (data/tafsir.json, clips in tafsir/<surah>/): after the reciter reads an ayah, the reciter pauses
    and Mamosta Tahsin Doski explains it, then the next ayah is read. His isti'adha is heard only with a reciter
@@ -35,10 +35,22 @@
     { id: 'badr', name: 'بدر الترکی', dir: 'badr-turki/r1/' },
     { id: 'jalil', name: 'خالد الجلیل', dir: 'khalid-jalil/r1/' },
     { id: 'mousa', name: 'عبداللە الموسی', dir: 'abdullah-mousa/r1/' },
-    { id: 'muhaisni', name: 'محمد المحیسنی', dir: 'muhammad-muhaisni/r1/' }
+    { id: 'rayan', name: 'ریان المحیسنی', url: 'https://archive.org/download/a0_20251030aaaaaaaaas/',
+      named: 'الفاتحة|البقرة|آل عمران|النساء|المائدة|الأنعام|الأعراف|الأنفال|التوبة|يونس|هود|يوسف|الرعد|إبراهيم|الحجر|النحل|الإسراء|الكهف|مريم|طه|الأنبياء|الحج|المؤمنون|النور|الفرقان|الشعراء|النمل|القصص|العنكبوت|الروم|لقمان|السجدة|الأحزاب|سبأ|فاطر|يس|الصافات|ص|الزمر|غافر|فصلت|الشورى|الزخرف|الدخان|الجاثية|الأحقاف|محمد|الفتح|الحجرات|ق|الذاريات|الطور|النجم|القمر|الرحمن|الواقعة|الحديد|المجادلة|الحشر|الممتحنة|الصف|الجمعة|المنافقون|التغابن|الطلاق|التحريم|الملك|القلم|الحاقة|المعارج|نوح|الجن|المزمل|المدثر|القيامة|الإنسان|المرسلات|النبأ|النازعات|عبس|التكوير|الانفطار|المطففين|الانشقاق|البروج|الطارق|الأعلى|الغاشية|الفجر|البلد|الشمس|الليل|الضحى|الشرح|التين|العلق|القدر|البينة|الزلزلة|العاديات|القارعة|التكاثر|العصر|الهمزة|الفيل|قريش|الماعون|الكوثر|الكافرون|النصر|المسد|الإخلاص|الفلق|الناس' }
   ];
+  /** Where a reciter's surah files are: a folder on mp3quran's CDN, or the whole address of one elsewhere. */
+  P.recBase = function (r) { return r.url || CDN + r.dir; };
+  /** A surah file's name in that folder: NNN.mp3, or "NNN - <its name>.mp3" (named: the 114 names, | between). */
+  P.recFiles = function (r) {
+    if (!r.named) return null;
+    return r.files || (r.files = r.named.split('|').map(function (n, i) {
+      return encodeURIComponent(('00' + (i + 1)).slice(-3) + ' - ' + n + '.mp3');
+    }));
+  };
+  P.recFile = function (r, s) { var f = P.recFiles(r); return f ? f[s - 1] : ('00' + s).slice(-3) + '.mp3'; };
   P.reciter = function (id) {
     var want = id || P.settings.reciter;
+    if (want === 'muhaisni') want = 'rayan';    // (5.4 to 5.6 had Muhammad al-Muhaisni in his place by mistake)
     return P.RECITERS.filter(function (r) { return r.id === want; })[0] || P.RECITERS[0];
   };
 
@@ -268,11 +280,11 @@
       st.active = true; st.playing = true; st.buffering = true; st.surah = surah; st.ayah = ayah; st.rid = r.id;
       emit();
       if (!Q.index) Q.loadIndex().then(emit);
-      var url = CDN + r.dir, ms = msOf(r.id, surah, ayah);
+      var url = P.recBase(r), ms = msOf(r.id, surah, ayah);
       if (native) {
         Promise.all([loadTimes(r.id), Q.loadIndex(), loadTaf()]).then(function () {
           // the service finds the tafsir's pauses itself (the same data/ files), also for the next surahs
-          N.recPlay(JSON.stringify({ base: url, rid: r.id, name: r.name, surah: surah, ms: msOf(r.id, surah, ayah) || 0,
+          N.recPlay(JSON.stringify({ base: url, files: P.recFiles(r), rid: r.id, name: r.name, surah: surah, ms: msOf(r.id, surah, ayah) || 0,
             auto: P.settings.recAuto !== false, names: Q.index.surahs.map(function (x) { return Q.plainName(x.n); }),
             taf: tafOn(), by: P.tafAudio.by(), keep: keepOn() && !!(P.dl && P.dl.supported) }));
           poll(true);
@@ -284,7 +296,7 @@
         quietTaf(); inTaf = -1; clipQ = []; endAfterTaf = false; cues = []; wantPlay = true;
         pendingMs = ms || 0;
         // a surah saved for offline listening is answered by sw.js from the browser's storage
-        a.src = url + ('00' + surah).slice(-3) + '.mp3' + (P.dl && P.dl.isSaved(r.id, surah) ? '?saved=1' : '');
+        a.src = url + P.recFile(r, surah) + (P.dl && P.dl.isSaved(r.id, surah) ? '?saved=1' : '');
         playEl(a);
         if (TAF && TAF.s[surah] && tafOn()) {
           // Safari lets an <audio> make sound only after a tap started it: start the tafsir's one now, silently
@@ -369,7 +381,7 @@
         '<span class="spacer">' + esc(r.name) + '</span>' + (r.kurd ? '<span class="tag">کورد</span>' : '') +
         (P.dl && P.dl.count(r.id) ? '<span class="tag saved">' + icon('download') + kn(P.dl.count(r.id)) + '</span>' : '') +
         (r.id === cur ? '<b class="ok">✓</b>' : '') + '</button>';
-    }).join('') + '</div>' + tafRow() + keepRow() + '<p class="note small">دەنگ ژ ئینتەرنێتێ دهێت (mp3quran.net)، یان ژ سوورەتێن تە دابەزاندین.</p>' +
+    }).join('') + '</div>' + tafRow() + keepRow() + '<p class="note small">دەنگ ژ ئینتەرنێتێ دهێت (mp3quran.net و archive.org)، یان ژ سوورەتێن تە دابەزاندین.</p>' +
       (P.dl && P.dl.supported && !/^#\/downloads/.test(location.hash) ?
         '<a class="act" href="#/downloads">' + icon('download') + '<span class="spacer">دابەزاندن بۆ گوهداریکرنا بێ ئینتەرنێت</span>' + icon('chev') + '</a>' : ''), function (sh) {
       sh.addEventListener('click', function (e) {
