@@ -670,6 +670,90 @@
   // =====================================================================
   // SETTINGS
   // =====================================================================
+  // the Hijri date under the lock-screen clock (Android app): the app writes it into the lock-screen wallpaper
+  var HL_SIZES = [0.042, 0.052, 0.064]; // as in HijriLock.java
+  var HL_COLORS = [['#FFFFFF', 'سپی'], ['#E8B92F', 'زێڕی'], ['#F3E3BF', 'کرێمی'], ['#111111', 'رەش']];
+  function hijriLockCard(el) {
+    var sw = $('#sHijriLock', el), box = $('#sHl', el), ph = $('#sHlPhone', el), txt = $('#sHlTxt', el);
+    var st = null, want = false, imgKey = '', W = 150, H = 325, pos = 0.26, commit = 0, drag = null;
+    var now = new Date();
+    $('.hl-clock i', el).textContent = now.getHours() + ':' + ('0' + now.getMinutes()).slice(-2);
+    try { $('.hl-clock small', el).textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); } catch (e) {}
+    // where the date sits in the small picture (its baseline at pos, as the app draws it)
+    function place(p, size, color) {
+      var fs = HL_SIZES[size] * W;
+      txt.style.fontSize = fs + 'px';
+      txt.style.top = (p * H - 0.8 * fs) + 'px';
+      txt.style.color = color;
+      txt.classList.toggle('dark', color === '#111111');
+    }
+    function paint() {
+      st = P.hijriLock();
+      if (!st) return;
+      sw.setAttribute('aria-checked', st.on);
+      box.hidden = !(st.on || want);
+      $('#sHlCtl', el).hidden = !st.on;
+      if (box.hidden) return;
+      H = Math.round(W * st.h / st.w);
+      ph.style.width = W + 'px'; ph.style.height = H + 'px';
+      var key = st.bg + st.v;
+      if (key !== imgKey) { imgKey = key; try { $('#sHlImg', el).src = window.PawanNative.hijriLockPreview(); } catch (e) {} }
+      txt.textContent = st.on ? st.text : '';
+      if (!commit && drag === null) pos = st.pos; // not while the finger is moving it or it waits to be written
+      place(pos, st.size, st.color);
+      $$('#sHlSize button', el).forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.v === st.size); });
+      $$('#sHlColor button', el).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === st.color); });
+      $('#sHlPick', el).setAttribute('aria-pressed', st.bg === 'photo');
+      $('#sHlPlain', el).setAttribute('aria-pressed', st.bg === 'plain');
+    }
+    function pick() { want = true; paint(); try { window.PawanNative.pickHijriPhoto(); } catch (e) {} }
+    P.onHijriLock = function (ok) {
+      if (!document.body.contains(el)) return;
+      paint();
+      if (ok === false) P.toast('نەشیا وێنەیێ شاشەیا قفلکری بهێتە گوهۆڕین', 3000);
+      else if (ok === true && want && st && st.on) { want = false; P.toast('مێژوو ل ژێر دەمژمێرێ هاتە دانان. تەلەفونێ قفل بکە و ببینە', 3500); }
+    };
+    sw.addEventListener('click', function () {
+      var s0 = P.hijriLock();
+      if (!s0) return;
+      if (s0.on) {
+        want = false;
+        P.hijriLock({ on: false }); paint();
+        P.toast('مێژوو ژ سەر شاشەیا قفلکری هاتە لابرن', 2200);
+      } else if (!s0.ok) {
+        P.toast('ئەڤ مۆبایلە رێ نادەت وێنەیێ شاشەیا قفلکری بهێتە گوهۆڕین', 3000);
+      } else if (s0.bg) {
+        want = true; P.hijriLock({ on: true }); paint();
+      } else pick();
+    });
+    $('#sHlPick', el).addEventListener('click', pick);
+    $('#sHlPlain', el).addEventListener('click', function () { want = !st || !st.on; P.hijriLock({ bg: 'plain', on: true }); paint(); });
+    // moving the date: shown at once, written into the wallpaper when the finger stops
+    function move(p, soon) {
+      if (!st || !st.on) return;
+      pos = Math.max(0.08, Math.min(0.9, p));
+      place(pos, st.size, st.color);
+      clearTimeout(commit);
+      commit = setTimeout(function () { commit = 0; P.hijriLock({ pos: Math.round(pos * 1000) / 1000 }); paint(); }, soon ? 0 : 700);
+    }
+    $('#sHlMove', el).addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) move(pos + 0.01 * b.dataset.d); });
+    function at(e) { var r = ph.getBoundingClientRect(); return (e.clientY - r.top) / r.height + 0.3 * HL_SIZES[st.size] * W / H; }
+    ph.addEventListener('pointerdown', function (e) {
+      if (!st || !st.on) return;
+      drag = e.pointerId; ph.setPointerCapture(e.pointerId); e.preventDefault();
+      clearTimeout(commit); commit = 0; pos = at(e); place(pos, st.size, st.color);
+    });
+    ph.addEventListener('pointermove', function (e) {
+      if (drag !== e.pointerId) return;
+      pos = Math.max(0.08, Math.min(0.9, at(e))); place(pos, st.size, st.color);
+    });
+    var drop = function (e) { if (drag !== e.pointerId) return; drag = null; move(pos, true); };
+    ph.addEventListener('pointerup', drop); ph.addEventListener('pointercancel', drop);
+    $('#sHlSize', el).addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { P.hijriLock({ size: +b.dataset.v }); paint(); } });
+    $('#sHlColor', el).addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { P.hijriLock({ color: b.dataset.v }); paint(); } });
+    paint();
+  }
+
   V.settings = function (el) {
     var s = P.settings;
     document.body.classList.add('reading');
@@ -678,10 +762,21 @@
         '<div class="card"><h2>' + icon('sun') + 'رەنگ</h2><div class="seg" id="sTheme"><button data-v="auto">خۆکار</button><button data-v="light">رۆن</button><button data-v="dark">تاری</button></div></div>' +
         '<div class="card"><h2>' + icon('calendar') + 'رۆژا مانگا هیجری</h2><div class="seg" id="sHijri"><button data-v="-1">−' + kn(1) + ' رۆژ</button><button data-v="0">ئوم ئەلقورا</button><button data-v="1">+' + kn(1) + ' رۆژ</button></div>' +
           '<div class="label" id="sHijriNow"></div>' +
-          (P.hijriNoteSupported() ? '<button type="button" class="sw-row" role="switch" id="sHijriLock" aria-checked="' + (s.hijriLock === true) + '">' + icon('moon') +
-            '<span><b>ل سەر شاشەیا قفلکری</b><small>مێژوویا هجری یا ئەڤرۆ، ئاگەهداریەکا بێدەنگ کو هەر شەڤ نوی دبت</small></span>' +
+          (P.hijriLockSupported() ? '<button type="button" class="sw-row" role="switch" id="sHijriLock" aria-checked="false">' + icon('moon') +
+            '<span><b>ل ژێر دەمژمێرا شاشەیا قفلکری</b><small>مێژوویا هجری ل سەر وێنەیێ شاشەیا قفلکری دهێتە نڤیسین و هەر شەڤ نوی دبت</small></span>' +
             '<em class="sw-st" aria-hidden="true"></em><i class="sw" aria-hidden="true"></i></button>' +
-            '<p class="note small" id="sHijriTip"' + (s.hijriLock === true ? '' : ' hidden') + '>ئەگەر ل سەر شاشەیا قفلکری نەهاتە دیتن: د رێکخستنێن تەلەفونێ دا، شاشەیا قفلکری ← ئاگەهداری، و شێوازێ «Details» هەلبژێرە.</p>' : '') +
+            '<div class="hlock" id="sHl" hidden>' +
+              '<div class="hl-phone" id="sHlPhone" aria-hidden="true"><img id="sHlImg" alt=""><b class="hl-clock"><i></i><small></small></b><span class="hl-txt" id="sHlTxt"></span></div>' +
+              '<div class="hl-bg"><button type="button" class="act" id="sHlPick">' + icon('image') + '<span>وێنەیەکێ هەلبژێرە</span></button>' +
+                '<button type="button" class="act" id="sHlPlain">' + icon('moon') + '<span>پاشبنەکێ تاری</span></button></div>' +
+              '<div class="hl-ctl" id="sHlCtl">' +
+                '<div class="label">جهێ مێژوویێ: ل سەر وێنەیێ ب تبلا خۆ بکێشە، یان</div><div class="hl-move" id="sHlMove"><button type="button" data-d="-1">▲ سەرتر</button><button type="button" data-d="1">▼ ژێرتر</button></div>' +
+                '<div class="label">قەبارە</div><div class="seg sm" id="sHlSize"><button data-v="0">بچووک</button><button data-v="1">ناڤنجی</button><button data-v="2">مەزن</button></div>' +
+                '<div class="label">رەنگ</div><div class="hl-colors" id="sHlColor">' + HL_COLORS.map(function (c) {
+                  return '<button type="button" data-v="' + c[0] + '" style="--c:' + c[0] + '" aria-label="' + c[1] + '"></button>';
+                }).join('') + '</div></div>' +
+              '<p class="note small">ئەپ نەشێت وێنەیێ شاشەیا قفلکری یێ نوکە ببینیت، لەوا وێنەیێ خۆ ژ گالەریێ هەلبژێرە. پشتی گوهۆڕینێ، تەلەفونێ قفل بکە و ببینە؛ ئەگەر ب دەمژمێرێ ڤە نووسیا، بلندیێ بگوهۆڕە.</p>' +
+            '</div>' : '') +
           '</div>' +
         '<div class="card"><h2>' + icon('quran') + 'قورئان</h2>' +
           '<div class="label">تەفسیر ل ژێر ئایەتان</div><div class="seg" id="sTr">' + TR_CHOICES + '</div>' +
@@ -694,7 +789,7 @@
           '<div class="ayah" style="border:0;padding:8px 0 0"><div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<span class="num">۝' + kn(1) + '</span></div><div class="tr">ب ناڤێ ئەللاهی ئەز دەست پێ دکەم، دا ئەو هاریکارییا من ل سەر خواندنێ بکەت…</div></div></div>' +
         (P.socialHtml() ? '<div class="card"><h2>' + icon('share') + 'پەیجێن مە</h2>' + P.socialHtml() + '</div>' : '') +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('5.8') + '</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('5.9') + '</p>' +
           '<p>دەقێ قورئانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
           '<p>تەفسیرا ساناهی (التفسیر المیسر): وەرگێڕانا کرمانجی یا مامۆستا تەحسین ئیبراهیم دۆسکی، ب دەستویرا وی (چاپا دووێ، ' + kn('2008') + '). دانان ب عەرەبی: هژمارەکا زانایان ب چاڤدێریا د. عبد اللە الترکی. پەیڤ وەک خۆ نە و چ تشت لێ نەهاتییە گوهۆڕین.</p>' +
           '<p>دەنگێ قارئان و دەمێن ئایەتان: mp3quran.net و archive.org (ب ئینتەرنێتێ، یان ژ سوورەتێن تە دابەزاندین).</p>' +
@@ -715,22 +810,7 @@
     var paintHijri = function () { $('#sHijriNow', el).textContent = 'ئەڤرۆ: ' + P.hijri(new Date()); };
     paintHijri();
     $('#sHijri', el).addEventListener('click', paintHijri);
-    var hl = $('#sHijriLock', el);
-    if (hl) hl.addEventListener('click', function () {
-      var on = s.hijriLock !== true;
-      hl.setAttribute('aria-checked', on);
-      $('#sHijriTip', el).hidden = !on;
-      P.settings.hijriLock = on; P.save('settings', P.settings);
-      var allowed = P.syncHijriNote();
-      if (!on) { P.toast('مێژوویا هجری ژ سەر شاشەیا قفلکری هاتە لابرن', 2000); return; }
-      if (allowed === false) {
-        // notifications are not allowed: ask (or open the app's settings)
-        P.toast('رێ بدە ئاگەهداریان، دا مێژوو دیار ببت', 3000);
-        try { window.PawanNative.requestNotifications(); } catch (e) {}
-      } else {
-        P.toast('مێژوویا هجری ل سەر شاشەیا قفلکری دیار دبت', 2500);
-      }
-    });
+    if (P.hijriLockSupported()) hijriLockCard(el);
     var paintRec = function () {
       $('#sRec .spacer', el).textContent = P.reciter().name;
       $$('#sRecAuto button', el).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === (s.recAuto === false ? '0' : '1')); });

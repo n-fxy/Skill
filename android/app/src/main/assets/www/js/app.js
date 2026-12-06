@@ -81,8 +81,8 @@
     checkBar();
   }
 
-  // the Hijri date on the lock screen: today's, when chosen
-  if (P.settings.hijriLock) P.syncHijriNote();
+  // the Hijri date under the lock-screen clock: the app keeps the day setting for its nightly update
+  P.syncHijriLock();
 
   // adhan: hand the settings to the Android app and ask once for notification permission
   var st = P.syncAdhan();

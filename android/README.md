@@ -52,13 +52,19 @@
   sunrise −3, dhuhr +8, asr +8, maghrib +5, isha −2 minutes; matched to the timetable used in Zakho on 3 Dec 2026);
   `PrayerCalc.java` has the same offsets. The Hijri date is Umm al-Qura moved by the `hijriAdj` setting (default
   −1 day, as in Iraq and Kurdistan).
-- Hijri date on the lock screen (setting `hijriLock`, off by default; switch under «رۆژا مانگا هیجری» in
-  Settings, Android only): `HijriNote.java` posts a quiet notification that stays (channel `hijri_date`, default
-  importance without sound, as phones that hide silent notifications on the lock screen would hide a low one;
-  public on the lock screen) with today's Hijri date (`android.icu` Umm al-Qura and the same offset and month names
-  as the screens) and the weekday and date. An alarm just after midnight, `BootReceiver` and the app's `onResume`
-  write it again. Bridge: `setHijriNote(on, adj)` (true when notifications may show). Tapping it opens
-  `#/calendar`. On Samsung the lock screen shows it in full only with the "Details" notification style.
+- Hijri date under the lock-screen clock (off by default; switch under «رۆژا مانگا هیجری» in Settings, Android
+  only). Apps cannot write on the lock screen, and Samsung's lock screen takes no widgets of other apps, so
+  `HijriLock.java` draws the date into the lock-screen wallpaper (`WallpaperManager.FLAG_LOCK`, `SET_WALLPAPER`):
+  on a photo the user picks (the photo picker; Android does not let apps read the wallpaper there now), kept
+  upright and cut to the screen as `files/hijri_bg.jpg`, or on a plain dark one. The date (`android.icu` Umm
+  al-Qura, the `hijriAdj` offset and the screens' month names) is centred with its baseline at a share of the
+  height (default 0.26, just under the clock), in one of three sizes and four colours, with a soft shadow. It is
+  written only when the day or a setting changed: an alarm just after midnight, `BootReceiver`, and the app's
+  `onResume`. Turned off, the photo goes back without the date (with the plain one, the lock screen gets the
+  home-screen wallpaper again). Settings in prefs `hijri`; bridge `hijriLockState()`, `setHijriLock(json)`,
+  `pickHijriPhoto()`, `hijriLockPreview()` (the background, small; the page draws the date over it and lets it be
+  dragged up or down), and the page hears `Pawan.onHijriLock(ok)`. 5.8 showed it as a notification instead; 5.9
+  takes that notification and its channel away once.
 - Adhan: `PrayerCalc.java` (same maths as prayer.js, verified identical), `Adhan.java` (settings from the
   screens, next exact alarm, notifications), `AdhanReceiver` (fires at prayer time), `AdhanService`
   (foreground playback with a stop action), `BootReceiver` (re-arms after reboot/update/time change).

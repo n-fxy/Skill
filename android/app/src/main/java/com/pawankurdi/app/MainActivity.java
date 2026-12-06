@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
     private static final int REQ_LOCATION = 7;
     private static final int REQ_NOTIFY = 8;
     private static final int REQ_PICK_ADHAN = 9;
+    private static final int REQ_PICK_PHOTO = 10;
 
     private LinearLayout root;
     private View topBar, bottomBar;
@@ -240,11 +241,40 @@ public class MainActivity extends Activity {
             }
         }
 
-        /** The Hijri date on the lock screen, on or off (and the app's day setting); true when notifications may show. */
+        /** The Hijri date under the lock-screen clock: {ok, on, bg, pos, size, color, w, h, text}. */
         @JavascriptInterface
-        public boolean setHijriNote(boolean on, int adj) {
-            HijriNote.set(MainActivity.this, on, adj);
-            return notificationsAllowed();
+        public String hijriLockState() {
+            return HijriLock.state(MainActivity.this).toString();
+        }
+
+        /** Changes it ({on, bg: "plain", pos, size, color, adj}); the page hears Pawan.onHijriLock(ok) once written. */
+        @JavascriptInterface
+        public void setHijriLock(String json) {
+            HijriLock.set(MainActivity.this, json);
+            HijriLock.updateAsync(MainActivity.this, MainActivity.this::hijriDone);
+        }
+
+        /** The phone's photo picker, for the lock-screen picture the date is written on. */
+        @JavascriptInterface
+        public void pickHijriPhoto() {
+            runOnUiThread(() -> {
+                Intent i = Build.VERSION.SDK_INT >= 33 ? new Intent(android.provider.MediaStore.ACTION_PICK_IMAGES)
+                        : new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("image/*");
+                try { startActivityForResult(i, REQ_PICK_PHOTO); } catch (ActivityNotFoundException e) {
+                    try {
+                        startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*"), REQ_PICK_PHOTO);
+                    } catch (ActivityNotFoundException e2) {
+                        toastScreens("ئەپەکێ هەلبژارتنا وێنەیان ل سەر ڤێ مۆبایلێ نینە");
+                    }
+                }
+            });
+        }
+
+        /** The lock-screen picture without the date, small (data: URL). */
+        @JavascriptInterface
+        public String hijriLockPreview() {
+            return HijriLock.preview(MainActivity.this);
         }
 
         @JavascriptInterface
@@ -528,6 +558,15 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_PICK_PHOTO) {
+            final Uri photo = resultCode == RESULT_OK && data != null ? data.getData() : null;
+            if (photo == null) { hijriDone(null); return; }
+            new Thread(() -> {
+                if (HijriLock.importPhoto(this, photo)) HijriLock.updateAsync(this, this::hijriDone);
+                else runOnUiThread(() -> { toastScreens("نەشیا ئەو وێنە بهێتە خواندن"); hijriDone(null); });
+            }).start();
+            return;
+        }
         if (requestCode != REQ_PICK_ADHAN || resultCode != RESULT_OK || data == null || data.getData() == null) return;
         final Uri uri = data.getData();
         new Thread(() -> {
@@ -592,6 +631,11 @@ public class MainActivity extends Activity {
 
     private void toastScreens(String msg) {
         if (web != null) web.evaluateJavascript("window.Pawan && Pawan.toast(" + org.json.JSONObject.quote(msg) + ", 3000)", null);
+    }
+
+    /** The lock-screen date was written (true), could not be (false), or no photo was chosen (null). */
+    private void hijriDone(Boolean ok) {
+        if (web != null) web.evaluateJavascript("window.Pawan && Pawan.onHijriLock && Pawan.onHijriLock(" + ok + ")", null);
     }
 
     /** Lets the screens refresh after a permission answer or when the app comes back. */
@@ -758,8 +802,9 @@ public class MainActivity extends Activity {
         if (compass != null && compassWanted) compass.resume();
         if (web != null) web.onResume();
         notifyScreens();
-        // the day may have turned, or notifications just been allowed
-        if (HijriNote.on(this)) HijriNote.update(this);
+        // the day may have turned (the date under the lock-screen clock is written only when it did)
+        HijriLock.remember(this);
+        HijriLock.updateAsync(this, null);
     }
 
     @Override

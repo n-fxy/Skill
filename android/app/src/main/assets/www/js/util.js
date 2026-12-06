@@ -47,12 +47,13 @@
   // since 5.0 Tafsira Sanahi is the only text under the ayahs; "none" (hidden) is kept
   if (P.settings.trans !== 'none') P.settings.trans = 't4';
   delete P.settings.trBadini;
+  delete P.settings.hijriLock; // 5.8 (a notification); the app keeps the setting now
   P.setSetting = function (k, v) {
     P.settings[k] = v; P.save('settings', P.settings);
     if (k === 'theme') P.applyTheme();
     if (k === 'arSize' || k === 'trSize') P.applySizes();
     if (['lat', 'lng', 'place', 'method', 'asr', 'adj', 'adhan', 'voice', 'loud'].indexOf(k) > -1) P.syncAdhan();
-    if (k === 'hijriLock' || k === 'hijriAdj') P.syncHijriNote();
+    if (k === 'hijriAdj') P.syncHijriLock();
   };
 
   // ---------- adhan (Android app only) ----------
@@ -64,13 +65,17 @@
       return JSON.parse(window.PawanNative.setAdhanConfig(JSON.stringify({ lat: s.lat, lng: s.lng, place: s.place, method: s.method, asr: s.asr, adj: s.adj, modes: s.adhan, voice: s.voice, loud: s.loud !== false })));
     } catch (e) { return null; }
   };
-  /** The Hijri date on the lock screen (Android app only): a quiet notification that stays, when chosen. Returns
-   *  whether notifications may show (null without the app). */
-  P.hijriNoteSupported = function () { return !!(window.PawanNative && window.PawanNative.setHijriNote); };
-  P.syncHijriNote = function () {
-    if (!P.hijriNoteSupported()) return null;
-    try { return window.PawanNative.setHijriNote(P.settings.hijriLock === true, parseInt(P.settings.hijriAdj, 10) || 0); } catch (e) { return null; }
+  /** The Hijri date under the lock-screen clock (Android app only): written into the lock-screen wallpaper when
+   *  chosen (views.js, settings). The app keeps the day setting too, for the nightly update. */
+  P.hijriLockSupported = function () { return !!(window.PawanNative && window.PawanNative.setHijriLock); };
+  P.hijriLock = function (change) {
+    if (!P.hijriLockSupported()) return null;
+    try {
+      if (change) window.PawanNative.setHijriLock(JSON.stringify(change));
+      return JSON.parse(window.PawanNative.hijriLockState());
+    } catch (e) { return null; }
   };
+  P.syncHijriLock = function () { P.hijriLock({ adj: parseInt(P.settings.hijriAdj, 10) || 0 }); };
   P.adhanStatus = function () {
     if (!P.hasNative()) return null;
     try { return JSON.parse(window.PawanNative.adhanStatus()); } catch (e) { return null; }
