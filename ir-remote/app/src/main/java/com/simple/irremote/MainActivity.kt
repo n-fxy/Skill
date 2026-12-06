@@ -16,11 +16,15 @@ class MainActivity : AppCompatActivity() {
     private var ir: ConsumerIrManager? = null
     private var hasIr = false
     private var tvCodesetIndex = 0
-    private var scanning = false
+    @Volatile private var finding = false
 
     private lateinit var statusView: TextView
     private lateinit var receiverView: View
     private lateinit var tvView: View
+
+    private var tvSpinner: Spinner? = null
+    private lateinit var finderLabel: TextView
+    private lateinit var finderToggle: Button
 
     private val accent = Color.parseColor("#FF7A00")
     private val panel = Color.parseColor("#1C1C22")
@@ -37,10 +41,8 @@ class MainActivity : AppCompatActivity() {
         val root = col().apply { setPadding(dp(14), dp(18), dp(14), dp(28)) }
         scroll.addView(root)
 
-        // Title
         root.addView(TextView(this).apply {
-            text = "ریمۆت IR"
-            setTextColor(Color.WHITE); textSize = 24f
+            text = "ریمۆت IR"; setTextColor(Color.WHITE); textSize = 24f
             typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER
         })
         root.addView(TextView(this).apply {
@@ -49,7 +51,6 @@ class MainActivity : AppCompatActivity() {
             setPadding(0, dp(2), 0, dp(10))
         })
 
-        // IR status
         statusView = TextView(this).apply {
             textSize = 13f; gravity = Gravity.CENTER
             setPadding(dp(10), dp(10), dp(10), dp(10))
@@ -57,7 +58,6 @@ class MainActivity : AppCompatActivity() {
         refreshStatus()
         root.addView(statusView)
 
-        // Mode switch
         val modeRow = row()
         val btnRecv = tab("📡 ریسیڤەر")
         val btnTv = tab("📺 تەلەڤزیۆن")
@@ -74,6 +74,7 @@ class MainActivity : AppCompatActivity() {
             tvView.visibility = if (recv) View.GONE else View.VISIBLE
             btnRecv.setBackgroundColor(if (recv) accent else btnBg)
             btnTv.setBackgroundColor(if (recv) btnBg else accent)
+            if (recv) finding = false
         }
         btnRecv.setOnClickListener { show(true) }
         btnTv.setOnClickListener { show(false) }
@@ -82,12 +83,11 @@ class MainActivity : AppCompatActivity() {
         setContentView(scroll)
     }
 
-    // ---------- Receiver screen (full StarMax remote) ----------
+    override fun onPause() { super.onPause(); finding = false }
+
+    // ---------- Receiver (full StarMax remote) ----------
     private fun buildReceiver(): View {
-        val c = col().apply {
-            setBackgroundColor(panel); setPadding(dp(10), dp(12), dp(10), dp(12))
-            (layoutParams as? LinearLayout.LayoutParams)?.topMargin = dp(10)
-        }
+        val c = card()
         c.addView(sectionTitle("ریمۆتا ${IrCodes.receiverName}"))
         var r: LinearLayout? = null
         IrCodes.receiver.forEachIndexed { i, s ->
@@ -97,17 +97,13 @@ class MainActivity : AppCompatActivity() {
         return c
     }
 
-    // ---------- TV screen (universal, pick a codeset) ----------
+    // ---------- TV (universal, 98 codesets + power finder) ----------
     private fun buildTv(): View {
-        val c = col().apply {
-            setBackgroundColor(panel); setPadding(dp(10), dp(12), dp(10), dp(12))
-            (layoutParams as? LinearLayout.LayoutParams)?.topMargin = dp(10)
-            visibility = View.GONE
-        }
-        c.addView(sectionTitle("تەلەڤزیۆن (BOSH) — codeset هەلبژێرە"))
+        val c = card().apply { visibility = View.GONE }
+        c.addView(sectionTitle("تەلەڤزیۆن (BOSH)"))
 
         val names = IrCodes.tvCodesets.map { it.name }
-        val spinner = Spinner(this).apply {
+        tvSpinner = Spinner(this).apply {
             adapter = ArrayAdapter(this@MainActivity,
                 android.R.layout.simple_spinner_dropdown_item, names)
             onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
@@ -117,25 +113,35 @@ class MainActivity : AppCompatActivity() {
                 override fun onNothingSelected(p: AdapterView<*>?) {}
             }
         }
-        c.addView(spinner)
+        c.addView(label("مارکە (codeset): ${names.size} هەنە", 12f, Color.parseColor("#AAAAAA")))
+        c.addView(tvSpinner)
 
-        c.addView(TextView(this).apply {
-            text = "نزانی کیژان؟ دوگما «Power Scan» بکرە، بەرێ تەلەفۆنی بدە TVی. دەمێ TV ڤەمرت/ڤەکەت، ئەو مارکە هەلبژێرە."
-            setTextColor(Color.parseColor("#AAAAAA")); textSize = 11f
-            setPadding(dp(2), dp(6), dp(2), dp(6))
-        })
-
-        // Power scan
-        val scanLabel = TextView(this).apply {
-            setTextColor(accent); textSize = 12f; gravity = Gravity.CENTER
+        // ---- Power Finder ----
+        c.addView(sectionTitle("🔎 Power Finder — بۆ دیتنا کۆدی"))
+        c.addView(label(
+            "بەرێ تەلەفۆنی بدە BOSH، «دەستپێک» بکرە. ئەو ب ڕیزێ هەمی مارکان تاقی دکەت. " +
+            "دەمێ TV ڤەمرت/ڤەکەت → «وەستان» بکرە. ئەو مارکە یەکسەر بۆ هەمی دوگمان چالاک دبیت.",
+            11f, Color.parseColor("#AAAAAA")))
+        finderLabel = TextView(this).apply {
+            setTextColor(accent); textSize = 16f; gravity = Gravity.CENTER
+            typeface = Typeface.DEFAULT_BOLD; setPadding(0, dp(8), 0, dp(8))
+            text = "ئامادە"
         }
-        val scanBtn = bigButton("🔎 Power Scan (دیتنا کۆدی)") { startScan(scanLabel) }
-        c.addView(scanBtn)
-        c.addView(scanLabel)
+        c.addView(finderLabel)
+        finderToggle = bigButton("▶ دەستپێک") {
+            if (finding) { finding = false; finderToggle.text = "▶ بەردەوام" }
+            else startFinder()
+        }
+        c.addView(finderToggle)
+        c.addView(row(
+            keyButton("⏮ پێش") { step(-1) },
+            keyButton("⏻ بنێرە") { if (guard()) sendPower(tvCodesetIndex) },
+            keyButton("دویماهی ⏭") { step(1) }
+        ))
 
-        // Standard remote grid
-        fun k(label: String, key: String): Button = keyButton(label) { txTv(key) }
-
+        // ---- Standard remote ----
+        c.addView(sectionTitle("ریمۆتا TV"))
+        fun k(lblT: String, key: String) = keyButton(lblT) { txTv(key) }
         c.addView(row(k("⏻ Power", "POWER"), k("Source", "SOURCE"), k("Mute", "MUTE")))
         c.addView(row(k("Menu", "MENU"), k("OK", "OK"), k("Back", "BACK")))
         c.addView(row(space(), k("▲", "UP"), space()))
@@ -150,20 +156,45 @@ class MainActivity : AppCompatActivity() {
         return c
     }
 
-    private fun startScan(label: TextView) {
-        if (!hasIr) { toast("IR Blaster نینە"); return }
-        if (scanning) return
-        scanning = true
+    private fun startFinder() {
+        if (!guard()) return
+        finding = true
+        finderToggle.text = "⏸ وەستان"
         Thread {
-            for (s in IrCodes.tvPowerScan) {
-                if (!scanning) break
-                runOnUiThread { label.text = "تاقی دکەم: ${s.label}" }
-                txRaw(s)
-                try { Thread.sleep(600) } catch (_: InterruptedException) {}
+            var i = tvCodesetIndex
+            val n = IrCodes.tvCodesets.size
+            while (finding && i < n) {
+                val idx = i
+                runOnUiThread { setActive(idx) }
+                sendPower(idx)
+                try { Thread.sleep(850) } catch (_: InterruptedException) {}
+                i++
             }
-            runOnUiThread { label.text = "Scan تەواو بوو" }
-            scanning = false
+            val done = i >= n
+            finding = false
+            runOnUiThread {
+                finderToggle.text = if (done) "▶ دەستپێک" else "▶ بەردەوام"
+                if (done) finderLabel.text = "هەمی هاتنە تاقیکرن — دووبارە بکە یان بنووسە من"
+            }
         }.start()
+    }
+
+    private fun step(delta: Int) {
+        finding = false
+        val i = (tvCodesetIndex + delta).coerceIn(0, IrCodes.tvCodesets.size - 1)
+        setActive(i)
+        if (guard()) sendPower(i)
+    }
+
+    private fun setActive(i: Int) {
+        if (i < 0 || i >= IrCodes.tvCodesets.size) return
+        tvCodesetIndex = i
+        tvSpinner?.setSelection(i)
+        finderLabel.text = "«${IrCodes.tvCodesets[i].name}»   (${i + 1}/${IrCodes.tvCodesets.size})"
+    }
+
+    private fun sendPower(i: Int) {
+        IrCodes.tvCodesets[i].map["POWER"]?.let { txRaw(it) }
     }
 
     // ---------- transmit ----------
@@ -194,6 +225,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun card() = col().apply {
+        setBackgroundColor(panel); setPadding(dp(10), dp(12), dp(10), dp(12))
+        (layoutParams as? LinearLayout.LayoutParams)?.topMargin = dp(10)
+    }
+
     private fun col() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         layoutParams = LinearLayout.LayoutParams(
@@ -210,48 +246,42 @@ class MainActivity : AppCompatActivity() {
         return r
     }
 
-    private fun keyButton(text: String, onClick: () -> Unit): Button {
-        return Button(this).apply {
-            this.text = text
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            textSize = 13f
-            setBackgroundColor(btnBg)
-            layoutParams = LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) }
-            setPadding(dp(4), dp(14), dp(4), dp(14))
-            setOnClickListener { onClick() }
-        }
+    private fun keyButton(text: String, onClick: () -> Unit) = Button(this).apply {
+        this.text = text; isAllCaps = false
+        setTextColor(Color.WHITE); textSize = 13f; setBackgroundColor(btnBg)
+        layoutParams = LinearLayout.LayoutParams(0,
+            ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) }
+        setPadding(dp(4), dp(14), dp(4), dp(14))
+        setOnClickListener { onClick() }
     }
 
-    private fun bigButton(text: String, onClick: () -> Unit): Button {
-        return Button(this).apply {
-            this.text = text; isAllCaps = false
-            setTextColor(Color.WHITE); textSize = 14f
-            setBackgroundColor(accent)
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                .apply { setMargins(dp(4), dp(8), dp(4), dp(4)) }
-            setPadding(dp(4), dp(14), dp(4), dp(14))
-            setOnClickListener { onClick() }
-        }
+    private fun bigButton(text: String, onClick: () -> Unit) = Button(this).apply {
+        this.text = text; isAllCaps = false
+        setTextColor(Color.WHITE); textSize = 15f; setBackgroundColor(accent)
+        typeface = Typeface.DEFAULT_BOLD
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { setMargins(dp(4), dp(6), dp(4), dp(4)) }
+        setPadding(dp(4), dp(16), dp(4), dp(16))
+        setOnClickListener { onClick() }
     }
 
-    private fun tab(text: String): Button {
-        return Button(this).apply {
-            this.text = text; isAllCaps = false
-            setTextColor(Color.WHITE); textSize = 14f
-            typeface = Typeface.DEFAULT_BOLD
-            layoutParams = LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(dp(4), dp(6), dp(4), dp(6)) }
-            setPadding(dp(4), dp(14), dp(4), dp(14))
-        }
+    private fun tab(text: String) = Button(this).apply {
+        this.text = text; isAllCaps = false
+        setTextColor(Color.WHITE); textSize = 14f; typeface = Typeface.DEFAULT_BOLD
+        layoutParams = LinearLayout.LayoutParams(0,
+            ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(dp(4), dp(6), dp(4), dp(6)) }
+        setPadding(dp(4), dp(14), dp(4), dp(14))
     }
 
     private fun sectionTitle(text: String) = TextView(this).apply {
         this.text = text; setTextColor(accent); textSize = 14f
-        typeface = Typeface.DEFAULT_BOLD
-        setPadding(dp(2), dp(2), dp(2), dp(10))
+        typeface = Typeface.DEFAULT_BOLD; setPadding(dp(2), dp(10), dp(2), dp(8))
+    }
+
+    private fun label(text: String, size: Float, color: Int) = TextView(this).apply {
+        this.text = text; textSize = size; setTextColor(color)
+        setPadding(dp(2), dp(4), dp(2), dp(4))
     }
 
     private fun space() = View(this).apply {
