@@ -11,7 +11,9 @@ A run that is stopped goes on where it was: the model's output so far is kept in
 STOP_AT=t (seconds since 1970) stops it at that time, keeping that output, so that a run fits a time limit.
 
 The basmala (not in the surah's text, except al-Fatiha's first ayah) and an isti'adha may come first: they are
-put in front of the text as words of their own, optional (a star token absorbs what is not there).
+put in front of the text as words of their own, optional (a star token absorbs what is not there). The surah is
+also aligned without them, and that is kept when its first ayah is clearly surer (a recording that starts straight
+with ayah 1: the words in front otherwise take its first words).
 A long surah is aligned a few minutes at a time: the aligner keeps a table of (frames x tokens).
 """
 import json
@@ -136,9 +138,23 @@ def align(path, n, keep=None):
 
 
 def align_wav(wav, n, keep=None):
+    em = emissions(wav, keep)
+    r = align_em(em, n, True)
+    if not r['windowed']:
+        # in a recording that starts straight with ayah 1 the isti'adha and basmala, which are not there, can take
+        # its first words (ad-Duha's first two ayahs squeezed into half a second); the words before ayah 1 stay as
+        # found with them (the isti'adha's, for "isti" in post.py)
+        r2 = align_em(em, n, False)
+        if r2['sc'][0] > r['sc'][0] + 0.2:
+            r = dict(r2, pre=r['pre'])
+    r.pop('windowed')
+    return r
+
+
+def align_em(em, n, with_pre):
     ayahs = json.load(open(WWW + '/data/q/%d.json' % n))['a']
     words, owner = [], []           # owner: the ayah of each word (0 = what comes before ayah 1)
-    pre = [ISTI] + ([BASMALA] if n not in (1, 9) else [])
+    pre = ([ISTI] + ([BASMALA] if n not in (1, 9) else [])) if with_pre else []
     for p in pre:
         for w in p.split():
             words.append(roman(w)); owner.append(0)
@@ -146,9 +162,9 @@ def align_wav(wav, n, keep=None):
         for w in plain(a).split():
             words.append(roman(w)); owner.append(i)
     owner = np.array(owner)
-    em = emissions(wav, keep)
     T = len(em)
-    if T * (2 * ntok(words) + 1) <= LIMIT:
+    windowed = T * (2 * ntok(words) + 1) > LIMIT
+    if not windowed:
         start, sc = align_words(em, words)
     else:
         start, sc = [None] * len(words), [0.0] * len(words)
@@ -185,7 +201,7 @@ def align_wav(wav, n, keep=None):
     t = [int(start[first_w] * FRAME_MS) for first_w in (int(np.flatnonzero(owner == i)[0]) for i in range(1, len(ayahs) + 1))]
     sure = [round(float(np.mean([sc[k] for k in np.flatnonzero(owner == i)])), 3) for i in range(1, len(ayahs) + 1)]
     pre_out = [[int(start[k] * FRAME_MS), round(sc[k], 3)] for k in np.flatnonzero(owner == 0)]
-    return {'t': t, 'sc': sure, 'pre': pre_out}
+    return {'t': t, 'sc': sure, 'pre': pre_out, 'windowed': windowed}
 
 
 if __name__ == '__main__':
