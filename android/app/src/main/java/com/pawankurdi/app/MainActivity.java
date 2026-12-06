@@ -350,7 +350,8 @@ public class MainActivity extends Activity {
                 if (!base.startsWith("https://") || list.length == 0) return;
                 Intent s = new Intent(MainActivity.this, DownloadService.class).setAction(DownloadService.ACTION_ADD)
                         .putExtra("rid", o.optString("rid")).putExtra("base", base).putExtra("name", o.optString("name"))
-                        .putExtra("surahs", list).putExtra("files", strings(o.optJSONArray("files")));
+                        .putExtra("surahs", list).putExtra("files", strings(o.optJSONArray("files")))
+                        .putExtra("tafBase", o.optString("tafBase", null));
                 if (Build.VERSION.SDK_INT >= 26) startForegroundService(s); else startService(s);
             } catch (org.json.JSONException | RuntimeException ignored) {
                 // nothing starts; the screen sees it is not running
@@ -399,7 +400,8 @@ public class MainActivity extends Activity {
                         .put("active", ReciteService.active).put("playing", ReciteService.playing)
                         .put("buffering", ReciteService.buffering).put("failed", ReciteService.failed)
                         .put("surah", ReciteService.surah).put("pos", ReciteService.position())
-                        .put("rid", ReciteService.reciterId).put("taf", ReciteService.tafAyah).toString();
+                        .put("rid", ReciteService.reciterId).put("taf", ReciteService.tafAyah)
+                        .put("tafMiss", ReciteService.tafMissed).toString();
             } catch (org.json.JSONException e) {
                 return "{}";
             }

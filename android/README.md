@@ -111,6 +111,9 @@
   `ReciteService` plays that file when it is there. Bridge: `dlStart(json)`, `dlCancel()`, `dlState()`,
   `dlSaved(rid)`, `dlDelete(rid, surah)`. In the browser the files go to the Cache Storage `pawan-rec` and the
   player asks for them with `?saved=1`, which `sw.js` answers from that cache (in byte ranges for Safari).
+  With the audio tafsir on, downloading a reciter's surahs also queues their tafsir after them (`tafBase` in
+  `dlStart`), so both play without internet; without internet a tafsir clip that is not saved cannot come, and the
+  page says so once a surah (`tafMiss` in `recState()`).
   The audio tafsir is saved the same way under the id `taf` (the screen's second tab): all clips of a surah, in
   `quran/taf/NNN/` with an `ok` file once complete (the list comes from `data/tafsir.json` in the app); on the web
   in the Cache Storage `pawan-taf` with a `tafsir/NNN/ok` entry, which `sw.js` answers first.

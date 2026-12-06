@@ -154,6 +154,7 @@
     paintPlayer();
     if (!native) mediaInfo();
   }
+  var tafMissTold = 0;
   function apply(s) {
     // the service needs a moment to start: an early "not active" is not the end
     if (!s.active && !s.failed && st.active && Date.now() - startedAt < 6000) return;
@@ -165,6 +166,11 @@
     var changed = s.active !== st.active || s.playing !== st.playing || s.buffering !== st.buffering ||
       s.surah !== st.surah || a !== st.ayah || taf !== st.taf;
     if (s.failed && st.active && !s.active) P.toast('دەنگ نەهات. ئینتەرنێتێ بپشکنە، یان سوورەتێ بۆ بێ ئینتەرنێت دابەزینە.', 5000);
+    if (s.tafMiss && s.tafMiss !== tafMissTold) {
+      // a clip of the audio tafsir did not come (no internet, and not saved): once a surah
+      tafMissTold = s.tafMiss;
+      P.toast('تەفسیرا دەنگی نەهات: ئینتەرنێت نینە و تەفسیرا ڤێ سوورەتێ ل سەر مۆبایلێ نینە. ل پەڕا دابەزاندنێ، بەشێ «تەفسیرا دەنگی»، دابەزینە.', 7000);
+    }
     st.active = s.active; st.playing = s.playing; st.buffering = s.buffering; st.surah = s.surah; st.ayah = a; st.taf = taf;
     if (!s.active) poll(false);
     if (changed) emit();
@@ -221,7 +227,11 @@
     tf.addEventListener('pause', function () { if (inTaf >= 0 && !tf.ended && tf.getAttribute('src')) wantPlay = false; webUpd(); });
     tf.addEventListener('play', function () { if (inTaf >= 0) wantPlay = true; });
     tf.addEventListener('ended', function () { if (inTaf >= 0) nextClip(); });
-    tf.addEventListener('error', function () { if (inTaf >= 0 && tf.getAttribute('src')) nextClip(); });
+    tf.addEventListener('error', function () {
+      if (!(inTaf >= 0 && tf.getAttribute('src'))) return;
+      if (!navigator.onLine) apply({ active: true, playing: wantPlay, buffering: false, surah: st.surah, pos: au.currentTime * 1000, rid: st.rid, taf: inTaf, tafMiss: st.surah });
+      nextClip();
+    });
     return tf;
   }
   function quietTaf() { if (tf) { tf.pause(); tf.removeAttribute('src'); } }

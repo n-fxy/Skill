@@ -69,6 +69,8 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     static volatile String reciterId = "";
     /** The ayah whose tafsir is playing, 0 for the opening, -1 while the reciter reads. */
     static volatile int tafAyah = -1;
+    /** The surah a tafsir clip did not come for (no internet, not saved), so the page can say why; 0 = none. */
+    static volatile int tafMissed;
     private static volatile ReciteService self;
     private static final String SITE = "https://pawankurdi.pages.dev/app/";
     private static final int AT_END = Integer.MAX_VALUE;
@@ -175,6 +177,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
         releasePlayer();
         stopTafsir();
         surah = Math.max(1, Math.min(114, s));
+        tafMissed = 0;
         pendingSeek = Math.max(0, ms);
         loadCues(surah, pendingSeek);
         failed = false;
@@ -446,9 +449,13 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
                 update();
             });
             taf.setOnCompletionListener(mp -> nextClip());
-            taf.setOnErrorListener((mp, what, extra) -> { if (taf == mine) nextClip(); return true; });
+            taf.setOnErrorListener((mp, what, extra) -> {
+                if (taf == mine) { if (!online()) tafMissed = surah; nextClip(); }
+                return true;
+            });
             taf.prepareAsync();
         } catch (IOException | RuntimeException e) {
+            if (!online()) tafMissed = surah;
             main.post(this::nextClip);
             return;
         }

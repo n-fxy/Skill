@@ -203,7 +203,7 @@ public class DownloadService extends Service {
         if (ACTION_ADD.equals(action)) {
             startForegroundNow();
             add(safe(intent.getStringExtra("rid")), intent.getStringExtra("base"), intent.getStringArrayExtra("files"),
-                    intent.getStringExtra("name"), intent.getIntArrayExtra("surahs"));
+                    intent.getStringExtra("name"), intent.getIntArrayExtra("surahs"), intent.getStringExtra("tafBase"));
         } else if (ACTION_CANCEL.equals(action)) {
             cancel();
         } else if (!running) {
@@ -212,7 +212,8 @@ public class DownloadService extends Service {
         return START_NOT_STICKY;
     }
 
-    private void add(String rid, String base, String[] files, String nm, int[] list) {
+    /** tafBase: also the audio tafsir of these surahs, after the reciter's (so that both play without internet). */
+    private void add(String rid, String base, String[] files, String nm, int[] list, String tafBase) {
         synchronized (queue) {
             // one reciter at a time: asking for another one replaces what was waiting
             if (!rid.equals(reciterId) || !running) {
@@ -229,6 +230,15 @@ public class DownloadService extends Service {
                     if (taf != null && m == null) continue;  // no audio tafsir for this surah
                     queue.add(new Job(rid, base, fileName(files, s), s, m == null ? null : clipsOf(m), m == null ? 0 : m.optLong("z")));
                     total++;
+                }
+                if (taf == null && tafBase != null && tafBase.startsWith("https://")) {
+                    org.json.JSONObject clips = tafClips(this);
+                    for (int s : list) {
+                        org.json.JSONObject m = clips.optJSONObject(String.valueOf(s));
+                        if (s < 1 || s > 114 || m == null || isSaved(this, TAF, s) || queued(TAF, s)) continue;
+                        queue.add(new Job(TAF, tafBase, null, s, clipsOf(m), m.optLong("z")));
+                        total++;
+                    }
                 }
             }
             reciterId = rid;
