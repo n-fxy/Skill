@@ -111,11 +111,18 @@ def main():
             print(rid, n, 'disagrees, kept', ' '.join('%d: %.2f/%.2f' % (i, cur[i - 1] / 1000, snapped[i - 1] / 1000)
                                                       for i in others), flush=True)
             continue
+        def words_after_sure(i):
+            # the first ayah after i that is not only letters (ash-Shura: "ha mim", then "'ayn sin qaf")
+            j = i + 1
+            while j <= k and letters_only(n, j):
+                j += 1
+            return j <= k and sure[j - 1] >= SURE
+
         for i in movable:
             # an ayah that is only letters is drawn out ("taaa haaa") and the model is never sure of it: it starts
             # where the words before it end (the basmala, or the start of the recording), so the words after it are
             # what has to be sure
-            if sure[i - 1] >= SURE or (letters_only(n, i) and i < k and sure[i] >= SURE):
+            if sure[i - 1] >= SURE or (letters_only(n, i) and words_after_sure(i)):
                 new[i - 1] = snapped[i - 1]
                 moved.append(i)
         if any(b <= a for a, b in zip(new, new[1:])):
