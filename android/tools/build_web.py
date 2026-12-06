@@ -143,7 +143,9 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.hostname === 'cdn.mp3quran.net' && url.searchParams.has('saved')) { e.respondWith(savedResponse(req)); return; }
+  if ((url.hostname === 'cdn.mp3quran.net' || url.hostname === 'archive.org') && url.searchParams.has('saved')) {
+    e.respondWith(savedResponse(req)); return;
+  }
   const scope = new URL(self.registration.scope);
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
   if (url.pathname.includes('/audio/')) { e.respondWith(audioResponse(req)); return; }

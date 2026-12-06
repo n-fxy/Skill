@@ -1,4 +1,4 @@
-/* Listening to the Quran: 17 reciters from mp3quran.net, one surah file at a time (or the copy saved by js/downloads.js). data/rec/<id>.json holds
+/* Listening to the Quran: reciters from mp3quran.net (Rayan al-Muhaisni from archive.org), one surah file at a time (or the copy saved by js/downloads.js). data/rec/<id>.json holds
    when each ayah starts in those files, so the screen can follow the ayah being read and start from any ayah.
    The audio tafsir (data/tafsir.json, clips in tafsir/<surah>/): after the reciter reads an ayah, the reciter pauses
    and Mamosta Tahsin Doski explains it, then the next ayah is read. His isti'adha is heard only with a reciter
@@ -35,10 +35,13 @@
     { id: 'badr', name: 'بدر الترکی', dir: 'badr-turki/r1/' },
     { id: 'jalil', name: 'خالد الجلیل', dir: 'khalid-jalil/r1/' },
     { id: 'mousa', name: 'عبداللە الموسی', dir: 'abdullah-mousa/r1/' },
-    { id: 'muhaisni', name: 'محمد المحیسنی', dir: 'muhammad-muhaisni/r1/' }
+    { id: 'rayan', name: 'ریان المحیسنی', url: 'https://archive.org/download/002_20250107/' }
   ];
+  /** Where a reciter's surah files are: a folder on mp3quran's CDN, or the whole address of one elsewhere. */
+  P.recBase = function (r) { return r.url || CDN + r.dir; };
   P.reciter = function (id) {
     var want = id || P.settings.reciter;
+    if (want === 'muhaisni') want = 'rayan';    // (5.4 to 5.6 had Muhammad al-Muhaisni in his place by mistake)
     return P.RECITERS.filter(function (r) { return r.id === want; })[0] || P.RECITERS[0];
   };
 
@@ -268,7 +271,7 @@
       st.active = true; st.playing = true; st.buffering = true; st.surah = surah; st.ayah = ayah; st.rid = r.id;
       emit();
       if (!Q.index) Q.loadIndex().then(emit);
-      var url = CDN + r.dir, ms = msOf(r.id, surah, ayah);
+      var url = P.recBase(r), ms = msOf(r.id, surah, ayah);
       if (native) {
         Promise.all([loadTimes(r.id), Q.loadIndex(), loadTaf()]).then(function () {
           // the service finds the tafsir's pauses itself (the same data/ files), also for the next surahs
@@ -369,7 +372,7 @@
         '<span class="spacer">' + esc(r.name) + '</span>' + (r.kurd ? '<span class="tag">کورد</span>' : '') +
         (P.dl && P.dl.count(r.id) ? '<span class="tag saved">' + icon('download') + kn(P.dl.count(r.id)) + '</span>' : '') +
         (r.id === cur ? '<b class="ok">✓</b>' : '') + '</button>';
-    }).join('') + '</div>' + tafRow() + keepRow() + '<p class="note small">دەنگ ژ ئینتەرنێتێ دهێت (mp3quran.net)، یان ژ سوورەتێن تە دابەزاندین.</p>' +
+    }).join('') + '</div>' + tafRow() + keepRow() + '<p class="note small">دەنگ ژ ئینتەرنێتێ دهێت (mp3quran.net و archive.org)، یان ژ سوورەتێن تە دابەزاندین.</p>' +
       (P.dl && P.dl.supported && !/^#\/downloads/.test(location.hash) ?
         '<a class="act" href="#/downloads">' + icon('download') + '<span class="spacer">دابەزاندن بۆ گوهداریکرنا بێ ئینتەرنێت</span>' + icon('chev') + '</a>' : ''), function (sh) {
       sh.addEventListener('click', function (e) {

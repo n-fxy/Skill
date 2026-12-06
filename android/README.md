@@ -88,7 +88,7 @@
   `data/` files (`recPlay` only says `taf`), pauses its MediaPlayer at each one and plays the clips with a second
   MediaPlayer: saved, in the app, or from the website; `recState()` gives `taf` (the ayah explained, 0 = before
   ayah 1, -1 = none). In the browser a second `<audio>` does it, and `sw.js` keeps the clips once heard. A reciter
-  without ayah timings for the surah (maher; peshawa, luhaidan, badr and muhaisni, which mp3quran has none for) gets
+  without ayah timings for the surah (maher; peshawa, luhaidan, badr and rayan, which mp3quran has none for) gets
   no tafsir. Al-Fatiha's ayah starts were checked against the audio
   of every reciter (`FIXED` and `ISTI` in `tools/build_reciters.py`); Minshawi's at-Tawbah timings come from
   quran.com (mp3quran has none).
@@ -129,7 +129,8 @@ The CC BY-SA edits are shared under the same licence.
 used whole for fajr, without the two "as-salatu khayrun min an-nawm" phrases for the other prayers, and its opening
 four takbirs as the short version. Adhkar: Hisn al-Muslim by
 Sa'eed Al-Qahtani, data from Islamic Pro Azkar API (MIT).
-Recitations: streamed from mp3quran.net (not stored in the app), with its ayah timings.
+Recitations: streamed from mp3quran.net (not stored in the app), with its ayah timings; Rayan al-Muhaisni's from
+archive.org (item `002_20250107`, uploaded by surahquran.com), as a reciter's `url` in `P.RECITERS` (`P.recBase`).
 
 ```sh
 echo "sdk.dir=/path/to/android-sdk" > local.properties

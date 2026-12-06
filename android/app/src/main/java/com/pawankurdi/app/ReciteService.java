@@ -48,7 +48,7 @@ import org.json.JSONObject;
 
 /**
  * Recitation of the Quran: plays one surah file at a time in the foreground, so it keeps playing with the screen
- * off: the copy saved by DownloadService when there is one, else streamed from mp3quran.net. The screens start it, send commands and read its state through MainActivity.
+ * off: the copy saved by DownloadService when there is one, else streamed (mp3quran.net; Rayan al-Muhaisni from archive.org). The screens start it, send commands and read its state through MainActivity.
  * With the audio tafsir on, the reciter pauses between two ayahs (data/rec/<reciter>.json says where) and one of
  * Mamosta Tahsin's clips plays there (data/tafsir.json lists them): saved by DownloadService, in the app
  * (al-Fatiha) or from the website. Then the reciter goes on.

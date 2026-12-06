@@ -8,7 +8,7 @@ Timings come from the mp3quran.net API (ayat_timing); a surah whose timings do n
 order, gets null (the player then shows no ayah for it). timings/<id>.json, when there is one, has the surahs
 whose starts were found in the recording itself (aligner/README.md): for a reciter mp3quran has none for, or
 mp3quran's moved to the pause just before each ayah's first sound. Sizes are the Content-Length of the surah files on
-the CDN, so the app can say how much a download takes.
+the server, so the app can say how much a download takes.
 
     python3 android/tools/build_reciters.py [CACHE_DIR]
 
@@ -21,7 +21,8 @@ import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-# (id in the app, mp3quran "read" id for the ayah timings or None when it has none, folder on cdn.mp3quran.net/audio/)
+# (id in the app, mp3quran "read" id for the ayah timings or None when it has none, folder on cdn.mp3quran.net/audio/
+#  or the whole address of the folder elsewhere)
 RECITERS = [
     ('raad', 221, 'raad-kurdi/r1'),
     ('alafasy', 123, 'mishary-alafasy/r1'),
@@ -46,7 +47,7 @@ RECITERS = [
     ('badr', None, 'badr-turki/r1'),
     ('jalil', 20, 'khalid-jalil/r1'),
     ('mousa', 243, 'abdullah-mousa/r1'),
-    ('muhaisni', None, 'muhammad-muhaisni/r1'),
+    ('rayan', None, 'https://archive.org/download/002_20250107'),  # Rayan al-Muhaisni (not on mp3quran)
 ]
 # Ayah starts checked against the audio itself. mp3quran's can be up to 1.2 s off (inside the long vowel that ends
 # the ayah before), and husary has none for al-Fatiha. Each start here sits just before the ayah's first sound, so
@@ -111,7 +112,8 @@ def timing(cache, read, s):
 
 
 def size(folder, s):
-    url = f'https://cdn.mp3quran.net/audio/{folder}/{s:03d}.mp3'
+    base = folder if folder.startswith('https://') else f'https://cdn.mp3quran.net/audio/{folder}'
+    url = f'{base}/{s:03d}.mp3'
     for _ in range(3):
         try:
             req = urllib.request.Request(url, method='HEAD', headers=UA)
