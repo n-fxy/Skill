@@ -36,6 +36,7 @@
         </activity>
 
         <receiver android:name=".AdhanReceiver" android:exported="false" />
+        <receiver android:name=".HijriNote" android:exported="false" />
 
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>

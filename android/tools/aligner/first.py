@@ -1,0 +1,126 @@
+"""The first ayah starts again, from the opening of the recording only: for the surahs that start with separate
+letters (alif-lam-mim, said by their names), and for recordings that start straight with ayah 1 (no basmala).
+
+    python3 first.py ID SURAH [SURAH ...]   (AUDIO=dir with NNN.mp3; a surah not there: the first 2.5 MB of its
+                                            file is fetched; DRY=1 only prints)
+
+The isti'adha, the basmala (when a "bismillah" is heard before ayah 2) and the first ayahs (about 20 s of them,
+by the starts the app has now) are aligned with the recording up to a few seconds after them. A surah that does not
+start with letters and has its basmala is left as it is (the whole surah was aligned with it). Ayah 1's start, and
+the start after an ayah that is only letters, move to what is found (into the pause before it, as post.py does)
+when the aligner is sure of them. They are written into ../timings/ID.json; then
+build_reciters.py (or merging them into www/data/rec/ID.json) puts them in the app.
+"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import urllib.parse
+import urllib.request
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, '..'))
+import align as A  # noqa: E402
+import post  # noqa: E402
+import build_reciters as B  # noqa: E402
+
+UA = {'User-Agent': 'Mozilla/5.0 (pawan app data build)'}
+SURE = 0.3          # the least sureness of an ayah's words for its start to be taken
+
+
+def fetch(rid, n, dst):
+    """The first 2.5 MB of the surah's file (about 100 s at 192 kb/s; ffmpeg decodes what is there)."""
+    folder = dict((k, f) for k, _, f in B.RECITERS)[rid]
+    if folder.startswith('https://archive.org/download/'):
+        item = folder.rsplit('/', 1)[1]
+        meta = json.load(urllib.request.urlopen(urllib.request.Request(
+            'https://archive.org/metadata/' + item, headers=UA), timeout=60))
+        name = [f['name'] for f in meta['files'] if f['name'].startswith('%03d' % n) and f['name'].endswith('.mp3')][0]
+        url = folder + '/' + urllib.parse.quote(name)
+    else:
+        base = folder if folder.startswith('https://') else 'https://cdn.mp3quran.net/audio/' + folder
+        url = '%s/%03d.mp3' % (base, n)
+    req = urllib.request.Request(url, headers=dict(UA, Range='bytes=0-2500000'))
+    with urllib.request.urlopen(req, timeout=120) as r, open(dst, 'wb') as f:
+        f.write(r.read())
+
+
+def letters_only(n, i):
+    """Whether ayah i is only separate letters (its words all said by their names)."""
+    text = json.load(open(A.WWW + '/data/q/%d.json' % n))['a'][i - 1]
+    w = A.plain(text).split()
+    return len(w) == 1 and ((i == 1 and A.OPENING.get(n) == w[0]) or (n == 42 and i == 2))
+
+
+def main():
+    rid = sys.argv[1]
+    rec = json.load(open(os.path.join(A.WWW, 'data/rec/%s.json' % rid)))
+    tpath = os.path.join(HERE, '../timings/%s.json' % rid)
+    comp = json.load(open(tpath)) if os.path.exists(tpath) else {'t': {}, 'isti': [], 'left_out': {}}
+    tmp = tempfile.mkdtemp()
+    for n in map(int, sys.argv[2:]):
+        cur = comp['t'].get(str(n)) or rec['t'][n - 1]
+        if not cur:
+            print(rid, n, 'no starts'); continue
+        src = os.path.join(os.environ.get('AUDIO', tmp), '%03d.mp3' % n)
+        if not os.path.exists(src):
+            src = os.path.join(tmp, '%03d.mp3' % n)
+            fetch(rid, n, src)
+        wav = A.audio(src)
+        # the first ayahs: about 20 s of them, at least the one after the letters
+        k = 1
+        while k < len(cur) and (cur[k] - cur[0] < 20000 or k < 2 + (n == 42)):
+            k += 1
+        end = len(wav) if k >= len(cur) else min(len(wav), int((cur[k] / 1000 + 4) * 16000))
+        em = A.emissions(wav[:end])
+        ayahs = json.load(open(A.WWW + '/data/q/%d.json' % n))['a']
+        # the words before ayah 1 only when a "bismillah" is heard before ayah 2 (at-Tawbah: the isti'adha)
+        upto = em[:int(min(cur[1] if len(cur) > 1 else 1e9, end / 16) / A.FRAME_MS)]
+        choices = (True, False) if n == 9 else (A.basmala_said(upto),)
+        if choices == (True,) and n not in A.OPENING and n != 42:
+            print(rid, n, 'basmala, kept', flush=True); continue
+        best = None
+        for with_pre in choices:
+            words, owner = [], []
+            if with_pre:
+                for p in [A.ISTI] + ([A.BASMALA] if n not in (1, 9) else []):
+                    for w in p.split():
+                        words.append(A.roman(w)); owner.append(0)
+            for i in range(1, k + 1):
+                for w in A.ayah_words(n, i, ayahs[i - 1]):
+                    words.append(w); owner.append(i)
+            start, sc, total = A.align_words(em, words, True)
+            owner = np.array(owner)
+            st = [int(start[int(np.flatnonzero(owner == i)[0])] * A.FRAME_MS) for i in range(1, k + 1)]
+            sure = [float(np.mean([sc[j] for j in np.flatnonzero(owner == i)])) for i in range(1, k + 1)]
+            if best is None or total > best[0]:
+                best = (total, st, sure, with_pre)
+        _, st, sure, with_pre = best
+        lev = post.levels(src)
+        if src.startswith(tmp):
+            os.remove(src)
+        snapped = post.snap(st, post.pauses(lev))
+        new = list(cur)
+        moved = []
+        for i in range(1, k + 1):
+            if i == 1 or letters_only(n, i - 1) or (n == 42 and i == 3):
+                if sure[i - 1] >= SURE:
+                    new[i - 1] = snapped[i - 1]
+                    moved.append(i)
+        if any(b <= a for a, b in zip(new, new[1:])):
+            print(rid, n, 'out of order, kept', new[:4]); continue
+        comp['t'][str(n)] = new
+        print(rid, n, 'basmala' if with_pre else 'no basmala', ' '.join(
+            '%d: %.2f->%.2f (%.2f)' % (i, cur[i - 1] / 1000, new[i - 1] / 1000, sure[i - 1]) for i in moved) or 'unsure',
+            flush=True)
+        if not os.environ.get('DRY'):
+            json.dump(comp, open(tpath + '.tmp', 'w'), separators=(',', ':'))
+            os.replace(tpath + '.tmp', tpath)
+
+
+if __name__ == '__main__':
+    main()

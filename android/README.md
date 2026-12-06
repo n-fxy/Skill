@@ -52,6 +52,13 @@
   sunrise −3, dhuhr +8, asr +8, maghrib +5, isha −2 minutes; matched to the timetable used in Zakho on 3 Dec 2026);
   `PrayerCalc.java` has the same offsets. The Hijri date is Umm al-Qura moved by the `hijriAdj` setting (default
   −1 day, as in Iraq and Kurdistan).
+- Hijri date on the lock screen (setting `hijriLock`, off by default; switch under «رۆژا مانگا هیجری» in
+  Settings, Android only): `HijriNote.java` posts a quiet notification that stays (channel `hijri_date`, default
+  importance without sound, as phones that hide silent notifications on the lock screen would hide a low one;
+  public on the lock screen) with today's Hijri date (`android.icu` Umm al-Qura and the same offset and month names
+  as the screens) and the weekday and date. An alarm just after midnight, `BootReceiver` and the app's `onResume`
+  write it again. Bridge: `setHijriNote(on, adj)` (true when notifications may show). Tapping it opens
+  `#/calendar`. On Samsung the lock screen shows it in full only with the "Details" notification style.
 - Adhan: `PrayerCalc.java` (same maths as prayer.js, verified identical), `Adhan.java` (settings from the
   screens, next exact alarm, notifications), `AdhanReceiver` (fires at prayer time), `AdhanService`
   (foreground playback with a stop action), `BootReceiver` (re-arms after reboot/update/time change).
@@ -63,6 +70,7 @@
   Uses `USE_EXACT_ALARM`; for Google Play this needs the alarm-app declaration, or switch to
   `SCHEDULE_EXACT_ALARM` and ask the user for the "Alarms & reminders" permission.
 - Recitation: `www/js/recite.js` (reciter list, player state, the bottom bar; `P.rec.play(surah, ayah)`;
+  `P.reciterSheet()`: the tafsir and keep switches at the top, then the reciters as cards, Kurdish ones first;
   tapping the bar opens the player sheet `P.playerSheet()`: surah, ayah slider (`P.rec.go(ayah)`), big controls,
   the reciter with a change button, the tafsir and keep switches, open the surah, stop)
   and `ReciteService.java` (foreground `mediaPlayback` service: MediaPlayer streaming one file per surah over
@@ -76,7 +84,10 @@
   recording and moved to the pause just before each ayah's first sound (`tools/aligner/`, `tools/timings/`):
   they were often a little early, and for some surahs off by tens of seconds. For the reciters mp3quran has none
   for (maher's murattal; peshawa, luhaidan, badr, mousa's missing surahs and rayan) they were found in the recordings
-  by forced alignment (`tools/aligner/align.py` and `post.py`).
+  by forced alignment (`tools/aligner/align.py` and `post.py`). Ayah 1 of every surah that starts with separate
+  letters (alif-lam-mim, said by their names), and of recordings without a basmala, was found again from the
+  opening of each recording (`tools/aligner/first.py`): there it was often seconds late, and the tafsir cut in
+  after "alif".
 - Audio tafsir (setting `recTaf`, on by default; switch on the player bar, in the reciter list and in Settings): the reciter reads an
   ayah, then Mamosta Tahsin Doski's explanation of it plays, then the next ayah, for the whole Quran.
   `www/data/tafsir.json` lists, per surah, the clips in `tafsir/NNN/` (`i` = his isti'adha, `0` = his opening

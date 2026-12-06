@@ -11,9 +11,10 @@ A run that is stopped goes on where it was: the model's output so far is kept in
 STOP_AT=t (seconds since 1970) stops it at that time, keeping that output, so that a run fits a time limit.
 
 The basmala (not in the surah's text, except al-Fatiha's first ayah) and an isti'adha may come first: they are
-put in front of the text as words of their own, optional (a star token absorbs what is not there). The surah is
-also aligned without them, and that is kept when its first ayah is clearly surer (a recording that starts straight
-with ayah 1: the words in front otherwise take its first words).
+put in front of the text as words of their own, optional (a star token absorbs what is not there). When no
+"bismillah" is heard before the second ayah, the surah is aligned again without them (a recording that starts
+straight with ayah 1: the words in front otherwise take its first words). The separate letters some surahs start
+with are aligned as they are said ("alif lam mim"), not as written.
 A long surah is aligned a few minutes at a time: the aligner keeps a table of (frames x tokens).
 """
 import json
@@ -41,6 +42,13 @@ STAR = DICT['*']
 UR = ur.Uroman()
 BASMALA = 'بسم الله الرحمن الرحيم'
 ISTI = 'اعوذ بالله من الشيطان الرجيم'
+# The separate letters some surahs start with (alif-lam-mim) are said by their names: "alif laam miim".
+OPENING = {2: 'الم', 3: 'الم', 7: 'المص', 10: 'الر', 11: 'الر', 12: 'الر', 13: 'المر', 14: 'الر', 15: 'الر',
+           19: 'كهيعص', 20: 'طه', 26: 'طسم', 27: 'طس', 28: 'طسم', 29: 'الم', 30: 'الم', 31: 'الم', 32: 'الم',
+           36: 'يس', 38: 'ص', 50: 'ق', 68: 'ن'}
+OPENING.update({n: 'حم' for n in range(40, 47)})
+LETTER = {'ا': 'alif', 'ل': 'lam', 'م': 'mim', 'ص': 'sad', 'ر': 'ra', 'ك': 'kaf', 'ه': 'ha', 'ي': 'ya', 'ع': "'ayn",
+          'ط': 'ta', 'س': 'sin', 'ح': 'ha', 'ق': 'qaf', 'ن': 'nun'}
 LIMIT = float(os.environ.get('LIMIT', '8e8'))           # frames x states the aligner may take in one go (a byte each)
 BLOCK = 9000           # frames (3 minutes) of text a window holds, when it must be windowed
 FRAME_MS = 20
@@ -63,6 +71,17 @@ def roman(word):
     r = UR.romanize_string(word).lower()
     r = ''.join(ch for ch in r if ch in DICT and ch != '*')
     return r or 'a'
+
+
+def ayah_words(n, i, text):
+    """Ayah i's words, romanised: the separate letters it may start with as they are said, a word each."""
+    out = []
+    for k, w in enumerate(plain(text).split()):
+        if k == 0 and ((i == 1 and OPENING.get(n) == w) or (n == 42 and i == 2 and w == 'عسق')):
+            out += [LETTER[ch] for ch in w]
+        else:
+            out.append(roman(w))
+    return out
 
 
 def audio(path):
@@ -107,8 +126,9 @@ def emissions(wav, keep=None):
     return torch.cat(outs)
 
 
-def align_words(em, words):
-    """Each word's first frame and how sure the aligner is of it (its letters' mean probability)."""
+def align_words(em, words, total=False):
+    """Each word's first frame and how sure the aligner is of it (its letters' mean probability); total: also the
+    path's log-probability, how well the words (and the stars between them) explain the recording."""
     toks, word_of = [], []
     for wi, w in enumerate(words):
         toks.append(STAR); word_of.append(-1)
@@ -126,6 +146,8 @@ def align_words(em, words):
             if start[wi] is None:
                 start[wi] = sp.start
             sc[wi].append(float(sp.score))
+    if total:
+        return start, [float(np.mean(x)) for x in sc], float(scores[0].sum())
     return start, [float(np.mean(x)) for x in sc]
 
 
@@ -140,15 +162,32 @@ def align(path, n, keep=None):
 def align_wav(wav, n, keep=None):
     em = emissions(wav, keep)
     r = align_em(em, n, True)
-    if not r['windowed']:
-        # in a recording that starts straight with ayah 1 the isti'adha and basmala, which are not there, can take
-        # its first words (ad-Duha's first two ayahs squeezed into half a second); the words before ayah 1 stay as
-        # found with them (the isti'adha's, for "isti" in post.py)
-        r2 = align_em(em, n, False)
-        if r2['sc'][0] > r['sc'][0] + 0.2:
-            r = dict(r2, pre=r['pre'])
-    r.pop('windowed')
+    if n not in (1, 9) and not basmala_said(em[:int(r['t'][min(1, len(r['t']) - 1)] / FRAME_MS)]):
+        # in a recording that starts straight with ayah 1 the isti'adha and basmala, which are not there, take its
+        # first words (ad-Duha's first two ayahs squeezed into half a second, an-Naml's "ta sin" taken for the
+        # basmala's end): aligned again without them; the words before ayah 1 stay as found with them (the
+        # isti'adha's, for "isti" in post.py)
+        r = dict(align_em(em, n, False), pre=r['pre'])
+    r.pop('windowed'); r.pop('total')
     return r
+
+
+def heard(em):
+    """The letters the model hears most (stars and blanks left out, repeats as one)."""
+    e = em.clone()
+    e[:, STAR] = -1e9
+    inv = {v: k for k, v in DICT.items()}
+    out, prev = [], None
+    for i in e.argmax(1).tolist():
+        if i != prev and i != 0:
+            out.append(inv.get(i, ''))
+        prev = i
+    return ''.join(out)
+
+
+def basmala_said(em):
+    """Whether "bismillah" is heard in these frames (the opening of a recording, up to its second ayah)."""
+    return re.search(r"b\w?s\w?m|sm\w?ll", heard(em)) is not None
 
 
 def align_em(em, n, with_pre):
@@ -159,18 +198,19 @@ def align_em(em, n, with_pre):
         for w in p.split():
             words.append(roman(w)); owner.append(0)
     for i, a in enumerate(ayahs, 1):
-        for w in plain(a).split():
-            words.append(roman(w)); owner.append(i)
+        for w in ayah_words(n, i, a):
+            words.append(w); owner.append(i)
     owner = np.array(owner)
     T = len(em)
     windowed = T * (2 * ntok(words) + 1) > LIMIT
+    total = None
     if not windowed:
-        start, sc = align_words(em, words)
+        start, sc, total = align_words(em, words, True)
     else:
         start, sc = [None] * len(words), [0.0] * len(words)
         rate = T / ntok(words)                  # frames a token, pauses included
-        first = {a: int(np.flatnonzero(owner == a)[0]) for a in range(len(ayahs) + 1)}
-        a0, pos = 0, 0                          # the window starts with ayah a0, around frame pos
+        a0, pos = (0 if pre else 1), 0          # the window starts with ayah a0, around frame pos
+        first = {a: int(np.flatnonzero(owner == a)[0]) for a in range(a0, len(ayahs) + 1)}
         while True:
             a1, est = a0, 0.0                   # ayahs a0..a1-1 in this window
             while a1 <= len(ayahs) and (est < BLOCK or a1 - a0 < 3):
@@ -201,7 +241,7 @@ def align_em(em, n, with_pre):
     t = [int(start[first_w] * FRAME_MS) for first_w in (int(np.flatnonzero(owner == i)[0]) for i in range(1, len(ayahs) + 1))]
     sure = [round(float(np.mean([sc[k] for k in np.flatnonzero(owner == i)])), 3) for i in range(1, len(ayahs) + 1)]
     pre_out = [[int(start[k] * FRAME_MS), round(sc[k], 3)] for k in np.flatnonzero(owner == 0)]
-    return {'t': t, 'sc': sure, 'pre': pre_out, 'windowed': windowed}
+    return {'t': t, 'sc': sure, 'pre': pre_out, 'windowed': windowed, 'total': total}
 
 
 if __name__ == '__main__':

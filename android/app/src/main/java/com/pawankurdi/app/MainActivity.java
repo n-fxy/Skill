@@ -240,6 +240,13 @@ public class MainActivity extends Activity {
             }
         }
 
+        /** The Hijri date on the lock screen, on or off (and the app's day setting); true when notifications may show. */
+        @JavascriptInterface
+        public boolean setHijriNote(boolean on, int adj) {
+            HijriNote.set(MainActivity.this, on, adj);
+            return notificationsAllowed();
+        }
+
         @JavascriptInterface
         public void requestNotifications() {
             runOnUiThread(() -> {
@@ -716,10 +723,10 @@ public class MainActivity extends Activity {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
-    /** "#/surah/N" or "#/downloads" when opened from the recitation or download notification, else "". */
+    /** "#/surah/N", "#/downloads" or "#/calendar" when opened from the recitation, download or Hijri date notification. */
     private static String route(Intent i) {
         String r = i == null ? null : i.getStringExtra("route");
-        return r != null && (r.matches("#/surah/\\d{1,3}") || r.equals("#/downloads")) ? r : "";
+        return r != null && (r.matches("#/surah/\\d{1,3}") || r.equals("#/downloads") || r.equals("#/calendar")) ? r : "";
     }
 
     @Override
@@ -749,6 +756,8 @@ public class MainActivity extends Activity {
         if (compass != null && compassWanted) compass.resume();
         if (web != null) web.onResume();
         notifyScreens();
+        // the day may have turned, or notifications just been allowed
+        if (HijriNote.on(this)) HijriNote.update(this);
     }
 
     @Override

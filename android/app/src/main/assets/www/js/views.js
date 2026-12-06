@@ -677,7 +677,12 @@
       '<div class="wrap">' +
         '<div class="card"><h2>' + icon('sun') + 'رەنگ</h2><div class="seg" id="sTheme"><button data-v="auto">خۆکار</button><button data-v="light">رۆن</button><button data-v="dark">تاری</button></div></div>' +
         '<div class="card"><h2>' + icon('calendar') + 'رۆژا مانگا هیجری</h2><div class="seg" id="sHijri"><button data-v="-1">−' + kn(1) + ' رۆژ</button><button data-v="0">ئوم ئەلقورا</button><button data-v="1">+' + kn(1) + ' رۆژ</button></div>' +
-          '<div class="label" id="sHijriNow"></div></div>' +
+          '<div class="label" id="sHijriNow"></div>' +
+          (P.hijriNoteSupported() ? '<button type="button" class="sw-row" role="switch" id="sHijriLock" aria-checked="' + (s.hijriLock === true) + '">' + icon('moon') +
+            '<span><b>ل سەر شاشەیا قفلکری</b><small>مێژوویا هجری یا ئەڤرۆ، ئاگەهداریەکا بێدەنگ کو هەر شەڤ نوی دبت</small></span>' +
+            '<em class="sw-st" aria-hidden="true"></em><i class="sw" aria-hidden="true"></i></button>' +
+            '<p class="note small" id="sHijriTip"' + (s.hijriLock === true ? '' : ' hidden') + '>ئەگەر ل سەر شاشەیا قفلکری نەهاتە دیتن: د رێکخستنێن تەلەفونێ دا، شاشەیا قفلکری ← ئاگەهداری، و شێوازێ «Details» هەلبژێرە.</p>' : '') +
+          '</div>' +
         '<div class="card"><h2>' + icon('quran') + 'قورئان</h2>' +
           '<div class="label">تەفسیر ل ژێر ئایەتان</div><div class="seg" id="sTr">' + TR_CHOICES + '</div>' +
           '<div class="label">قارئ (گوهداریکرنا قورئانێ)</div><button class="act reciter-pick" id="sRec" type="button">' + icon('listen') + '<span class="spacer"></span>' + icon('chev') + '</button>' +
@@ -689,7 +694,7 @@
           '<div class="ayah" style="border:0;padding:8px 0 0"><div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<span class="num">۝' + kn(1) + '</span></div><div class="tr">ب ناڤێ ئەللاهی ئەز دەست پێ دکەم، دا ئەو هاریکارییا من ل سەر خواندنێ بکەت…</div></div></div>' +
         (P.socialHtml() ? '<div class="card"><h2>' + icon('share') + 'پەیجێن مە</h2>' + P.socialHtml() + '</div>' : '') +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('5.7') + '</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('5.8') + '</p>' +
           '<p>دەقێ قورئانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
           '<p>تەفسیرا ساناهی (التفسیر المیسر): وەرگێڕانا کرمانجی یا مامۆستا تەحسین ئیبراهیم دۆسکی، ب دەستویرا وی (چاپا دووێ، ' + kn('2008') + '). دانان ب عەرەبی: هژمارەکا زانایان ب چاڤدێریا د. عبد اللە الترکی. پەیڤ وەک خۆ نە و چ تشت لێ نەهاتییە گوهۆڕین.</p>' +
           '<p>دەنگێ قارئان و دەمێن ئایەتان: mp3quran.net و archive.org (ب ئینتەرنێتێ، یان ژ سوورەتێن تە دابەزاندین).</p>' +
@@ -710,6 +715,22 @@
     var paintHijri = function () { $('#sHijriNow', el).textContent = 'ئەڤرۆ: ' + P.hijri(new Date()); };
     paintHijri();
     $('#sHijri', el).addEventListener('click', paintHijri);
+    var hl = $('#sHijriLock', el);
+    if (hl) hl.addEventListener('click', function () {
+      var on = s.hijriLock !== true;
+      hl.setAttribute('aria-checked', on);
+      $('#sHijriTip', el).hidden = !on;
+      P.settings.hijriLock = on; P.save('settings', P.settings);
+      var allowed = P.syncHijriNote();
+      if (!on) { P.toast('مێژوویا هجری ژ سەر شاشەیا قفلکری هاتە لابرن', 2000); return; }
+      if (allowed === false) {
+        // notifications are not allowed: ask (or open the app's settings)
+        P.toast('رێ بدە ئاگەهداریان، دا مێژوو دیار ببت', 3000);
+        try { window.PawanNative.requestNotifications(); } catch (e) {}
+      } else {
+        P.toast('مێژوویا هجری ل سەر شاشەیا قفلکری دیار دبت', 2500);
+      }
+    });
     var paintRec = function () {
       $('#sRec .spacer', el).textContent = P.reciter().name;
       $$('#sRecAuto button', el).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === (s.recAuto === false ? '0' : '1')); });

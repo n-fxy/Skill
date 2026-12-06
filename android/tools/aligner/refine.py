@@ -47,7 +47,7 @@ def levels(x):
 
 
 def words_of(n):
-    return [[A.roman(w) for w in A.plain(a).split()] for a in json.load(open(A.WWW + '/data/q/%d.json' % n))['a']]
+    return [A.ayah_words(n, i, a) for i, a in enumerate(json.load(open(A.WWW + '/data/q/%d.json' % n))['a'], 1)]
 
 
 def offset(t, P, nframes):

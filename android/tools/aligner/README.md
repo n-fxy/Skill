@@ -30,6 +30,15 @@ model trained on speech in 1100 languages) and the pauses of the recording.
   Where the same words come again and again (ash-Shu'ara's refrains), a window can take a later repeat for the
   words it holds and run ahead; such a surah (many ayahs with `sc` under 0.3, or out of order) is aligned again
   whole, with `LIMIT=2e9` (2 GB): done for luhaidan's and peshawa's ash-Shu'ara.
+  The separate letters some surahs start with are aligned as they are said, a word each ("alif laam miim"), not as
+  written (written, the basmala's last words took the letters and ayah 1 started seconds late, so the tafsir cut
+  in after "alif"). When no "bismillah" is heard (greedy decoding) before the second ayah, the surah is aligned
+  again without the isti'adha and basmala, which would otherwise take ayah 1's first words.
+- **first.py ID SURAH...** finds ayah 1's start again from the opening of the recording only (the first 2.5 MB is
+  fetched, or `AUDIO=dir` with `NNN.mp3`): for the surahs that start with letters, and for recordings without a
+  basmala; it also moves the start after an ayah that is only letters (al-Baqarah's ayah 2), when the aligner is
+  sure of it (0.3). `DRY=1` only prints. Run for all reciters on the 29 surahs with letters, and on every surah of
+  the reciters aligned here.
 
 Both write `../timings/<id>.json` (`{"t": {surah: [start ms of each ayah]}, ...}`); then
 `python3 android/tools/build_reciters.py` puts them in `www/data/rec/<id>.json`. Al-Fatiha keeps the starts in
