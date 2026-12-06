@@ -79,6 +79,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     private int pendingSeek;
     private String base = "", reciterName = "";
     private String[] names = new String[0];
+    private String[] files;     // the surah files' names at base, when not NNN.mp3
     private boolean autoNext = true;
     private MediaSession session;
     private AudioFocusRequest focusRequest;
@@ -135,6 +136,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
             reciterName = str(intent.getStringExtra("name"));
             String[] n = intent.getStringArrayExtra("names");
             if (n != null) names = n;
+            files = intent.getStringArrayExtra("files");
             autoNext = intent.getBooleanExtra("auto", true);
             tafOn = intent.getBooleanExtra("taf", false);
             keepOn = intent.getBooleanExtra("keep", false);
@@ -197,7 +199,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
                 // downloaded for listening without internet
                 try (FileInputStream in = new FileInputStream(saved)) { player.setDataSource(in.getFD()); }
             } else {
-                player.setDataSource(base + String.format(Locale.ROOT, "%03d.mp3", surah));
+                player.setDataSource(base + DownloadService.fileName(files, surah));
             }
             player.setOnPreparedListener(mp -> {
                 prepared = true;
@@ -240,7 +242,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     /** Saves this surah (and its audio tafsir) quietly while it is heard, unless it is saved already. */
     private void keep(File saved) {
         if (!online()) return;
-        if (!saved.isFile()) Keeper.keep(this, base + String.format(Locale.ROOT, "%03d.mp3", surah), saved);
+        if (!saved.isFile()) Keeper.keep(this, base + DownloadService.fileName(files, surah), saved);
         if (!tafOn || tafList == null || cueAt.length == 0) return;   // no tafsir with this reciter here
         JSONObject all = tafList.optJSONObject("s"), m = all == null ? null : all.optJSONObject(String.valueOf(surah));
         String[] cl = m == null ? null : DownloadService.clipsOf(m);

@@ -130,7 +130,9 @@ used whole for fajr, without the two "as-salatu khayrun min an-nawm" phrases for
 four takbirs as the short version. Adhkar: Hisn al-Muslim by
 Sa'eed Al-Qahtani, data from Islamic Pro Azkar API (MIT).
 Recitations: streamed from mp3quran.net (not stored in the app), with its ayah timings; Rayan al-Muhaisni's from
-archive.org (item `002_20250107`, uploaded by surahquran.com), as a reciter's `url` in `P.RECITERS` (`P.recBase`).
+archive.org (item `a0_20251030aaaaaaaaas`; not `002_20250107`, where 50 files stop early), as a reciter's `url`
+in `P.RECITERS` (`P.recBase`); its files are named "NNN - <surah>.mp3", from `named` (`P.recFile`, sent to the
+native player and downloader as `files`).
 
 ```sh
 echo "sdk.dir=/path/to/android-sdk" > local.properties

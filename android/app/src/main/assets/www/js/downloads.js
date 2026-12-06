@@ -13,7 +13,7 @@
   var webOk = !native && 'caches' in window && 'serviceWorker' in navigator && window.isSecureContext;
 
   function pad(s) { return ('00' + s).slice(-3); }
-  function fileUrl(r, s) { return P.recBase(r) + pad(s) + '.mp3'; }
+  function fileUrl(r, s) { return P.recBase(r) + P.recFile(r, s); }
   /** The audio tafsir, listed with the reciters on the downloads screen. */
   function tafR() { return { id: 'taf', name: 'تەفسیرا دەنگی – ' + P.tafAudio.by(), taf: true }; }
   function who(rid) { return rid === 'taf' ? tafR() : P.reciter(rid); }
@@ -206,7 +206,8 @@
       var r = who(rid);
       if (native) {
         return Q.loadIndex().then(function () {
-          N.dlStart(JSON.stringify({ rid: r.id, base: r.taf ? SITE + 'tafsir/' : P.recBase(r), name: r.name, surahs: list }));
+          N.dlStart(JSON.stringify({ rid: r.id, base: r.taf ? SITE + 'tafsir/' : P.recBase(r),
+            files: r.taf ? null : P.recFiles(r), name: r.name, surahs: list }));
         });
       }
       if (webOk) webStart(r, list);

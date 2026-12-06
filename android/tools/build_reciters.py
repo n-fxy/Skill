@@ -8,7 +8,7 @@ Timings come from the mp3quran.net API (ayat_timing); a surah whose timings do n
 order, gets null (the player then shows no ayah for it). timings/<id>.json, when there is one, has the surahs
 whose starts were found in the recording itself (aligner/README.md): for a reciter mp3quran has none for, or
 mp3quran's moved to the pause just before each ayah's first sound. Sizes are the Content-Length of the surah files on
-the server, so the app can say how much a download takes.
+the server (for an archive.org item, the sizes its metadata lists), so the app can say how much a download takes.
 
     python3 android/tools/build_reciters.py [CACHE_DIR]
 
@@ -18,6 +18,7 @@ Keep the list in step with P.RECITERS in www/js/recite.js.
 import json
 import pathlib
 import sys
+import threading
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -47,7 +48,9 @@ RECITERS = [
     ('badr', None, 'badr-turki/r1'),
     ('jalil', 20, 'khalid-jalil/r1'),
     ('mousa', 243, 'abdullah-mousa/r1'),
-    ('rayan', None, 'https://archive.org/download/002_20250107'),  # Rayan al-Muhaisni (not on mp3quran)
+    # Rayan al-Muhaisni (not on mp3quran): files named "NNN - <surah>.mp3" (named in recite.js). Not the item
+    # 002_20250107: 50 of its files (surahs 31 to 84) stop after a few minutes.
+    ('rayan', None, 'https://archive.org/download/a0_20251030aaaaaaaaas'),
 ]
 # Ayah starts checked against the audio itself. mp3quran's can be up to 1.2 s off (inside the long vowel that ends
 # the ayah before), and husary has none for al-Fatiha. Each start here sits just before the ayah's first sound, so
@@ -111,7 +114,20 @@ def timing(cache, read, s):
     return json.loads(f.read_text())
 
 
+_ITEMS, _LOCK = {}, threading.Lock()
+
+
 def size(folder, s):
+    if folder.startswith('https://archive.org/download/'):
+        item = folder.rsplit('/', 1)[1]
+        with _LOCK:
+            if item not in _ITEMS:
+                req = urllib.request.Request(f'https://archive.org/metadata/{item}', headers=UA)
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    files = json.load(r)['files']
+                _ITEMS[item] = {f['name'][:3]: int(f['size']) for f in files
+                                if f['name'].lower().endswith('.mp3') and f.get('source') == 'original'}
+        return _ITEMS[item][f'{s:03d}']
     base = folder if folder.startswith('https://') else f'https://cdn.mp3quran.net/audio/{folder}'
     url = f'{base}/{s:03d}.mp3'
     for _ in range(3):

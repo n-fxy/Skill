@@ -53,13 +53,21 @@ public class DownloadService extends Service {
     static final String TAF = "taf";
 
     private static final class Job {
-        final String rid, base;
+        final String rid, base, file;
         final int surah;
         final String[] clips;   // the audio tafsir: its clips for the surah
         final long bytes;
-        Job(String rid, String base, int surah, String[] clips, long bytes) {
-            this.rid = rid; this.base = base; this.surah = surah; this.clips = clips; this.bytes = bytes;
+        Job(String rid, String base, String file, int surah, String[] clips, long bytes) {
+            this.rid = rid; this.base = base; this.file = file; this.surah = surah; this.clips = clips; this.bytes = bytes;
         }
+    }
+
+    /** A surah file's name at a reciter's base: files[s - 1] when given (URL-encoded, a single path segment, as
+     *  "031%20-%20...mp3"), else NNN.mp3. */
+    static String fileName(String[] files, int s) {
+        String f = files != null && s >= 1 && s <= files.length ? files[s - 1] : null;
+        if (f != null && f.matches("[A-Za-z0-9%._~!*'()-]+") && !f.contains("..")) return f;
+        return String.format(Locale.ROOT, "%03d.mp3", s);
     }
 
     private final ArrayDeque<Job> queue = new ArrayDeque<>(); // guarded by itself, like worker and gen
@@ -194,8 +202,8 @@ public class DownloadService extends Service {
         String action = intent == null ? null : intent.getAction();
         if (ACTION_ADD.equals(action)) {
             startForegroundNow();
-            add(safe(intent.getStringExtra("rid")), intent.getStringExtra("base"), intent.getStringExtra("name"),
-                    intent.getIntArrayExtra("surahs"));
+            add(safe(intent.getStringExtra("rid")), intent.getStringExtra("base"), intent.getStringArrayExtra("files"),
+                    intent.getStringExtra("name"), intent.getIntArrayExtra("surahs"));
         } else if (ACTION_CANCEL.equals(action)) {
             cancel();
         } else if (!running) {
@@ -204,7 +212,7 @@ public class DownloadService extends Service {
         return START_NOT_STICKY;
     }
 
-    private void add(String rid, String base, String nm, int[] list) {
+    private void add(String rid, String base, String[] files, String nm, int[] list) {
         synchronized (queue) {
             // one reciter at a time: asking for another one replaces what was waiting
             if (!rid.equals(reciterId) || !running) {
@@ -219,7 +227,7 @@ public class DownloadService extends Service {
                     if (s < 1 || s > 114 || isSaved(this, rid, s) || queued(rid, s)) continue;
                     org.json.JSONObject m = taf == null ? null : taf.optJSONObject(String.valueOf(s));
                     if (taf != null && m == null) continue;  // no audio tafsir for this surah
-                    queue.add(new Job(rid, base, s, m == null ? null : clipsOf(m), m == null ? 0 : m.optLong("z")));
+                    queue.add(new Job(rid, base, fileName(files, s), s, m == null ? null : clipsOf(m), m == null ? 0 : m.optLong("z")));
                     total++;
                 }
             }
@@ -321,7 +329,7 @@ public class DownloadService extends Service {
     private void fetch(Job j, int myGen) throws IOException {
         if (j.clips == null) {
             got = 0;
-            fetchFile(j.base + String.format(Locale.ROOT, "%03d.mp3", j.surah), file(this, j.rid, j.surah), myGen, true);
+            fetchFile(j.base + j.file, file(this, j.rid, j.surah), myGen, true);
             return;
         }
         // the audio tafsir: each clip of the surah, then "ok"

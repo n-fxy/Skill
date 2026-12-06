@@ -288,7 +288,15 @@ public class MainActivity extends Activity {
             });
         }
 
-        /** Starts a recitation: {"base","rid","name","surah","ms","auto","names":[114 names],
+        /** A JSON array of strings, or null. */
+        private String[] strings(org.json.JSONArray a) {
+            if (a == null) return null;
+            String[] out = new String[a.length()];
+            for (int i = 0; i < out.length; i++) out[i] = a.optString(i);
+            return out;
+        }
+
+        /** Starts a recitation: {"base","files":[114 file names at base, or null for NNN.mp3],"rid","name","surah","ms","auto","names":[114 names],
          *  "cues":{surah:[{"at","ayah","clips":[...]}]} for the audio tafsir, "by": who explains}. */
         @JavascriptInterface
         public void recPlay(String json) {
@@ -297,6 +305,7 @@ public class MainActivity extends Activity {
                 org.json.JSONArray a = o.optJSONArray("names");
                 String[] names = new String[a == null ? 0 : a.length()];
                 for (int i = 0; i < names.length; i++) names[i] = a.optString(i);
+                String[] files = strings(o.optJSONArray("files"));
                 String base = o.optString("base");
                 if (!base.startsWith("https://")) return;
                 // a failure from an earlier try must not look like this one failing before the service starts
@@ -304,7 +313,7 @@ public class MainActivity extends Activity {
                 Intent s = new Intent(MainActivity.this, ReciteService.class).setAction(ReciteService.ACTION_PLAY)
                         .putExtra("base", base).putExtra("rid", o.optString("rid")).putExtra("name", o.optString("name"))
                         .putExtra("surah", o.optInt("surah", 1)).putExtra("ms", o.optInt("ms", 0))
-                        .putExtra("auto", o.optBoolean("auto", true)).putExtra("names", names)
+                        .putExtra("auto", o.optBoolean("auto", true)).putExtra("names", names).putExtra("files", files)
                         .putExtra("by", o.optString("by")).putExtra("taf", o.optBoolean("taf", false))
                         .putExtra("keep", o.optBoolean("keep", false));
                 if (Build.VERSION.SDK_INT >= 26) startForegroundService(s); else startService(s);
@@ -322,7 +331,7 @@ public class MainActivity extends Activity {
             } catch (RuntimeException ignored) { }
         }
 
-        /** Saves surahs for listening offline: {"rid","base","name","surahs":[n...]}. */
+        /** Saves surahs for listening offline: {"rid","base","files":[file names at base, or null],"name","surahs":[n...]}. */
         @JavascriptInterface
         public void dlStart(String json) {
             try {
@@ -334,7 +343,7 @@ public class MainActivity extends Activity {
                 if (!base.startsWith("https://") || list.length == 0) return;
                 Intent s = new Intent(MainActivity.this, DownloadService.class).setAction(DownloadService.ACTION_ADD)
                         .putExtra("rid", o.optString("rid")).putExtra("base", base).putExtra("name", o.optString("name"))
-                        .putExtra("surahs", list);
+                        .putExtra("surahs", list).putExtra("files", strings(o.optJSONArray("files")));
                 if (Build.VERSION.SDK_INT >= 26) startForegroundService(s); else startService(s);
             } catch (org.json.JSONException | RuntimeException ignored) {
                 // nothing starts; the screen sees it is not running
