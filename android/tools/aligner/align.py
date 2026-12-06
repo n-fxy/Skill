@@ -7,6 +7,7 @@
 
 THREADS=n sets the CPU threads (4), BF16=1 runs the model in bfloat16 (twice as fast, a little less sure),
 QINT8=1 with 8-bit linear layers (1.7 times as fast, the same results).
+A run that is stopped goes on where it was: the model's output so far is kept in OUT_DIR/NNN.json.em.
 
 The basmala (not in the surah's text, except al-Fatiha's first ayah) and an isti'adha may come first: they are
 put in front of the text as words of their own, optional (a star token absorbs what is not there).
@@ -62,13 +63,19 @@ def audio(path):
     return torch.from_numpy(np.frombuffer(p.stdout, np.int16).astype(np.float32) / 32768)
 
 
-def emissions(wav):
-    """Log-probabilities per 20 ms frame, in 30 s pieces with 1 s overlap."""
+def emissions(wav, keep=None):
+    """Log-probabilities per 20 ms frame, in 30 s pieces with 1 s overlap.
+    keep: a file the pieces done so far are saved to every 10 pieces, so that a stopped run goes on from there."""
     sr = 16000
     step, over = 30 * sr, sr
     outs = []
+    if keep and os.path.exists(keep):
+        outs = torch.load(keep)
     with torch.inference_mode():
-        for s in range(0, len(wav), step):
+        for s in range(len(outs) * step, len(wav), step):
+            if keep and outs and len(outs) % 10 == 0:
+                torch.save(outs, keep + '.tmp')
+                os.replace(keep + '.tmp', keep)
             a = max(0, s - over)
             b = min(len(wav), s + step + over)
             if BF16:
@@ -110,11 +117,11 @@ def ntok(words):
     return sum(len(w) + 1 for w in words) + 1
 
 
-def align(path, n):
-    return align_wav(audio(path), n)
+def align(path, n, keep=None):
+    return align_wav(audio(path), n, keep)
 
 
-def align_wav(wav, n):
+def align_wav(wav, n, keep=None):
     ayahs = json.load(open(WWW + '/data/q/%d.json' % n))['a']
     words, owner = [], []           # owner: the ayah of each word (0 = what comes before ayah 1)
     pre = [ISTI] + ([BASMALA] if n not in (1, 9) else [])
@@ -125,7 +132,7 @@ def align_wav(wav, n):
         for w in plain(a).split():
             words.append(roman(w)); owner.append(i)
     owner = np.array(owner)
-    em = emissions(wav)
+    em = emissions(wav, keep)
     T = len(em)
     if T * (2 * ntok(words) + 1) <= LIMIT:
         start, sc = align_words(em, words)
@@ -175,7 +182,9 @@ if __name__ == '__main__':
         if os.path.exists(f):
             continue
         t0 = time.time()
-        r = align(os.path.join(src, '%03d.mp3' % n), n)
+        r = align(os.path.join(src, '%03d.mp3' % n), n, f + '.em')
         json.dump(r, open(f + '.tmp', 'w'))
         os.replace(f + '.tmp', f)
+        if os.path.exists(f + '.em'):
+            os.remove(f + '.em')
         print(n, 'done in %.0f s' % (time.time() - t0), flush=True)
