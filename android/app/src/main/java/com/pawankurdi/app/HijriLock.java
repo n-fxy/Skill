@@ -187,8 +187,8 @@ public class HijriLock extends BroadcastReceiver {
     private static boolean write(Context c, Bitmap b) {
         if (b == null || !canSet(c)) return false;
         try {
-            WallpaperManager.getInstance(c).setBitmap(b, null, true, WallpaperManager.FLAG_LOCK);
-            return true;
+            // 0 when the system did not take it (seen once on a busy test phone): not kept as written, so tried again
+            return WallpaperManager.getInstance(c).setBitmap(b, null, true, WallpaperManager.FLAG_LOCK) > 0;
         } catch (IOException | RuntimeException e) {
             return false;
         } finally {
