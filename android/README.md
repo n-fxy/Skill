@@ -74,7 +74,9 @@
   for a surah whose timings did not match the ayah count) and the size of each surah file; rebuild them with
   `tools/build_reciters.py` (keep its list in step with `P.RECITERS`). mp3quran's starts were checked against each
   recording and moved to the pause just before each ayah's first sound (`tools/aligner/`, `tools/timings/`):
-  they were often a little early, and for some surahs off by tens of seconds.
+  they were often a little early, and for some surahs off by tens of seconds. For the reciters mp3quran has none
+  for (maher's murattal; peshawa, luhaidan, badr, mousa's missing surahs and rayan) they were found in the recordings
+  by forced alignment (`tools/aligner/align.py` and `post.py`).
 - Audio tafsir (setting `recTaf`, on by default; switch on the player bar, in the reciter list and in Settings): the reciter reads an
   ayah, then Mamosta Tahsin Doski's explanation of it plays, then the next ayah, for the whole Quran.
   `www/data/tafsir.json` lists, per surah, the clips in `tafsir/NNN/` (`i` = his isti'adha, `0` = his opening
@@ -88,8 +90,8 @@
   `data/` files (`recPlay` only says `taf`), pauses its MediaPlayer at each one and plays the clips with a second
   MediaPlayer: saved, in the app, or from the website; `recState()` gives `taf` (the ayah explained, 0 = before
   ayah 1, -1 = none). In the browser a second `<audio>` does it, and `sw.js` keeps the clips once heard. A reciter
-  without ayah timings for the surah (maher; peshawa, luhaidan, badr and rayan, which mp3quran has none for) gets
-  no tafsir. Al-Fatiha's ayah starts were checked against the audio
+  without ayah timings for the surah (`null` in its `data/rec` file: the few surahs whose found starts did not pass
+  `post.py`'s check) gets no tafsir. Al-Fatiha's ayah starts were checked against the audio
   of every reciter (`FIXED` and `ISTI` in `tools/build_reciters.py`); Minshawi's at-Tawbah timings come from
   quran.com (mp3quran has none).
 - Offline listening: `www/js/downloads.js` (`P.dl`, the `#/downloads` screen). In the app `DownloadService.java`

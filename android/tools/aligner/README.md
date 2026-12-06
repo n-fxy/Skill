@@ -27,6 +27,9 @@ model trained on speech in 1100 languages) and the pauses of the recording.
   **post.py AUDIO_DIR OUT_DIR ID** moves each start into the pause before it, and leaves out a surah whose ayahs are
   not all there in order, or are often far longer or shorter, in their share of the surah, than with the other
   reciters; it also notes the surahs whose recording starts with the isti'adha.
+  Where the same words come again and again (ash-Shu'ara's refrains), a window can take a later repeat for the
+  words it holds and run ahead; such a surah (many ayahs with `sc` under 0.3, or out of order) is aligned again
+  whole, with `LIMIT=2e9` (2 GB): done for luhaidan's and peshawa's ash-Shu'ara.
 
 Both write `../timings/<id>.json` (`{"t": {surah: [start ms of each ayah]}, ...}`); then
 `python3 android/tools/build_reciters.py` puts them in `www/data/rec/<id>.json`. Al-Fatiha keeps the starts in
