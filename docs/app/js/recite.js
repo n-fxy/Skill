@@ -154,6 +154,7 @@
     paintPlayer();
     if (!native) mediaInfo();
   }
+  var tafMissTold = 0;
   function apply(s) {
     // the service needs a moment to start: an early "not active" is not the end
     if (!s.active && !s.failed && st.active && Date.now() - startedAt < 6000) return;
@@ -165,6 +166,11 @@
     var changed = s.active !== st.active || s.playing !== st.playing || s.buffering !== st.buffering ||
       s.surah !== st.surah || a !== st.ayah || taf !== st.taf;
     if (s.failed && st.active && !s.active) P.toast('دەنگ نەهات. ئینتەرنێتێ بپشکنە، یان سوورەتێ بۆ بێ ئینتەرنێت دابەزینە.', 5000);
+    if (s.tafMiss && s.tafMiss !== tafMissTold) {
+      // a clip of the audio tafsir did not come (no internet, and not saved): once a surah
+      tafMissTold = s.tafMiss;
+      P.toast('تەفسیرا دەنگی نەهات: ئینتەرنێت نینە و تەفسیرا ڤێ سوورەتێ ل سەر مۆبایلێ نینە. ل پەڕا دابەزاندنێ، بەشێ «تەفسیرا دەنگی»، دابەزینە.', 7000);
+    }
     st.active = s.active; st.playing = s.playing; st.buffering = s.buffering; st.surah = s.surah; st.ayah = a; st.taf = taf;
     if (!s.active) poll(false);
     if (changed) emit();
@@ -221,7 +227,11 @@
     tf.addEventListener('pause', function () { if (inTaf >= 0 && !tf.ended && tf.getAttribute('src')) wantPlay = false; webUpd(); });
     tf.addEventListener('play', function () { if (inTaf >= 0) wantPlay = true; });
     tf.addEventListener('ended', function () { if (inTaf >= 0) nextClip(); });
-    tf.addEventListener('error', function () { if (inTaf >= 0 && tf.getAttribute('src')) nextClip(); });
+    tf.addEventListener('error', function () {
+      if (!(inTaf >= 0 && tf.getAttribute('src'))) return;
+      if (!navigator.onLine) apply({ active: true, playing: wantPlay, buffering: false, surah: st.surah, pos: au.currentTime * 1000, rid: st.rid, taf: inTaf, tafMiss: st.surah });
+      nextClip();
+    });
     return tf;
   }
   function quietTaf() { if (tf) { tf.pause(); tf.removeAttribute('src'); } }
@@ -376,57 +386,70 @@
   /** The list of reciters; picking one saves it (and calls done). */
   P.reciterSheet = function (done) {
     var cur = P.reciter().id;
-    P.openSheet('<h3>' + icon('listen') + ' قارئ</h3><div class="acts reciters">' + P.RECITERS.map(function (r) {
-      return '<button class="act" data-r="' + r.id + '" aria-pressed="' + (r.id === cur) + '">' + icon('listen') +
-        '<span class="spacer">' + esc(r.name) + '</span>' + (r.kurd ? '<span class="tag">کورد</span>' : '') +
-        (P.dl && P.dl.count(r.id) ? '<span class="tag saved">' + icon('download') + kn(P.dl.count(r.id)) + '</span>' : '') +
-        (r.id === cur ? '<b class="ok">✓</b>' : '') + '</button>';
-    }).join('') + '</div>' + tafRow() + keepRow() + '<p class="note small">دەنگ ژ ئینتەرنێتێ دهێت (mp3quran.net و archive.org)، یان ژ سوورەتێن تە دابەزاندین.</p>' +
+    function card(r) {
+      var n = P.dl && P.dl.count(r.id);
+      return '<button type="button" class="rcard" data-r="' + r.id + '" aria-pressed="' + (r.id === cur) + '">' +
+        '<span class="rav" aria-hidden="true">' + esc(r.name.charAt(0)) + '</span>' +
+        '<span class="rnm">' + esc(r.name) + (n ? '<small>' + icon('download') + kn(n) + ' سوورەت ل دەڤ تە</small>' : '') +
+        '</span></button>';
+    }
+    var kurd = P.RECITERS.filter(function (r) { return r.kurd; }), other = P.RECITERS.filter(function (r) { return !r.kurd; });
+    P.openSheet('<h3>' + icon('listen') + ' قارئێ هەلبژێرە</h3>' +
+      '<div class="rec-opts">' + tafRow() + keepRow() + '</div>' +
+      '<p class="rec-group">قارئێن کورد</p><div class="rec-grid">' + kurd.map(card).join('') + '</div>' +
+      '<p class="rec-group">قارئێن دی</p><div class="rec-grid">' + other.map(card).join('') + '</div>' +
+      '<p class="note small">دەنگ ژ ئینتەرنێتێ دهێت (mp3quran.net و archive.org)، یان ژ سوورەتێن تە دابەزاندین.</p>' +
       (P.dl && P.dl.supported && !/^#\/downloads/.test(location.hash) ?
         '<a class="act" href="#/downloads">' + icon('download') + '<span class="spacer">دابەزاندن بۆ گوهداریکرنا بێ ئینتەرنێت</span>' + icon('chev') + '</a>' : ''), function (sh) {
+      var on = $('.rcard[aria-pressed="true"]', sh);
+      if (on && on.scrollIntoView) on.scrollIntoView({ block: 'center' });
       sh.addEventListener('click', function (e) {
         if (e.target.closest('a[href]')) { P.closeSheet(); return; }
         if (tafClick(e, sh)) return;
         var b = e.target.closest('[data-r]'); if (!b) return;
         var changed = b.dataset.r !== P.settings.reciter;
+        $$('.rcard', sh).forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
         P.setSetting('reciter', b.dataset.r); P.save('recPicked', true);
-        P.closeSheet();
-        if (changed) P.rec.reciterChanged();
-        if (done) done();
+        if (changed) P.toast('قارئ: ' + P.reciter(b.dataset.r).name, 2000);
+        // a moment to see the choice marked
+        setTimeout(function () {
+          P.closeSheet();
+          if (changed) P.rec.reciterChanged();
+          if (done) done();
+        }, 180);
       });
     });
   };
 
-  /** The switch for the audio tafsir, in the list of reciters and in the settings. */
-  function tafRow(ic) {
-    var on = tafOn();
-    return '<div class="lrow taf-row">' + (ic ? icon('book') : '') + '<span>' + (ic ? 'تەفسیرا دەنگی' : 'تەفسیرا دەنگی ل دیڤ هەر ئایەتەکێ') + '<small>' + esc(P.tafAudio.by()) +
-      '</small></span><div class="seg"><button type="button" data-taf="1" aria-pressed="' + on +
-      '">بەلێ</button><button type="button" data-taf="0" aria-pressed="' + !on + '">نە</button></div></div>';
+  /** An on/off switch, the whole row to tap: the audio tafsir, and saving what is heard. */
+  function swRow(attr, on, ic, title, sub) {
+    return '<button type="button" class="sw-row" role="switch" ' + attr + ' aria-checked="' + on + '">' + icon(ic) +
+      '<span><b>' + title + '</b><small>' + sub + '</small></span>' +
+      '<em class="sw-st" aria-hidden="true"></em><i class="sw" aria-hidden="true"></i></button>';
   }
-  /** The switch for saving what is heard. */
-  function keepRow(ic) {
+  function tafRow() {
+    return swRow('data-taf', tafOn(), 'book', 'تەفسیرا دەنگی', 'ل دیڤ هەر ئایەتەکێ: ' + esc(P.tafAudio.by()));
+  }
+  function keepRow() {
     if (!(P.dl && P.dl.supported)) return '';
-    var on = keepOn();
-    return '<div class="lrow taf-row">' + (ic ? icon('download') : '') + '<span>' + (ic ? 'پاراستن بۆ بێ ئینتەرنێت<small>دەمێ گوهداری دکەی</small>' :
-      'پاراستنا سوورەتێ دەمێ گوهداری دکەی<small>دا کو جارا دی بێ ئینتەرنێت ژی بهێت</small>') +
-      '</span><div class="seg"><button type="button" data-keep="1" aria-pressed="' + on +
-      '">بەلێ</button><button type="button" data-keep="0" aria-pressed="' + !on + '">نە</button></div></div>';
+    return swRow('data-keep', keepOn(), 'download', 'پاراستن بۆ بێ ئینتەرنێت', 'سوورەتا گوهداری دکەی، دا جارا دی بێ ئینتەرنێت ژی بهێت');
   }
   function tafClick(e, box) {
     var k = e.target.closest('[data-keep]');
     if (k) {
-      $$('[data-keep]', box).forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.keep === k.dataset.keep); });
-      P.setSetting('recKeep', k.dataset.keep === '1');
+      var kon = !keepOn();
+      $$('[data-keep]', box).forEach(function (x) { x.setAttribute('aria-checked', kon); });
+      P.setSetting('recKeep', kon);
       return true;
     }
     var b = e.target.closest('[data-taf]'); if (!b) return false;
-    var on = b.dataset.taf === '1';
-    $$('[data-taf]', box).forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.taf === b.dataset.taf); });
-    if (on !== tafOn()) {
-      P.setSetting('recTaf', on);
-      if (st.active && P.tafAudio.has(st.surah)) P.rec.play(st.surah, st.ayah || 1);
-    }
+    var on = !tafOn();
+    $$('[data-taf]').forEach(function (x) { x.setAttribute('aria-checked', on); });
+    P.setSetting('recTaf', on);
+    P.toast(on ? 'تەفسیرا دەنگی هلکری' : 'تەفسیرا دەنگی تەمراندی: تنێ قورئان', 2000);
+    // turned off during an explanation: on with the next ayah
+    if (st.active && P.tafAudio.has(st.surah)) P.rec.play(st.surah, st.taf > 0 ? Math.min(st.taf + 1, Q.info(st.surah).c) : st.ayah || 1);
+    if (on && st.active) tafNote(st.rid, st.surah);
     return true;
   }
   P.tafRow = function () { return tafRow() + keepRow(); }; P.tafClick = tafClick;
@@ -481,7 +504,7 @@
   $('.rb-taf', bar).addEventListener('click', function () {
     var on = !tafOn();
     P.setSetting('recTaf', on);
-    $$('[data-taf]').forEach(function (x) { x.setAttribute('aria-pressed', (x.dataset.taf === '1') === on); });
+    $$('[data-taf]').forEach(function (x) { x.setAttribute('aria-checked', on); });
     P.toast(on ? 'تەفسیرا دەنگی ل دیڤ هەر ئایەتەکێ' : 'بێ تەفسیر: تنێ قورئان', 2500);
     // turned off during an explanation: on with the next ayah
     if (st.active) P.rec.play(st.surah, st.taf > 0 ? Math.min(st.taf + 1, Q.info(st.surah).c) : st.ayah || 1);
@@ -509,8 +532,8 @@
       '<button class="np-play" type="button" aria-label="خواندن / راوەستان"></button>' +
       '<button class="np-next" type="button" aria-label="ئایەتا پشتی">' + icon('sk-l') + '</button></div></div>' +
       '<button class="np-row np-rec" type="button">' + icon('listen') + '<span><small>قارئ</small><b></b></span><em>گوهۆڕین</em></button>' +
-      '<div class="np-taf">' + tafRow(true) + '<p class="np-warn" hidden>ئەڤ قارئە دەمێن ئایەتان نینن، لەو تەفسیرا دەنگی ل گەل نائێت. قارئەکێ دی هەلبژێرە.</p></div>' +
-      keepRow(true) +
+      '<div class="np-taf">' + tafRow() + '<p class="np-warn" hidden>ئەڤ قارئە دەمێن ئایەتان نینن، لەو تەفسیرا دەنگی ل گەل نائێت. قارئەکێ دی هەلبژێرە.</p></div>' +
+      keepRow() +
       '<div class="np-foot"><button class="btn np-go" type="button">' + icon('quran') + 'سوورەتێ ڤەکە</button>' +
       '<button class="btn np-stop" type="button">' + icon('stop') + 'راوەستاندن</button></div></div>', function (sh) {
       np = sh; shownPlay = '';

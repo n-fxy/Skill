@@ -537,3 +537,46 @@ a.reciter-pick { text-decoration: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .np-row em { background: var(--gold); color: #1a1408; } }
 :root[data-theme="dark"] .np-stop, :root[data-theme="dark"] .np-warn { color: #f2b8b5; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .np-stop, :root:not([data-theme="light"]) .np-warn { color: #f2b8b5; } }
+
+/* ---------- on/off switches (audio tafsir, saving what is heard) ---------- */
+.sw-row { width: 100%; display: flex; align-items: center; gap: 12px; margin: 8px 0 0; padding: 11px 14px; border-radius: 16px;
+  background: var(--surface-2); border: 1.5px solid var(--line); color: var(--ink); text-align: start; cursor: pointer; }
+.sw-row > svg { flex: none; width: 24px; height: 24px; color: var(--gold-ink); }
+.sw-row > span { flex: 1; min-width: 0; }
+.sw-row b { display: block; font: 600 15.5px/1.5 var(--f-ui); }
+.sw-row small { display: block; font: 500 12.5px/1.5 var(--f-ui); color: var(--muted); }
+.sw-row[aria-checked="true"] { border-color: var(--gold); background: var(--gold-soft); }
+.sw-st { flex: none; font: 600 13px/1 var(--f-ui); font-style: normal; color: var(--muted); }
+.sw-st::after { content: "تەمراندی"; }
+.sw-row[aria-checked="true"] .sw-st { color: var(--gold-ink); }
+.sw-row[aria-checked="true"] .sw-st::after { content: "هلکری"; }
+.sw { flex: none; position: relative; width: 50px; height: 30px; border-radius: 99px; background: #c9c3b4; transition: background .2s; }
+.sw::after { content: ""; position: absolute; top: 3px; right: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .3); transition: transform .2s; }
+.sw-row[aria-checked="true"] .sw { background: var(--gold); }
+.sw-row[aria-checked="true"] .sw::after { transform: translateX(-20px); }
+:root[data-theme="dark"] .sw { background: #3a4668; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sw { background: #3a4668; } }
+:root[data-theme="dark"] .sw-row[aria-checked="true"] .sw { background: var(--gold); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sw-row[aria-checked="true"] .sw { background: var(--gold); } }
+.np .sw-row { margin-top: 8px; }
+
+/* ---------- choosing a reciter ---------- */
+.rec-opts { margin: 0 0 6px; }
+.rec-group { margin: 16px 2px 8px; font: 600 13.5px var(--f-ui); color: var(--gold-ink); }
+.rec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rcard { position: relative; display: flex; align-items: center; gap: 10px; min-height: 62px; padding: 9px 10px; border-radius: 16px;
+  background: var(--surface-2); border: 1.5px solid var(--line); color: var(--ink); text-align: start; cursor: pointer;
+  transition: border-color .15s, background .15s, transform .1s; }
+.rcard:active { transform: scale(.97); }
+.rav { flex: none; position: relative; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 30% 25%, #2f5fb8, #0b1d45); color: #e8c977; font: 700 21px/1 var(--f-body); padding-bottom: 3px;
+  box-shadow: inset 0 0 0 1.5px rgba(232, 201, 119, .55); }
+.rnm { flex: 1; min-width: 0; font: 600 14px/1.45 var(--f-ui); }
+.rnm small { display: flex; align-items: center; gap: 4px; margin-top: 2px; font: 500 11.5px/1.3 var(--f-ui); color: var(--gold-ink); }
+.rnm small svg { width: 13px; height: 13px; }
+.rcard[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-soft); box-shadow: 0 6px 16px -10px rgba(138, 100, 24, .7); }
+.rcard[aria-pressed="true"] .rav { background: radial-gradient(circle at 30% 25%, #e8c977, #a77a22); color: #0b1d45; box-shadow: none; }
+.rcard[aria-pressed="true"] .rav::after { content: "✓"; position: absolute; bottom: -3px; left: -3px; width: 18px; height: 18px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--blue); color: #fff; font: 700 11px/1 sans-serif; border: 2px solid var(--surface); }
+@media (max-width: 340px) { .rec-grid { grid-template-columns: 1fr; } }

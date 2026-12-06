@@ -81,6 +81,9 @@
     checkBar();
   }
 
+  // the Hijri date on the lock screen: today's, when chosen
+  if (P.settings.hijriLock) P.syncHijriNote();
+
   // adhan: hand the settings to the Android app and ask once for notification permission
   var st = P.syncAdhan();
   if (st && !st.notify && !P.load('askedNotify', false)) {

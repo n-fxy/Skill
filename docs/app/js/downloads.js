@@ -207,7 +207,9 @@
       if (native) {
         return Q.loadIndex().then(function () {
           N.dlStart(JSON.stringify({ rid: r.id, base: r.taf ? SITE + 'tafsir/' : P.recBase(r),
-            files: r.taf ? null : P.recFiles(r), name: r.name, surahs: list }));
+            files: r.taf ? null : P.recFiles(r), name: r.name, surahs: list,
+            // with the audio tafsir on, its clips for the same surahs come after them
+            tafBase: !r.taf && P.settings.recTaf !== false ? SITE + 'tafsir/' : null }));
         });
       }
       if (webOk) webStart(r, list);
@@ -282,7 +284,8 @@
       $('#dRec .spacer', el).textContent = r.name;
       $('#dIntro', el).textContent = mode === 'taf' ?
         'تەفسیرا دەنگی یا ' + P.tafAudio.by() + ' ل سەر مۆبایلا خۆ دابەزینە. سوورەتێ ب دەنگێ قارئی ژی دابەزینە، پاشان هەردوو بێ ئینتەرنێت پێکڤە دهێن.' :
-        'سوورەتان ل سەر مۆبایلا خۆ دابەزینە، پاشان بێ ئینتەرنێت گوهداری بکە.';
+        'سوورەتان ل سەر مۆبایلا خۆ دابەزینە، پاشان بێ ئینتەرنێت گوهداری بکە.' +
+          (native && P.settings.recTaf !== false ? ' تەفسیرا دەنگی یا وان سوورەتان ژی دگەل دهێتە دابەزاندن.' : '');
       var sz = mode === 'taf' ? P.tafAudio.load().then(function () { return P.tafAudio.sizes(); }) : P.recSizes(r.id);
       Promise.all([sz, Q.loadIndex(), P.dl.refresh()]).then(function (v) {
         if (r !== want) return;
@@ -302,7 +305,7 @@
       var st = P.dl.state(), mine = st.running && st.rid === r.id, have = P.dl.count(r.id);
       var fresh = Date.now() - askedAt < 3000; // the service takes a moment to start
       if (!st.running && !fresh) asked = {};
-      if (st.done !== lastDone) { lastDone = st.done; if (mine || !st.running) P.dl.refresh(r.id); }
+      if (st.done !== lastDone) { lastDone = st.done; if (mine || !st.running) { P.dl.refresh(r.id); if (native && !r.taf) P.dl.refresh('taf'); } }
       var savedBytes = 0;
       for (var s = 1; s <= 114; s++) if (P.dl.isSaved(r.id, s)) savedBytes += sizes[s - 1] || 0;
       var all = missing(1, 114), amma = missing(78, 114);

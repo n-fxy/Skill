@@ -52,6 +52,7 @@
     if (k === 'theme') P.applyTheme();
     if (k === 'arSize' || k === 'trSize') P.applySizes();
     if (['lat', 'lng', 'place', 'method', 'asr', 'adj', 'adhan', 'voice', 'loud'].indexOf(k) > -1) P.syncAdhan();
+    if (k === 'hijriLock' || k === 'hijriAdj') P.syncHijriNote();
   };
 
   // ---------- adhan (Android app only) ----------
@@ -62,6 +63,13 @@
     try {
       return JSON.parse(window.PawanNative.setAdhanConfig(JSON.stringify({ lat: s.lat, lng: s.lng, place: s.place, method: s.method, asr: s.asr, adj: s.adj, modes: s.adhan, voice: s.voice, loud: s.loud !== false })));
     } catch (e) { return null; }
+  };
+  /** The Hijri date on the lock screen (Android app only): a quiet notification that stays, when chosen. Returns
+   *  whether notifications may show (null without the app). */
+  P.hijriNoteSupported = function () { return !!(window.PawanNative && window.PawanNative.setHijriNote); };
+  P.syncHijriNote = function () {
+    if (!P.hijriNoteSupported()) return null;
+    try { return window.PawanNative.setHijriNote(P.settings.hijriLock === true, parseInt(P.settings.hijriAdj, 10) || 0); } catch (e) { return null; }
   };
   P.adhanStatus = function () {
     if (!P.hasNative()) return null;
