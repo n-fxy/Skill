@@ -8,8 +8,8 @@ The isti'adha, the basmala (when a "bismillah" is heard before ayah 2) and the f
 by the starts the app has now) are aligned with the recording up to a few seconds after them. A surah that does not
 start with letters and has its basmala is left as it is (the whole surah was aligned with it). Ayah 1's start, and
 the start after an ayah that is only letters, move to what is found (into the pause before it, as post.py does)
-when the aligner is sure of them. They are written into ../timings/ID.json; then
-build_reciters.py (or merging them into www/data/rec/ID.json) puts them in the app.
+when the aligner is sure of them (of the ayah after it, for an ayah that is only letters). They are written into
+../timings/ID.json; then build_reciters.py (or merging them into www/data/rec/ID.json) puts them in the app.
 """
 import json
 import os
@@ -108,7 +108,10 @@ def main():
         moved = []
         for i in range(1, k + 1):
             if i == 1 or letters_only(n, i - 1) or (n == 42 and i == 3):
-                if sure[i - 1] >= SURE:
+                # an ayah that is only letters is drawn out ("taaa haaa") and the model is never sure of it: it
+                # starts where the words before it end (the basmala, or the start of the recording), so the
+                # words after it are what has to be sure
+                if sure[i - 1] >= SURE or (letters_only(n, i) and i < k and sure[i] >= SURE):
                     new[i - 1] = snapped[i - 1]
                     moved.append(i)
         if any(b <= a for a, b in zip(new, new[1:])):
