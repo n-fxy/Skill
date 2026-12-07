@@ -280,8 +280,8 @@ Scene types (all fields optional except those in the example):
 |---|---|---|
 | `title` | opening hook | shamsa medallion + gold title + cartouche subtitle. Set `"subs": false` if the title repeats the first sentence |
 | `basmala` | optional opener | `text` overrides the basmala |
-| `verse` | Qur'an | Amiri Quran in gold over a turning khatam star; `ayah_num` adds ۝; `reveal` = recitation window; `words` = one start time per word → each word is written in as it is recited and the word being recited glows; `cy`, `size`, `line_h` |
-| `recite` / `tilawa` | Qur'an recitation with the reciter on screen | reciter footage (`src`, `src_start`) in a mihrab arch at the top, the verse below written word by word (`words`, `ayah_num`, `ref`); arch `w`/`h`/`cy` |
+| `verse` | Qur'an | gold Qur'an text over a turning khatam star; `"font": "hafs"` = Madani mushaf (KFGQPC Hafs font + quran.com `text_qpc_hafs`; use it for every recitation), otherwise Amiri Quran in ﴿﴾; `ayah_num` adds the ayah marker; `reveal` = recitation window; `words` = one start time per word → each word is written in as it is recited and the word being recited glows; `cy`, `size`, `line_h` |
+| `recite` / `tilawa` | Qur'an recitation with the reciter on screen | default `"frame": "lawha"`: one illuminated plaque (gold strapwork border, khatam corners, domed crest) with the reciter footage (`src`, `src_start`) in a gold-framed window at the top, the verse below written word by word (`words`, `ayah_num`, `font`, `size` 80) and `ref` in a cartouche on the bottom border; cut `src` to the window, 872×698 at 1080 wide (`aspect` 1.25, `panel_top` 0.125, `panel_bottom` 0.90). `"frame": "arch"` = the older mihrab arch (`w`/`h`/`cy`), which the owner found ugly |
 | `quote` / `hadith` | sayings, fatwas, hadith | manuscript leaf + illuminated headpiece (`speaker`), ink-wipe reveal, `source` in red ink; `hook` (+`hook_size`) = cold-open title, card on screen from frame 0 (rule 16) |
 | `name` / `person` | scholars, people, places | mihrab arch with hanging lamp; `epithet`, `dates`, `note`, `image` (portrait in a gold ring) |
 | `number` | years, counts | counts up (`count_from`, `count:false`), `unit` in a cartouche, `caption` |
@@ -337,19 +337,29 @@ When the clip is a recitation (no narration), the verse text *is* the subtitle:
 1. Transcribe in Arabic only to find *which* ayat are recited and their word
    times (`transcribe.py --lang ar`, model `medium`; if faster-whisper's audio
    decoder fails, decode with ffmpeg to 16 kHz float32 and pass the array).
-2. Take the exact text from the mushaf, never from the transcript or memory:
-   `curl -s https://api.alquran.cloud/v1/surah/<n>/quran-uthmani`. Cut each
-   scene's phrase out of that text by token counts (waqf signs count as tokens);
-   assert that the phrases joined equal the recited span of the mushaf text.
+2. Take the exact text from the Madani mushaf (King Fahd Complex), never from
+   the transcript or memory:
+   `curl -s "https://api.quran.com/api/v4/quran/verses/qpc_hafs?chapter_number=<n>"`
+   (`text_qpc_hafs`; each ayah ends with NBSP + its Arabic-Indic number: split it
+   off and pass it as `ayah_num`). Cut each scene's phrase out of that text by
+   word counts (waqf signs are part of their word); assert that the phrases
+   joined equal the recited span. Set `"font": "hafs"` on every verse/recite
+   scene: the KFGQPC font (`assets/fonts/UthmanicHafs1Ver18.ttf`, unmodified,
+   licence beside it) draws open tanween, the mushaf sukun, waqf signs and the
+   ayah markers exactly as printed. Do not use Tanzil / alquran.cloud
+   `quran-uthmani` with Amiri Quran: its open tanween (U+06ED) shows as a stray
+   small meem that is not in the mushaf. Check every phrase on a full-size still.
 3. One scene per breath / waqf phrase (3–11 s); `ayah_num` on the phrase that
    ends an ayah; `ref` = "سورة … · الآية …". Alternate `recite` (reciter in the
-   arch) with `verse` scenes on night / lapis / paper.
+   lawha) with `verse` scenes (`cy` ≈ 0.45) on night / lapis / paper / archive.
 4. Word times: Whisper starts, moved to the next speech onset when they fall in
    a pause; drop words Whisper invents (e.g. a split tanween). Scene start about
    0.4 s before its first word.
 5. Footage: pre-crop with ffmpeg to a clean region (no channel logos, lower
-   thirds, black bars, phone notifications), upscale with lanczos + light
-   unsharp, and pass it as `src`. A segment spoiled by a notification gets a
+   thirds, black bars, phone notifications) at the window's aspect, avoid
+   upscaling (crop at least the window size), `hqdn3d=1.2:1.2:4:4`, lanczos
+   scale to the window, `cas=strength=0.6`, crf 12, and pass it as `src`.
+   For a sharp delivery set meta `crf` 16, `maxrate` "16M", `preset` "medium". A segment spoiled by a notification gets a
    `verse` scene instead of footage.
 6. Optional title (`title` with the sura name and reciter) over a short silence
    prepended to the audio; shift all times by that offset.
@@ -366,7 +376,7 @@ Drive link shared as "Anyone with the link" and fetch it with
 | paper | ivory zar-afshan manuscript paper: laid lines, fibres, foxing, **gold flecks**, jadwal frame (gold band + lapis + red rules, corner rosettes) |
 | dark backgrounds | lapis lazuli with gold 8-fold girih lattice; night sky with stars and lamp glow; floating gold motes |
 | palette | lapis `#162852`, gold `#CAA24C`/`#EED082`, turquoise `#288484`, ink `#261A10`, red ink `#A0241C`, ivory `#F8EFD8` |
-| fonts | Noto Sans Arabic Bold (subtitles: the owner chose it as plain and clear, over Reem Kufi), Reem Kufi Bold (icon labels, Kurdish titles), Aref Ruqaa (Arabic titles/names), Amiri / Amiri Quran (quotes / verses / Arabic captions) |
+| fonts | Noto Sans Arabic Bold (subtitles: the owner chose it as plain and clear, over Reem Kufi), Reem Kufi Bold (icon labels, Kurdish titles), Aref Ruqaa (Arabic titles/names), Amiri / Amiri Quran (quotes / Arabic captions), KFGQPC Uthmanic Hafs (Qur'an: Madani mushaf) |
 | subtitles | Noto Sans Arabic Bold on a rounded plate (translucent lapis with a double gold frame and end stars; ivory on paper), y ≈ 77 % H, max 2 lines; each word fades/rises in **when spoken** (no dimmed preview); keywords coloured + underline |
 | icons | gold-rimmed cream medallions with flat illustrations, Kufi label below, appearing on the spoken word |
 | branding | logo in a gold ring at the top right of every scene; outro with logo medallion, account name, social rows |

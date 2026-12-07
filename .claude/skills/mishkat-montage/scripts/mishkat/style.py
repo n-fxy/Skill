@@ -50,6 +50,7 @@ FONTS = {
     "body": ("Amiri-Regular.ttf", None),            # quotes
     "body_bold": ("Amiri-Bold.ttf", None),
     "quran": ("AmiriQuran-Regular.ttf", None),      # Qur'an only (Arabic only)
+    "quran_hafs": ("UthmanicHafs1Ver18.ttf", None), # Madani mushaf (KFGQPC) for quran.com text_qpc_hafs
     "title": ("ArefRuqaa-Bold.ttf", None),          # calligraphic titles / names
     "title_reg": ("ArefRuqaa-Regular.ttf", None),
     "label": ("ReemKufi[wght].ttf", 600),           # kufic labels / refs

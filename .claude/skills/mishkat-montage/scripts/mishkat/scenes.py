@@ -411,16 +411,27 @@ class QuranText:
         # mushaf; a sign left alone after a space is drawn out of place by the shaper
         txt = re.sub(r"\s+([\u06D6-\u06DC])", r"\1", txt)
         num = spec.get("ayah_num")
-        if num is not None:
-            txt = txt + " \u06DD" + to_ai(num)
-        if not txt.startswith("\ufd3f"):
-            txt = "\ufd3f" + txt + "\ufd3e"
+        # "font": "hafs" = the Madani mushaf: quran.com text_qpc_hafs in the KFGQPC Hafs font
+        # (open tanween, mushaf sukun, waqf signs and ayah markers exactly as printed).
+        # Tanzil "quran-uthmani" text marks open tanween with U+06ED, which Amiri Quran
+        # draws as a stray small meem: never pair that text with the hafs font, and prefer hafs.
+        self.hafs = hafs = spec.get("font") == "hafs"
+        role = "quran_hafs" if hafs else "quran"
+        if hafs:
+            txt = txt.replace("\u00a0", " ")          # ayah number = its own unit, after the last word
+            if num is not None:
+                txt = txt + " " + to_ai(num)         # the font draws Arabic-Indic digits as the ayah marker
+        else:
+            if num is not None:
+                txt = txt + " \u06DD" + to_ai(num)
+            if not txt.startswith("\ufd3f"):
+                txt = "\ufd3f" + txt + "\ufd3e"
         self.dark = dark = sc.theme == "dark"
         # generous leading: Amiri Quran sets waqf signs high above the word, and
         # they must read as part of their own line, not the one above it
-        self.tb = sc.block(txt, "quran", size, max_w,
+        self.tb = sc.block(txt, role, size, max_w,
                            gold=dark, color=None if dark else C["lapis"], max_lines=max_lines,
-                           line_h=float(spec.get("line_h", 2.4)),
+                           line_h=float(spec.get("line_h", 2.15 if hafs else 2.4)),
                            glow=(16 * u, (255, 200, 110), 0.32, 0) if dark else None,
                            shadow=(5 * u, 0, 3 * u, (0, 0, 0), 0.6) if dark else (4 * u, 0, 2 * u, (120, 90, 40), 0.25))
         self.marker = orn.emblem_small(30 * u) if hasattr(orn, "emblem_small") else emblem(30 * u, u)
@@ -520,15 +531,16 @@ class QuranText:
             img = Image.fromarray(arr.clip(0, 255).astype(np.uint8), "RGBA")
         return img
 
-    def draw(self, img, t, cx, cy):
+    def draw(self, img, t, cx, cy, marker=True, ref=True):
         u = self.sc.u
         top = cy - self.tb.h / 2
-        pm = prog(t, 0.15, 0.6)
-        place(img, self.marker, cx, top - 34 * u, 0.6 + 0.4 * ease_back(pm), ease_out(pm), rot=t * 10)
+        if marker:
+            pm = prog(t, 0.15, 0.6)
+            place(img, self.marker, cx, top - 34 * u, 0.6 + 0.4 * ease_back(pm), ease_out(pm), rot=t * 10)
         r = self.block_img(t)
         if r is not None:
             place(img, r, cx, cy)
-        if self.ref:
+        if self.ref and ref:
             if self.units is None:
                 pr = ease_out(prog(t, self.r1 - 0.3, self.r1 + 0.3))
             else:
@@ -974,7 +986,7 @@ class MediaScene(Scene):
         if self.mode == "arch":
             self.frame, self.mask = orn.arch_frame(w, h, band=18 * u, u=u, fill=None)
             self.frame_sh = shadow_sprite(self.frame, 22 * u, 0.6)
-        else:
+        elif self.mode == "full":
             self.frame = orn.frame_lines(self.W, self.H, u, 30, "dark")
             yy = np.linspace(0, 1, self.H)[:, None]
             g = (np.clip((yy - 0.55) / 0.45, 0, 1) ** 1.5 * 200).astype(np.uint8)
@@ -1065,30 +1077,93 @@ class FootageScene(MediaScene):
 
 
 class ReciteScene(FootageScene):
-    """Recitation: the reciter's footage in a mihrab-arch window at the top and
-    the verse being recited below it, written word by word (see QuranText).
-    Use a pre-cropped clip (`src`) that excludes logos / overlays of the source."""
+    """Recitation. Default ("frame": "lawha"): one illuminated plaque filling the screen -
+    gold strapwork border with khatam corners and a domed crest, the reciter's footage in a
+    gold-framed window at the top, an ornament row, the verse written word by word below
+    (see QuranText) and the sura reference in a cartouche on the bottom border.
+    "frame": "arch" keeps the older mihrab-arch window with the verse under it.
+    Use a pre-cropped clip (`src`) that excludes logos / overlays of the source; for the
+    lawha cut it to the window size (default 872 x 698 at 1080 wide, aspect 1.25)."""
     type = "recite"
     default_bg = "night"
     default_transition = "arch"
     subs_default = False
 
+    def _lawha_geom(self):
+        u, sp = self.u, self.spec
+        pw = int(float(sp.get("panel_w", 960)) * u)
+        top = self.H * float(sp.get("panel_top", 0.125))
+        ph = int(self.H * float(sp.get("panel_bottom", 0.90)) - top)
+        m = int(44 * u)
+        ww = pw - 2 * m
+        wh = int(float(sp.get("win_h", ww / float(sp.get("aspect", 1.25)))))
+        wy = int(50 * u)
+        return pw, ph, top, (m, wy, m + ww, wy + wh)
+
     def window_geom(self):
         u = self.u
+        if self.spec.get("frame", "lawha") == "lawha":
+            pw, ph, top, (x0, y0, x1, y1) = self._lawha_geom()
+            return x1 - x0, y1 - y0, self.W / 2, top + (y0 + y1) / 2
         w = float(self.spec.get("w", 860)) * u
         h = float(self.spec.get("h", 930)) * u
         return w, h, self.W / 2, float(self.spec.get("cy", 0.29)) * self.H
 
     def prepare(self):
+        self.spec.setdefault("frame", "lawha")
         super().prepare()
         u = self.u
-        self.qt = QuranText(self, self.spec, float(self.spec.get("size", 72)) * u, 920 * u, max_lines=3)
-        top = self.cy + self.wh / 2 + 92 * u
-        self.ty = min(top + self.qt.tb.h / 2, self.H * 0.79 - self.qt.tb.h / 2)
+        if self.mode != "lawha":
+            self.qt = QuranText(self, self.spec, float(self.spec.get("size", 72)) * u, 920 * u, max_lines=3)
+            top = self.cy + self.wh / 2 + 92 * u
+            self.ty = min(top + self.qt.tb.h / 2, self.H * 0.79 - self.qt.tb.h / 2)
+            return
+        pw, ph, top, win = self._lawha_geom()
+        self.pw, self.ph, self.ptop, self.win = pw, ph, top, win
+        self.panel, self.wmask = orn.lawha(pw, ph, win, u)
+        self.crest = self.panel.height - ph
+        self.panel_sh = shadow_sprite(self.panel, 24 * u, 0.55)
+        band = 30 * u
+        self.qt = QuranText(self, self.spec, float(self.spec.get("size", 80)) * u, (win[2] - win[0]) - 60 * u, max_lines=3)
+        self.div = orn.divider(520 * u, u)
+        self.div_y = top + win[3] + 58 * u
+        f0, f1 = self.div_y + 40 * u, top + ph - band - 56 * u
+        self.ty = (f0 + f1) / 2
+        ref = self.spec.get("ref")
+        self.cart = None
+        if ref:
+            size = 34 * u
+            tb = TextBlock([ref], "label", size, C["gold_pale"])
+            self.cart = orn.cartouche(tb.w + 110 * u, size * 1.85, C["lapis"], u=u)
+            place(self.cart, tb.img, self.cart.width / 2, self.cart.height / 2 + 2 * u)
+        self.cart_y = top + ph - band / 2
 
     def draw(self, img, t):
-        super().draw(img, t)
-        self.qt.draw(img, t, self.W / 2, self.ty)
+        if self.mode != "lawha":
+            super().draw(img, t)
+            self.qt.draw(img, t, self.W / 2, self.ty)
+            return
+        u = self.u
+        p = prog(t, 0, 0.5)
+        s = 0.95 + 0.05 * ease_back(p)
+        a = ease_out(p)
+        layer = self.panel.copy()
+        x0, y0 = self.win[0], self.crest + self.win[1]
+        vid = self.content(t).convert("RGBA")
+        if vid.size != self.wmask.size:
+            vid = vid.resize(self.wmask.size, Image.BICUBIC)
+        vid.putalpha(self.wmask)
+        under = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+        under.paste(vid, (int(x0), int(y0)))
+        under.alpha_composite(layer)
+        cy = self.ptop - self.crest + self.panel.height / 2
+        place(img, self.panel_sh, self.W / 2 + 6 * u, cy + 16 * u, s, a ** 3)
+        place(img, under, self.W / 2, cy, s, a)
+        place(img, orn.divider_reveal(self.div, ease_out(prog(t, 0.25, 0.85))), self.W / 2, self.div_y, 1, a)
+        self.qt.draw(img, t, self.W / 2, self.ty, marker=False, ref=False)
+        if self.cart is not None:
+            pc = ease_out(prog(t, 0.35, 0.9))
+            place(img, self.cart, self.W / 2, self.cart_y, 0.9 + 0.1 * pc, pc)
 
 
 class OutroScene(Scene):

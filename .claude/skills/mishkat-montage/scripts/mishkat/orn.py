@@ -580,3 +580,133 @@ def frame_lines(w, h, u=1.0, inset=30, theme="dark"):
     for (x, y) in [(m, m), (w - m, m), (m, h - m), (w - m, h - m)]:
         img.alpha_composite(st, (int(x - st.width / 2), int(y - st.height / 2)))
     return img
+
+
+# ------------------------------------------------------------------- lawha
+
+@lru_cache(maxsize=4)
+def lawha(w, h, win, u=1.0, crest=62, band=30):
+    """Illuminated plaque (lawha) for a reciter: a gold strapwork border (a lapis channel
+    threaded with gold stars and pearls), khatam corner blocks, a low domed crest over the
+    top edge, a lapis field with a faint girih lattice, and a framed window for footage.
+    win: (x0, y0, x1, y1) of the window, relative to the panel's top-left corner.
+    Returns (img, win_mask): img is w x (h + crest) - the crest sits above the panel,
+    so the panel's top edge is at y = crest; win_mask (L) is the window's size."""
+    S = 2
+    w, h = int(w), int(h)
+    cr = int(crest * u)
+    W, H = w * S, (h + cr) * S
+    oy = cr * S
+    B = band * u * S
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    gold = gold_fill(W, H)
+    lw = max(1, int(1.2 * u * S))
+    wx0, wy0, wx1, wy1 = [v * S for v in win]
+    wy0 += oy
+    wy1 += oy
+    rad = int(12 * u * S)
+
+    # crest: a low pointed dome rising from the top edge
+    cw = 250 * u * S
+    arc = arch_pts(W / 2 - cw / 2, 0, W / 2 + cw / 2, cw, 0.10, steps=50)[1:-1]   # springline -> apex -> springline
+    ys = max(p[1] for p in arc)
+    k = (oy + B * 0.6) / ys                    # squash into a low dome, springing inside the top band
+    dome = [(x, y * k) for x, y in arc]
+    dm = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(dm).polygon(dome, fill=255)
+    img.alpha_composite(fill_mask(dm, gold))
+    inner_dome = [(W / 2 + (x - W / 2) * 0.86, 7 * u * S + y * 0.86) for x, y in dome]
+    di = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(di).polygon(inner_dome, fill=255)
+    img.alpha_composite(fill_mask(di, gradient_img(W, H, [(0, C["lapis_light"]), (0.2, C["lapis"]), (1, C["lapis_dark"])], "v")))
+    d.polygon(dome, outline=C["gold_dark"] + (255,), width=lw)
+    d.polygon(inner_dome, outline=C["gold_light"] + (200,), width=lw)
+    scy = oy * 0.58
+    d.polygon(star_pts(W / 2, scy, 22 * u * S, 11 * u * S, 8, rot=math.pi / 8), fill=C["gold"] + (255,))
+    d.polygon(star_pts(W / 2, scy, 10 * u * S, 5.5 * u * S, 8, rot=math.pi / 8), fill=C["lapis"] + (255,))
+    rr = 3 * u * S
+    d.ellipse([W / 2 - rr, scy - rr, W / 2 + rr, scy + rr], fill=C["gold_pale"] + (255,))
+    for sgn in (-1, 1):
+        x = W / 2 + sgn * 62 * u * S
+        d.polygon(star_pts(x, oy * 0.80, 8 * u * S, 3 * u * S, 4), fill=C["gold"] + (255,))
+
+    # border band (gold) and field
+    outer = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(outer).rounded_rectangle([0, oy, W - 1, H - 1], radius=int(10 * u * S), fill=255)
+    field = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(field).rectangle([B, oy + B, W - B, H - B], fill=255)
+    hole = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(hole).rounded_rectangle([wx0, wy0, wx1, wy1], radius=rad, fill=255)
+    band_m = Image.fromarray((np.asarray(outer).astype(np.int16) - np.asarray(field)).clip(0, 255).astype(np.uint8))
+    img.alpha_composite(fill_mask(band_m, gold))
+    fld = Image.fromarray((np.asarray(field).astype(np.int16) - np.asarray(hole)).clip(0, 255).astype(np.uint8))
+    base = gradient_img(W, H, [(0, lerp_col(C["lapis"], C["lapis_light"], 0.35)), (0.55, C["lapis"]),
+                               (1, lerp_col(C["lapis"], (0, 0, 0), 0.40))], "v")
+    fl = fill_mask(fld.point(lambda v: int(v * 0.94)), base)
+    img.alpha_composite(fl)
+    lat = tile_overlay(W, H, girih_tile(int(66 * u * S), 1.0 * u * S, C["gold"]), 0.08)
+    a = (np.asarray(lat.getchannel("A")).astype(np.float32) * np.asarray(fld) / 255).astype(np.uint8)
+    lat.putalpha(Image.fromarray(a))
+    img.alpha_composite(lat)
+    # lapis channel inside the band, threaded with stars and pearls
+    c0, c1 = B * 0.26, B * 0.74
+    ch = Image.new("L", (W, H), 0)
+    cd = ImageDraw.Draw(ch)
+    cd.rectangle([c0, oy + c0, W - c0, H - c0], fill=255)
+    cd.rectangle([c1, oy + c1, W - c1, H - c1], fill=0)
+    img.alpha_composite(fill_mask(ch, Image.new("RGB", (W, H), lerp_col(C["lapis"], (0, 0, 0), 0.25))))
+    d.rectangle([c0, oy + c0, W - c0, H - c0], outline=C["gold_dark"] + (255,), width=lw)
+    d.rectangle([c1, oy + c1, W - c1, H - c1], outline=C["gold_dark"] + (255,), width=lw)
+    m = B / 2
+    step = 34 * u * S
+    sr = (c1 - c0) * 0.42
+
+    def bead(x, y, i):
+        if i % 2 == 0:
+            d.polygon(star_pts(x, y, sr, sr * 0.42, 4), fill=C["gold"] + (255,))
+        else:
+            q = sr * 0.36
+            d.ellipse([x - q, y - q, x + q, y + q], fill=C["gold_pale"] + (255,))
+    n = int((W - 4 * B) / step)
+    x0 = (W - n * step) / 2
+    for i in range(n + 1):
+        x = x0 + i * step
+        bead(x, oy + m, i)
+        bead(x, H - m, i)
+    n = int((H - oy - 4 * B) / step)
+    y0 = oy + (H - oy - n * step) / 2
+    for i in range(n + 1):
+        y = y0 + i * step
+        bead(m, y, i)
+        bead(W - m, y, i)
+    d.rounded_rectangle([0, oy, W - 1, H - 1], radius=int(10 * u * S), outline=C["gold_dark"] + (255,), width=lw)
+    d.rectangle([B, oy + B, W - B, H - B], outline=C["gold_dark"] + (255,), width=lw)
+    g = B + 9 * u * S
+    d.rectangle([g, oy + g, W - g, H - g], outline=C["gold_light"] + (130,), width=lw)
+
+    # corner blocks: gold square, lapis diamond, gold khatam
+    cs = B * 1.9
+    for (x, y) in [(m, oy + m), (W - m, oy + m), (m, H - m), (W - m, H - m)]:
+        sq = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(sq).rectangle([x - cs / 2, y - cs / 2, x + cs / 2, y + cs / 2], fill=255)
+        img.alpha_composite(fill_mask(sq, gold))
+        d.rectangle([x - cs / 2, y - cs / 2, x + cs / 2, y + cs / 2], outline=C["gold_dark"] + (255,), width=lw)
+        d.polygon(ngon(x, y, cs * 0.46, 4), fill=C["lapis_dark"] + (255,), outline=C["gold_dark"] + (255,))
+        d.polygon(star_pts(x, y, cs * 0.34, cs * 0.17, 8, rot=math.pi / 8), fill=C["gold"] + (255,))
+        q = cs * 0.07
+        d.ellipse([x - q, y - q, x + q, y + q], fill=C["turq"] + (255,))
+
+    # window frame: gold rule and a hairline
+    fw = 6 * u * S
+    fr = Image.new("L", (W, H), 0)
+    fd = ImageDraw.Draw(fr)
+    fd.rounded_rectangle([wx0 - fw, wy0 - fw, wx1 + fw, wy1 + fw], radius=rad + int(fw), fill=255)
+    fd.rounded_rectangle([wx0, wy0, wx1, wy1], radius=rad, fill=0)
+    img.alpha_composite(fill_mask(fr, gold))
+    d.rounded_rectangle([wx0 - fw, wy0 - fw, wx1 + fw, wy1 + fw], radius=rad + int(fw), outline=C["gold_dark"] + (255,), width=lw)
+    o = fw + 9 * u * S
+    d.rounded_rectangle([wx0 - o, wy0 - o, wx1 + o, wy1 + o], radius=rad + int(o), outline=C["gold_light"] + (150,), width=lw)
+    out = _down(img, w, h + cr)
+    wm = hole.crop((int(wx0), int(wy0), int(wx1), int(wy1))).resize((int(win[2] - win[0]), int(win[3] - win[1])), Image.LANCZOS)
+    return out, wm

@@ -243,8 +243,23 @@ def render_text(text, role, size, fill, stroke=0, stroke_fill=None,
     return TextSprite(out, ox, oy)
 
 
+_TAIL = re.compile(r"^[\u0660-\u0669\u06D6-\u06ED\ufd3e]+$")
+
+
+def _words(text):
+    """Split on spaces, keeping an ayah number / waqf sign / closing bracket on the
+    line of the word before it (a mushaf never starts a line with an ayah marker)."""
+    out = []
+    for wd in text.split():
+        if out and _TAIL.match(wd):
+            out[-1] += " " + wd
+        else:
+            out.append(wd)
+    return out
+
+
 def wrap(text, role, size, max_w):
-    words = text.split()
+    words = _words(text)
     lines, cur = [], []
     for wd in words:
         trial = " ".join(cur + [wd])
@@ -264,7 +279,7 @@ def balanced_wrap(text, role, size, max_w):
     if len(lines) < 2:
         return lines
     n = len(lines)
-    words = text.split()
+    words = _words(text)
     total = text_width(text, role, size)
     target = total / n * 1.04
     for _ in range(3):
