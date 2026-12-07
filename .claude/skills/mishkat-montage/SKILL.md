@@ -366,6 +366,11 @@ When the clip is a recitation (no narration), the verse text *is* the subtitle:
 6. Optional title (`title` with the sura name and reciter) over a short silence
    prepended to the audio; shift all times by that offset.
 7. Render with `--no-sfx`: nothing but the recitation over the Qur'an.
+8. Keep the reciter small: the owner found him "too big" at 700×752 in the arch
+   and on a 560-wide cover. Use about 600×620 in the video (`w`/`h`, `cy`
+   0.236) from a crop that downscales. On the cover use `"portrait"` at
+   `portrait_w` ≈ 430, with `"banner"`/`"banner_note"` and `"verse"` set to the
+   complete ayah from `text_qpc_hafs`, never a fragment.
 
 Large clips: if the user cannot upload a file (size limit), ask for a Google
 Drive link shared as "Anyone with the link" and fetch it with
