@@ -213,8 +213,8 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
             }
             player.setOnPreparedListener(mp -> {
                 prepared = true;
-                int from = pendingSeek;
-                if (pendingSeek > 0) mp.seekTo(pendingSeek);
+                int from = pendingSeek, to = pastSkip(pendingSeek);
+                if (to > 0) mp.seekTo(to);
                 pendingSeek = 0;
                 buffering = tafAyah >= 0 && !tafPrepared;
                 if (tafAyah >= 0) { update(); return; }  // the opening is playing: the reciter waits for it
@@ -308,7 +308,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
         stopTafsir();
         loadCues(surah, ms);
         if (player != null && prepared) {
-            try { player.seekTo(ms); } catch (IllegalStateException ignored) { }
+            try { player.seekTo(pastSkip(ms)); } catch (IllegalStateException ignored) { }
             if (ms == 0 && cue < cueAt.length && cueAt[cue] == 0) { startCue(); return; }
             if (wasTaf && playing && requestFocus()) {
                 try { player.start(); } catch (IllegalStateException ignored) { }
@@ -459,6 +459,12 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
         }
     }
 
+    /** Where the reciter goes on from ms: past the skip it is in, if any. */
+    private int pastSkip(int ms) {
+        for (int i = 0; i < skipFrom.length; i++) if (ms >= skipFrom[i] - 30 && ms < skipTo[i] - 200) return skipTo[i];
+        return ms;
+    }
+
     private boolean watching() {
         return active && (skipFrom.length > 0 || (cue < cueAt.length && cueAt[cue] != AT_END));
     }
@@ -477,15 +483,14 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
             try { pos = player.getCurrentPosition(); } catch (IllegalStateException e) { pos = -1; }
             if (pos >= 0) {
                 int next = cue < cueAt.length ? cueAt[cue] : AT_END;
-                for (int i = 0; i < skipFrom.length; i++) {
-                    if (pos >= skipFrom[i] - 30 && pos < skipTo[i] - 200) {
-                        try { player.seekTo(skipTo[i]); } catch (IllegalStateException ignored) { }
-                        main.postDelayed(this::update, 300);   // the lock screen's position, once there
-                        main.postDelayed(watch, 250);
-                        return;
-                    }
-                    if (skipFrom[i] > pos) next = Math.min(next, skipFrom[i]);
+                int to = pastSkip(pos);
+                if (to != pos) {
+                    try { player.seekTo(to); } catch (IllegalStateException ignored) { }
+                    main.postDelayed(this::update, 300);   // the lock screen's position, once there
+                    main.postDelayed(watch, 250);
+                    return;
                 }
+                for (int f : skipFrom) if (f > pos) next = Math.min(next, f);
                 if (cue < cueAt.length && cueAt[cue] != AT_END && pos >= cueAt[cue] - 30) { startCue(); return; }
                 if (next != AT_END) wait = Math.max(20, Math.min(250, next - pos - 60));
             }

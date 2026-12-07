@@ -278,8 +278,16 @@
     inTaf = -1; clipQ = []; ayahQ = [];
     quietTaf();
     if (endAfterTaf) { endAfterTaf = false; surahEnded(); return; }
+    var p = au.currentTime * 1000, to = pastSkip(p);
+    if (to !== p) au.currentTime = to / 1000; // (the opening was before a part that is not the surah)
     if (wantPlay) playEl(au);
     webUpd();
+  }
+  /** Where the reciter goes on from ms: past the skip it is in, if any. */
+  function pastSkip(ms) {
+    var sk = (SKIPS[st.rid] || {})[st.surah] || [];
+    for (var i = 0; i < sk.length; i++) if (ms >= sk[i][0] - 30 && ms < sk[i][1] - 200) return sk[i][1];
+    return ms;
   }
   // the reciter's position is watched closely near a cue, so it stops between the two ayahs (and near a skip)
   function watch() {
@@ -288,11 +296,9 @@
     if (!au || !au.getAttribute('src') || !(cues.length || sk.length)) return;
     var c = cues[0], pos = au.currentTime * 1000, wait = 250;
     if (inTaf < 0 && !au.paused) {
-      var next = c && c.at >= 0 ? c.at : Infinity;
-      for (var i = 0; i < sk.length; i++) {
-        if (pos >= sk[i][0] - 30 && pos < sk[i][1] - 200) { au.currentTime = sk[i][1] / 1000; watchTimer = setTimeout(watch, 250); return; }
-        if (sk[i][0] > pos) next = Math.min(next, sk[i][0]);
-      }
+      var next = c && c.at >= 0 ? c.at : Infinity, to = pastSkip(pos);
+      if (to !== pos) { au.currentTime = to / 1000; watchTimer = setTimeout(watch, 250); return; }
+      for (var i = 0; i < sk.length; i++) if (sk[i][0] > pos) next = Math.min(next, sk[i][0]);
       if (c && c.at >= 0 && pos >= c.at - 30) startCue();
       else if (next < Infinity) wait = Math.max(20, Math.min(250, (next - pos - 60) / (au.playbackRate || 1)));
     }
@@ -306,7 +312,7 @@
   function webSeek(ms) {
     var a = audio();
     if (inTaf >= 0 || endAfterTaf) { inTaf = -1; clipQ = []; ayahQ = []; endAfterTaf = false; quietTaf(); }
-    if (a.readyState >= 1) a.currentTime = ms / 1000; else pendingMs = ms;
+    if (a.readyState >= 1) a.currentTime = pastSkip(ms) / 1000; else pendingMs = pastSkip(ms);
     setCues(cuesOf(st.rid, st.surah), ms);
     if (inTaf < 0 && wantPlay) playEl(a);
     webUpd();

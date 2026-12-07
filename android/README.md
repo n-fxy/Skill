@@ -95,8 +95,9 @@
   opening of each recording (`tools/aligner/first.py`): there it was often seconds late, and the tafsir cut in
   after "alif".
   Parts of a file that are not of the surah are passed over by both players, with the tafsir on or off: `"x"`
-  in `data/rec/<reciter>.json` (`{surah: [[from ms, to ms], ...]}`, from `tools/skips.json`). Raad Kurdi's Ta-Ha
-  was recorded in prayer: after ayah 64 come the takbir, al-Fatiha of the next rak'ah and the people's amin.
+  in `data/rec/<reciter>.json` (`{surah: [[from ms, to ms], ...]}`, from `tools/skips.json`), also where a play or
+  a seek starts inside one. Raad Kurdi's an-Najm and Ta-Ha were recorded in prayer: an-Najm starts with al-Fatiha
+  and the people's amin; in Ta-Ha, after ayah 64 come the takbir, al-Fatiha of the next rak'ah and the amin.
 - Audio tafsir (setting `recTaf`, on by default; switch on the player bar, in the reciter list and in Settings): the reciter reads an
   ayah, then Mamosta Tahsin Doski's explanation of it plays, then the next ayah, for the whole Quran.
   `www/data/tafsir.json` lists, per surah, the clips in `tafsir/NNN/` (`i` = his isti'adha, `0` = his opening
