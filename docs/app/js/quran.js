@@ -36,6 +36,10 @@
   };
   Q.info = function (n) { return Q.index.surahs[n - 1]; };
   Q.plainName = function (n) { return Q.info(n).ar.replace(/[\u064b-\u0670\u06d6-\u06ed]/g, ''); };
+  /** An ayah's text for the screen. Alif-lam-mim on its own (al-Baqarah, Al Imran, al-Ankabut to as-Sajda): the
+      Quran font joins the lam and the mim into one shape, and their two maddas fall on each other; a zero-width
+      joiner between them keeps the letters joined but apart, each with its own madda, as in the mushaf. */
+  Q.show = function (t) { return t.replace(/\u0644\u0653\u0645\u0653/g, '\u0644\u0653\u200d\u0645\u0653'); };
   Q.typeName = function (t) { return t === 'm' ? 'مەککی' : 'مەدەنی'; };
 
   // ---------- last read & bookmarks ----------

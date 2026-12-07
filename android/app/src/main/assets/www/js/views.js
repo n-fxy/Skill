@@ -79,7 +79,7 @@
         $('#hDaily', el).innerHTML =
           '<a class="card ayah-day" href="#/surah/' + ref[0] + '?a=' + ref[1] + '">' +
           '<h2>' + icon('star') + 'ئایەتا ئەڤرۆ</h2>' +
-          '<div class="ar">' + esc(d.a[ref[1] - 1]) + '</div>' +
+          '<div class="ar">' + esc(Q.show(d.a[ref[1] - 1])) + '</div>' +
           (P.settings.trans === 'none' ? '' : '<p class="tr">' + esc(Q.trText(d, ref[1])) + '</p>') +
           '<div class="ref">' + esc(Q.plainName(ref[0])) + ' – ' + kn(ref[1]) + '</div></a>';
       });
@@ -194,7 +194,7 @@
         if (Q.isBookmarked(n, a)) tags += '<span class="tag bm">' + icon('bookmark-f') + 'نیشانکری</span>';
         html += '<article class="ayah" id="a' + a + '" data-a="' + a + '">' +
           (tags ? '<div class="tags">' + tags + '</div>' : '') +
-          '<div class="ar">' + esc(ar) + '<span class="num">۝' + kn(a) + '</span></div>' +
+          '<div class="ar">' + esc(Q.show(ar)) + '<span class="num">۝' + kn(a) + '</span></div>' +
           trHtml(a) + '</article>';
       });
       html += '</div><div class="reader-nav">' +
@@ -388,7 +388,7 @@
           var d = Q.cache[it.s], ar = d.a[it.a - 1], tr = Q.trText(d, it.a);
           return '<a class="item" href="#/surah/' + it.s + '?a=' + it.a + '"><div class="main">' +
             '<div class="title" style="color:var(--gold-ink)">' + esc(Q.plainName(it.s)) + ' – ئایەتا ' + kn(it.a) + '</div>' +
-            '<div class="ar" style="font-size:21px;line-height:1.9">' + esc(ar.length > 90 ? ar.slice(0, 90) + '…' : ar) + '</div>' +
+            '<div class="ar" style="font-size:21px;line-height:1.9">' + esc(Q.show(ar.length > 90 ? ar.slice(0, 90) + '…' : ar)) + '</div>' +
             '<div class="snip">' + esc(tr.length > 170 ? tr.slice(0, 170) + '…' : tr) + '</div></div></a>';
         }).join('');
       });
@@ -802,7 +802,7 @@
           '<div class="ayah" style="border:0;padding:8px 0 0"><div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<span class="num">۝' + kn(1) + '</span></div><div class="tr">ب ناڤێ ئەللاهی ئەز دەست پێ دکەم، دا ئەو هاریکارییا من ل سەر خواندنێ بکەت…</div></div></div>' +
         (P.socialHtml() ? '<div class="card"><h2>' + icon('share') + 'پەیجێن مە</h2>' + P.socialHtml() + '</div>' : '') +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('6.1') + '</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('6.1.1') + '</p>' +
           '<p>دەقێ قورئانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
           '<p>تەفسیرا ساناهی (التفسیر المیسر): وەرگێڕانا کرمانجی یا مامۆستا تەحسین ئیبراهیم دۆسکی، ب دەستویرا وی (چاپا دووێ، ' + kn('2008') + '). دانان ب عەرەبی: هژمارەکا زانایان ب چاڤدێریا د. عبد اللە الترکی. پەیڤ وەک خۆ نە و چ تشت لێ نەهاتییە گوهۆڕین.</p>' +
           '<p>دەنگێ قارئان و دەمێن ئایەتان: mp3quran.net و archive.org (ب ئینتەرنێتێ، یان ژ سوورەتێن تە دابەزاندین).</p>' +
