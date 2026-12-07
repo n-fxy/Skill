@@ -99,6 +99,9 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     private int[][] cueAyahs = new int[0][];   // the ayah each clip explains (0: the opening)
     private int cue;                     // the next one
     private boolean wholeCue;            // the next loadCues keeps all the clips of the first cue ahead
+    // parts of the file that are not of the surah (data/rec/<id>.json "x": al-Fatiha in a recording made in prayer),
+    // passed over: {from, to} ms
+    private int[] skipFrom = new int[0], skipTo = new int[0];
     private MediaPlayer taf;
     private boolean tafPrepared, endAfterTaf;
     private final ArrayDeque<String> clips = new ArrayDeque<>();
@@ -348,12 +351,13 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
         List<List<Integer>> past = new ArrayList<>();    // from where in the file a clip is not wanted (the ayah was skipped)
         JSONObject m = null;
         JSONArray st = null;
+        if (!reciterId.equals(timesOf)) {
+            times = asset("www/data/rec/" + DownloadService.safe(reciterId) + ".json");
+            timesOf = reciterId;
+        }
+        loadSkips(s);
         if (tafOn) {
             if (tafList == null) tafList = asset("www/data/tafsir.json");
-            if (!reciterId.equals(timesOf)) {
-                times = asset("www/data/rec/" + DownloadService.safe(reciterId) + ".json");
-                timesOf = reciterId;
-            }
             JSONObject all = tafList == null ? null : tafList.optJSONObject("s");
             JSONArray t = times == null ? null : times.optJSONArray("t");
             m = all == null ? null : all.optJSONObject(String.valueOf(s));
@@ -442,20 +446,49 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
         past.add(p);
     }
 
-    /** Checks the reciter's position often enough to stop right between the two ayahs. */
+    private void loadSkips(int s) {
+        JSONObject x = times == null ? null : times.optJSONObject("x");
+        JSONArray a = x == null ? null : x.optJSONArray(String.valueOf(s));
+        int n = a == null ? 0 : a.length();
+        skipFrom = new int[n];
+        skipTo = new int[n];
+        for (int i = 0; i < n; i++) {
+            JSONArray r = a.optJSONArray(i);
+            skipFrom[i] = r == null ? 0 : r.optInt(0);
+            skipTo[i] = r == null ? 0 : r.optInt(1);
+        }
+    }
+
+    private boolean watching() {
+        return active && (skipFrom.length > 0 || (cue < cueAt.length && cueAt[cue] != AT_END));
+    }
+
+    /** Checks the reciter's position often enough to stop right between the two ayahs (and to pass over a skip). */
     private void watchSoon(int delay) {
         main.removeCallbacks(watch);
-        if (active && cue < cueAt.length && cueAt[cue] != AT_END) main.postDelayed(watch, delay);
+        if (watching()) main.postDelayed(watch, delay);
     }
 
     private void watchCue() {
-        if (!active || cue >= cueAt.length || cueAt[cue] == AT_END) return;
+        if (!watching()) return;
         int wait = 250;
         if (tafAyah < 0 && player != null && prepared && playing) {
             int pos;
             try { pos = player.getCurrentPosition(); } catch (IllegalStateException e) { pos = -1; }
-            if (pos >= 0 && pos >= cueAt[cue] - 30) { startCue(); return; }
-            if (pos >= 0) wait = Math.max(20, Math.min(250, cueAt[cue] - pos - 60));
+            if (pos >= 0) {
+                int next = cue < cueAt.length ? cueAt[cue] : AT_END;
+                for (int i = 0; i < skipFrom.length; i++) {
+                    if (pos >= skipFrom[i] - 30 && pos < skipTo[i] - 200) {
+                        try { player.seekTo(skipTo[i]); } catch (IllegalStateException ignored) { }
+                        main.postDelayed(this::update, 300);   // the lock screen's position, once there
+                        main.postDelayed(watch, 250);
+                        return;
+                    }
+                    if (skipFrom[i] > pos) next = Math.min(next, skipFrom[i]);
+                }
+                if (cue < cueAt.length && cueAt[cue] != AT_END && pos >= cueAt[cue] - 30) { startCue(); return; }
+                if (next != AT_END) wait = Math.max(20, Math.min(250, next - pos - 60));
+            }
         }
         main.postDelayed(watch, wait);
     }

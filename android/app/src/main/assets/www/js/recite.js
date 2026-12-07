@@ -55,13 +55,14 @@
   };
 
   // ---------- ayah timings ----------
-  var TABLE = {}, SIZES = {}, ISTI = {}, STOPS = {}, LOADING = {};
+  // SKIPS: parts of a file that are not of the surah (al-Fatiha in a recording made in prayer), passed over
+  var TABLE = {}, SIZES = {}, ISTI = {}, STOPS = {}, SKIPS = {}, LOADING = {};
   function loadTimes(rid) {
     if (rid in TABLE) return Promise.resolve(TABLE[rid]);
     if (!LOADING[rid]) {
       LOADING[rid] = fetch('data/rec/' + rid + '.json')
         .then(function (r) { if (!r.ok) throw new Error('rec'); return r.json(); })
-        .then(function (d) { TABLE[rid] = d.t; SIZES[rid] = d.s || null; ISTI[rid] = d.i || []; STOPS[rid] = d.c || {}; return d.t; })
+        .then(function (d) { TABLE[rid] = d.t; SIZES[rid] = d.s || null; ISTI[rid] = d.i || []; STOPS[rid] = d.c || {}; SKIPS[rid] = d.x || {}; return d.t; })
         .catch(function () { return null; })
         .then(function (t) { delete LOADING[rid]; return t; });
     }
@@ -280,13 +281,20 @@
     if (wantPlay) playEl(au);
     webUpd();
   }
-  // the reciter's position is watched closely near a cue, so it stops between the two ayahs
+  // the reciter's position is watched closely near a cue, so it stops between the two ayahs (and near a skip)
   function watch() {
     clearTimeout(watchTimer); watchTimer = null;
-    if (!au || !au.getAttribute('src') || !cues.length) return;
+    var sk = (SKIPS[st.rid] || {})[st.surah] || [];
+    if (!au || !au.getAttribute('src') || !(cues.length || sk.length)) return;
     var c = cues[0], pos = au.currentTime * 1000, wait = 250;
-    if (inTaf < 0 && c.at >= 0 && !au.paused) {
-      if (pos >= c.at - 30) startCue(); else wait = Math.max(20, Math.min(250, (c.at - pos - 60) / (au.playbackRate || 1)));
+    if (inTaf < 0 && !au.paused) {
+      var next = c && c.at >= 0 ? c.at : Infinity;
+      for (var i = 0; i < sk.length; i++) {
+        if (pos >= sk[i][0] - 30 && pos < sk[i][1] - 200) { au.currentTime = sk[i][1] / 1000; watchTimer = setTimeout(watch, 250); return; }
+        if (sk[i][0] > pos) next = Math.min(next, sk[i][0]);
+      }
+      if (c && c.at >= 0 && pos >= c.at - 30) startCue();
+      else if (next < Infinity) wait = Math.max(20, Math.min(250, (next - pos - 60) / (au.playbackRate || 1)));
     }
     watchTimer = setTimeout(watch, wait);
   }

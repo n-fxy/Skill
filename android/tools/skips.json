@@ -1,0 +1,4 @@
+{
+ "_": "Parts of a reciter's surah file that are not of the surah, which the player passes over (ms in the file): build_reciters.py puts them in www/data/rec/<id>.json as \"x\". raad 20 was recorded in prayer: after ayah 64 the takbir, then al-Fatiha of the next rak'ah and the people's amin, until the pause before ayah 65.",
+ "raad": {"20": [[625400, 674000]]}
+}
