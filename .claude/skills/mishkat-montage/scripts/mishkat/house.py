@@ -1347,7 +1347,160 @@ def icon_cry(s, u):
     return orn.premul_resize(img, (int(s), int(s)))
 
 
+def icon_shout(s, u):
+    """A man (bust, side view, no face) with a hand at his mouth, calling out: هاوار."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    P = lambda x, y: (x * n, y * n)  # noqa: E731
+    robe = orn.gradient_img(n, n, [(0, (60, 88, 140)), (1, (26, 42, 78))], "v")
+    m = Image.new("L", (n, n), 0)
+    dm = ImageDraw.Draw(m)
+    dm.ellipse([n * 0.10, n * 0.66, n * 0.66, n * 1.14], fill=255)                     # shoulders
+    dm.rectangle([0, n * 0.90, n, n], fill=0)
+    _capsule(dm, P(0.37, 0.70), P(0.39, 0.56), n * 0.10)                                 # neck (robe collar)
+    img.alpha_composite(orn.fill_mask(m, robe))
+    _mask_outline(img, m, (16, 26, 50), 3 * u * SS)
+    mh = Image.new("L", (n, n), 0)
+    dh = ImageDraw.Draw(mh)
+    hx, hy, hr = n * 0.40, n * 0.44, n * 0.135
+    dh.ellipse([hx - hr, hy - hr, hx + hr, hy + hr], fill=255)
+    dh.polygon([(hx + hr * 0.90, hy - hr * 0.20), (hx + hr * 1.22, hy + hr * 0.10), (hx + hr * 0.90, hy + hr * 0.22)], fill=255)  # nose
+    img.alpha_composite(orn.fill_mask(mh, orn.gradient_img(n, n, SKIN, "v")))
+    _mask_outline(img, mh, SKIN_EDGE, 3 * u * SS)
+    d = ImageDraw.Draw(img)
+    d.chord([hx - hr * 1.05, hy - hr * 1.08, hx + hr * 1.05, hy + hr * 1.02], 192, 348, fill=(246, 242, 232, 255),
+            outline=(150, 140, 120, 255), width=max(1, int(2 * u * SS)))                 # white cap
+    d.chord([hx - hr * 1.02, hy - hr * 1.02, hx + hr * 1.02, hy + hr * 1.06], 15, 125, fill=(58, 40, 28, 255))   # beard on the jaw
+    d.ellipse([hx - hr * 0.28, hy - hr * 0.10, hx - hr * 0.02, hy + hr * 0.30], fill=(214, 160, 118, 255),
+              outline=SKIN_EDGE + (255,), width=max(1, int(2 * u * SS)))                # ear
+    ma = Image.new("L", (n, n), 0)                                                      # arm raised to the mouth
+    da = ImageDraw.Draw(ma)
+    _capsule(da, P(0.50, 0.80), P(0.69, 0.70), n * 0.10)
+    _capsule(da, P(0.69, 0.70), P(0.63, 0.56), n * 0.085)
+    img.alpha_composite(orn.fill_mask(ma, orn.gradient_img(n, n, [(0, (72, 102, 156)), (1, (36, 56, 98))], "v")))
+    _mask_outline(img, ma, (16, 26, 50), 3 * u * SS)
+    mk = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(mk).ellipse([n * 0.565, n * 0.41, n * 0.655, n * 0.58], fill=255)     # cupped hand
+    img.alpha_composite(orn.fill_mask(mk, orn.gradient_img(n, n, SKIN, "v")))
+    _mask_outline(img, mk, SKIN_EDGE, 3 * u * SS)
+    d = ImageDraw.Draw(img)
+    w = max(1, int(5 * u * SS))
+    for k in range(3):                                                                  # the call going out
+        r = n * (0.10 + k * 0.07)
+        d.arc([n * 0.65 - r, n * 0.495 - r, n * 0.65 + r, n * 0.495 + r], -38, 38, fill=C["gold"] + (255,), width=w)
+    return orn.premul_resize(_fit(img, 0.86), (int(s), int(s)))
+
+
+def icon_help_hand(s, u):
+    """One hand raised high and waving, sleeve below: calling for help (هاوار)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    hn = int(n * 0.86)
+    hand = _open_hand(hn, u).rotate(-8, resample=Image.BICUBIC, expand=False)
+    img.alpha_composite(hand, (int(n * 0.5 - hn / 2), int(n * 0.10)))
+    d = ImageDraw.Draw(img)
+    w = max(1, int(5 * u * SS))
+    for side in (-1, 1):                                                                # waving strokes
+        for k in range(2):
+            r = n * (0.30 + k * 0.07)
+            a0, a1 = (200, 245) if side < 0 else (295, 340)
+            d.arc([n * 0.52 - r, n * 0.42 - r, n * 0.52 + r, n * 0.42 + r], a0, a1, fill=C["gold"] + (255,), width=w)
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_gift(s, u):
+    """A wrapped gift with a gold ribbon and light behind it: a blessing given (نیعمەت)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    place(img, orn.glow(int(n * 0.42), (255, 214, 140), 0.55), n * 0.5, n * 0.45)
+    d = ImageDraw.Draw(img)
+    w = max(1, int(3 * u * SS))
+    for k in range(12):
+        a = math.pi * 2 * k / 12 + 0.13
+        d.line([(n * 0.5 + n * 0.30 * math.cos(a), n * 0.50 + n * 0.30 * math.sin(a)),
+                (n * 0.5 + n * 0.44 * math.cos(a), n * 0.50 + n * 0.44 * math.sin(a))], fill=C["gold"] + (200,), width=w * 2)
+    red = orn.gradient_img(n, n, [(0, (196, 52, 44)), (1, (118, 20, 20))], "v")
+    m = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(m).rectangle([n * 0.22, n * 0.50, n * 0.78, n * 0.86], fill=255)
+    img.alpha_composite(orn.fill_mask(m, red))
+    _mask_outline(img, m, (80, 14, 12), 3 * u * SS)
+    ml = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(ml).rectangle([n * 0.18, n * 0.39, n * 0.82, n * 0.51], fill=255)
+    img.alpha_composite(orn.fill_mask(ml, orn.gradient_img(n, n, [(0, (214, 66, 54)), (1, (150, 32, 28))], "v")))
+    _mask_outline(img, ml, (80, 14, 12), 3 * u * SS)
+    gold = orn.gold_fill(n, n, radial=True)
+    mr = Image.new("L", (n, n), 0)
+    dr = ImageDraw.Draw(mr)
+    dr.rectangle([n * 0.455, n * 0.39, n * 0.545, n * 0.86], fill=255)                  # ribbon
+    dr.rectangle([n * 0.22, n * 0.63, n * 0.78, n * 0.70], fill=255)
+    for side in (-1, 1):                                                                # bow loops, tilted out
+        lp = Image.new("L", (int(n * 0.26), int(n * 0.26)), 0)
+        ImageDraw.Draw(lp).ellipse([lp.width * 0.06, lp.height * 0.30, lp.width * 0.94, lp.height * 0.70], fill=255)
+        lp = lp.rotate(28 * side, resample=Image.BICUBIC)
+        mr.paste(255, (int(n * (0.5 + side * 0.105) - lp.width / 2), int(n * 0.33 - lp.height / 2)), lp)
+    img.alpha_composite(orn.fill_mask(mr, gold))
+    _mask_outline(img, mr, C["gold_dark"], 2 * u * SS)
+    d = ImageDraw.Draw(img)
+    d.ellipse([n * 0.46, n * 0.33, n * 0.54, n * 0.41], fill=C["gold"] + (255,), outline=C["gold_dark"] + (255,), width=w)
+    for (x, y, r) in ((0.14, 0.24, 0.035), (0.86, 0.30, 0.03), (0.84, 0.80, 0.025)):
+        d.polygon(orn.star_pts(n * x, n * y, n * r, n * r * 0.4, 8, rot=math.pi / 8), fill=C["gold_light"] + (255,))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_wheat(s, u):
+    """A sheaf of golden wheat tied with a red band: provision, the good things given (نیعمەت)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    w = max(1, int(4 * u * SS))
+    gold, edge = (226, 172, 72), (130, 84, 26)
+    base = (n * 0.5, n * 0.90)
+    for ang in (-0.42, -0.21, 0.0, 0.21, 0.42):
+        tip = (n * 0.5 + math.sin(ang) * n * 0.62, n * 0.90 - math.cos(ang) * n * 0.78)
+        d.line([base, tip], fill=(196, 146, 60, 255), width=w)
+        ux, uy = (tip[0] - base[0]) / 0.78 / n, (tip[1] - base[1]) / 0.78 / n           # unit along the stalk
+        px, py = -uy, ux
+        for k in range(7):                                                              # grains in pairs
+            f = 0.50 + k * 0.042
+            cx, cy = base[0] + (tip[0] - base[0]) * f, base[1] + (tip[1] - base[1]) * f
+            for sd in (-1, 1):
+                gx, gy = cx + sd * px * n * 0.028, cy + sd * py * n * 0.028
+                g = Image.new("L", (int(n * 0.12), int(n * 0.12)), 0)
+                gw, gh = n * 0.026, n * 0.05
+                ImageDraw.Draw(g).ellipse([g.width / 2 - gw, g.height / 2 - gh, g.width / 2 + gw, g.height / 2 + gh], fill=255)
+                g = g.rotate(-math.degrees(ang) - sd * 22, resample=Image.BICUBIC)
+                tile = Image.new("RGBA", g.size, gold + (255,))
+                tile.putalpha(g)
+                img.alpha_composite(tile, (int(gx - g.width / 2), int(gy - g.height / 2)))
+                ImageDraw.Draw(img)
+        d = ImageDraw.Draw(img)
+        d.line([tip, (tip[0] + ux * n * 0.07, tip[1] + uy * n * 0.07)], fill=edge + (255,), width=max(1, w // 2))
+    d.rounded_rectangle([n * 0.43, n * 0.66, n * 0.57, n * 0.72], radius=n * 0.02, fill=(150, 32, 26, 255),
+                        outline=C["gold"] + (255,), width=max(1, w // 2))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_blessing_hands(s, u):
+    """Two cupped hands with gold light and stars falling into them: receiving a blessing (نیعمەت)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    place(img, orn.glow(int(n * 0.34), (255, 214, 140), 0.65), n * 0.5, n * 0.40)
+    d = ImageDraw.Draw(img)
+    for (x, y, r) in ((0.50, 0.10, 0.05), (0.38, 0.20, 0.035), (0.62, 0.22, 0.04), (0.47, 0.32, 0.03), (0.56, 0.38, 0.025)):
+        d.polygon(orn.star_pts(n * x, n * y, n * r, n * r * 0.42, 8, rot=math.pi / 8), fill=C["gold"] + (255,),
+                  outline=C["gold_dark"] + (255,))
+    hn = int(n * 0.62)
+    hand = _open_hand(hn, u)
+    for side in (-1, 1):
+        h = hand if side < 0 else hand.transpose(Image.FLIP_LEFT_RIGHT)
+        h = h.rotate(14 * -side, resample=Image.BICUBIC, expand=False)
+        img.alpha_composite(h, (int(n * 0.5 + side * n * 0.17 - hn / 2), int(n * 0.36)))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
 ICONS = {"fist": icon_fist, "dua": icon_dua, "flame": icon_flame, "handshake": icon_handshake, "cry": icon_cry,
+         "shout": icon_shout, "help_hand": icon_help_hand, "gift": icon_gift, "wheat": icon_wheat,
+         "blessing_hands": icon_blessing_hands,
          "kisra": icon_kisra, "rome": icon_rome, "worshipper": icon_worshipper, "worshippers": icon_worshippers, "medal": icon_medal, "mosque": icon_mosque,
          "door_closed": icon_door_closed, "door_open": icon_door_open, "arm": icon_arm, "scale": icon_scale, "prayer_rug": icon_prayer_rug, "crown": icon_crown, "helmet": icon_helmet, "armor": icon_armor, "flag": icon_flag, "swords": icon_swords, "tasbih": icon_tasbih, "heart": icon_heart, "quran": icon_quran, "sun": icon_sun, "moon": icon_moon,
          "shield": icon_shield, "bolt": icon_bolt, "storm": icon_storm, "lantern": icon_lantern,

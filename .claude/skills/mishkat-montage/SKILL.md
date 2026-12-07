@@ -295,7 +295,8 @@ Scene types (all fields optional except those in the example):
 | `lamp` / `lamps` / `khatam` / `crescent` / `arcade` / `mandala` / `girih` / `medallion` | bridges without a concrete noun | ornamental; optional gold `text` caption (`text_role`, `size`, `text_y`, `text_at`); `crescent` takes `mosque_y` (0.64 with subtitles); `medallion` takes `logo` |
 
 Icons (`house.ICONS`): fist (a punch), dua (hands raised in supplication), flame (fire; the work of
-Satan), handshake (backing / helping someone), cry (a cry for help), tasbih, heart, quran, sun, moon, shield, bolt, storm, lantern,
+Satan), handshake (backing / helping someone), shout (a man calling out, hand at his mouth: هاوار),
+gift (a blessing given: نیعمەت), blessing_hands, help_hand, cry (speech bubble), wheat, tasbih, heart, quran, sun, moon, shield, bolt, storm, lantern,
 mountain, drone, cannon, flag (battle standard), swords, helmet (warrior), armor (breastplate),
 scale (balance: equal/alike, can move), prayer_rug, crown (an empire/state), worshipper (sujood:
 worship), worshippers (a row praying: people worshipping), medal (a great virtue), mosque (Islam,
@@ -359,7 +360,9 @@ When the clip is a recitation (no narration), the verse text *is* the subtitle:
    same pinned paper cards with a red tag as the `icon`/`pair` scenes: `"cards":
    [{"icon", "label", "at", "strike_at"}]` (one or two, `at` = the word's time), verse
    moved up to `cy` 0.27. The label is the meaning in Badini, short (مستەک, دوعا,
-   لێبۆرین, دلۆڤانی, نیعمەت, هاوار, دوهی), never Qur'an words; `strike_at` puts a red
+   لێبۆرین, دلۆڤانی, نیعمەت, هاوار, دوهی), never Qur'an words. The owner rejected
+   the sun for نیعمەت and a speech bubble for هاوار ("not هاوار"): use `gift` and
+   `shout`; an icon must show the word itself, not a loose association; `strike_at` puts a red
    X on a thing the ayah rejects («فَلَنۡ أَكُونَ ظَهِيرٗا لِّلۡمُجۡرِمِينَ» → handshake
    "پشتەڤانیا تاوانباران"). Never draw a prophet or any person: objects and hands only.
    Keep the reciter (`recite`) scenes without cards.
