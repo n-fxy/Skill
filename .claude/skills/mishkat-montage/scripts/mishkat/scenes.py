@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 from .style import C, BG_THEME, font
-from .util import (TextBlock, balanced_wrap, clamp01, comp, ease_back, ease_out, ease_io,
+from .util import (shadow_of, TextBlock, balanced_wrap, clamp01, comp, ease_back, ease_out, ease_io,
                    ease_sine, place, prog, render_text, text_width, to_ai, from_ai, uses_ai,
                    with_alpha, lerp, gold_paint)
 from . import orn
@@ -427,6 +427,11 @@ class QuranText:
             if not txt.startswith("\ufd3f"):
                 txt = "\ufd3f" + txt + "\ufd3e"
         self.dark = dark = sc.theme == "dark"
+        # hafs: the font has no ﴿﴾, so the verse gets drawn ornate brackets (our own design)
+        self.brk = None
+        want_brk = hafs and spec.get("brackets", True)
+        if want_brk:
+            max_w -= 2 * (size * 1.5 * 0.42 + 0.22 * size)
         # generous leading: Amiri Quran sets waqf signs high above the word, and
         # they must read as part of their own line, not the one above it
         self.tb = sc.block(txt, role, size, max_w,
@@ -434,6 +439,11 @@ class QuranText:
                            line_h=float(spec.get("line_h", 2.15 if hafs else 2.4)),
                            glow=(16 * u, (255, 200, 110), 0.32, 0) if dark else None,
                            shadow=(5 * u, 0, 3 * u, (0, 0, 0), 0.6) if dark else (4 * u, 0, 2 * u, (120, 90, 40), 0.25))
+        if want_brk:
+            bh = round(self.tb.size * 1.5, 1)
+            pair = [orn.ayah_bracket(bh, u, "right"), orn.ayah_bracket(bh, u, "left")]
+            glows = [shadow_of(b, 10 * u, (255, 200, 110), 0.45)[0] if dark else None for b in pair]
+            self.brk = (pair, glows)
         self.marker = orn.emblem_small(30 * u) if hasattr(orn, "emblem_small") else emblem(30 * u, u)
         ref = spec.get("ref")
         self.ref = TextBlock([ref], "label", 36 * u, C["gold_pale"] if dark else C["rubric"]) if ref else None
@@ -531,6 +541,33 @@ class QuranText:
             img = Image.fromarray(arr.clip(0, 255).astype(np.uint8), "RGBA")
         return img
 
+    def bracket_times(self):
+        if self.units is None:
+            return self.r0, self.r1 - 0.1
+        last = max(x for line in self.times for x in line if x < 1e8)
+        return 0.05, last + 0.35
+
+    def draw_brackets(self, img, t, cx, cy):
+        tb, u = self.tb, self.sc.u
+        (rb, lb), (rg, lg) = self.brk
+        left, top = cx - tb.w / 2, cy - tb.h / 2
+        gap = 0.22 * tb.size
+        x0, a0 = tb.ink[0]
+        xn, _ = tb.ink[-1]
+        y0 = top + tb.pad + tb._base[0] - 0.24 * tb.size
+        yn = top + tb.pad + tb._base[-1] - 0.24 * tb.size
+        xr = left + tb.pad + x0 + a0 + gap + rb.width / 2
+        xl = left + tb.pad + xn - gap - lb.width / 2
+        t_open, t_close = self.bracket_times()
+        for (spr, gl, x, y, t0) in ((rb, rg, xr, y0, t_open), (lb, lg, xl, yn, t_close)):
+            p = prog(t, t0, t0 + 0.45)
+            if p <= 0:
+                continue
+            sc_ = 0.7 + 0.3 * ease_back(p)
+            if gl is not None:
+                place(img, gl, x, y, sc_, ease_out(p) * (0.75 + 0.25 * math.sin(t * 2.2)))
+            place(img, spr, x, y, sc_, ease_out(p))
+
     def draw(self, img, t, cx, cy, marker=True, ref=True):
         u = self.sc.u
         top = cy - self.tb.h / 2
@@ -540,6 +577,8 @@ class QuranText:
         r = self.block_img(t)
         if r is not None:
             place(img, r, cx, cy)
+        if self.brk:
+            self.draw_brackets(img, t, cx, cy)
         if self.ref and ref:
             if self.units is None:
                 pr = ease_out(prog(t, self.r1 - 0.3, self.r1 + 0.3))
@@ -1100,8 +1139,17 @@ class ReciteScene(FootageScene):
         wy = int(50 * u)
         return pw, ph, top, (m, wy, m + ww, wy + wh)
 
+    def _fade_geom(self):
+        ww = self.W
+        wh = int(ww / float(self.spec.get("aspect", 1.5126)))
+        wh -= wh % 2
+        return ww, wh, self.H * float(self.spec.get("top", 0.40))
+
     def window_geom(self):
         u = self.u
+        if self.spec.get("frame") == "fade":
+            ww, wh, top = self._fade_geom()
+            return ww, wh, self.W / 2, top + wh / 2
         if self.spec.get("frame", "lawha") == "lawha":
             pw, ph, top, (x0, y0, x1, y1) = self._lawha_geom()
             return x1 - x0, y1 - y0, self.W / 2, top + (y0 + y1) / 2
@@ -1110,9 +1158,26 @@ class ReciteScene(FootageScene):
         return w, h, self.W / 2, float(self.spec.get("cy", 0.29)) * self.H
 
     def prepare(self):
-        self.spec.setdefault("frame", "lawha")
+        self.spec.setdefault("frame", "fade")
         super().prepare()
         u = self.u
+        if self.mode == "fade":
+            ww, wh, top = self._fade_geom()
+            self.ftop = top
+            # feathered edges: the footage melts into the background, no frame
+            yy = np.linspace(0, 1, wh, dtype=np.float32)[:, None]
+            xx = np.linspace(0, 1, ww, dtype=np.float32)[None, :]
+            sm = lambda v: v * v * (3 - 2 * v)  # noqa: E731
+            a = (sm(np.clip(yy / 0.16, 0, 1)) * sm(np.clip((1 - yy) / 0.42, 0, 1))
+                 * sm(np.clip(xx / 0.05, 0, 1)) * sm(np.clip((1 - xx) / 0.05, 0, 1)))
+            self.fmask = Image.fromarray((a * 255).astype(np.uint8), "L")
+            # the verse above, the footage below (like an illustrated verse card)
+            self.qt = QuranText(self, self.spec, float(self.spec.get("size", 80)) * u, 940 * u, max_lines=3)
+            self.div = orn.divider(520 * u, u)
+            self.div_y = top + 6 * u
+            f0, f1 = self.H * 0.125, self.div_y - 110 * u      # text area; the ref sits under it
+            self.ty = max(f0 + self.qt.tb.h / 2, (f0 + f1) / 2)
+            return
         if self.mode != "lawha":
             self.qt = QuranText(self, self.spec, float(self.spec.get("size", 72)) * u, 920 * u, max_lines=3)
             top = self.cy + self.wh / 2 + 92 * u
@@ -1139,6 +1204,17 @@ class ReciteScene(FootageScene):
         self.cart_y = top + ph - band / 2
 
     def draw(self, img, t):
+        if self.mode == "fade":
+            u = self.u
+            a = ease_out(prog(t, 0, 0.6))
+            vid = self.content(t).convert("RGBA")
+            if vid.size != self.fmask.size:
+                vid = vid.resize(self.fmask.size, Image.BICUBIC)
+            vid.putalpha(self.fmask)
+            place(img, vid, self.W / 2, self.ftop + self.wh / 2 + (1 - a) * 18 * u, 1, a)
+            place(img, orn.divider_reveal(self.div, ease_out(prog(t, 0.25, 0.85))), self.W / 2, self.div_y)
+            self.qt.draw(img, t, self.W / 2, self.ty, marker=False)
+            return
         if self.mode != "lawha":
             super().draw(img, t)
             self.qt.draw(img, t, self.W / 2, self.ty)

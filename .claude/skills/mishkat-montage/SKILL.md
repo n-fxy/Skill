@@ -280,8 +280,8 @@ Scene types (all fields optional except those in the example):
 |---|---|---|
 | `title` | opening hook | shamsa medallion + gold title + cartouche subtitle. Set `"subs": false` if the title repeats the first sentence |
 | `basmala` | optional opener | `text` overrides the basmala |
-| `verse` | Qur'an | gold Qur'an text over a turning khatam star; `"font": "hafs"` = Madani mushaf (KFGQPC Hafs font + quran.com `text_qpc_hafs`; use it for every recitation), otherwise Amiri Quran in ﴿﴾; `ayah_num` adds the ayah marker; `reveal` = recitation window; `words` = one start time per word → each word is written in as it is recited and the word being recited glows; `cy`, `size`, `line_h` |
-| `recite` / `tilawa` | Qur'an recitation with the reciter on screen | default `"frame": "lawha"`: one illuminated plaque (gold strapwork border, khatam corners, domed crest) with the reciter footage (`src`, `src_start`) in a gold-framed window at the top, the verse below written word by word (`words`, `ayah_num`, `font`, `size` 80) and `ref` in a cartouche on the bottom border; cut `src` to the window, 872×698 at 1080 wide (`aspect` 1.25, `panel_top` 0.125, `panel_bottom` 0.90). `"frame": "arch"` = the older mihrab arch (`w`/`h`/`cy`), which the owner found ugly |
+| `verse` | Qur'an | gold Qur'an text over a turning khatam star; `"font": "hafs"` = Madani mushaf (KFGQPC Hafs font + quran.com `text_qpc_hafs`; use it for every recitation) between the channel's own drawn ayah brackets (gold crescent + khatam medallion, `"brackets": false` to drop them), otherwise Amiri Quran in ﴿﴾; `ayah_num` adds the ayah marker; `reveal` = recitation window; `words` = one start time per word → each word is written in as it is recited and the word being recited glows; `cy`, `size`, `line_h` |
+| `recite` / `tilawa` | Qur'an recitation with the reciter on screen | default `"frame": "fade"` (the owner's choice): the verse at the top, written word by word (`words`, `ayah_num`, `font`, `size` 80) between ornate brackets, `ref` under it, an ornament row, then the reciter footage (`src`, `src_start`) full width below with feathered edges melting into the background, no frame (`top` 0.40 H, `aspect` 1.5126 → cut `src` to 1080×714). `"frame": "lawha"` (gold plaque) and `"frame": "arch"` (mihrab window) exist, but the owner found both ugly |
 | `quote` / `hadith` | sayings, fatwas, hadith | manuscript leaf + illuminated headpiece (`speaker`), ink-wipe reveal, `source` in red ink; `hook` (+`hook_size`) = cold-open title, card on screen from frame 0 (rule 16) |
 | `name` / `person` | scholars, people, places | mihrab arch with hanging lamp; `epithet`, `dates`, `note`, `image` (portrait in a gold ring) |
 | `number` | years, counts | counts up (`count_from`, `count:false`), `unit` in a cartouche, `caption` |
@@ -350,14 +350,16 @@ When the clip is a recitation (no narration), the verse text *is* the subtitle:
    `quran-uthmani` with Amiri Quran: its open tanween (U+06ED) shows as a stray
    small meem that is not in the mushaf. Check every phrase on a full-size still.
 3. One scene per breath / waqf phrase (3–11 s); `ayah_num` on the phrase that
-   ends an ayah; `ref` = "سورة … · الآية …". Alternate `recite` (reciter in the
-   lawha) with `verse` scenes (`cy` ≈ 0.45) on night / lapis / paper / archive.
+   ends an ayah; `ref` = "سورة … · الآية …". Alternate `recite` (verse on top,
+   reciter fading in below) with `verse` scenes (`cy` ≈ 0.42) on night / lapis /
+   paper / archive. The owner wants ornaments ("logos") around every ayah like
+   ornate ﴿﴾, but never copied from another channel: use the drawn brackets.
 4. Word times: Whisper starts, moved to the next speech onset when they fall in
    a pause; drop words Whisper invents (e.g. a split tanween). Scene start about
    0.4 s before its first word.
 5. Footage: pre-crop with ffmpeg to a clean region (no channel logos, lower
-   thirds, black bars, phone notifications) at the window's aspect, avoid
-   upscaling (crop at least the window size), `hqdn3d=1.2:1.2:4:4`, lanczos
+   thirds, black bars, phone notifications) at the footage's aspect (check
+   frames from every used moment), avoid upscaling (crop at least its size), `hqdn3d=1.2:1.2:4:4`, lanczos
    scale to the window, `cas=strength=0.6`, crf 12, and pass it as `src`.
    For a sharp delivery set meta `crf` 16, `maxrate` "16M", `preset` "medium". A segment spoiled by a notification gets a
    `verse` scene instead of footage.

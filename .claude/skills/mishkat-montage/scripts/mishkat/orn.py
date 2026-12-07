@@ -710,3 +710,62 @@ def lawha(w, h, win, u=1.0, crest=62, band=30):
     out = _down(img, w, h + cr)
     wm = hole.crop((int(wx0), int(wy0), int(wx1), int(wy1))).resize((int(win[2] - win[0]), int(win[3] - win[1])), Image.LANCZOS)
     return out, wm
+
+
+# ------------------------------------------------------------ ayah brackets
+
+@lru_cache(maxsize=16)
+def ayah_bracket(h, u=1.0, side="right"):
+    """Ornate ayah bracket, this channel's own design (not a font glyph): a slender gold
+    crescent bowed outward, a khatam medallion (gold star, lapis star, turquoise eye) on
+    its bow and small four-point buds at both tips, turned toward the verse.
+    side "right" = opening bracket (right of the first line), "left" = closing."""
+    S = SS
+    w = h * 0.42
+    pad = 6 * u
+    W, H = int(w + 2 * pad), int(h + 2 * pad)
+    img = _ss(W, H)
+    d = ImageDraw.Draw(img)
+    mid = H * S / 2
+    half = h * 0.47 * S
+    x_tip = (pad + w * 0.16) * S
+    x_out = (pad + w * 0.78) * S
+    x_in = (pad + w * 0.52) * S
+
+    def bow(x_ext, ts):
+        return [(x_tip + (x_ext - x_tip) * (1 - t * t) ** 0.75, mid + t * half) for t in ts]
+    n = 60
+    ts = [-1 + 2 * i / n for i in range(n + 1)]
+    outer = bow(x_out, ts)
+    inner = bow(x_in, ts[::-1])
+    m = Image.new("L", img.size, 0)
+    ImageDraw.Draw(m).polygon(outer + inner, fill=255)
+    img.alpha_composite(fill_mask(m, gold_fill(img.width, img.height)))
+    lw = max(1, int(0.9 * u * S))
+    d.line(outer, fill=C["gold_dark"] + (255,), width=lw)
+    d.line(inner, fill=C["gold_dark"] + (255,), width=lw)
+    # medallion on the bow
+    cx, r = (pad + w * 0.64) * S, w * 0.40 * S
+    mm = Image.new("L", img.size, 0)
+    ImageDraw.Draw(mm).polygon(star_pts(cx, mid, r, r * 0.72, 8, rot=math.pi / 8), fill=255)
+    img.alpha_composite(fill_mask(mm, gold_fill(img.width, img.height, radial=True)))
+    d.polygon(star_pts(cx, mid, r, r * 0.72, 8, rot=math.pi / 8), outline=C["gold_dark"] + (255,), width=lw)
+    d.polygon(star_pts(cx, mid, r * 0.66, r * 0.48, 8, rot=math.pi / 8), fill=C["lapis"] + (255,))
+    d.polygon(star_pts(cx, mid, r * 0.42, r * 0.30, 8), fill=C["gold"] + (255,))
+    q = r * 0.15
+    d.ellipse([cx - q, mid - q, cx + q, mid + q], fill=C["turq"] + (255,), outline=C["gold_pale"] + (255,), width=lw)
+    # buds at the tips, and a pearl on each arm between tip and medallion
+    for sgn in (-1, 1):
+        y = mid + sgn * half
+        br = w * 0.17 * S
+        d.polygon(star_pts(x_tip - br * 0.2, y, br, br * 0.38, 4), fill=C["gold_light"] + (255,),
+                  outline=C["gold_dark"] + (255,))
+        t = 0.62
+        px = x_tip + ((x_out + x_in) / 2 - x_tip) * (1 - t * t) ** 0.75
+        py = mid + sgn * t * half
+        pr = w * 0.075 * S
+        d.ellipse([px - pr, py - pr, px + pr, py + pr], fill=C["gold_pale"] + (255,), outline=C["gold_dark"] + (255,), width=lw)
+    out = _down(img, W, H)
+    if side == "left":
+        out = out.transpose(Image.FLIP_LEFT_RIGHT)
+    return out
