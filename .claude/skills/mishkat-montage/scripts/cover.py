@@ -8,7 +8,10 @@ cover.json:
    "icon": "shield",                         # centre medallion icon (see house.ICONS)
    "side_icons": ["sun", "moon"],            # optional, right then left
    "line": "سێ جارا · سپێدێ و ئێڤارێ",       # key phrase on a gold-framed plate
-   "small": "بِسْمِ اللَّهِ الَّذِي ...",      # optional Arabic line (Qur'an/dhikr) in gold
+   "small": "بِسْمِ اللَّهِ الَّذِي ...",      # optional Arabic line (dhikr) in gold
+   "verse": "...",                           # or Qur'an words from quran.com text_qpc_hafs:
+                                             # Madani mushaf font between the ayah brackets
+   "banner": "القارئ ...", "banner_note": "…", # reciter name banner (lafita) instead of "line"
    "logo": "../assets/brand/logo.png",       # default: the brand logo
    "bg": "lapis"}                            # lapis | night | paper
 Everything sits inside the 4:5 centre crop that the profile grid shows; a grid preview
@@ -82,7 +85,12 @@ def main():
         place(img, small, x, 1000)
         place(img, house.ICONS[name](r2 * 1.45, u), x, 1000)
 
-    if spec.get("line"):
+    if spec.get("banner"):     # reciter name banner (lafita), as on the recite scenes
+        rib, bh = S.name_banner(spec["banner"], spec.get("banner_note"), u, size=float(spec.get("banner_size", 58)))
+        y = float(spec.get("banner_y", 1345))
+        place(img, S.shadow_sprite(rib, 12, 0.6), W / 2 + 4, y + 10)
+        place(img, rib, W / 2, y)
+    elif spec.get("line"):
         line = S.TextBlock([spec["line"]], "label_bold", 66, C["ivory"] if dark else C["ink"],
                            shadow=(6, 0, 3, (0, 0, 0), 0.8) if dark else None)
         pw, ph = int(line.w + 120), int(line.h + 40)
@@ -99,7 +107,10 @@ def main():
         place(img, star, W / 2 - pw / 2, 1335)
         place(img, star, W / 2 + pw / 2, 1335)
 
-    if spec.get("small"):
+    if spec.get("verse"):      # Qur'an words cut from quran.com text_qpc_hafs (never retyped)
+        v = S.quran_line(spec["verse"], float(spec.get("verse_size", 66)), 980, u, dark=dark)
+        place(img, v, W / 2, float(spec.get("verse_y", 1545)))
+    elif spec.get("small"):
         sm = S.TextBlock([spec["small"]], "quran", 50, C["lapis"], gold=dark, shadow=(4, 0, 2, (0, 0, 0), 0.6) if dark else None)
         if sm.w > 980:
             sm = S.TextBlock([spec["small"]], "quran", 50 * 980 / sm.w, C["lapis"], gold=dark)

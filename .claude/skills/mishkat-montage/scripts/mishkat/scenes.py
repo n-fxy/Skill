@@ -1115,6 +1115,47 @@ class FootageScene(MediaScene):
         return grade(f) if self.do_grade else f
 
 
+def name_banner(name, note, u, size=50):
+    """Reciter name banner (lafita): gold name over an optional ivory second line on
+    orn.ribbon_banner. Returns (sprite, band height); the band is the sprite's top part."""
+    nm = TextBlock([name], "title", size * u, gold=True, shadow=(3 * u, 0, 2 * u, (0, 0, 0), 0.6))
+    nt = TextBlock([note], "label", size * 0.6 * u, C["ivory"]) if note else None
+    bw = max(nm.w, nt.w if nt else 0) + 150 * u
+    bh = nm.h * 0.78 + (nt.h * 0.95 if nt else 0) + 26 * u
+    rib = orn.ribbon_banner(round(bw), round(bh), u).copy()
+    tx = rib.width / 2
+    place(rib, nm.img, tx, 13 * u + nm.h * 0.78 / 2 + 2 * u)
+    if nt:
+        place(rib, nt.img, tx, 13 * u + nm.h * 0.78 + nt.h * 0.95 / 2 - 2 * u)
+    return rib, bh
+
+
+def quran_line(text, size, max_w, u, dark=True, color=None):
+    """A static Qur'an line in the Madani mushaf font between the drawn ayah brackets
+    (for covers and stills). text: quran.com text_qpc_hafs words, cut, never retyped."""
+    br_w = size * 1.5 * 0.42
+    lines = balanced_wrap(text.replace("\u00a0", " "), "quran_hafs", size, max_w - 2 * (br_w + 0.22 * size))
+    tb = TextBlock(lines, "quran_hafs", size, color or C["lapis"], line_h=2.1, gold=dark,
+                   glow=(14 * u, (255, 200, 110), 0.3, 0) if dark else None,
+                   shadow=(5 * u, 0, 3 * u, (0, 0, 0), 0.6) if dark else (3 * u, 0, 2 * u, (120, 90, 40), 0.25))
+    rb = orn.ayah_bracket(round(tb.size * 1.5, 1), u, "right")
+    lb = orn.ayah_bracket(round(tb.size * 1.5, 1), u, "left")
+    gap = 0.22 * tb.size
+    x0, a0 = tb.ink[0]
+    xn, _ = tb.ink[-1]
+    xr = tb.pad + x0 + a0 + gap + rb.width / 2
+    xl = tb.pad + xn - gap - lb.width / 2
+    lo = min(0, xl - lb.width / 2)
+    hi = max(tb.w, xr + rb.width / 2)
+    out = Image.new("RGBA", (int(hi - lo) + 2, tb.h), (0, 0, 0, 0))
+    out.alpha_composite(tb.img, (int(-lo), 0))
+    for spr, x, y in ((rb, xr, tb.pad + tb._base[0] - 0.24 * tb.size), (lb, xl, tb.pad + tb._base[-1] - 0.24 * tb.size)):
+        if dark:
+            place(out, shadow_of(spr, 10 * u, (255, 200, 110), 0.45)[0], x - lo, y)
+        place(out, spr, x - lo, y)
+    return out
+
+
 class ReciteScene(FootageScene):
     """Recitation. Default ("frame": "lawha"): one illuminated plaque filling the screen -
     gold strapwork border with khatam corners and a domed crest, the reciter's footage in a
@@ -1185,17 +1226,7 @@ class ReciteScene(FootageScene):
             self.banner = None
             name = self.spec.get("banner")
             if name:
-                nm = TextBlock([name], "title", 50 * u, gold=True, shadow=(3 * u, 0, 2 * u, (0, 0, 0), 0.6))
-                note = self.spec.get("banner_note")
-                nt = TextBlock([note], "label", 30 * u, C["ivory"]) if note else None
-                bw = max(nm.w, nt.w if nt else 0) + 150 * u
-                bh = (nm.h * 0.78 + (nt.h * 0.95 if nt else 0) + 26 * u)
-                rib = orn.ribbon_banner(round(bw), round(bh), u).copy()
-                tx = rib.width / 2
-                y = 13 * u + nm.h * 0.78 / 2
-                place(rib, nm.img, tx, y + 2 * u)
-                if nt:
-                    place(rib, nt.img, tx, 13 * u + nm.h * 0.78 + nt.h * 0.95 / 2 - 2 * u)
+                rib, bh = name_banner(name, self.spec.get("banner_note"), u)
                 self.banner = rib
                 self.banner_sh = shadow_sprite(rib, 12 * u, 0.6)
                 self.banner_y = self.cy + self.wh / 2 - 6 * u + rib.height / 2 - bh * 0.32
