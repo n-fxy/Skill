@@ -276,17 +276,26 @@
       P.openSheet('<h3>نڤیسین و تەفسیر</h3>' +
         '<div class="label">قەبارێ نڤیسینا عەرەبی</div><input class="range" id="sAr" type="range" min="20" max="42" value="' + s.arSize + '">' +
         '<div class="label">قەبارێ تەفسیرێ</div><input class="range" id="sTr" type="range" min="13" max="24" value="' + s.trSize + '">' +
-        '<div class="label">تەفسیر ل ژێر ئایەتان</div><div class="seg" id="sTrans">' + TR_CHOICES + '</div>',
+        '<div class="label">تەفسیر ل ژێر ئایەتان</div><div class="seg" id="sTrans">' + TR_CHOICES + '</div>' +
+        '<div class="seg-note" id="sTransNote"></div>',
         function (sh) {
-          $$('#sTrans button', sh).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === s.trans); });
+          var mark = function (v) {
+            $$('#sTrans button', sh).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === v); });
+            $('#sTransNote', sh).innerHTML = trNote(v);
+          };
+          mark(s.trans);
           $('#sAr', sh).addEventListener('input', function (e) { P.setSetting('arSize', +e.target.value); });
           $('#sTr', sh).addEventListener('input', function (e) { P.setSetting('trSize', +e.target.value); });
           $('#sTrans', sh).addEventListener('click', function (e) {
-            var b = e.target.closest('button'); if (!b) return;
+            var b = e.target.closest('button'); if (!b || b.dataset.v === P.settings.trans) return;
             P.setSetting('trans', b.dataset.v);
-            P.closeSheet();
-            var top = $$('.ayah', el).filter(function (x) { return x.getBoundingClientRect().top > 50; })[0];
-            P.rerender({ a: top ? top.dataset.a : 0 });
+            mark(b.dataset.v);
+            // seen changing first, then the surah with it
+            setTimeout(function () {
+              P.closeSheet();
+              var top = $$('.ayah', el).filter(function (x) { return x.getBoundingClientRect().top > 50; })[0];
+              P.rerender({ a: top ? top.dataset.a : 0 });
+            }, 420);
           });
         });
     }
@@ -302,6 +311,10 @@
   };
 
   var TR_CHOICES = '<button data-v="t4">تەفسیرا ساناهی</button><button data-v="none">بێ تەفسیر</button>';
+  /** What the tafsir choice means, under it. */
+  function trNote(v) {
+    return v === 'none' ? 'ئایەت ب تنێ دیار دبن، <b>بێ تەفسیر</b>' : 'ل ژێر هەر ئایەتەکێ <b>تەفسیرا ساناهی</b> دیار دبت';
+  }
 
   function ayahText(n, a, d) {
     return d.a[a - 1] + ' ﴿' + kn(a) + '﴾' + (P.settings.trans === 'none' ? '' : '\n\n' + Q.trText(d, a)) +
@@ -779,7 +792,7 @@
             '</div>' : '') +
           '</div>' +
         '<div class="card"><h2>' + icon('quran') + 'قورئان</h2>' +
-          '<div class="label">تەفسیر ل ژێر ئایەتان</div><div class="seg" id="sTr">' + TR_CHOICES + '</div>' +
+          '<div class="label">تەفسیر ل ژێر ئایەتان</div><div class="seg" id="sTr">' + TR_CHOICES + '</div><div class="seg-note" id="sTrNote"></div>' +
           '<div class="label">قارئ (گوهداریکرنا قورئانێ)</div><button class="act reciter-pick" id="sRec" type="button">' + icon('listen') + '<span class="spacer"></span>' + icon('chev') + '</button>' +
           '<div class="lrow"><span>پشتی سوورەتێ، سوورەتا پشتی ب خۆ دهێتە خواندن</span><div class="seg" id="sRecAuto"><button data-v="1">بەلێ</button><button data-v="0">نە</button></div></div>' +
           '<div id="sTaf">' + (P.tafRow ? P.tafRow() : '') + '</div>' +
@@ -789,7 +802,7 @@
           '<div class="ayah" style="border:0;padding:8px 0 0"><div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<span class="num">۝' + kn(1) + '</span></div><div class="tr">ب ناڤێ ئەللاهی ئەز دەست پێ دکەم، دا ئەو هاریکارییا من ل سەر خواندنێ بکەت…</div></div></div>' +
         (P.socialHtml() ? '<div class="card"><h2>' + icon('share') + 'پەیجێن مە</h2>' + P.socialHtml() + '</div>' : '') +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('5.9.2') + '</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('6.0') + '</p>' +
           '<p>دەقێ قورئانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
           '<p>تەفسیرا ساناهی (التفسیر المیسر): وەرگێڕانا کرمانجی یا مامۆستا تەحسین ئیبراهیم دۆسکی، ب دەستویرا وی (چاپا دووێ، ' + kn('2008') + '). دانان ب عەرەبی: هژمارەکا زانایان ب چاڤدێریا د. عبد اللە الترکی. پەیڤ وەک خۆ نە و چ تشت لێ نەهاتییە گوهۆڕین.</p>' +
           '<p>دەنگێ قارئان و دەمێن ئایەتان: mp3quran.net و archive.org (ب ئینتەرنێتێ، یان ژ سوورەتێن تە دابەزاندین).</p>' +
@@ -807,6 +820,9 @@
       box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { P.setSetting(key, b.dataset.v); paint(); } });
     }
     seg('#sTheme', 'theme'); seg('#sTr', 'trans'); seg('#sHijri', 'hijriAdj');
+    var paintTr = function () { $('#sTrNote', el).innerHTML = trNote(s.trans); };
+    paintTr();
+    $('#sTr', el).addEventListener('click', paintTr);
     var paintHijri = function () { $('#sHijriNow', el).textContent = 'ئەڤرۆ: ' + P.hijri(new Date()); };
     paintHijri();
     $('#sHijri', el).addEventListener('click', paintHijri);

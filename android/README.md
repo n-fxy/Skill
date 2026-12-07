@@ -68,6 +68,11 @@
 - Adhan: `PrayerCalc.java` (same maths as prayer.js, verified identical), `Adhan.java` (settings from the
   screens, next exact alarm, notifications), `AdhanReceiver` (fires at prayer time), `AdhanService`
   (foreground playback with a stop action), `BootReceiver` (re-arms after reboot/update/time change).
+  While it plays, `AdhanActivity` shows `www/adhan.html` full screen (the notification's full-screen intent,
+  so also over the lock screen and turning the screen on; at once while the app is open): a sky drawn for the
+  prayer's time, the mosque, rings going out from the minarets, "stop"; when the adhan ends by itself, the dua
+  after it, and the screen closes after 90 s. Its renderer dying only closes the screen, never the adhan.
+  Needs `USE_FULL_SCREEN_INTENT` (on Android 14+ granted to alarm apps; without it the notification still sounds).
   Alarms use `setAlarmClock` (survives Doze and aggressive battery savers; shows the alarm icon). The
   adhan plays on the alarm stream also on vibrate/silent/DND unless the user turns "loud" off, and also
   without notification permission (an in-app bar offers "stop"). Bridge: `testAdhan()` arms a one-off

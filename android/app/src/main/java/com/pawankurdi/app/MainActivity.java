@@ -46,6 +46,8 @@ import java.util.Locale;
 public class MainActivity extends Activity {
 
     private static final String APP_HOST = "appassets.androidplatform.net";
+    /** The app is on the screen (the adhan's screen may then open at once). */
+    static volatile boolean visible;
     private static final String HOME = "https://" + APP_HOST + "/www/index.html";
     private static final int BLUE = 0xFF1F4796;
     private static final int REQ_LOCATION = 7;
@@ -791,6 +793,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        visible = false;
         if (compass != null) compass.stop(); // no sensors while the app is in the background
         if (web != null) web.onPause();
         super.onPause();
@@ -799,6 +802,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        visible = true;
         if (compass != null && compassWanted) compass.resume();
         if (web != null) web.onResume();
         notifyScreens();

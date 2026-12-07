@@ -41,6 +41,13 @@ public class AdhanService extends Service {
                 .setOngoing(true)
                 .setDeleteIntent(stopPi)
                 .addAction(new Notification.Action.Builder(null, "راوەستاندن", stopPi).build());
+        // the adhan's own screen (AdhanActivity): over the lock screen, turning the screen on, and from the notification
+        Intent scene = new Intent(this, AdhanActivity.class).putExtra(Adhan.EXTRA_KEY, key).putExtra(Adhan.EXTRA_AT, at)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (!preview) {
+            PendingIntent scenePi = PendingIntent.getActivity(this, 4, scene, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            b.setContentIntent(scenePi).setFullScreenIntent(scenePi, true);
+        }
         Notification n = b.build();
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(Adhan.NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
@@ -50,6 +57,10 @@ public class AdhanService extends Service {
         ReciteService.pauseIfPlaying(this); // the adhan is not read over the Quran
         String voice = preview ? intent.getStringExtra(Adhan.EXTRA_VOICE) : Adhan.voice(Adhan.config(this));
         play(preview, Adhan.voiceResFor(voice, key), Adhan.customFile(this, voice));
+        // with the app in front, the screen at once (the system shows a full-screen intent only on a locked or dark screen)
+        if (!preview && playing && MainActivity.visible) {
+            try { startActivity(scene); } catch (RuntimeException ignored) { }
+        }
         return START_NOT_STICKY;
     }
 

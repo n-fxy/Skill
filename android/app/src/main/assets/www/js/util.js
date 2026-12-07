@@ -248,6 +248,31 @@
     sh.addEventListener('touchcancel', end);
   };
 
+  // ---------- choice buttons (.seg): a filled marker slides to the chosen one ----------
+  // Every .seg marks its choice with aria-pressed; this follows those changes wherever they are made.
+  function placeSeg(seg) {
+    var bs = Array.prototype.filter.call(seg.children, function (c) { return c.tagName === 'BUTTON'; });
+    var i = -1;
+    bs.forEach(function (b, k) { if (b.getAttribute('aria-pressed') === 'true') i = k; });
+    seg.style.setProperty('--n', bs.length || 1);
+    if (i >= 0) seg.style.setProperty('--i', i);
+    seg.classList.toggle('picked', i >= 0);
+    // no slide the first time it is shown: it is just there
+    if (!seg.classList.contains('ready')) requestAnimationFrame(function () { requestAnimationFrame(function () { seg.classList.add('ready'); }); });
+  }
+  P.placeSegs = function (root) { Array.prototype.forEach.call((root || document).querySelectorAll('.seg'), placeSeg); };
+  if (window.MutationObserver) {
+    new MutationObserver(function (list) {
+      var segs = [];
+      list.forEach(function (m) {
+        var t = m.target;
+        if (m.type === 'attributes') { if (t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('seg')) segs.push(t.parentNode); }
+        else if (t.querySelectorAll) Array.prototype.forEach.call(t.querySelectorAll('.seg'), function (s) { segs.push(s); });
+      });
+      segs.filter(function (s, k) { return segs.indexOf(s) === k; }).forEach(placeSeg);
+    }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed'] });
+  }
+
   // ---------- native bridge (Android); falls back to web APIs ----------
   var N = window.PawanNative;
   P.share = function (text) {

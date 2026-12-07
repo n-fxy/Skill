@@ -33,8 +33,35 @@
   }
   P.rerender = function (extra) { render(extra); };
 
-  window.addEventListener('hashchange', function () { depth++; render(); });
+  // ---------- going from one screen to another: the new one slides in (from the left going on, as the app reads
+  // right to left; from the right coming back), a tab fades in; with the View Transitions API the old one goes too
+  var ROOTS = { home: 1, quran: 1, prayer: 1, qibla: 1, more: 1 }, goingBack = false;
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  function navigate() {
+    var from = current, to = parse(), back = goingBack;
+    goingBack = false;
+    var how = !from ? '' : back ? 'back' : ROOTS[to.name] && (ROOTS[from.name] || TAB_OF[to.name] !== TAB_OF[from.name]) ? 'tab' : 'fwd';
+    if (!how || (still && still.matches)) { render(); return; }
+    var root = document.documentElement;
+    if (document.startViewTransition && !document.hidden) {
+      root.dataset.nav = how;
+      var t = document.startViewTransition(function () { render(); });
+      var done = function () { if (root.dataset.nav === how) delete root.dataset.nav; };
+      t.finished.then(done, done);
+      return;
+    }
+    render();
+    view.classList.remove('nav-fwd', 'nav-back', 'nav-tab');
+    void view.offsetWidth;
+    view.classList.add('nav-' + how);
+  }
+  view.addEventListener('animationend', function (e) {
+    if (e.target === view) view.classList.remove('nav-fwd', 'nav-back', 'nav-tab');
+  });
+
+  window.addEventListener('hashchange', function () { depth++; navigate(); });
   P.goBack = function () {
+    goingBack = true;
     if (depth > 0) { depth -= 2; history.back(); } else { location.hash = '#/home'; }
   };
 
