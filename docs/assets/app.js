@@ -3,6 +3,7 @@
 
   var SITE = window.SITE || {};
   var CLIPS = (window.CLIPS || []).filter(Boolean);
+  var YOUTUBE = window.YOUTUBE || { clips: [] };   // clips.js: the channel's clips (android/tools/build_clips.py)
   var BOOKS = (window.BOOKS || []).filter(Boolean);
   var PAGE = { clips: 9, books: 12 };
 
@@ -59,11 +60,56 @@
     return { type: 'none' };
   }
 
-  CLIPS.forEach(function (c) {
+  // ---------- کلیپێن کەنالێ یوتیوبێ ----------
+  // the title as written on YouTube, without the hashtags at its end (one inside the sentence stays, as a word); a
+  // title that is only the speaker's name, or one word, gets the topic from its hashtags
+  var GENERIC = /^(صحابة_رسول_الله.*|صحابة_الرسول|podcast|اكسبلور|مقاطع_دينية|اسلاميات|القرآن_الكريم|تعليم_الأطفال|ذكر_الله)$/;
+  var SPEAKER = /^(م|ملا|مەلا|مامۆستا|ماموستا)\s*[.:]/;
+  var words = function (s) { return s.replace(/_/g, ' '); };
+  function ytTitle(raw) {
+    var s = String(raw || '').replace(/\s+/g, ' ').trim();
+    var m = /((?:\s*#[^\s#]*)+)\s*$/.exec(s), tags = m ? m[1].match(/#[^\s#]+/g) || [] : [];
+    var t = (m ? s.slice(0, m.index) : s).replace(/#([^\s#]+)/g, function (x, w) { return words(w); })
+      .replace(/\s*\|\s*/g, ' | ').replace(/[\s|.]+$/, '').trim();
+    var topic = tags.map(function (x) { return x.slice(1); }).filter(function (x) { return !GENERIC.test(x); }).map(words);
+    var who = SPEAKER.test(t) && t.split(' ').length <= 3;
+    if (topic.length && who) t = topic[0] + ' | ' + t;
+    else if (topic.length && t.split(' ').length < 2) t = t + ' ' + topic[0];
+    return t || s;
+  }
+  // its part of the site, from the words of the title (hashtags too, not the speakers' names)
+  var W = '(?:^|[^\u0600-\u06ff])';
+  var CATS = [
+    ['دەهـ مزگینی', /دەه[ـ]? مزگینی/],
+    ['پاوان پودکاست', /پاوان[ _-]*پودکاست/],
+    ['رەمەزان', /[رڕ]ەمەزان|رمضان|[رڕ]وژی|لیلة القدر/],
+    ['فیتنە', /فیتن/],
+    ['صەحابە', new RegExp('صەحاب|صحاب|عومەر|' + W + 'عمر|' + W + '[أا]بو ?ب[کك]ر|عثمان|عەلی|' + W + 'علي|زوبەیر|زبير|زبیر|طلحة|عەوف|عبيدة|حوذیف|سەعەد|' + W + 'سعد')],
+    ['خێزان', /هەڤژین|زەواج|غیرەت|زاروک|دەیباب/],
+    ['عەقیدە', /شبهات|مللەتێ|عقيدة|عەقیدە|توحید/]
+  ];
+  function ytCat(raw) {
+    var s = words(String(raw || '')).split(/[|/]/).map(function (p) {
+      return p.replace(/(^|\s)(م|ملا|مەلا|مامۆستا|ماموستا)\s*[.:].*$/, ' ');
+    }).join(' ');
+    for (var i = 0; i < CATS.length; i++) if (CATS[i][1].test(s)) return CATS[i][0];
+    return 'ئامۆژگاری';
+  }
+  function ytClip(x) {
+    return { title: ytTitle(x.t), category: ytCat(x.t), date: x.d || '', duration: x.len || '',
+      video: (x.s ? 'https://www.youtube.com/shorts/' : 'https://youtu.be/') + x.id };
+  }
+  function prep(c) {
     c._v = parseVideo(c.video);
     c._id = c.id || (c._v.id || hash(c.title + '|' + (c.video || '')));
     c._q = norm([c.title, c.category, c.description].join(' '));
-  });
+    return c;
+  }
+  CLIPS.forEach(prep);
+  // the channel's clips after the ones added by hand in content.js (a clip only once)
+  var have = {};
+  CLIPS.forEach(function (c) { have[c._id] = c; });
+  (YOUTUBE.clips || []).forEach(function (x) { if (!have[x.id]) { var c = prep(ytClip(x)); have[c._id] = c; CLIPS.push(c); } });
   BOOKS.forEach(function (b) {
     b._q = norm([b.title, b.author, b.category, b.description].join(' '));
   });
@@ -110,12 +156,15 @@
       if (!counts[c]) { counts[c] = 0; order.push(c); }
       counts[c]++;
     });
-    if (order.length < 2) { el.hidden = true; return; }
+    el.hidden = order.length < 2;
+    if (el.hidden) return;
     var make = function (val, label, n) {
       return '<button class="chip" role="tab" type="button" data-val="' + esc(val) + '" aria-selected="' + (state[key] === val) + '">' +
         esc(label) + '</button>';
     };
     el.innerHTML = make('', 'هەمی', list.length) + order.map(function (c) { return make(c, c, counts[c]); }).join('');
+    if (el._bound) return;
+    el._bound = true;
     el.addEventListener('click', function (e) {
       var b = e.target.closest('.chip'); if (!b) return;
       state[key] = b.getAttribute('data-val');
@@ -329,4 +378,21 @@
   renderClips();
   renderBooks();
   fromHash();
+
+  // a clip put on YouTube after clips.js was made: from the channel's feed (functions/yt.js), at the top
+  if (window.fetch && YOUTUBE.clips && YOUTUBE.clips.length) {
+    fetch('/yt').then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
+      if (!Array.isArray(list)) return;
+      var added = list.filter(function (x) { return x && /^[\w-]{11}$/.test(x.id); }).reverse().filter(function (x) {
+        var c = have[x.id];
+        if (c) { if (!c.date && x.d) c.date = x.d; return false; }
+        c = prep(ytClip(x)); have[c._id] = c; CLIPS.unshift(c);
+        return true;
+      });
+      if (!added.length) return;
+      $('#statClips').textContent = kn(CLIPS.length);
+      chips(CLIPS, $('#clipChips'), 'clipCat');
+      renderClips();
+    }).catch(function () {});
+  }
 })();

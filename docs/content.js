@@ -24,7 +24,7 @@ window.SITE = {
 
   // لینکێن تۆڕێن جڤاکی (ئەوێن ڤالا نایێنە نیشاندان)
   social: {
-    youtube: "",
+    youtube: "https://www.youtube.com/@PawanGrop",
     telegram: "",
     tiktok: "",
     instagram: "",
@@ -35,18 +35,13 @@ window.SITE = {
 
 // =====================================================================
 //  کلیپ
+//  هەمی کلیپێن کەنالێ مە ل یوتیوبێ (youtube.com/@PawanGrop) ب خۆ ل سەر سایتی دیار دبن، ل دویڤ کلیپێن ڤێرێ.
+//  ل ڤێرێ تنێ کلیپێن دی زێدە بکە (ژ تیکتۆک، ئینستاگرام، یان MP4):
 //  video: لینکێ یوتیوب، یوتیوب شۆرتس، تیکتۆک، ئینستاگرام
 //         یان کلیپەکێ MP4 کو تە د پەڕگەها videos دا دانایە، وەک "videos/dars1.mp4"
 // =====================================================================
 window.CLIPS = [
   // { title: "ناڤێ کلیپی", category: "تەفسیر", video: "https://youtu.be/XXXXXXXXXXX", date: "2026-11-30", duration: "08:15", description: "" },
-
-  { example: true, title: "تەفسیرا سوورەتا فاتیحە", category: "تەفسیر", video: "", date: "2026-11-28", duration: "12:40" },
-  { example: true, title: "شەش رۆکنێن ئیمانێ", category: "عەقیدە", video: "", date: "2026-11-24", duration: "09:05" },
-  { example: true, title: "چاوا دەستنڤێژێ دگرین؟", category: "فقە", video: "", date: "2026-11-20", duration: "06:30" },
-  { example: true, title: "ژیانا پێغەمبەری ﷺ ل مەککەهێ", category: "سیرە", video: "", date: "2026-11-15", duration: "15:12" },
-  { example: true, title: "قەدرێ دەمی د ئیسلامێ دا", category: "ئامۆژگاری", video: "", date: "2026-11-10", duration: "04:48" },
-  { example: true, title: "حەدیسا نیەتێ: کار ب نیەتانە", category: "حەدیس", video: "", date: "2026-11-05", duration: "07:22" }
 ];
 
 // =====================================================================

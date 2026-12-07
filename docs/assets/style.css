@@ -230,7 +230,7 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
   text-align: center; color: var(--muted); padding: 40px 16px; margin: 0;
   border: 1.5px dashed var(--line); border-radius: var(--radius);
 }
-.more { text-align: center; margin-top: 28px; }
+.more { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 28px; }
 
 /* ============ کارتا کلیپی ============ */
 .clip {
