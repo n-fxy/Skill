@@ -146,9 +146,13 @@ class Timeline:
 
 def _worker(plan_path, res, fps, f0, f1, out, wid):
     tl = Timeline(plan_path, res, fps)
+    # encoder quality: meta "crf" (lower = sharper, bigger file), "maxrate" (e.g. "18M"), "preset"
+    m = tl.ctx.meta
+    crf, maxrate = str(m.get("crf", 20)), str(m.get("maxrate", "9M"))
+    bufsize = f"{int(float(maxrate.rstrip('Mm')) * 2)}M"
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{tl.W}x{tl.H}",
-           "-r", str(tl.fps), "-i", "-", "-c:v", "libx264", "-preset", "faster", "-crf", "20",
-           "-maxrate", "9M", "-bufsize", "18M",
+           "-r", str(tl.fps), "-i", "-", "-c:v", "libx264", "-preset", str(m.get("preset", "faster")), "-crf", crf,
+           "-maxrate", maxrate, "-bufsize", bufsize, "-tune", "film",
            "-pix_fmt", "yuv420p", "-threads", "2", out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     t0 = time.time()
