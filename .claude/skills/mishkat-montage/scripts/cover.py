@@ -71,11 +71,12 @@ def main():
         place(img, title.img, W / 2, 600)
         place(img, orn.divider(520, u), W / 2, 600 + title.h / 2 + 22)
 
-    R = 215
+    R = float(spec.get("medal_r", 215))
+    my = float(spec.get("medal_y", 1000))
     medal = house.make_medal(R, u)
-    place(img, S.shadow_sprite(medal, 22, 0.6), W / 2 + 6, 1016)
-    place(img, medal, W / 2, 1000)
-    place(img, house.ICONS[spec.get("icon", "shield")](R * 1.45, u), W / 2, 1000)
+    place(img, S.shadow_sprite(medal, 22, 0.6), W / 2 + 6, my + 16)
+    place(img, medal, W / 2, my)
+    place(img, house.ICONS[spec.get("icon", "shield")](R * 1.45, u), W / 2, my)
     side = spec.get("side_icons") or []
     r2 = 92
     small = house.make_medal(r2, u)
