@@ -556,10 +556,25 @@ class VerseScene(Scene):
         self.halo = orn.glow(int(520 * u), (255, 200, 120), 0.28 if dark else 0.0)
         h = self.qt.tb.h
         self.cy = min(max(self.H * float(self.spec.get("cy", 0.35)), 0.13 * self.H + h / 2), self.H * 0.68 - h / 2)
+        hk = self.spec.get("hook")
+        self.hook = None
+        if hk:   # cold-open title above the verse, on screen from the very first frame
+            hs = float(self.spec.get("hook_size", 100)) * u
+            mk = lambda sz: TextBlock([hk], "label_bold", sz, gold=True,  # noqa: E731
+                                      glow=(18 * u, (255, 200, 110), 0.45, 0), shadow=(6 * u, 0, 3 * u, (0, 0, 0), 0.75))
+            self.hook = mk(hs)
+            if self.hook.w > 0.86 * self.W:
+                self.hook = mk(hs * 0.86 * self.W / self.hook.w)
+            self.hook_div = orn.divider(460 * u, u)
+            self.cy = max(self.cy, self.H * 0.20 + self.hook.h + 60 * u + h / 2)
 
     def draw(self, img, t):
         W = self.W
         cx, cy = W / 2, self.cy
+        if self.hook is not None:
+            pulse = 1.0 + 0.025 * math.sin(2 * math.pi * t / 1.6)
+            place(img, self.hook.img, W / 2, self.H * 0.17, pulse)
+            place(img, self.hook_div, W / 2, self.H * 0.17 + self.hook.h / 2 + 24 * self.u)
         place(img, self.halo, cx, cy, 1, ease_out(prog(t, 0, 1.0)))
         pw = ease_out(prog(t, 0, 1.2))
         place(img, self.wm, cx, cy, 0.86 + 0.14 * pw, 0.16 * pw, rot=-20 * (1 - pw) + t * 2.2)
