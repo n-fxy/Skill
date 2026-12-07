@@ -57,11 +57,44 @@ public class AdhanService extends Service {
         ReciteService.pauseIfPlaying(this); // the adhan is not read over the Quran
         String voice = preview ? intent.getStringExtra(Adhan.EXTRA_VOICE) : Adhan.voice(Adhan.config(this));
         play(preview, Adhan.voiceResFor(voice, key), Adhan.customFile(this, voice));
-        // with the app in front, the screen at once (the system shows a full-screen intent only on a locked or dark screen)
-        if (!preview && playing && MainActivity.visible) {
+        // The screen at once: with the app in front, or with "appear on top" allowed (which lets an app open a screen
+        // by itself); otherwise the system shows the full-screen intent on a locked or dark screen, and a banner
+        // over another app in use.
+        if (!preview && playing && (Build.VERSION.SDK_INT < 29 || MainActivity.visible || overlay(this))) {
             try { startActivity(scene); } catch (RuntimeException ignored) { }
         }
         return START_NOT_STICKY;
+    }
+
+    static boolean overlay(android.content.Context c) {
+        return android.provider.Settings.canDrawOverlays(c);
+    }
+
+    /** The recording playing (its name in res/raw; "" for one the user added), for the adhan's screen. */
+    static volatile String track = "";
+    private static volatile MediaPlayer live;
+
+    /** Where the adhan is, in ms (-1 when none plays). */
+    static int position() {
+        MediaPlayer p = live;
+        if (p == null) return -1;
+        try {
+            return p.getCurrentPosition();
+        } catch (IllegalStateException e) {
+            return -1;
+        }
+    }
+
+    private static String trackName(int res) {
+        if (res == R.raw.adhan_raad) return "adhan_raad";
+        if (res == R.raw.adhan_makkah) return "adhan_makkah";
+        if (res == R.raw.adhan_makkah_fajr) return "adhan_makkah_fajr";
+        if (res == R.raw.adhan_makkah_short) return "adhan_makkah_short";
+        if (res == R.raw.adhan_madinah) return "adhan_madinah";
+        if (res == R.raw.adhan_madinah_short) return "adhan_madinah_short";
+        if (res == R.raw.adhan_fakhri) return "adhan_fakhri";
+        if (res == R.raw.adhan) return "adhan";
+        return "";
     }
 
     private void play(boolean preview, int res, java.io.File custom) {
@@ -84,6 +117,8 @@ public class AdhanService extends Service {
             player.setOnErrorListener((mp, what, extra) -> { finish(); return true; });
             player.prepare();
             player.start();
+            track = custom != null ? "" : trackName(res);
+            live = player;
             playing = true;
         } catch (Exception e) {
             finish();
@@ -91,6 +126,7 @@ public class AdhanService extends Service {
     }
 
     private void release() {
+        live = null;
         if (player != null) {
             try { player.stop(); } catch (IllegalStateException ignored) { }
             player.release();

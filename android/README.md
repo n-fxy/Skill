@@ -70,8 +70,10 @@
   (foreground playback with a stop action), `BootReceiver` (re-arms after reboot/update/time change).
   While it plays, `AdhanActivity` shows `www/adhan.html` full screen (the notification's full-screen intent,
   so also over the lock screen and turning the screen on; at once while the app is open): a sky drawn for the
-  prayer's time, the mosque, rings going out from the minarets, "stop"; when the adhan ends by itself, the dua
-  after it, and the screen closes after 90 s. Its renderer dying only closes the screen, never the adhan.
+  prayer's time, the mosque, rings going out from the minarets, the adhan's words as they are said (each
+  recording's phrase starts in the page; `PawanAdhan.track()`/`position()`), "stop"; when the adhan ends by
+  itself, the screen closes after 20 s. With "appear on top" allowed, the service opens it by itself also over
+  another app in use. Its renderer dying only closes the screen, never the adhan.
   Needs `USE_FULL_SCREEN_INTENT` (on Android 14+ granted to alarm apps; without it the notification still sounds).
   Alarms use `setAlarmClock` (survives Doze and aggressive battery savers; shows the alarm icon). The
   adhan plays on the alarm stream also on vibrate/silent/DND unless the user turns "loud" off, and also

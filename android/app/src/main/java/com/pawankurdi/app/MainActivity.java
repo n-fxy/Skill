@@ -237,6 +237,7 @@ public class MainActivity extends Activity {
                 o.put("maker", Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.toLowerCase(Locale.ROOT));
                 // the adhan's screen over the lock screen (Android 14+ lets the user turn this off)
                 o.put("fsi", Build.VERSION.SDK_INT < 34 || nm == null || nm.canUseFullScreenIntent());
+                o.put("overlay", AdhanService.overlay(MainActivity.this));
                 long[] nx = Adhan.next(MainActivity.this, System.currentTimeMillis() + 2000);
                 if (nx != null) { o.put("next", PrayerCalc.KEYS[(int) nx[0]]); o.put("at", nx[1]); }
                 return o.toString();
@@ -316,7 +317,7 @@ public class MainActivity extends Activity {
         }
 
         /** "battery": let the app run in the background; "exact": exact alarms; "fsi": the adhan's screen over the
-         *  lock screen; anything else: app info. */
+         *  lock screen; "overlay": "appear on top" (the adhan's screen by itself); anything else: app info. */
         @JavascriptInterface
         public void openSystemSettings(String which) {
             runOnUiThread(() -> {
@@ -333,6 +334,10 @@ public class MainActivity extends Activity {
                     }
                     if ("exact".equals(which) && Build.VERSION.SDK_INT >= 31) {
                         startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse(pkg)));
+                        return;
+                    }
+                    if ("overlay".equals(which)) {
+                        startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse(pkg)));
                         return;
                     }
                     if ("fsi".equals(which) && Build.VERSION.SDK_INT >= 34) {

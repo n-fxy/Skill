@@ -26,7 +26,7 @@ import android.webkit.WebViewClient;
  * The screen while the adhan plays: www/adhan.html (a drawn sky for the prayer's time, the mosque, the call going out
  * from its minarets), also over the lock screen, turning the screen on. Opened by AdhanService (its notification's
  * full-screen intent, or at once while the app is open). Stop silences the adhan; when the adhan is over by itself,
- * the dua after it shows, and the screen closes after a while (or with "close"). Back only closes the screen.
+ * the screen closes after a while (or with "close"). Back only closes the screen.
  */
 public class AdhanActivity extends Activity {
     private WebView web;
@@ -132,11 +132,18 @@ public class AdhanActivity extends Activity {
         show(intent);
     }
 
+    private String shownKey;
+    private long shownAt;
+
     private void show(Intent intent) {
         if (web == null) return;
         String key = intent.getStringExtra(Adhan.EXTRA_KEY);
         if (key == null) key = "test";
         long at = intent.getLongExtra(Adhan.EXTRA_AT, System.currentTimeMillis());
+        // opened twice for the same adhan (the full-screen intent and the service itself): keep the page as it is
+        if (key.equals(shownKey) && at == shownAt && !ended) return;
+        shownKey = key;
+        shownAt = at;
         String url = "https://" + MainActivity.APP_HOST + "/www/adhan.html?k=" + Uri.encode(key) + "&n=" + Uri.encode(Adhan.name(key))
                 + "&t=" + Uri.encode(Adhan.fmt(at));
         heard = false;
@@ -162,7 +169,7 @@ public class AdhanActivity extends Activity {
                         + "document.documentElement.style.setProperty('--sab','%.1fpx')", barTop, barBottom), null);
     }
 
-    /** The adhan is over: the dua after it, and the screen may turn off again. */
+    /** The adhan is over: the page says so, and the screen may turn off again. */
     private void over() {
         if (ended || web == null) return;
         ended = true;
@@ -187,6 +194,16 @@ public class AdhanActivity extends Activity {
         @JavascriptInterface
         public boolean playing() {
             return AdhanService.playing;
+        }
+
+        @JavascriptInterface
+        public String track() {
+            return AdhanService.track;
+        }
+
+        @JavascriptInterface
+        public int position() {
+            return AdhanService.position();
         }
     }
 

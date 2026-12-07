@@ -6,8 +6,8 @@
 <title>بانگ</title>
 <!--
   The screen while the adhan plays (AdhanActivity, also over the lock screen): a drawn sky for the prayer's time of
-  day, the mosque, the call going out from its minarets, and "Allahu akbar". When the adhan is over, the dua after it
-  (Hisn al-Muslim, as in data/azkar.json). ?k=fajr|dhuhr|asr|maghrib|isha|test &n=name &t=time, from the app;
+  day, the mosque, the call going out from its minarets, and the adhan's words as the muezzin says them. When the
+  adhan is over, the screen closes after a while. ?k=fajr|dhuhr|asr|maghrib|isha|test &n=name &t=time, from the app;
   window.PawanAdhan: stop(), close(), playing().
 -->
 <style>
@@ -78,21 +78,28 @@ body.fajr .moon { opacity: .6; }
 .kicker .dot { width: 7px; height: 7px; border-radius: 50%; background: #ff6b5a; box-shadow: 0 0 0 0 rgba(255, 107, 90, .7); animation: live 1.6s ease-out infinite; }
 .title { margin: 14px 0 0; font-size: 34px; font-weight: 700; line-height: 1.3; text-shadow: 0 4px 20px rgba(0, 0, 0, .35); animation: drop 1s .7s ease-out both; }
 .time { margin-top: 2px; font-size: 17px; color: rgba(255, 247, 230, .85); direction: rtl; animation: drop 1s .85s ease-out both; }
-.words { margin-top: 3vh; font-family: "Quran", serif; font-size: clamp(46px, 15vw, 68px); line-height: 1.6;
+/* the words of the adhan, each as the muezzin says it: the one before goes up and fades, the next rises in */
+.words { position: relative; margin-top: 3vh; min-height: 2.9em; display: grid; align-items: center; font-family: "Quran", serif;
+  font-size: clamp(40px, 12.5vw, 60px); line-height: 1.45; animation: drop 1.2s 1s ease-out both; }
+.words .ph { grid-area: 1 / 1; display: block; padding: 0 4px;
   background: linear-gradient(100deg, #c99a3e 20%, #fff3c4 40%, #f1d58a 50%, #c99a3e 70%); background-size: 250% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 18px rgba(0, 0, 0, .35));
-  animation: drop 1.2s 1s ease-out both, shine 5s 2s ease-in-out infinite; }
-.dua { display: none; margin: 4vh auto 0; max-width: 460px; padding: 18px 18px 14px; border-radius: 22px; background: rgba(5, 10, 30, .45); border: 1px solid rgba(241, 213, 138, .3); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.dua .ar { font-family: "Quran", serif; font-size: 23px; line-height: 2.05; color: #fff7e6; }
-.dua .by { margin-top: 6px; font-size: 13px; color: var(--gold); }
-body.done .words { display: none; }
-body.done .dua { display: block; animation: drop .9s ease-out both; }
+  animation: phIn .9s cubic-bezier(.2, .8, .2, 1) both, shine 5s 1s ease-in-out infinite; }
+.words .ph.long { font-size: .74em; }
+.words .ph.out { animation: phOut .6s ease-in both; }
+.words .ph.again { animation: phAgain .9s ease-out both, shine 5s 1s ease-in-out infinite; }
+/* where in the adhan: a dot for each phrase */
+.steps { display: flex; justify-content: center; gap: 7px; margin-top: 6px; min-height: 8px; direction: rtl; animation: in 1s 1.4s both; }
+.steps i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 247, 230, .28); transition: background .4s, transform .4s, box-shadow .4s; }
+.steps i.past { background: rgba(241, 213, 138, .75); }
+.steps i.now { background: var(--gold); transform: scale(1.5); box-shadow: 0 0 10px rgba(241, 213, 138, .9); }
+body.done .steps { display: none; }
 body.done .kicker .dot { display: none; }
 body.done .ring { animation: none; opacity: 0; }
 
 .bottom { position: fixed; left: 0; right: 0; bottom: calc(26px + var(--sab)); display: grid; justify-items: center; gap: 10px; }
 .stop { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 58px; padding: 0 30px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .35);
-  background: rgba(255, 255, 255, .16); color: #fff; font: 700 18px "Kufi", sans-serif; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  background: rgba(8, 14, 36, .58); color: #fff; font: 700 18px "Kufi", sans-serif; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .5); animation: up 1s 1.3s ease-out both; transition: transform .15s; }
 .stop:active { transform: scale(.95); }
 .stop::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 2px solid rgba(241, 213, 138, .7); animation: pulse 2.2s ease-out infinite; }
@@ -109,9 +116,12 @@ body.done .stop::before { display: none; }
 @keyframes call { 0% { transform: scale(.4); opacity: .0; } 10% { opacity: .85; } 100% { transform: scale(9); opacity: 0; } }
 @keyframes shine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
 @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(255, 107, 90, .7); } 100% { box-shadow: 0 0 0 9px rgba(255, 107, 90, 0); } }
-@keyframes pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.25, 1.5); opacity: 0; } }
+@keyframes pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.12, 1.4); opacity: 0; } }
+@keyframes phIn { from { opacity: 0; transform: translateY(26px) scale(.96); filter: blur(6px) drop-shadow(0 4px 18px rgba(0, 0, 0, .35)); } }
+@keyframes phOut { to { opacity: 0; transform: translateY(-22px) scale(.97); filter: blur(6px) drop-shadow(0 4px 18px rgba(0, 0, 0, .35)); } }
+@keyframes phAgain { 0% { opacity: .35; transform: scale(.94); } 60% { opacity: 1; transform: scale(1.03); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
-@media (max-height: 620px) { .words { font-size: 42px; margin-top: 1vh; } .title { font-size: 28px; } .scene { height: 46%; } }
+@media (max-height: 620px) { .words { font-size: 36px; margin-top: 1vh; } .title { font-size: 28px; } .scene { height: 46%; } }
 </style>
 </head>
 <body>
@@ -181,11 +191,8 @@ body.done .stop::before { display: none; }
   <div class="kicker"><span class="dot"></span><span id="kick">بانگ دهێتە خواندن</span></div>
   <h1 class="title" id="title">بانگ</h1>
   <div class="time" id="time"></div>
-  <div class="words">ٱللَّهُ أَكْبَرُ</div>
-  <div class="dua">
-    <div class="ar">اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلاَةِ الْقَائِمَةِ، آتِ مُحَمَّداً الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامَاً مَحمُوداً الَّذِي وَعَدْتَهُ</div>
-    <div class="by">دوعا پشتی بانگێ</div>
-  </div>
+  <div class="words" id="words"><span class="ph">ٱللَّهُ أَكْبَرُ<br>ٱللَّهُ أَكْبَرُ</span></div>
+  <div class="steps" id="steps"></div>
 </div>
 
 <div class="bottom">
@@ -224,14 +231,79 @@ body.done .stop::before { display: none; }
     dust.appendChild(s);
   }
 
-  // when the adhan is over: the dua after it, and the screen goes after a while
+  // ---- the words, as the muezzin says them ----
+  // Each recording's phrases (seconds where each starts, found from its pauses and checked with a speech model):
+  // a = "Allahu akbar" twice in one breath, s1/s2 the two testimonies, p/f "come to prayer / to success",
+  // k "prayer is better than sleep" (fajr), l "la ilaha illa Allah".
+  var PH = {
+    a: 'ٱللَّهُ أَكْبَرُ<br>ٱللَّهُ أَكْبَرُ',
+    s1: 'أَشْهَدُ أَن لَّا إِلَٰهَ إِلَّا ٱللَّهُ',
+    s2: 'أَشْهَدُ أَنَّ مُحَمَّدًا رَّسُولُ ٱللَّهِ',
+    p: 'حَيَّ عَلَى ٱلصَّلَاةِ',
+    f: 'حَيَّ عَلَى ٱلْفَلَاحِ',
+    k: 'ٱلصَّلَاةُ خَيْرٌ مِّنَ ٱلنَّوْمِ',
+    l: 'لَا إِلَٰهَ إِلَّا ٱللَّهُ'
+  };
+  var LONG = { s1: 1, s2: 1, k: 1 };
+  var STD = 'a a s1 s1 s2 s2 p p f f a l';
+  var TIMES = {
+    adhan_raad: [STD, '0 20.9 46.8 72 99.9 121.9 147.8 168.8 191.2 212.4 240.3 257.8'],
+    adhan: [STD, '0.9 18.4 33 45.4 60.7 72.8 86.2 96.2 106.9 117.5 128.3 144.7'],
+    adhan_fakhri: [STD, '2.1 17 32.6 44 55.7 67.6 84.9 94.6 112.6 123.3 136.2 150.2'],
+    adhan_makkah: [STD, '0.3 20.2 39.2 52.6 73 85.5 105.4 123 142.7 159.8 177.5 194.7'],
+    adhan_makkah_fajr: ['a a s1 s1 s2 s2 p p f f k k a l', '0.3 20.2 39.2 52.6 73 85.5 105.4 123 142.7 159.8 178.6 200.5 220.1 237.3'],
+    adhan_makkah_short: ['a a', '0.3 20.2'],
+    adhan_madinah: ['a a s1 s2 s2 p p f f a l', '1 22.9 47.5 68.2 91.8 113.1 134.3 154.5 176.3 195.2 212.1'],
+    adhan_madinah_short: ['a a', '1 22.4']
+  };
+  var words = document.getElementById('words'), steps = document.getElementById('steps');
+  var track = A && A.track ? String(A.track() || '') : (q.track || 'adhan_raad');
+  var t0 = Date.now(), speed = parseFloat(q.speed) || 1;
+  var plan = TIMES[track] ? { ks: TIMES[track][0].split(' '), at: TIMES[track][1].split(' ').map(Number) } : null;
+  var shown = -1;
+  function pos() {    // where the adhan is, in seconds (in a browser: as if it started when the page did)
+    if (A && A.position) { var ms = A.position(); return ms < 0 ? -1 : ms / 1000; }
+    return (Date.now() - t0) / 1000 * speed;
+  }
+  function show(i) {
+    var k = plan.ks[i], same = shown >= 0 && plan.ks[shown] === k;
+    var old = words.querySelector('.ph:not(.out)');
+    if (old && same) {    // said again: the same words come back once more
+      old.classList.remove('again'); void old.offsetWidth; old.classList.add('again');
+    } else {
+      if (old) { old.classList.add('out'); setTimeout(function () { if (old.parentNode) old.parentNode.removeChild(old); }, 650); }
+      var el = document.createElement('span');
+      el.className = 'ph' + (LONG[k] ? ' long' : '');
+      el.innerHTML = PH[k];
+      words.appendChild(el);
+    }
+    shown = i;
+    var dots = steps.children;
+    for (var d = 0; d < dots.length; d++) dots[d].className = d < i ? 'past' : d === i ? 'now' : '';
+  }
+  function follow() {
+    if (over) return;
+    var t = pos();
+    if (t >= 0) {
+      var i = -1;
+      while (i + 1 < plan.at.length && plan.at[i + 1] <= t + 0.3) i++;    // a moment early: the words as the voice starts
+      if (i >= 0 && i !== shown) show(i);
+    }
+    setTimeout(follow, 200);
+  }
+  if (plan) {
+    steps.innerHTML = plan.ks.map(function () { return '<i></i>'; }).join('');
+    setTimeout(follow, 300);
+  }
+
+  // when the adhan is over: the screen goes after a while
   var over = false, closeTimer = 0;
   window.adhanEnded = function () {
     if (over) return; over = true;
     document.body.classList.add('done');
     document.getElementById('kick').textContent = 'بانگ ب دوماهی هات';
     document.getElementById('stopTxt').textContent = 'گرتن';
-    closeTimer = setTimeout(close, 90000);
+    closeTimer = setTimeout(close, 20000);
   };
   function close() {
     document.body.style.transition = 'opacity .6s'; document.body.style.opacity = '0';
@@ -242,7 +314,7 @@ body.done .stop::before { display: none; }
     clearTimeout(closeTimer); close();
   });
   // in a browser (no app): as if an adhan of 25 s
-  if (!A) setTimeout(window.adhanEnded, 25000);
+  if (!A) setTimeout(window.adhanEnded, plan && q.speed ? (plan.at[plan.at.length - 1] + 18) * 1000 / speed : 25000);
 })();
 </script>
 </body>

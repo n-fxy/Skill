@@ -59,6 +59,8 @@
     }
     if (st.exact === false) out.push(chk(false, 'رێ ب ئالارمێن ب دەم نەهاتیە دان', ['exact', 'رێدان']));
     if (st.fsi === false) out.push(chk(false, 'شاشێ بانگێ (ڕەسم) ل سەر شاشا گرتی دیار نابیت', ['fsi', 'ڤەکرن']));
+    if (st.overlay === false) out.push(chk(false, 'شاشێ بانگێ ب خۆ دیار نابیت دەمێ تو مۆبایلێ ب کار دئینی. «Appear on top» ڤەکە', ['overlay', 'ڤەکرن']));
+    else if (st.overlay) out.push(chk(true, 'شاشێ بانگێ ب خۆ دیار دبیت'));
     if (st.alarmVol === 0) out.push(chk(false, 'دەنگێ ئالارمێ (Alarm) ل سەر سفرێ یە، ژ دوگمەیێن دەنگی یان رێکخستنێن دەنگی بلند بکە'));
     var quiet = st.dnd ? 'نەبێزارکرن (Do Not Disturb)' : st.ringer === 'vibrate' ? 'لەرزینێ' : st.ringer === 'silent' ? 'بێدەنگیێ' : '';
     if (quiet) {
