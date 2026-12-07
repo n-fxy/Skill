@@ -281,7 +281,7 @@ Scene types (all fields optional except those in the example):
 | `title` | opening hook | shamsa medallion + gold title + cartouche subtitle. Set `"subs": false` if the title repeats the first sentence |
 | `basmala` | optional opener | `text` overrides the basmala |
 | `verse` | Qur'an | gold Qur'an text over a turning khatam star; `"font": "hafs"` = Madani mushaf (KFGQPC Hafs font + quran.com `text_qpc_hafs`; use it for every recitation) between the channel's own drawn ayah brackets (gold crescent + khatam medallion, `"brackets": false` to drop them), otherwise Amiri Quran in ﴿﴾; `ayah_num` adds the ayah marker; `reveal` = recitation window; `words` = one start time per word → each word is written in as it is recited and the word being recited glows; `cy`, `size`, `line_h` |
-| `recite` / `tilawa` | Qur'an recitation with the reciter on screen | default `"frame": "fade"` (the owner's choice): the verse at the top, written word by word (`words`, `ayah_num`, `font`, `size` 80) between ornate brackets, `ref` under it, an ornament row, then the reciter footage (`src`, `src_start`) full width below with feathered edges melting into the background, no frame (`top` 0.40 H, `aspect` 1.5126 → cut `src` to 1080×714). `"frame": "lawha"` (gold plaque) and `"frame": "arch"` (mihrab window) exist, but the owner found both ugly |
+| `recite` / `tilawa` | Qur'an recitation with the reciter on screen | the owner's choice: `"frame": "arch"` (the house mihrab window, `w`/`h`/`cy`) with a name banner (lafita) over its bottom edge: `banner` = the reciter's name (e.g. "القارئ رعد محمد الكردي"), `banner_note` = a second line (sura / ayat), like the lower third of a broadcast but in our design; the verse below written word by word (`words`, `ayah_num`, `font`, `ref`). Other frames exist but the owner rejected them: `"fade"` (verse on top, footage melting in below), `"lawha"` (gold plaque) |
 | `quote` / `hadith` | sayings, fatwas, hadith | manuscript leaf + illuminated headpiece (`speaker`), ink-wipe reveal, `source` in red ink; `hook` (+`hook_size`) = cold-open title, card on screen from frame 0 (rule 16) |
 | `name` / `person` | scholars, people, places | mihrab arch with hanging lamp; `epithet`, `dates`, `note`, `image` (portrait in a gold ring) |
 | `number` | years, counts | counts up (`count_from`, `count:false`), `unit` in a cartouche, `caption` |
@@ -350,8 +350,8 @@ When the clip is a recitation (no narration), the verse text *is* the subtitle:
    `quran-uthmani` with Amiri Quran: its open tanween (U+06ED) shows as a stray
    small meem that is not in the mushaf. Check every phrase on a full-size still.
 3. One scene per breath / waqf phrase (3–11 s); `ayah_num` on the phrase that
-   ends an ayah; `ref` = "سورة … · الآية …". Alternate `recite` (verse on top,
-   reciter fading in below) with `verse` scenes (`cy` ≈ 0.42) on night / lapis /
+   ends an ayah; `ref` = "سورة … · الآية …". Alternate `recite` (reciter in the
+   arch with the name banner) with `verse` scenes (`cy` ≈ 0.40) on night / lapis /
    paper / archive. The owner wants ornaments ("logos") around every ayah like
    ornate ﴿﴾, but never copied from another channel: use the drawn brackets.
 4. Word times: Whisper starts, moved to the next speech onset when they fall in

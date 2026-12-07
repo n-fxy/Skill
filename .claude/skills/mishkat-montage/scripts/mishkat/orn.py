@@ -769,3 +769,63 @@ def ayah_bracket(h, u=1.0, side="right"):
     if side == "left":
         out = out.transpose(Image.FLIP_LEFT_RIGHT)
     return out
+
+
+# ------------------------------------------------------------- name banner
+
+@lru_cache(maxsize=4)
+def ribbon_banner(w, h, u=1.0):
+    """Name banner (lafita) for a reciter: a lapis band with a gold double rule and khatam
+    studs at its ends, over folded ribbon tails with notched ends. Text is added by the
+    caller. Returns the sprite; the band is centred, the tails reach out past it."""
+    S = SS
+    tail = h * 0.62
+    W, H = int(w + 2 * tail), int(h * 1.32)
+    img = _ss(W, H)
+    d = ImageDraw.Draw(img)
+    gold = gold_fill(W * S, H * S)
+    lw = max(1, int(1.1 * u * S))
+    bx0, bx1 = tail * S, (tail + w) * S
+    by0, by1 = 0, h * S
+    # tails: lower and behind the band, notched outer ends, a dark fold where they meet it
+    ty0, ty1 = h * 0.32 * S, H * S - 1
+    for sgn in (-1, 1):
+        if sgn < 0:
+            outer, inner = 0, bx0 + tail * 0.55 * S
+        else:
+            outer, inner = W * S - 1, bx1 - tail * 0.55 * S
+        notch = outer - sgn * tail * 0.42 * S
+        poly = [(inner, ty0), (outer, ty0), (notch, (ty0 + ty1) / 2), (outer, ty1), (inner, ty1)]
+        m = Image.new("L", img.size, 0)
+        ImageDraw.Draw(m).polygon(poly, fill=255)
+        img.alpha_composite(fill_mask(m, Image.new("RGB", img.size, lerp_col(C["lapis"], (0, 0, 0), 0.35))))
+        d.polygon(poly, outline=C["gold_dark"] + (255,), width=lw)
+        e = 5 * u * S
+        d.line([(inner, ty0 + e), (outer - sgn * e, ty0 + e)], fill=C["gold"] + (200,), width=lw)
+        d.line([(inner, ty1 - e), (outer - sgn * e, ty1 - e)], fill=C["gold"] + (200,), width=lw)
+        fold = [(bx0 if sgn < 0 else bx1, by1), (inner, ty1), (inner, by1)]
+        d.polygon(fold, fill=lerp_col(C["lapis"], (0, 0, 0), 0.6) + (255,))
+    # band
+    gm = Image.new("L", img.size, 0)
+    ImageDraw.Draw(gm).rounded_rectangle([bx0, by0, bx1, by1], radius=int(8 * u * S), fill=255)
+    img.alpha_composite(fill_mask(gm, gold))
+    b = 6 * u * S
+    fm = Image.new("L", img.size, 0)
+    ImageDraw.Draw(fm).rounded_rectangle([bx0 + b, by0 + b, bx1 - b, by1 - b], radius=int(5 * u * S), fill=255)
+    base = gradient_img(W * S, H * S, [(0, lerp_col(C["lapis"], C["lapis_light"], 0.45)), (0.5, C["lapis"]),
+                                       (1, lerp_col(C["lapis"], (0, 0, 0), 0.35))], "v")
+    img.alpha_composite(fill_mask(fm, base))
+    lat = tile_overlay(W * S, H * S, girih_tile(int(54 * u * S), 1.0 * u * S, C["gold"]), 0.10)
+    a = (np.asarray(lat.getchannel("A")).astype(np.float32) * np.asarray(fm) / 255).astype(np.uint8)
+    lat.putalpha(Image.fromarray(a))
+    img.alpha_composite(lat)
+    d.rounded_rectangle([bx0, by0, bx1, by1], radius=int(8 * u * S), outline=C["gold_dark"] + (255,), width=lw)
+    g = b + 5 * u * S
+    d.rounded_rectangle([bx0 + g, by0 + g, bx1 - g, by1 - g], radius=int(4 * u * S), outline=C["gold_light"] + (170,), width=lw)
+    for x in (bx0 + b * 0.5, bx1 - b * 0.5):
+        r = h * 0.16 * S
+        d.polygon(star_pts(x, (by0 + by1) / 2, r, r * 0.55, 8, rot=math.pi / 8), fill=C["gold"] + (255,),
+                  outline=C["gold_dark"] + (255,))
+        q = r * 0.3
+        d.ellipse([x - q, (by0 + by1) / 2 - q, x + q, (by0 + by1) / 2 + q], fill=C["turq"] + (255,))
+    return _down(img, W, H)

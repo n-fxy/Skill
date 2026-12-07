@@ -1180,7 +1180,26 @@ class ReciteScene(FootageScene):
             return
         if self.mode != "lawha":
             self.qt = QuranText(self, self.spec, float(self.spec.get("size", 72)) * u, 920 * u, max_lines=3)
-            top = self.cy + self.wh / 2 + 92 * u
+            # optional name banner (lafita) over the bottom of the window: "banner" = the
+            # reciter's name, "banner_note" = a second, smaller line (sura / ayat)
+            self.banner = None
+            name = self.spec.get("banner")
+            if name:
+                nm = TextBlock([name], "title", 50 * u, gold=True, shadow=(3 * u, 0, 2 * u, (0, 0, 0), 0.6))
+                note = self.spec.get("banner_note")
+                nt = TextBlock([note], "label", 30 * u, C["ivory"]) if note else None
+                bw = max(nm.w, nt.w if nt else 0) + 150 * u
+                bh = (nm.h * 0.78 + (nt.h * 0.95 if nt else 0) + 26 * u)
+                rib = orn.ribbon_banner(round(bw), round(bh), u).copy()
+                tx = rib.width / 2
+                y = 13 * u + nm.h * 0.78 / 2
+                place(rib, nm.img, tx, y + 2 * u)
+                if nt:
+                    place(rib, nt.img, tx, 13 * u + nm.h * 0.78 + nt.h * 0.95 / 2 - 2 * u)
+                self.banner = rib
+                self.banner_sh = shadow_sprite(rib, 12 * u, 0.6)
+                self.banner_y = self.cy + self.wh / 2 - 6 * u + rib.height / 2 - bh * 0.32
+            top = self.cy + self.wh / 2 + (92 * u if self.banner is None else self.banner.height + 40 * u)
             self.ty = min(top + self.qt.tb.h / 2, self.H * 0.79 - self.qt.tb.h / 2)
             return
         pw, ph, top, win = self._lawha_geom()
@@ -1217,6 +1236,12 @@ class ReciteScene(FootageScene):
             return
         if self.mode != "lawha":
             super().draw(img, t)
+            if self.banner is not None:
+                u = self.u
+                p = prog(t, 0.35, 0.9)
+                sx = 0.55 + 0.45 * ease_back(p)
+                place(img, self.banner_sh, self.W / 2 + 4 * u, self.banner_y + 10 * u, sx, ease_out(p) * 0.8)
+                place(img, self.banner, self.W / 2, self.banner_y, sx, ease_out(p))
             self.qt.draw(img, t, self.W / 2, self.ty)
             return
         u = self.u
