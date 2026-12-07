@@ -1154,7 +1154,201 @@ def icon_rome(s, u):
     return orn.premul_resize(img, (int(s), int(s)))
 
 
-ICONS = {"kisra": icon_kisra, "rome": icon_rome, "worshipper": icon_worshipper, "worshippers": icon_worshippers, "medal": icon_medal, "mosque": icon_mosque,
+SKIN = [(0, (236, 192, 150)), (1, (196, 140, 98))]
+SKIN_EDGE = (120, 74, 44)
+
+
+def _sleeve(d, box, color, u, cuff_side="right"):
+    """A sleeve end (rounded rect) with a gold cuff on one side."""
+    x0, y0, x1, y1 = box
+    w = max(1, int(3 * u * SS))
+    d.rounded_rectangle(box, radius=(x1 - x0) * 0.16, fill=color + (255,), outline=(16, 26, 50, 255), width=w)
+    cw = (x1 - x0) * 0.20 if cuff_side in ("left", "right") else (y1 - y0) * 0.20
+    cb = {"right": [x1 - cw, y0, x1, y1], "left": [x0, y0, x0 + cw, y1], "top": [x0, y0, x1, y0 + cw]}[cuff_side]
+    d.rectangle(cb, fill=C["gold"] + (255,), outline=C["gold_dark"] + (255,), width=w)
+
+
+def _fit(img, frac=0.86, cy=0.5):
+    """Scale an icon drawing up so its ink fills `frac` of the square canvas."""
+    n = img.width
+    bb = img.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
+    if not bb:
+        return img
+    sp = img.crop(bb)
+    k = frac * n / max(sp.width, sp.height)
+    sp = sp.resize((max(1, int(sp.width * k)), max(1, int(sp.height * k))), Image.LANCZOS)
+    out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    out.alpha_composite(sp, (int((n - sp.width) / 2), int(n * cy - sp.height / 2)))
+    return out
+
+
+def icon_fist(s, u):
+    """A clenched fist thrown forward, sleeve and cuff behind it: a punch (مستەک, «فَوَكَزَهُۥ»)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    w = max(1, int(3 * u * SS))
+    m = Image.new("L", (n, n), 0)
+    dm = ImageDraw.Draw(m)
+    _capsule(dm, (n * 0.22, n * 0.53), (n * 0.44, n * 0.52), n * 0.17)                 # wrist
+    dm.rounded_rectangle([n * 0.36, n * 0.30, n * 0.70, n * 0.68], radius=n * 0.10, fill=255)   # back of the hand
+    for k in range(4):                                                                  # curled fingers
+        y = n * (0.305 + k * 0.088)
+        dm.rounded_rectangle([n * 0.56, y, n * 0.79, y + n * 0.092], radius=n * 0.045, fill=255)
+    img.alpha_composite(orn.fill_mask(m, orn.gradient_img(n, n, SKIN, "v")))
+    _mask_outline(img, m, SKIN_EDGE, 3 * u * SS)
+    d = ImageDraw.Draw(img)
+    for k in range(1, 4):                                                               # finger creases
+        y = n * (0.305 + k * 0.088)
+        d.line([(n * 0.60, y), (n * 0.78, y)], fill=SKIN_EDGE + (255,), width=w)
+    mt = Image.new("L", (n, n), 0)                                                      # thumb across the fingers
+    _capsule(ImageDraw.Draw(mt), (n * 0.44, n * 0.60), (n * 0.66, n * 0.555), n * 0.085)
+    img.alpha_composite(orn.fill_mask(mt, orn.gradient_img(n, n, [(0, (240, 200, 160)), (1, (206, 150, 108))], "v")))
+    _mask_outline(img, mt, SKIN_EDGE, 3 * u * SS)
+    d = ImageDraw.Draw(img)
+    for k in range(4):                                                                  # knuckle highlights
+        y = n * (0.33 + k * 0.088)
+        d.arc([n * 0.70, y, n * 0.77, y + n * 0.04], 280, 80, fill=(250, 220, 186, 255), width=w)
+    _sleeve(d, [n * 0.03, n * 0.37, n * 0.27, n * 0.69], (34, 56, 104), u)
+    for k, (dy, ln) in enumerate(((-0.13, 0.06), (0.0, 0.08), (0.13, 0.06))):          # impact strokes
+        a = dy * 2.4
+        x0, y0 = n * 0.84, n * (0.49 + dy)
+        d.line([(x0, y0), (x0 + n * ln * math.cos(a), y0 + n * ln * math.sin(a))], fill=C["gold"] + (255,), width=w * 2)
+    return orn.premul_resize(_fit(img, 0.84), (int(s), int(s)))
+
+
+def _open_hand(n, u):
+    """One open hand, palm out, fingers up, thumb on the left, sleeve at the bottom (n x n)."""
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    m = Image.new("L", (n, n), 0)
+    dm = ImageDraw.Draw(m)
+    dm.rounded_rectangle([n * 0.30, n * 0.42, n * 0.72, n * 0.82], radius=n * 0.12, fill=255)
+    for x, top in ((0.36, 0.17), (0.46, 0.10), (0.565, 0.12), (0.66, 0.20)):
+        _capsule(dm, (n * x, n * 0.50), (n * x, n * top), n * 0.088)
+    _capsule(dm, (n * 0.34, n * 0.70), (n * 0.17, n * 0.47), n * 0.10)
+    dm.rectangle([n * 0.36, n * 0.74, n * 0.66, n * 0.90], fill=255)
+    img.alpha_composite(orn.fill_mask(m, orn.gradient_img(n, n, SKIN, "v")))
+    _mask_outline(img, m, SKIN_EDGE, 3 * u * SS)
+    d = ImageDraw.Draw(img)
+    w = max(1, int(3 * u * SS))
+    for x in (0.41, 0.512, 0.612):                                                      # gaps between fingers
+        d.line([(n * x, n * 0.47), (n * x, n * 0.30)], fill=SKIN_EDGE + (255,), width=w)
+    d.arc([n * 0.36, n * 0.50, n * 0.66, n * 0.74], 20, 160, fill=(170, 112, 76, 255), width=w)   # palm crease
+    _sleeve(d, [n * 0.27, n * 0.84, n * 0.75, n * 1.0], (34, 56, 104), u, cuff_side="top")
+    return img
+
+
+def icon_dua(s, u):
+    """Two open hands raised in supplication under a small gold star: dua (دوعا)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    place(img, orn.glow(int(n * 0.36), (255, 210, 130), 0.6), n * 0.5, n * 0.15)
+    d = ImageDraw.Draw(img)
+    for k in range(9):                                                                  # rays rising from the hands
+        a = -math.pi / 2 + (k - 4) * 0.17
+        r0, r1 = n * 0.085, n * (0.12 if k % 2 else 0.15)
+        d.line([(n * 0.5 + r0 * math.cos(a), n * 0.16 + r0 * math.sin(a)),
+                (n * 0.5 + r1 * math.cos(a), n * 0.16 + r1 * math.sin(a))], fill=C["gold"] + (255,), width=max(1, int(4 * u * SS)))
+    d.polygon(orn.star_pts(n * 0.5, n * 0.16, n * 0.075, n * 0.034, 8, rot=math.pi / 8), fill=C["gold"] + (255,),
+              outline=C["gold_dark"] + (255,))
+    hn = int(n * 0.70)
+    hand = _open_hand(hn, u)
+    for side in (-1, 1):
+        h = hand if side < 0 else hand.transpose(Image.FLIP_LEFT_RIGHT)
+        h = h.rotate(9 * -side, resample=Image.BICUBIC, expand=False)
+        img.alpha_composite(h, (int(n * 0.5 + side * n * 0.175 - hn / 2), int(n * 0.255)))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def _teardrop(d, cx, cy, r, tx, ty, fill=255):
+    """A flame tongue: a circle with straight tangents to a tip."""
+    dx, dy = tx - cx, ty - cy
+    D = math.hypot(dx, dy)
+    th = math.atan2(dy, dx)
+    al = math.acos(min(1.0, r / D))
+    pts = [(tx, ty)]
+    for i in range(41):
+        a = th + al + (2 * math.pi - 2 * al) * i / 40
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    d.polygon(pts, fill=fill)
+
+
+def icon_flame(s, u):
+    """A flame with embers: the work of Satan, who was made of fire (کارێ شەیتانی)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    m = Image.new("L", (n, n), 0)
+    dm = ImageDraw.Draw(m)
+    _teardrop(dm, n * 0.50, n * 0.64, n * 0.22, n * 0.53, n * 0.08)
+    _teardrop(dm, n * 0.36, n * 0.70, n * 0.13, n * 0.25, n * 0.30)
+    _teardrop(dm, n * 0.65, n * 0.69, n * 0.14, n * 0.76, n * 0.24)
+    m = m.filter(ImageFilter.GaussianBlur(n * 0.012)).point(lambda v: 255 if v > 128 else 0)
+    img.alpha_composite(orn.fill_mask(m, orn.gradient_img(n, n, [(0, (232, 108, 34)), (0.6, (196, 50, 26)), (1, (132, 22, 18))], "v")))
+    _mask_outline(img, m, (96, 20, 14), 3 * u * SS)
+    mi = Image.new("L", (n, n), 0)
+    _teardrop(ImageDraw.Draw(mi), n * 0.50, n * 0.72, n * 0.12, n * 0.49, n * 0.36)
+    mi = mi.filter(ImageFilter.GaussianBlur(n * 0.008))
+    img.alpha_composite(orn.fill_mask(mi, orn.gradient_img(n, n, [(0, (255, 236, 150)), (1, (250, 170, 60))], "v")))
+    d = ImageDraw.Draw(img)
+    for (x, y, r) in ((0.28, 0.16, 0.018), (0.74, 0.12, 0.014), (0.83, 0.36, 0.012), (0.18, 0.44, 0.012)):
+        d.ellipse([n * (x - r), n * (y - r), n * (x + r), n * (y + r)], fill=(236, 120, 40, 255))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_handshake(s, u):
+    """Two hands clasped, two sleeves: backing someone, being their helper (پشتەڤانی)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    w = max(1, int(3 * u * SS))
+    d = ImageDraw.Draw(img)
+    _sleeve(d, [n * 0.02, n * 0.44, n * 0.24, n * 0.70], (34, 56, 104), u, "right")
+    _sleeve(d, [n * 0.76, n * 0.44, n * 0.98, n * 0.70], (118, 34, 30), u, "left")
+    ma = Image.new("L", (n, n), 0)                                                      # the left hand, under
+    da = ImageDraw.Draw(ma)
+    _capsule(da, (n * 0.25, n * 0.57), (n * 0.60, n * 0.53), n * 0.18)
+    img.alpha_composite(orn.fill_mask(ma, orn.gradient_img(n, n, SKIN, "v")))
+    _mask_outline(img, ma, SKIN_EDGE, 3 * u * SS)
+    mb = Image.new("L", (n, n), 0)                                                      # the right hand, over it
+    db = ImageDraw.Draw(mb)
+    _capsule(db, (n * 0.75, n * 0.57), (n * 0.50, n * 0.58), n * 0.17)
+    for k in range(4):                                                                  # its fingers wrapping the other hand
+        x = n * (0.37 + k * 0.058)
+        db.rounded_rectangle([x, n * 0.455, x + n * 0.062, n * 0.675], radius=n * 0.03, fill=255)
+    img.alpha_composite(orn.fill_mask(mb, orn.gradient_img(n, n, [(0, (226, 178, 136)), (1, (184, 126, 86))], "v")))
+    _mask_outline(img, mb, SKIN_EDGE, 3 * u * SS)
+    d = ImageDraw.Draw(img)
+    for k in range(1, 4):
+        x = n * (0.37 + k * 0.058)
+        d.line([(x, n * 0.49), (x, n * 0.64)], fill=SKIN_EDGE + (255,), width=w)
+    mt = Image.new("L", (n, n), 0)                                                      # the left thumb on top
+    _capsule(ImageDraw.Draw(mt), (n * 0.40, n * 0.47), (n * 0.56, n * 0.42), n * 0.07)
+    img.alpha_composite(orn.fill_mask(mt, orn.gradient_img(n, n, SKIN, "v")))
+    _mask_outline(img, mt, SKIN_EDGE, 3 * u * SS)
+    return orn.premul_resize(_fit(img, 0.88), (int(s), int(s)))
+
+
+def icon_cry(s, u):
+    """A speech bubble with a red exclamation and sound arcs: a cry for help (هاوار)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    w = max(1, int(3 * u * SS))
+    m = Image.new("L", (n, n), 0)
+    dm = ImageDraw.Draw(m)
+    dm.ellipse([n * 0.12, n * 0.16, n * 0.74, n * 0.70], fill=255)
+    dm.polygon([(n * 0.26, n * 0.60), (n * 0.40, n * 0.67), (n * 0.14, n * 0.86)], fill=255)
+    img.alpha_composite(orn.fill_mask(m, orn.gradient_img(n, n, [(0, (252, 244, 226)), (1, (226, 208, 172))], "v")))
+    _mask_outline(img, m, (78, 52, 30), 4 * u * SS)
+    d = ImageDraw.Draw(img)
+    cx = n * 0.43
+    d.rounded_rectangle([cx - n * 0.04, n * 0.24, cx + n * 0.04, n * 0.50], radius=n * 0.04, fill=(170, 30, 26, 255))
+    d.ellipse([cx - n * 0.045, n * 0.545, cx + n * 0.045, n * 0.635], fill=(170, 30, 26, 255))
+    for k in range(3):                                                                  # sound arcs
+        r = n * (0.38 + k * 0.065)
+        d.arc([cx - r, n * 0.43 - r, cx + r, n * 0.43 + r], -22, 22, fill=C["gold"] + (255,), width=w * 2)
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+ICONS = {"fist": icon_fist, "dua": icon_dua, "flame": icon_flame, "handshake": icon_handshake, "cry": icon_cry,
+         "kisra": icon_kisra, "rome": icon_rome, "worshipper": icon_worshipper, "worshippers": icon_worshippers, "medal": icon_medal, "mosque": icon_mosque,
          "door_closed": icon_door_closed, "door_open": icon_door_open, "arm": icon_arm, "scale": icon_scale, "prayer_rug": icon_prayer_rug, "crown": icon_crown, "helmet": icon_helmet, "armor": icon_armor, "flag": icon_flag, "swords": icon_swords, "tasbih": icon_tasbih, "heart": icon_heart, "quran": icon_quran, "sun": icon_sun, "moon": icon_moon,
          "shield": icon_shield, "bolt": icon_bolt, "storm": icon_storm, "lantern": icon_lantern,
          "mountain": icon_mountain, "drone": icon_drone, "cannon": icon_cannon}

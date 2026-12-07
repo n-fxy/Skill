@@ -522,8 +522,44 @@ class ArchiveQuote(S.Scene):
         return [(0.0, "paper", 1.0), (self._reveal_end() + 0.1, "thud", 0.8)] + super().sfx()
 
 
+class ArchiveVerse(house.VerseLines):
+    """Qur'an verse with up to two pinned icon cards under it ("cards": [{"icon", "label",
+    "at", "strike_at"}]), each dropping in when the reciter reaches its word. Put the verse
+    higher ("cy": 0.27) so the cards fit; "cards_y" moves them (0.575 one card, 0.60 two)."""
+
+    def prepare(self):
+        super().prepare()
+        u = self.u
+        seed = int(self.start * 10) % 97
+        items = list(self.spec.get("cards") or [])[:2]
+        size = float(self.spec.get("card_size", 450 if len(items) == 1 else 350)) * u
+        self.vcards = []
+        for k, it in enumerate(items):
+            rot = float(it.get("rot", 1.5 if len(items) == 1 else (-3.0 if k == 0 else 2.5)))
+            self.vcards.append((_Card(self, it["icon"], it.get("label"), size, rot, seed + k), it))
+
+    def _t0(self, k, it):
+        return float(it.get("at", self.start + 0.6 + 0.6 * k)) - self.start
+
+    def draw(self, img, t):
+        super().draw(img, t)
+        W, H = self.W, self.H
+        cy0 = float(self.spec.get("cards_y", 0.575 if len(self.vcards) == 1 else 0.60))
+        for k, (card, it) in enumerate(self.vcards):
+            if len(self.vcards) == 1:
+                x, y = W / 2, H * cy0
+            else:                                   # first card on the right (read first, RTL)
+                x, y = W * (0.71 if k == 0 else 0.29), H * (cy0 - 0.02 if k == 0 else cy0 + 0.025)
+            st = it.get("strike_at")
+            card.draw(img, x, y, self._t0(k, it), t, strike=None if st is None else float(st) - self.start, tag_side=0)
+
+    def sfx(self):      # read from the spec: the timeline asks before the scene is prepared
+        out = [(self._t0(k, it), "paper", 0.6) for k, it in enumerate(list(self.spec.get("cards") or [])[:2])]
+        return out + super().sfx()
+
+
 ARCHIVE_TYPES = {"icon": ArchiveIcon, "pair": ArchivePair, "name": ArchiveName, "person": ArchiveName,
-                 "quote": ArchiveQuote, "hadith": ArchiveQuote}
+                 "quote": ArchiveQuote, "hadith": ArchiveQuote, "verse": ArchiveVerse}
 
 
 # ---------------------------------------------------------------- transitions

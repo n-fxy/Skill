@@ -294,7 +294,8 @@ Scene types (all fields optional except those in the example):
 | `pair` | two things said together | two medallions (first on the right); `items` [{icon, label, strike_at}], `item_at` absolute times; optional `heading` |
 | `lamp` / `lamps` / `khatam` / `crescent` / `arcade` / `mandala` / `girih` / `medallion` | bridges without a concrete noun | ornamental; optional gold `text` caption (`text_role`, `size`, `text_y`, `text_at`); `crescent` takes `mosque_y` (0.64 with subtitles); `medallion` takes `logo` |
 
-Icons (`house.ICONS`): tasbih, heart, quran, sun, moon, shield, bolt, storm, lantern,
+Icons (`house.ICONS`): fist (a punch), dua (hands raised in supplication), flame (fire; the work of
+Satan), handshake (backing / helping someone), cry (a cry for help), tasbih, heart, quran, sun, moon, shield, bolt, storm, lantern,
 mountain, drone, cannon, flag (battle standard), swords, helmet (warrior), armor (breastplate),
 scale (balance: equal/alike, can move), prayer_rug, crown (an empire/state), worshipper (sujood:
 worship), worshippers (a row praying: people worshipping), medal (a great virtue), mosque (Islam,
@@ -354,6 +355,14 @@ When the clip is a recitation (no narration), the verse text *is* the subtitle:
    arch with the name banner) with `verse` scenes (`cy` ≈ 0.40) on night / lapis /
    paper / archive. The owner wants ornaments ("logos") around every ayah like
    ornate ﴿﴾, but never copied from another channel: use the drawn brackets.
+   The owner also wants icon cards ("logos for the Qur'an") on the `verse` scenes, the
+   same pinned paper cards with a red tag as the `icon`/`pair` scenes: `"cards":
+   [{"icon", "label", "at", "strike_at"}]` (one or two, `at` = the word's time), verse
+   moved up to `cy` 0.27. The label is the meaning in Badini, short (مستەک, دوعا,
+   لێبۆرین, دلۆڤانی, نیعمەت, هاوار, دوهی), never Qur'an words; `strike_at` puts a red
+   X on a thing the ayah rejects («فَلَنۡ أَكُونَ ظَهِيرٗا لِّلۡمُجۡرِمِينَ» → handshake
+   "پشتەڤانیا تاوانباران"). Never draw a prophet or any person: objects and hands only.
+   Keep the reciter (`recite`) scenes without cards.
 4. Word times: Whisper starts, moved to the next speech onset when they fall in
    a pause; drop words Whisper invents (e.g. a split tanween). Scene start about
    0.4 s before its first word.
@@ -369,7 +378,10 @@ When the clip is a recitation (no narration), the verse text *is* the subtitle:
 8. Keep the reciter small: the owner found him "too big" at 700×752 in the arch
    and on a 560-wide cover. Use about 600×620 in the video (`w`/`h`, `cy`
    0.236) from a crop that downscales. On the cover use `"portrait"` at
-   `portrait_w` ≈ 430, with `"banner"`/`"banner_note"` and `"verse"` set to the
+   `portrait_w` ≈ 500 from a wider crop, so the reciter is small inside the arch
+   (owner: make him smaller in the frame, not the frame smaller); the banner covers the
+   bottom ~15% of the photo, so the crop may reach into a logo strip there (check on
+   the render that no logo shows), with `"banner"`/`"banner_note"` and `"verse"` set to the
    complete ayah from `text_qpc_hafs`, never a fragment.
 
 Large clips: if the user cannot upload a file (size limit), ask for a Google
