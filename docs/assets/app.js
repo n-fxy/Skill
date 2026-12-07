@@ -107,10 +107,13 @@
     return c;
   }
   CLIPS.forEach(prep);
-  // the channel's clips after the ones added by hand in content.js (a clip only once)
+  // the channel's clips after the ones added by hand in content.js (a clip only once); not its Shorts (the owner
+  // does not want them on the site)
   var have = {};
   CLIPS.forEach(function (c) { have[c._id] = c; });
-  (YOUTUBE.clips || []).forEach(function (x) { if (!have[x.id]) { var c = prep(ytClip(x)); have[c._id] = c; CLIPS.push(c); } });
+  (YOUTUBE.clips || []).forEach(function (x) {
+    if (!have[x.id] && !x.s) { var c = prep(ytClip(x)); have[c._id] = c; CLIPS.push(c); }
+  });
   BOOKS.forEach(function (b) {
     b._q = norm([b.title, b.author, b.category, b.description].join(' '));
   });
@@ -380,11 +383,11 @@
   renderBooks();
   fromHash();
 
-  // a clip put on YouTube after clips.js was made: from the channel's feed (functions/yt.js), at the top
+  // a video put on YouTube after clips.js was made (not a Short): from the channel's feed (functions/yt.js), at the top
   if (window.fetch && YOUTUBE.clips && YOUTUBE.clips.length) {
     fetch('/yt').then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
       if (!Array.isArray(list)) return;
-      var added = list.filter(function (x) { return x && /^[\w-]{11}$/.test(x.id); }).reverse().filter(function (x) {
+      var added = list.filter(function (x) { return x && !x.s && /^[\w-]{11}$/.test(x.id); }).reverse().filter(function (x) {
         var c = have[x.id];
         if (c) { if (!c.date && x.d) c.date = x.d; return false; }
         c = prep(ytClip(x)); have[c._id] = c; CLIPS.unshift(c);
