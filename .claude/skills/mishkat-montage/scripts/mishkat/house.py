@@ -1347,18 +1347,15 @@ def icon_cry(s, u):
     return orn.premul_resize(img, (int(s), int(s)))
 
 
-def icon_shout(s, u):
-    """A man (bust, side view, no face) with a hand at his mouth, calling out: هاوار."""
-    n = int(s * SS)
-    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+def _bust(img, n, u, robe=((60, 88, 140), (26, 42, 78))):
+    """A man's bust in profile facing right (no face drawn): robe, cap, beard, ear; head at (0.40, 0.44)."""
     P = lambda x, y: (x * n, y * n)  # noqa: E731
-    robe = orn.gradient_img(n, n, [(0, (60, 88, 140)), (1, (26, 42, 78))], "v")
     m = Image.new("L", (n, n), 0)
     dm = ImageDraw.Draw(m)
     dm.ellipse([n * 0.10, n * 0.66, n * 0.66, n * 1.14], fill=255)                     # shoulders
     dm.rectangle([0, n * 0.90, n, n], fill=0)
     _capsule(dm, P(0.37, 0.70), P(0.39, 0.56), n * 0.10)                                 # neck (robe collar)
-    img.alpha_composite(orn.fill_mask(m, robe))
+    img.alpha_composite(orn.fill_mask(m, orn.gradient_img(n, n, [(0, robe[0]), (1, robe[1])], "v")))
     _mask_outline(img, m, (16, 26, 50), 3 * u * SS)
     mh = Image.new("L", (n, n), 0)
     dh = ImageDraw.Draw(mh)
@@ -1373,22 +1370,62 @@ def icon_shout(s, u):
     d.chord([hx - hr * 1.02, hy - hr * 1.02, hx + hr * 1.02, hy + hr * 1.06], 15, 125, fill=(58, 40, 28, 255))   # beard on the jaw
     d.ellipse([hx - hr * 0.28, hy - hr * 0.10, hx - hr * 0.02, hy + hr * 0.30], fill=(214, 160, 118, 255),
               outline=SKIN_EDGE + (255,), width=max(1, int(2 * u * SS)))                # ear
-    ma = Image.new("L", (n, n), 0)                                                      # arm raised to the mouth
+
+
+def _hand_at_mouth(img, n, u, sleeve=((72, 102, 156), (36, 56, 98))):
+    """The arm of a _bust raised so the cupped hand is beside the mouth."""
+    P = lambda x, y: (x * n, y * n)  # noqa: E731
+    ma = Image.new("L", (n, n), 0)
     da = ImageDraw.Draw(ma)
     _capsule(da, P(0.50, 0.80), P(0.69, 0.70), n * 0.10)
     _capsule(da, P(0.69, 0.70), P(0.63, 0.56), n * 0.085)
-    img.alpha_composite(orn.fill_mask(ma, orn.gradient_img(n, n, [(0, (72, 102, 156)), (1, (36, 56, 98))], "v")))
+    img.alpha_composite(orn.fill_mask(ma, orn.gradient_img(n, n, [(0, sleeve[0]), (1, sleeve[1])], "v")))
     _mask_outline(img, ma, (16, 26, 50), 3 * u * SS)
     mk = Image.new("L", (n, n), 0)
     ImageDraw.Draw(mk).ellipse([n * 0.565, n * 0.41, n * 0.655, n * 0.58], fill=255)     # cupped hand
     img.alpha_composite(orn.fill_mask(mk, orn.gradient_img(n, n, SKIN, "v")))
     _mask_outline(img, mk, SKIN_EDGE, 3 * u * SS)
+
+
+def icon_shout(s, u):
+    """A man (bust, side view, no face) with a hand at his mouth, calling out: هاوار."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    _bust(img, n, u)
+    _hand_at_mouth(img, n, u)
     d = ImageDraw.Draw(img)
     w = max(1, int(5 * u * SS))
     for k in range(3):                                                                  # the call going out
         r = n * (0.10 + k * 0.07)
         d.arc([n * 0.65 - r, n * 0.495 - r, n * 0.65 + r, n * 0.495 + r], -38, 38, fill=C["gold"] + (255,), width=w)
     return orn.premul_resize(_fit(img, 0.86), (int(s), int(s)))
+
+
+def icon_whisper(s, u):
+    """Two men whispering to each other, a bubble over them holding the fist of the punch:
+    the people talking about him and the killing (بەحسێ کوشتنێ, «خَآئِفٗا يَتَرَقَّبُ»)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    k = 0.72
+    a = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    _bust(a, n, u)
+    _hand_at_mouth(a, n, u)
+    b = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    _bust(b, n, u, robe=((128, 70, 46), (72, 36, 22)))
+    b = b.transpose(Image.FLIP_LEFT_RIGHT)
+    kn = int(n * k)
+    img.alpha_composite(a.resize((kn, kn), Image.LANCZOS), (int(-0.08 * n), int(0.29 * n)))
+    img.alpha_composite(b.resize((kn, kn), Image.LANCZOS), (int(1.08 * n - kn), int(0.29 * n)))
+    m = Image.new("L", (n, n), 0)                                                       # what they say: the punch
+    dm = ImageDraw.Draw(m)
+    dm.ellipse([n * 0.29, n * 0.02, n * 0.75, n * 0.34], fill=255)
+    dm.polygon([(n * 0.42, n * 0.30), (n * 0.50, n * 0.33), (n * 0.39, n * 0.46)], fill=255)
+    img.alpha_composite(orn.fill_mask(m, orn.gradient_img(n, n, [(0, (252, 246, 232)), (1, (228, 212, 180))], "v")))
+    _mask_outline(img, m, (78, 52, 30), 3 * u * SS)
+    fs = int(n * 0.28)
+    fist = icon_fist(fs, u * SS)
+    img.alpha_composite(fist, (int(n * 0.52 - fs / 2), int(n * 0.18 - fs / 2)))
+    return orn.premul_resize(img, (int(s), int(s)))
 
 
 def icon_help_hand(s, u):
@@ -1575,7 +1612,7 @@ def icon_fruits(s, u):
 
 
 ICONS = {"fist": icon_fist, "dua": icon_dua, "flame": icon_flame, "handshake": icon_handshake, "cry": icon_cry,
-         "rain_sprout": icon_rain_sprout, "fruits": icon_fruits,
+         "rain_sprout": icon_rain_sprout, "fruits": icon_fruits, "whisper": icon_whisper,
          "shout": icon_shout, "help_hand": icon_help_hand, "gift": icon_gift, "wheat": icon_wheat,
          "blessing_hands": icon_blessing_hands,
          "kisra": icon_kisra, "rome": icon_rome, "worshipper": icon_worshipper, "worshippers": icon_worshippers, "medal": icon_medal, "mosque": icon_mosque,

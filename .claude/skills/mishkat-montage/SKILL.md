@@ -296,7 +296,8 @@ Scene types (all fields optional except those in the example):
 
 Icons (`house.ICONS`): fist (a punch), dua (hands raised in supplication), flame (fire; the work of
 Satan), handshake (backing / helping someone), shout (a man calling out, hand at his mouth: هاوار),
-gift (a blessing given: نیعمەت), blessing_hands, help_hand, cry (speech bubble), wheat, tasbih, heart, quran, sun, moon, shield, bolt, storm, lantern,
+whisper (people talking about a deed: بەحسێ کوشتنێ), blessing_hands (receiving good from above: قەنجی),
+gift, rain_sprout, fruits, help_hand, cry (speech bubble), tasbih, heart, quran, sun, moon, shield, bolt, storm, lantern,
 mountain, drone, cannon, flag (battle standard), swords, helmet (warrior), armor (breastplate),
 scale (balance: equal/alike, can move), prayer_rug, crown (an empire/state), worshipper (sujood:
 worship), worshippers (a row praying: people worshipping), medal (a great virtue), mosque (Islam,
@@ -361,8 +362,12 @@ When the clip is a recitation (no narration), the verse text *is* the subtitle:
    [{"icon", "label", "at", "strike_at"}]` (one or two, `at` = the word's time), verse
    moved up to `cy` 0.27. The label is the meaning in Badini, short (مستەک, دوعا,
    لێبۆرین, دلۆڤانی, نیعمەت, هاوار, دوهی), never Qur'an words. The owner rejected
-   the sun for نیعمەت and a speech bubble for هاوار ("not هاوار"): use `gift` and
-   `shout`; an icon must show the word itself, not a loose association; `strike_at` puts a red
+   the sun and a gift for «أَنۡعَمۡتَ» and a speech bubble for هاوار ("not هاوار").
+   Take the label from the simple Badini tafsir (تەفسیرا سانەهی, the owner's Qur'an
+   app): «أَنۡعَمۡتَ» = «قەنجی» (`blessing_hands`), «يَسۡتَصۡرِخُهُۥ» = «هاوار» (`shout`),
+   «بِٱلۡأَمۡسِ» → the people talking about him and the killing, «بەحسێ کوشتنێ»
+   (`whisper`: two men, a bubble with the fist; the owner approved it). An icon must
+   show what the tafsir says, not a loose association; `strike_at` puts a red
    X on a thing the ayah rejects («فَلَنۡ أَكُونَ ظَهِيرٗا لِّلۡمُجۡرِمِينَ» → handshake
    "پشتەڤانیا تاوانباران"). Never draw a prophet or any person: objects and hands only.
    Keep the reciter (`recite`) scenes without cards.
