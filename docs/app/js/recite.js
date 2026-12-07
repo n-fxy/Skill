@@ -35,6 +35,9 @@
     { id: 'badr', name: 'بدر الترکی', dir: 'badr-turki/r1/' },
     { id: 'jalil', name: 'خالد الجلیل', dir: 'khalid-jalil/r1/' },
     { id: 'mousa', name: 'عبداللە الموسی', dir: 'abdullah-mousa/r1/' },
+    { id: 'suwaid', name: 'أیمن رشدی سوید', url: 'https://server15.mp3quran.net/a-rushdi/Almusshaf-Al-Mo-lim/' },
+    // none: surahs mp3quran has not got from him (their address goes to another reciter's file there)
+    { id: 'sobhi', name: 'ئیسلام صبحی', dir: 'islam-sobhi/r1/', none: [37, 39, 40, 45, 65] },
     { id: 'rayan', name: 'ریان المحیسنی', url: 'https://archive.org/download/a0_20251030aaaaaaaaas/',
       named: 'الفاتحة|البقرة|آل عمران|النساء|المائدة|الأنعام|الأعراف|الأنفال|التوبة|يونس|هود|يوسف|الرعد|إبراهيم|الحجر|النحل|الإسراء|الكهف|مريم|طه|الأنبياء|الحج|المؤمنون|النور|الفرقان|الشعراء|النمل|القصص|العنكبوت|الروم|لقمان|السجدة|الأحزاب|سبأ|فاطر|يس|الصافات|ص|الزمر|غافر|فصلت|الشورى|الزخرف|الدخان|الجاثية|الأحقاف|محمد|الفتح|الحجرات|ق|الذاريات|الطور|النجم|القمر|الرحمن|الواقعة|الحديد|المجادلة|الحشر|الممتحنة|الصف|الجمعة|المنافقون|التغابن|الطلاق|التحريم|الملك|القلم|الحاقة|المعارج|نوح|الجن|المزمل|المدثر|القيامة|الإنسان|المرسلات|النبأ|النازعات|عبس|التكوير|الانفطار|المطففين|الانشقاق|البروج|الطارق|الأعلى|الغاشية|الفجر|البلد|الشمس|الليل|الضحى|الشرح|التين|العلق|القدر|البينة|الزلزلة|العاديات|القارعة|التكاثر|العصر|الهمزة|الفيل|قريش|الماعون|الكوثر|الكافرون|النصر|المسد|الإخلاص|الفلق|الناس' }
   ];
@@ -48,6 +51,10 @@
     }));
   };
   P.recFile = function (r, s) { var f = P.recFiles(r); return f ? f[s - 1] : ('00' + s).slice(-3) + '.mp3'; };
+  /** Whether a reciter has a surah (a few have not all 114 on the internet). */
+  P.recHas = function (r, s) { return !(r.none && r.none.indexOf(s) >= 0); };
+  /** The next surah after s that the reciter has, or 0. */
+  function nextOf(r, s) { while (++s <= 114) if (P.recHas(r, s)) return s; return 0; }
   P.reciter = function (id) {
     var want = id || P.settings.reciter;
     if (want === 'muhaisni') want = 'rayan';    // (5.4 to 5.6 had Muhammad al-Muhaisni in his place by mistake)
@@ -242,7 +249,8 @@
     return au;
   }
   function surahEnded() {
-    if (P.settings.recAuto !== false && st.surah < 114) P.rec.play(st.surah + 1, 1); else P.rec.stop();
+    var nx = nextOf(P.reciter(st.rid), st.surah);
+    if (P.settings.recAuto !== false && nx) P.rec.play(nx, 1); else P.rec.stop();
   }
   function tafAudio() {
     if (tf) return tf;
@@ -324,6 +332,10 @@
     play: function (surah, ayah) {
       surah = Math.max(1, Math.min(114, surah)); ayah = ayah || 1;
       var r = P.reciter();
+      if (!P.recHas(r, surah)) {
+        P.toast('سوورەتا ' + (Q.index ? Q.plainName(surah) : surah) + ' ب دەنگێ ' + r.name + ' نینە. قارئەکێ دی هەلبژێرە.', 5000);
+        return;
+      }
       startedAt = Date.now();
       st.active = true; st.playing = true; st.buffering = true; st.surah = surah; st.ayah = ayah; st.rid = r.id;
       emit();
@@ -396,12 +408,12 @@
         // during the tafsir of an ayah: back reads that ayah again, on goes to the next one (from the opening: ayah 1)
         if (st.taf === 0 && d < 0) { P.rec.seek(0); return; }
         a = d > 0 ? st.taf + 1 : st.taf;
-        if (a > s.length) { if (st.surah < 114) P.rec.play(st.surah + 1, 1); return; }
+        if (a > s.length) { if (nextOf(P.reciter(st.rid), st.surah)) P.rec.play(nextOf(P.reciter(st.rid), st.surah), 1); return; }
         st.ayah = a; st.taf = -1; emit();
         P.rec.seek(s[a - 1]);
         return;
       }
-      if (!s || a > s.length) { if (d > 0 && st.surah < 114) P.rec.play(st.surah + 1, 1); else if (!s) P.rec.seek(0); return; }
+      if (!s || a > s.length) { var nx = nextOf(P.reciter(st.rid), st.surah); if (d > 0 && nx) P.rec.play(nx, 1); else if (!s) P.rec.seek(0); return; }
       if (a < 1) { if (st.surah > 1 && startsOf(st.rid, st.surah - 1)) P.rec.play(st.surah - 1, startsOf(st.rid, st.surah - 1).length); else P.rec.seek(0); return; }
       P.rec.go(a);
     },
@@ -428,7 +440,8 @@
       var n = P.dl && P.dl.count(r.id);
       return '<button type="button" class="rcard" data-r="' + r.id + '" aria-pressed="' + (r.id === cur) + '">' +
         '<span class="rav" aria-hidden="true">' + esc(r.name.charAt(0)) + '</span>' +
-        '<span class="rnm">' + esc(r.name) + (n ? '<small>' + icon('download') + kn(n) + ' سوورەت ل دەڤ تە</small>' : '') +
+        '<span class="rnm">' + esc(r.name) + (n ? '<small>' + icon('download') + kn(n) + ' سوورەت ل دەڤ تە</small>' :
+          r.none ? '<small>' + kn(114 - r.none.length) + ' سوورەت</small>' : '') +
         '</span></button>';
     }
     var kurd = P.RECITERS.filter(function (r) { return r.kurd; }), other = P.RECITERS.filter(function (r) { return !r.kurd; });

@@ -263,7 +263,11 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     }
 
     private void surahDone() {
-        if (autoNext && surah < 114) play(surah + 1, 0); else finish();
+        // the next surah the reciter has: data/rec/<id>.json gives size 0 to one that is not on the internet from him
+        int next = surah + 1;
+        JSONArray sizes = times == null ? null : times.optJSONArray("s");
+        while (sizes != null && next <= 114 && sizes.optLong(next - 1, 1) == 0) next++;
+        if (autoNext && next <= 114) play(next, 0); else finish();
     }
 
     private void pause() {

@@ -4,7 +4,7 @@
 
 - **قورئان:** ١١٤ سوورەت ب رەسما عوسمانی، و ل ژێر هەر ئایەتەکێ «وەرگێڕانا بادینی» یا د. ئیسماعیل سگێری، یان «تەفسیرا ئاسان» و «وەرگێڕانا بامۆکی» (سۆرانی).
   لێگەریان د ئایەتان دا، جوزئ، نیشانکرن، جهێ خواندنێ، کۆپیکرن و پارڤەکرن.
-- **گوهداریکرنا قورئانێ:** ١٧ قارئ، رەعد محەمەد کوردی ل پێشیێ.
+- **گوهداریکرنا قورئانێ:** ٢٦ قارئ، رەعد محەمەد کوردی ل پێشیێ.
   ئایەتا دهێتە خواندن رەنگ دبیت، ژ هەر ئایەتەکێ دەست پێ دکەت، و دەمێ شاشە گرتی بیت ژی دخوینیت.
   ب ئینتەرنێتێ، یان **بێ ئینتەرنێت** پشتی دابەزاندنا سوورەتان (ئێک ب ئێک، جوزئا ٣٠، یان هەمی؛ ل پەڕێ «دابەزاندنا قورئانێ»).
 - **دەمێن بانگێ:** ل دویڤ باژێڕێ تە یان GPS، دگەل دەمێ مایی بۆ بانگا بێت، رۆژا کۆچی، ٦ رێکێن حسابکرنێ،
@@ -96,8 +96,10 @@
   `tools/build_reciters.py` (keep its list in step with `P.RECITERS`). mp3quran's starts were checked against each
   recording and moved to the pause just before each ayah's first sound (`tools/aligner/`, `tools/timings/`):
   they were often a little early, and for some surahs off by tens of seconds. For the reciters mp3quran has none
-  for (maher's murattal; peshawa, luhaidan, badr, mousa's missing surahs and rayan) they were found in the recordings
-  by forced alignment (`tools/aligner/align.py` and `post.py`). Ayah 1 of every surah that starts with separate
+  for (maher's murattal; peshawa, luhaidan, badr, mousa's missing surahs, rayan, suwaid and sobhi) they were found in
+  the recordings by forced alignment (`tools/aligner/align.py` and `post.py`). A reciter without all 114 surahs on
+  the internet (sobhi: 109) has them in `none` in `P.RECITERS` and size 0 in `data/rec/<id>.json`: the app says so
+  instead of playing that surah, the downloads list marks it, and both players go on to the next surah he has. Ayah 1 of every surah that starts with separate
   letters (alif-lam-mim, said by their names), and of recordings without a basmala, was found again from the
   opening of each recording (`tools/aligner/first.py`): there it was often seconds late, and the tafsir cut in
   after "alif".

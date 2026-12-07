@@ -143,7 +143,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if ((url.hostname === 'cdn.mp3quran.net' || url.hostname === 'archive.org') && url.searchParams.has('saved')) {
+  if ((url.hostname.endsWith('.mp3quran.net') || url.hostname === 'archive.org') && url.searchParams.has('saved')) {
     e.respondWith(savedResponse(req)); return;
   }
   const scope = new URL(self.registration.scope);

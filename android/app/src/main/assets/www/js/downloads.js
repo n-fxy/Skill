@@ -294,8 +294,8 @@
     }
     function missing(from, to) {
       var out = [];
-      // (a surah without the audio tafsir has nothing to save)
-      for (var s = from; s <= to; s++) if (!P.dl.isSaved(r.id, s) && !(r.taf && !sizes[s - 1])) out.push(s);
+      // (a surah without the audio tafsir, or that the reciter has not, has nothing to save)
+      for (var s = from; s <= to; s++) if (!P.dl.isSaved(r.id, s) && sizes[s - 1]) out.push(s);
       return out;
     }
     function sum(list) { return list.reduce(function (a, s) { return a + (sizes[s - 1] || 0); }, 0); }
@@ -344,7 +344,7 @@
       var list = [];
       for (s = 1; s <= 114; s++) {
         list.push(P.dl.isSaved(r.id, s) ? 'y' : mine && st.surah === s ? 'n' : (mine || fresh) && asked[s] ? 'w' :
-          r.taf && !sizes[s - 1] ? 'x' : '-');
+          !sizes[s - 1] ? 'x' : '-');
       }
       var key = list.join('');
       if (key !== paintedList) {
@@ -358,7 +358,7 @@
             : '<button class="icon-btn dl-act" data-x="get" aria-label="دابەزاندن">' + icon('download') + '</button>';
           return '<div class="item dl-item" data-s="' + x.n + '"><span class="num">' + kn(x.n) + '</span>' +
             '<div class="main" data-x="play"><div class="title">' + esc(Q.plainName(x.n)) + '</div>' +
-            '<div class="sub">' + size(sizes[i]) + '</div></div>' + act + '</div>';
+            '<div class="sub">' + (sizes[i] || r.taf ? size(sizes[i]) : 'ب دەنگێ ڤی قارئی نینە') + '</div></div>' + act + '</div>';
         }).join('');
       }
       $('#dNote', el).textContent = (native ? 'دابەزاندن بەردەوام دبیت دەمێ ئەپ گرتی ژی بیت. ' :
