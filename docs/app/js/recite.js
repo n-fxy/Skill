@@ -55,13 +55,14 @@
   };
 
   // ---------- ayah timings ----------
-  var TABLE = {}, SIZES = {}, ISTI = {}, STOPS = {}, LOADING = {};
+  // SKIPS: parts of a file that are not of the surah (al-Fatiha in a recording made in prayer), passed over
+  var TABLE = {}, SIZES = {}, ISTI = {}, STOPS = {}, SKIPS = {}, LOADING = {};
   function loadTimes(rid) {
     if (rid in TABLE) return Promise.resolve(TABLE[rid]);
     if (!LOADING[rid]) {
       LOADING[rid] = fetch('data/rec/' + rid + '.json')
         .then(function (r) { if (!r.ok) throw new Error('rec'); return r.json(); })
-        .then(function (d) { TABLE[rid] = d.t; SIZES[rid] = d.s || null; ISTI[rid] = d.i || []; STOPS[rid] = d.c || {}; return d.t; })
+        .then(function (d) { TABLE[rid] = d.t; SIZES[rid] = d.s || null; ISTI[rid] = d.i || []; STOPS[rid] = d.c || {}; SKIPS[rid] = d.x || {}; return d.t; })
         .catch(function () { return null; })
         .then(function (t) { delete LOADING[rid]; return t; });
     }
@@ -277,16 +278,29 @@
     inTaf = -1; clipQ = []; ayahQ = [];
     quietTaf();
     if (endAfterTaf) { endAfterTaf = false; surahEnded(); return; }
+    var p = au.currentTime * 1000, to = pastSkip(p);
+    if (to !== p) au.currentTime = to / 1000; // (the opening was before a part that is not the surah)
     if (wantPlay) playEl(au);
     webUpd();
   }
-  // the reciter's position is watched closely near a cue, so it stops between the two ayahs
+  /** Where the reciter goes on from ms: past the skip it is in, if any. */
+  function pastSkip(ms) {
+    var sk = (SKIPS[st.rid] || {})[st.surah] || [];
+    for (var i = 0; i < sk.length; i++) if (ms >= sk[i][0] - 30 && ms < sk[i][1] - 200) return sk[i][1];
+    return ms;
+  }
+  // the reciter's position is watched closely near a cue, so it stops between the two ayahs (and near a skip)
   function watch() {
     clearTimeout(watchTimer); watchTimer = null;
-    if (!au || !au.getAttribute('src') || !cues.length) return;
+    var sk = (SKIPS[st.rid] || {})[st.surah] || [];
+    if (!au || !au.getAttribute('src') || !(cues.length || sk.length)) return;
     var c = cues[0], pos = au.currentTime * 1000, wait = 250;
-    if (inTaf < 0 && c.at >= 0 && !au.paused) {
-      if (pos >= c.at - 30) startCue(); else wait = Math.max(20, Math.min(250, (c.at - pos - 60) / (au.playbackRate || 1)));
+    if (inTaf < 0 && !au.paused) {
+      var next = c && c.at >= 0 ? c.at : Infinity, to = pastSkip(pos);
+      if (to !== pos) { au.currentTime = to / 1000; watchTimer = setTimeout(watch, 250); return; }
+      for (var i = 0; i < sk.length; i++) if (sk[i][0] > pos) next = Math.min(next, sk[i][0]);
+      if (c && c.at >= 0 && pos >= c.at - 30) startCue();
+      else if (next < Infinity) wait = Math.max(20, Math.min(250, (next - pos - 60) / (au.playbackRate || 1)));
     }
     watchTimer = setTimeout(watch, wait);
   }
@@ -298,7 +312,7 @@
   function webSeek(ms) {
     var a = audio();
     if (inTaf >= 0 || endAfterTaf) { inTaf = -1; clipQ = []; ayahQ = []; endAfterTaf = false; quietTaf(); }
-    if (a.readyState >= 1) a.currentTime = ms / 1000; else pendingMs = ms;
+    if (a.readyState >= 1) a.currentTime = pastSkip(ms) / 1000; else pendingMs = pastSkip(ms);
     setCues(cuesOf(st.rid, st.surah), ms);
     if (inTaf < 0 && wantPlay) playEl(a);
     webUpd();
