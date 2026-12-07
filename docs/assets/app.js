@@ -89,9 +89,10 @@
     ['عەقیدە', /شبهات|مللەتێ|عقيدة|عەقیدە|توحید/]
   ];
   function ytCat(raw) {
-    var s = words(String(raw || '')).split(/[|/]/).map(function (p) {
-      return p.replace(/(^|\s)(م|ملا|مەلا|مامۆستا|ماموستا)\s*[.:].*$/, ' ');
-    }).join(' ');
+    raw = String(raw || '');
+    // (a speaker: "م." and the two words of his name)
+    var s = raw.replace(/#[^\s#]*/g, ' ').replace(/(^|\s)(م|ملا|مەلا|مامۆستا|ماموستا)\s*[.:]\s*[^\s|/()]+(\s+[^\s|/()]+)?/g, ' ') +
+      ' ' + words((raw.match(/#[^\s#]+/g) || []).join(' '));
     for (var i = 0; i < CATS.length; i++) if (CATS[i][1].test(s)) return CATS[i][0];
     return 'ئامۆژگاری';
   }
