@@ -111,6 +111,11 @@ class Timeline:
         if t < 0.35:   # fade in from lapis at the very start
             ov = Image.new("RGBA", img.size, C["lapis_dark"] + (int(255 * (1 - t / 0.35)),))
             img.alpha_composite(ov)
+        ef = float(self.plan.get("end_fade", 0) or 0)
+        if ef > 0 and t > self.total - ef:   # optional fade out to lapis at the very end
+            a = min(1.0, (t - (self.total - ef)) / ef)
+            ov = Image.new("RGBA", img.size, C["lapis_dark"] + (int(255 * a * a * (3 - 2 * a)),))
+            img.alpha_composite(ov)
         return self.post(img.convert("RGB"), t)
 
     def post(self, img, t):

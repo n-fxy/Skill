@@ -2,6 +2,7 @@
 since the scene start; may be negative or past the end during transitions)."""
 import math
 import os
+import re
 import subprocess
 
 import numpy as np
@@ -390,6 +391,155 @@ class BasmalaScene(Scene):
         return [(0.0, "air", 1.0)]
 
 
+_AR_LETTER = re.compile(r"[\u0621-\u064A\u066E-\u06D3\u06D5\u06FA-\u06FF]")
+
+
+class QuranText:
+    """Qur'an text block shared by `verse` and `recite` scenes.
+
+    Without `words` the whole block is ink-wiped right-to-left over `reveal`.
+    With `words` (one start time per word of `text`, absolute seconds, numbers or
+    {"s", "e"} dicts; waqf marks and the ayah number are not counted) every word
+    is written in right-to-left exactly when it is recited, and the word being
+    recited glows (gold on dark, red ink on paper)."""
+
+    def __init__(self, scene, spec, size, max_w, max_lines=6):
+        self.sc = sc = scene
+        u = sc.u
+        txt = spec.get("text", "").strip()
+        # waqf signs (ۖ ۗ ۘ ۙ ۚ ۛ ۜ) sit over the end of the word they follow, as in a printed
+        # mushaf; a sign left alone after a space is drawn out of place by the shaper
+        txt = re.sub(r"\s+([\u06D6-\u06DC])", r"\1", txt)
+        num = spec.get("ayah_num")
+        if num is not None:
+            txt = txt + " \u06DD" + to_ai(num)
+        if not txt.startswith("\ufd3f"):
+            txt = "\ufd3f" + txt + "\ufd3e"
+        self.dark = dark = sc.theme == "dark"
+        # generous leading: Amiri Quran sets waqf signs high above the word, and
+        # they must read as part of their own line, not the one above it
+        self.tb = sc.block(txt, "quran", size, max_w,
+                           gold=dark, color=None if dark else C["lapis"], max_lines=max_lines,
+                           line_h=float(spec.get("line_h", 2.4)),
+                           glow=(16 * u, (255, 200, 110), 0.32, 0) if dark else None,
+                           shadow=(5 * u, 0, 3 * u, (0, 0, 0), 0.6) if dark else (4 * u, 0, 2 * u, (120, 90, 40), 0.25))
+        self.marker = orn.emblem_small(30 * u) if hasattr(orn, "emblem_small") else emblem(30 * u, u)
+        ref = spec.get("ref")
+        self.ref = TextBlock([ref], "label", 36 * u, C["gold_pale"] if dark else C["rubric"]) if ref else None
+        self.star = orn.star_sprite(11 * u, u, C["gold"])
+        rv = spec.get("reveal")
+        if rv:
+            self.r0, self.r1 = rv[0] - sc.start, rv[1] - sc.start
+        else:
+            n = len(txt.split())
+            self.r0, self.r1 = 0.4, 0.4 + min(max(1.2, n * 0.42), sc.dur * 0.8)
+        self.units = None
+        words = spec.get("words")
+        if words:
+            self._build_units(words)
+            self.r1 = max(t for line in self.times for t in line if t < 1e8) + 0.3
+
+    def _build_units(self, words):
+        sc = self.sc
+        starts, ends = [], []
+        for w in words:
+            if isinstance(w, dict):
+                starts.append(float(w["s"]) - sc.start)
+                ends.append(float(w["e"]) - sc.start if w.get("e") is not None else None)
+            else:
+                starts.append(float(w) - sc.start)
+                ends.append(None)
+        for i in range(len(ends)):
+            if ends[i] is None:
+                ends[i] = starts[i + 1] if i + 1 < len(starts) else starts[i] + 1.2
+        units, times, wends = [], [], []
+        k = 0
+        last_s, last_e = 0.0, 0.3
+        for line in self.tb.lines:
+            lu, lt, le = [], [], []
+            for ti, tok in enumerate(line.split(" ")):
+                pieces = []
+                if tok.startswith("\ufd3f"):
+                    pieces.append(("\ufd3f", "open"))
+                    tok = tok[1:]
+                tail = None
+                if tok.endswith("\ufd3e"):
+                    tail = ("\ufd3e", "close")
+                    tok = tok[:-1]
+                if tok:
+                    pieces.append((tok, "word" if _AR_LETTER.search(tok) else "mark"))
+                if tail:
+                    pieces.append(tail)
+                for pi, (ptxt, kind) in enumerate(pieces):
+                    space_before = ti > 0 and pi == 0
+                    if kind == "open":
+                        t0, t1 = 0.05, -1.0
+                    elif kind == "close":   # closes the verse once its last word is written
+                        t0, t1 = min(last_s + 0.55, last_e + 0.1), -1.0
+                    elif kind == "word":
+                        if k >= len(starts):
+                            raise ValueError(f"verse at {sc.start}: more words in text than in 'words' ({len(starts)})")
+                        t0, t1 = starts[k], ends[k]
+                        last_s, last_e = t0, t1
+                        k += 1
+                    else:   # waqf sign or ayah number: after the word it follows
+                        t0, t1 = min(last_s + 0.45, last_e), -1.0
+                    lu.append((ptxt, space_before))
+                    lt.append(t0)
+                    le.append(t1)
+            units.append(lu)
+            times.append(lt)
+            wends.append(le)
+        if k != len(starts):
+            raise ValueError(f"verse at {sc.start}: text has {k} words but 'words' has {len(starts)}")
+        self.units, self.times, self.wends = units, times, wends
+        self.spans = self.tb.unit_spans(units)
+        # reveal duration per unit: quick ink stroke, shorter for fast words
+        self.durs = []
+        for lt, le in zip(times, wends):
+            self.durs.append([max(0.18, min(0.5, (e - s) * 0.7)) if e > 0 else 0.35 for s, e in zip(lt, le)])
+
+    def block_img(self, t):
+        u = self.sc.u
+        if self.units is None:
+            return self.tb.reveal(ease_io(prog(t, self.r0, self.r1)), soft=90 * u)
+        prg, glw = [], []
+        for lt, le, ld in zip(self.times, self.wends, self.durs):
+            prg.append([ease_out(prog(t, s - 0.06, s - 0.06 + d)) for s, d in zip(lt, ld)])
+            glw.append([(ease_out(prog(t, s - 0.06, s + 0.2)) * (1 - ease_io(prog(t, e, e + 0.45)))) if e > 0 else 0.0
+                        for s, e in zip(lt, le)])
+        img, hl = self.tb.reveal_units(self.spans, prg, soft=34 * u, glow=glw)
+        if hl is not None and hl.max() > 0.01:
+            arr = np.asarray(img).astype(np.float32)
+            if self.dark:
+                tgt, k = np.array([255, 247, 226], np.float32), 0.6
+            else:
+                tgt, k = np.array(C["rubric"], np.float32), 0.85
+            h = (hl * k)[..., None]
+            arr[..., :3] += (tgt - arr[..., :3]) * h
+            img = Image.fromarray(arr.clip(0, 255).astype(np.uint8), "RGBA")
+        return img
+
+    def draw(self, img, t, cx, cy):
+        u = self.sc.u
+        top = cy - self.tb.h / 2
+        pm = prog(t, 0.15, 0.6)
+        place(img, self.marker, cx, top - 34 * u, 0.6 + 0.4 * ease_back(pm), ease_out(pm), rot=t * 10)
+        r = self.block_img(t)
+        if r is not None:
+            place(img, r, cx, cy)
+        if self.ref:
+            if self.units is None:
+                pr = ease_out(prog(t, self.r1 - 0.3, self.r1 + 0.3))
+            else:
+                pr = ease_out(prog(t, 0.3, 0.9))
+            y = cy + self.tb.h / 2 + 34 * u + (1 - pr) * 14 * u
+            place(img, self.ref.img, cx, y, 1, pr)
+            off = self.ref.w / 2 + 26 * u
+            place(img, self.star, cx - off, y, 1, pr, rot=t * 20)
+            place(img, self.star, cx + off, y, 1, pr, rot=-t * 20)
+
+
 class VerseScene(Scene):
     """Qur'an verse: gold Naskh floating on the night sky over a large, slowly
     turning khatam star; a small star marker above, the sura reference below
@@ -400,50 +550,20 @@ class VerseScene(Scene):
 
     def prepare(self):
         u = self.u
-        txt = self.spec.get("text", "").strip()
-        num = self.spec.get("ayah_num")
-        if num is not None:
-            txt = txt + " \u06DD" + to_ai(num)
-        if not txt.startswith("﴿"):
-            txt = "﴿" + txt + "﴾"
+        self.qt = QuranText(self, self.spec, float(self.spec.get("size", 68)) * u, 880 * u)
         dark = self.theme == "dark"
-        self.tb = self.block(txt, "quran", float(self.spec.get("size", 68)) * u, 880 * u,
-                             gold=dark, color=None if dark else C["lapis"], max_lines=6, line_h=2.0,
-                             glow=(16 * u, (255, 200, 110), 0.32, 0) if dark else None,
-                             shadow=(5 * u, 0, 3 * u, (0, 0, 0), 0.6) if dark else (4 * u, 0, 2 * u, (120, 90, 40), 0.25))
         self.wm = orn.khatam_outline(430 * u, u, C["gold"], 2.0)
-        self.marker = orn.emblem_small(30 * u) if hasattr(orn, "emblem_small") else emblem(30 * u, u)
-        ref = self.spec.get("ref")
-        self.ref = TextBlock([ref], "label", 36 * u, C["gold_pale"] if dark else C["rubric"]) if ref else None
-        self.star = orn.star_sprite(11 * u, u, C["gold"])
         self.halo = orn.glow(int(520 * u), (255, 200, 120), 0.28 if dark else 0.0)
-        rv = self.spec.get("reveal")
-        if rv:
-            self.r0, self.r1 = rv[0] - self.start, rv[1] - self.start
-        else:
-            n = len(txt.split())
-            self.r0, self.r1 = 0.4, 0.4 + min(max(1.2, n * 0.42), self.dur * 0.8)
-        self.cy = min(max(self.H * 0.35, 0.13 * self.H + self.tb.h / 2), self.H * 0.64 - self.tb.h / 2)
+        h = self.qt.tb.h
+        self.cy = min(max(self.H * float(self.spec.get("cy", 0.35)), 0.13 * self.H + h / 2), self.H * 0.68 - h / 2)
 
     def draw(self, img, t):
-        W, u = self.W, self.u
+        W = self.W
         cx, cy = W / 2, self.cy
         place(img, self.halo, cx, cy, 1, ease_out(prog(t, 0, 1.0)))
         pw = ease_out(prog(t, 0, 1.2))
         place(img, self.wm, cx, cy, 0.86 + 0.14 * pw, 0.16 * pw, rot=-20 * (1 - pw) + t * 2.2)
-        top = cy - self.tb.h / 2
-        pm = prog(t, 0.15, 0.6)
-        place(img, self.marker, cx, top - 34 * u, 0.6 + 0.4 * ease_back(pm), ease_out(pm), rot=t * 10)
-        r = self.tb.reveal(ease_io(prog(t, self.r0, self.r1)), soft=90 * u)
-        if r is not None:
-            place(img, r, cx, cy)
-        if self.ref:
-            pr = ease_out(prog(t, self.r1 - 0.3, self.r1 + 0.3))
-            y = cy + self.tb.h / 2 + 34 * u + (1 - pr) * 14 * u
-            place(img, self.ref.img, cx, y, 1, pr)
-            off = self.ref.w / 2 + 26 * u
-            place(img, self.star, cx - off, y, 1, pr, rot=t * 20)
-            place(img, self.star, cx + off, y, 1, pr, rot=-t * 20)
+        self.qt.draw(img, t, cx, cy)
 
     def sfx(self):
         return [(0.0, "air", 0.8)] + super().sfx()
@@ -929,6 +1049,33 @@ class FootageScene(MediaScene):
         return grade(f) if self.do_grade else f
 
 
+class ReciteScene(FootageScene):
+    """Recitation: the reciter's footage in a mihrab-arch window at the top and
+    the verse being recited below it, written word by word (see QuranText).
+    Use a pre-cropped clip (`src`) that excludes logos / overlays of the source."""
+    type = "recite"
+    default_bg = "night"
+    default_transition = "arch"
+    subs_default = False
+
+    def window_geom(self):
+        u = self.u
+        w = float(self.spec.get("w", 860)) * u
+        h = float(self.spec.get("h", 930)) * u
+        return w, h, self.W / 2, float(self.spec.get("cy", 0.29)) * self.H
+
+    def prepare(self):
+        super().prepare()
+        u = self.u
+        self.qt = QuranText(self, self.spec, float(self.spec.get("size", 72)) * u, 920 * u, max_lines=3)
+        top = self.cy + self.wh / 2 + 92 * u
+        self.ty = min(top + self.qt.tb.h / 2, self.H * 0.79 - self.qt.tb.h / 2)
+
+    def draw(self, img, t):
+        super().draw(img, t)
+        self.qt.draw(img, t, self.W / 2, self.ty)
+
+
 class OutroScene(Scene):
     type = "outro"
     default_bg = "lapis"
@@ -1001,10 +1148,11 @@ class OutroScene(Scene):
 
 TYPES = {c.type: c for c in [TitleScene, BasmalaScene, VerseScene, QuoteScene, NameScene,
                              NumberScene, TextScene, PointsScene, ImageScene, FootageScene,
-                             OutroScene]}
+                             ReciteScene, OutroScene]}
 TYPES["hadith"] = QuoteScene
 TYPES["heading"] = TextScene
 TYPES["person"] = NameScene
+TYPES["tilawa"] = ReciteScene
 
 
 def make_scene(spec, ctx):

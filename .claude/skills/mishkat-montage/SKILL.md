@@ -112,7 +112,8 @@ Scene types (all fields optional except those in the example):
 |---|---|---|
 | `title` | opening hook | shamsa medallion + gold title + cartouche subtitle. Set `"subs": false` if the title repeats the first sentence |
 | `basmala` | optional opener | `text` overrides the basmala |
-| `verse` | Qur'an | Amiri Quran in gold over a turning khatam star; `ayah_num` adds ۝; `reveal` = recitation window |
+| `verse` | Qur'an | Amiri Quran in gold over a turning khatam star; `ayah_num` adds ۝; `reveal` = recitation window; `words` = one start time per word → each word is written in as it is recited and the word being recited glows; `cy`, `size`, `line_h` |
+| `recite` / `tilawa` | Qur'an recitation with the reciter on screen | reciter footage (`src`, `src_start`) in a mihrab arch at the top, the verse below written word by word (`words`, `ayah_num`, `ref`); arch `w`/`h`/`cy` |
 | `quote` / `hadith` | sayings, fatwas, hadith | manuscript leaf + illuminated headpiece (`speaker`), ink-wipe reveal, `source` in red ink |
 | `name` / `person` | scholars, people, places | mihrab arch with hanging lamp; `epithet`, `dates`, `note`, `image` (portrait in a gold ring) |
 | `number` | years, counts | counts up (`count_from`, `count:false`), `unit` in a cartouche, `caption` |
@@ -121,6 +122,9 @@ Scene types (all fields optional except those in the example):
 | `footage` | the user's own video | `frame:"arch"` (window on paper/lapis) or `"full"`; synced to the timeline (`src_start`, `speed`) |
 | `image` | a still the user gave | arch window, Ken Burns, warm grade |
 | `outro` | closing | account name, `@handle`, optional `logo`, `tagline`; fades to lapis |
+
+Plan-level options: `"auto_outro": false` (no outro even if `meta.account` is set),
+`"end_fade": 1.0` (fade to lapis over the last second), `"subtitles": {"enabled": false}`.
 
 Common fields: `bg` (`paper` · `lapis` · `night`), `transition` (`arch` · `star`
 · `page` · `light` · `dissolve` · `dark`, default per type), `tdur` (0.6),
@@ -144,6 +148,35 @@ fractions of the frame).
 - Never invent Qur'an text, hadith wording, citations or dates. Use only what the
   narration or the user provides; if a source is uncertain, omit the volume/page.
 - Keep Qur'an text exactly as given, with full tashkeel when available.
+
+## Qur'an recitation clips (tilawa)
+
+When the clip is a recitation (no narration), the verse text *is* the subtitle:
+
+1. Transcribe in Arabic only to find *which* ayat are recited and their word
+   times (`transcribe.py --lang ar`, model `medium`; if faster-whisper's audio
+   decoder fails, decode with ffmpeg to 16 kHz float32 and pass the array).
+2. Take the exact text from the mushaf, never from the transcript or memory:
+   `curl -s https://api.alquran.cloud/v1/surah/<n>/quran-uthmani`. Cut each
+   scene's phrase out of that text by token counts (waqf signs count as tokens);
+   assert that the phrases joined equal the recited span of the mushaf text.
+3. One scene per breath / waqf phrase (3–11 s); `ayah_num` on the phrase that
+   ends an ayah; `ref` = "سورة … · الآية …". Alternate `recite` (reciter in the
+   arch) with `verse` scenes on night / lapis / paper.
+4. Word times: Whisper starts, moved to the next speech onset when they fall in
+   a pause; drop words Whisper invents (e.g. a split tanween). Scene start about
+   0.4 s before its first word.
+5. Footage: pre-crop with ffmpeg to a clean region (no channel logos, lower
+   thirds, black bars, phone notifications), upscale with lanczos + light
+   unsharp, and pass it as `src`. A segment spoiled by a notification gets a
+   `verse` scene instead of footage.
+6. Optional title (`title` with the sura name and reciter) over a short silence
+   prepended to the audio; shift all times by that offset.
+7. Render with `--no-sfx`: nothing but the recitation over the Qur'an.
+
+Large clips: if the user cannot upload a file (size limit), ask for a Google
+Drive link shared as "Anyone with the link" and fetch it with
+`pip install gdown; python3 -m gdown "https://drive.google.com/uc?id=<ID>"`.
 
 ## Style (fixed, and deliberately different from the reference videos)
 

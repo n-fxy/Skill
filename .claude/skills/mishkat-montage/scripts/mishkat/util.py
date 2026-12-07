@@ -1,6 +1,7 @@
 """Easing, compositing and Arabic-aware text helpers."""
 import math
 import re
+import unicodedata
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -300,6 +301,8 @@ class TextBlock:
         height = int(top_pad + lh * (len(sprites) - 1) + bottom_pad)
         body = Image.new("RGBA", (width, max(1, height)), (0, 0, 0, 0))
         bands = []
+        self.role, self.size = role, size
+        self.ink = []   # per line: (left x of the ink, advance width), body coordinates
         for i, s in enumerate(sprites):
             base_y = top_pad + lh * i
             x = (width - s.w) / 2 if align == "center" else (width - s.w if align == "right" else 0)
@@ -308,6 +311,9 @@ class TextBlock:
             ink_l = x + s.bx - 2
             ink_r = ink_l + text_width(lines[i], role, size) + 6
             bands.append([int(y), int(y + s.h), int(max(0, ink_l)), int(min(width, ink_r))])
+            self.ink.append((x + s.bx, text_width(lines[i], role, size)))
+        self._base = [top_pad + lh * i for i in range(len(sprites))]
+        self._lh = lh
         if gold:
             body = gold_paint(body)
         pad = 0
@@ -342,9 +348,76 @@ class TextBlock:
                 b[2] += pad - pad // 2
                 b[3] += pad + pad // 2
         self.img = body
+        self.pad = pad
+        # rows owned by each line (no overlap, so one line's reveal never shows
+        # the marks of the line above/below it)
+        n = len(self._base)
+        self.rows = []
+        for i, b in enumerate(self._base):
+            top = 0 if i == 0 else int(pad + b - 0.58 * lh)
+            bot = self.img.height if i == n - 1 else int(pad + b + 0.42 * lh)
+            self.rows.append((top, bot))
         self.boxes = [tuple(b) for b in bands]
         self.w, self.h = self.img.size
         self._alpha = np.asarray(self.img.getchannel("A")).astype(np.float32)
+
+    # ------------------------------------------------ word-by-word (RTL text)
+    def unit_spans(self, units_per_line):
+        """units_per_line: per line, a list of (text, space_before) in logical
+        (reading) order whose concatenation is the line. Returns per line a list
+        of (x_left, x_right) spans in image coordinates (RTL: first unit rightmost).
+        Spaces are split between neighbours; the outer units reach the image edge."""
+        out = []
+        sp = text_width(" ", self.role, self.size)
+        for (ink_x, adv), units in zip(self.ink, units_per_line):
+            right = self.pad + ink_x + adv
+            cur = right
+            spans = []
+            for k, (txt, space_before) in enumerate(units):
+                if all(unicodedata.category(ch) == "Mn" for ch in txt) and space_before and k > 0:
+                    # a lone mark (waqf sign) rides on the space before it
+                    spans[-1][0] = cur
+                    spans.append([cur - sp, cur])
+                    cur -= sp
+                    continue
+                if space_before and k > 0:
+                    cur -= sp
+                    spans[-1][0] = cur + sp / 2      # previous unit ends mid-space
+                w = text_width(txt, self.role, self.size)
+                spans.append([cur - w, cur + (sp / 2 if space_before and k > 0 else 0)])
+                cur -= w
+            if spans:
+                spans[0][1] = self.w
+                spans[-1][0] = 0
+            out.append([tuple(s) for s in spans])
+        return out
+
+    def reveal_units(self, spans, progress, soft=40, glow=None):
+        """Each unit is wiped in right-to-left by its own progress (0..1).
+        spans/progress: per line lists (from unit_spans). glow: per line list of
+        0..1 highlight amounts (the word being recited), or None."""
+        mask = np.zeros_like(self._alpha)
+        hl = np.zeros_like(self._alpha) if glow is not None else None
+        xs = np.arange(self.w, dtype=np.float32)
+        for li, ((y0c, y1c), line_spans) in enumerate(zip(self.rows, spans)):
+            for ui, (xl, xr) in enumerate(line_spans):
+                p = progress[li][ui]
+                if p <= 0:
+                    continue
+                a, b = int(max(0, math.floor(xl))), int(min(self.w, math.ceil(xr)))
+                if b <= a:
+                    continue
+                if p >= 1:
+                    col = np.ones(b - a, np.float32)
+                else:
+                    edge = xr - p * (xr - xl + soft)
+                    col = np.clip((xs[a:b] - edge) / soft, 0, 1)
+                mask[y0c:y1c, a:b] = np.maximum(mask[y0c:y1c, a:b], col[None, :])
+                if hl is not None and glow[li][ui] > 0:
+                    hl[y0c:y1c, a:b] = np.maximum(hl[y0c:y1c, a:b], col[None, :] * glow[li][ui])
+        out = self.img.copy()
+        out.putalpha(Image.fromarray((self._alpha * mask).astype(np.uint8), "L"))
+        return out, hl
 
     def reveal(self, p, soft=60, rtl=True):
         """Ink-wipe: lines revealed one after another, right-to-left (or LTR)."""
