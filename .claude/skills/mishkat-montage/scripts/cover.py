@@ -6,6 +6,7 @@
 cover.json:
   {"title": "زکرێ پاراستنێ",               # big gold Kufi title (the topic, in the narration's language)
    "icon": "shield",                         # centre medallion icon (see house.ICONS)
+   "portrait": "portrait.jpg",               # or a photo in the gold arch (portrait_w/_h, medal_y)
    "side_icons": ["sun", "moon"],            # optional, right then left
    "line": "سێ جارا · سپێدێ و ئێڤارێ",       # key phrase on a gold-framed plate
    "small": "بِسْمِ اللَّهِ الَّذِي ...",      # optional Arabic line (dhikr) in gold
@@ -23,7 +24,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from PIL import Image, ImageDraw  # noqa: E402
+from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
 
 from mishkat import bgs, house, orn  # noqa: E402
 from mishkat import scenes as S  # noqa: E402
@@ -58,8 +59,9 @@ def main():
         ImageDraw.Draw(ring).ellipse([0, 0, ring.width - 1, ring.height - 1], fill=C["gold"] + (255,))
         ring = orn.premul_resize(ring, (166, 166))
         ring.alpha_composite(logo, (8, 8))
-        place(img, S.shadow_sprite(ring, 10, 0.6), W / 2 + 3, 401)
-        place(img, ring, W / 2, 395)
+        ly = float(spec.get("logo_y", 395))
+        place(img, S.shadow_sprite(ring, 10, 0.6), W / 2 + 3, ly + 6)
+        place(img, ring, W / 2, ly)
 
     if spec.get("title"):
         title = S.TextBlock([spec["title"]], "label_bold", float(spec.get("title_size", 138)), C["ink"],
@@ -68,15 +70,31 @@ def main():
         if title.w > 960:
             title = S.TextBlock([spec["title"]], "label_bold", 138 * 960 / title.w, C["ink"], gold=dark,
                                 shadow=(6, 0, 3, (0, 0, 0), 0.7) if dark else None)
-        place(img, title.img, W / 2, 600)
-        place(img, orn.divider(520, u), W / 2, 600 + title.h / 2 + 22)
+        ty = float(spec.get("title_y", 600))
+        place(img, title.img, W / 2, ty)
+        if not spec.get("portrait"):
+            place(img, orn.divider(520, u), W / 2, ty + title.h / 2 + 22)
 
     R = float(spec.get("medal_r", 215))
     my = float(spec.get("medal_y", 1000))
-    medal = house.make_medal(R, u)
-    place(img, S.shadow_sprite(medal, 22, 0.6), W / 2 + 6, my + 16)
-    place(img, medal, W / 2, my)
-    place(img, house.ICONS[spec.get("icon", "shield")](R * 1.45, u), W / 2, my)
+    if spec.get("portrait"):    # a person (e.g. the reciter) in the gold mihrab arch, sunburst behind
+        pp = spec["portrait"] if os.path.isabs(spec["portrait"]) else os.path.join(base, spec["portrait"])
+        pw_, ph_ = float(spec.get("portrait_w", 560)), float(spec.get("portrait_h", 600))
+        rays, _disc = orn.shamsa(pw_ * 0.56, 32, u=u)
+        place(img, orn.glow(int(pw_ * 0.9), (255, 205, 120), 0.45), W / 2, my)
+        place(img, rays, W / 2, my - ph_ * 0.06, 1.0, 0.55)
+        frame, mask = orn.arch_frame(pw_, ph_, band=18 * u, u=u, fill=None)
+        photo = S.cover(Image.open(pp).convert("RGB"), int(pw_), int(ph_))
+        photo = photo.filter(ImageFilter.UnsharpMask(2, 60, 2)).convert("RGBA")
+        photo.putalpha(mask)
+        photo.alpha_composite(frame)
+        place(img, S.shadow_sprite(photo, 22, 0.65), W / 2 + 8, my + 20)
+        place(img, photo, W / 2, my)
+    else:
+        medal = house.make_medal(R, u)
+        place(img, S.shadow_sprite(medal, 22, 0.6), W / 2 + 6, my + 16)
+        place(img, medal, W / 2, my)
+        place(img, house.ICONS[spec.get("icon", "shield")](R * 1.45, u), W / 2, my)
     side = spec.get("side_icons") or []
     r2 = 92
     small = house.make_medal(r2, u)
