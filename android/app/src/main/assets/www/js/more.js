@@ -58,6 +58,7 @@
         : chk(false, 'باتری: مۆبایل دشێت پاوانێ بنڤینیت و بانگ نەهێت', ['battery', 'چارەسەرکرن']));
     }
     if (st.exact === false) out.push(chk(false, 'رێ ب ئالارمێن ب دەم نەهاتیە دان', ['exact', 'رێدان']));
+    if (st.fsi === false) out.push(chk(false, 'شاشێ بانگێ (ڕەسم) ل سەر شاشا گرتی دیار نابیت', ['fsi', 'ڤەکرن']));
     if (st.alarmVol === 0) out.push(chk(false, 'دەنگێ ئالارمێ (Alarm) ل سەر سفرێ یە، ژ دوگمەیێن دەنگی یان رێکخستنێن دەنگی بلند بکە'));
     var quiet = st.dnd ? 'نەبێزارکرن (Do Not Disturb)' : st.ringer === 'vibrate' ? 'لەرزینێ' : st.ringer === 'silent' ? 'بێدەنگیێ' : '';
     if (quiet) {
@@ -117,6 +118,7 @@
         (native && N.pickAdhanFile ? '<button class="btn add-voice" id="adAdd">+ زێدەکرنا بانگەکێ ژ مۆبایلا خۆ</button>' : '') +
         (native && N.testAdhan ? '<div class="test-box">' +
           (testing ? '<p class="note ok">تاقیکرن: بانگ دێ ل <b>' + P.fmtTime(new Date(testAt)) + '</b> هێت. ئەپێ بگرە و شاشێ ڤەمرینە، و چاڤەرێ بە.</p>' : '') +
+          (N.adhanNow ? '<button class="btn btn-primary wide" id="adNow">' + icon('play') + 'دیتنا شاشێ بانگێ نوکە</button>' : '') +
           '<button class="btn wide" id="adTest">' + icon('play') + 'تاقیکرنا بانگێ پشتی ١ خولەکێ</button>' +
           '<p class="note small">بۆ کو بزانی بانگ ل سەر مۆبایلا تە دهێت: دوگمێ بکە، ئەپێ بگرە و شاشێ ڤەمرینە. پشتی خولەکەکێ دڤێت بانگ بهێت.</p></div>' : '') +
         ((native && st && st.playing) || (W && W.playing()) ? '<div class="row" style="margin-top:10px"><button class="btn" id="adStop">' + icon('close') + 'راوەستاندنا بانگێ</button></div>' : '');
@@ -126,6 +128,7 @@
     box.addEventListener('click', function (e) {
       var N = window.PawanNative;
       if (e.target.closest('#adAdd')) { N.pickAdhanFile(); return; }
+      if (e.target.closest('#adNow')) { N.adhanNow(); setTimeout(paint, 1500); return; }
       if (e.target.closest('#adTest')) {
         P.syncAdhan();
         testAt = N.testAdhan();

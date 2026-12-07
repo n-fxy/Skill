@@ -17,6 +17,7 @@ import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -69,12 +70,20 @@ public class AdhanActivity extends Activity {
         web.setBackgroundColor(0xFF050B1F);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
-        s.setAllowFileAccess(false);    // (the app's own assets are still served at file:///android_asset/)
+        s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
         s.setMediaPlaybackRequiresUserGesture(true);
         web.addJavascriptInterface(new Bridge(), "PawanAdhan");
         web.setWebViewClient(new WebViewClient() {
+            // the page and its fonts, from assets/www, at the app's own local address (as MainActivity serves them)
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri u = request.getUrl();
+                if (!MainActivity.APP_HOST.equals(u.getHost())) return null;
+                return MainActivity.asset(AdhanActivity.this, u.getPath());
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return true;    // nowhere else
@@ -128,7 +137,7 @@ public class AdhanActivity extends Activity {
         String key = intent.getStringExtra(Adhan.EXTRA_KEY);
         if (key == null) key = "test";
         long at = intent.getLongExtra(Adhan.EXTRA_AT, System.currentTimeMillis());
-        String url = "file:///android_asset/www/adhan.html?k=" + Uri.encode(key) + "&n=" + Uri.encode(Adhan.name(key))
+        String url = "https://" + MainActivity.APP_HOST + "/www/adhan.html?k=" + Uri.encode(key) + "&n=" + Uri.encode(Adhan.name(key))
                 + "&t=" + Uri.encode(Adhan.fmt(at));
         heard = false;
         ended = false;

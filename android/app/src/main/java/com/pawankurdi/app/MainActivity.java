@@ -45,7 +45,7 @@ import java.util.Locale;
  */
 public class MainActivity extends Activity {
 
-    private static final String APP_HOST = "appassets.androidplatform.net";
+    static final String APP_HOST = "appassets.androidplatform.net";
     /** The app is on the screen (the adhan's screen may then open at once). */
     static volatile boolean visible;
     private static final String HOME = "https://" + APP_HOST + "/www/index.html";
@@ -117,7 +117,7 @@ public class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
                 if (!APP_HOST.equals(u.getHost())) return null;
-                return asset(u.getPath());
+                return asset(MainActivity.this, u.getPath());
             }
 
             @Override
@@ -151,13 +151,13 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** Serves a file from assets/www for the local app host. */
-    private WebResourceResponse asset(String path) {
+    /** Serves a file from assets/www for the local app host (also for AdhanActivity). */
+    static WebResourceResponse asset(android.content.Context c, String path) {
         if (path == null || path.contains("..") || !path.startsWith("/www/")) return notFound();
         String file = path.substring(1);
         if (file.endsWith("/")) file += "index.html";
         try {
-            InputStream in = getAssets().open(file);
+            InputStream in = c.getAssets().open(file);
             WebResourceResponse r = new WebResourceResponse(mime(file), "UTF-8", in);
             r.setResponseHeaders(Collections.singletonMap("Cache-Control", "no-cache"));
             return r;
@@ -235,6 +235,8 @@ public class MainActivity extends Activity {
                 o.put("dnd", Build.VERSION.SDK_INT >= 23 && nm != null
                         && nm.getCurrentInterruptionFilter() > android.app.NotificationManager.INTERRUPTION_FILTER_ALL);
                 o.put("maker", Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.toLowerCase(Locale.ROOT));
+                // the adhan's screen over the lock screen (Android 14+ lets the user turn this off)
+                o.put("fsi", Build.VERSION.SDK_INT < 34 || nm == null || nm.canUseFullScreenIntent());
                 long[] nx = Adhan.next(MainActivity.this, System.currentTimeMillis() + 2000);
                 if (nx != null) { o.put("next", PrayerCalc.KEYS[(int) nx[0]]); o.put("at", nx[1]); }
                 return o.toString();
@@ -296,12 +298,25 @@ public class MainActivity extends Activity {
             return Adhan.test(MainActivity.this, 60000L);
         }
 
+        /** The adhan at once, with its screen (the app is in front, so the screen opens straight away). */
+        @JavascriptInterface
+        public void adhanNow() {
+            runOnUiThread(() -> {
+                Intent s = new Intent(MainActivity.this, AdhanService.class).setAction(AdhanService.ACTION_PLAY)
+                        .putExtra(Adhan.EXTRA_KEY, "test").putExtra(Adhan.EXTRA_AT, System.currentTimeMillis());
+                try {
+                    if (Build.VERSION.SDK_INT >= 26) startForegroundService(s); else startService(s);
+                } catch (RuntimeException ignored) { }
+            });
+        }
+
         @JavascriptInterface
         public boolean adhanPlaying() {
             return AdhanService.playing;
         }
 
-        /** "battery": let the app run in the background; "exact": exact alarms; anything else: app info. */
+        /** "battery": let the app run in the background; "exact": exact alarms; "fsi": the adhan's screen over the
+         *  lock screen; anything else: app info. */
         @JavascriptInterface
         public void openSystemSettings(String which) {
             runOnUiThread(() -> {
@@ -318,6 +333,10 @@ public class MainActivity extends Activity {
                     }
                     if ("exact".equals(which) && Build.VERSION.SDK_INT >= 31) {
                         startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse(pkg)));
+                        return;
+                    }
+                    if ("fsi".equals(which) && Build.VERSION.SDK_INT >= 34) {
+                        startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse(pkg)));
                         return;
                     }
                 } catch (ActivityNotFoundException ignored) {
