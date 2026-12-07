@@ -107,6 +107,10 @@
   in `data/rec/<reciter>.json` (`{surah: [[from ms, to ms], ...]}`, from `tools/skips.json`), also where a play or
   a seek starts inside one. Raad Kurdi's an-Najm and Ta-Ha were recorded in prayer: an-Najm starts with al-Fatiha
   and the people's amin; in Ta-Ha, after ayah 64 come the takbir, al-Fatiha of the next rak'ah and the amin.
+  Islam Sobhi's al-An'am, Ta-Ha, al-Hajj, al-Haqqa and al-Ikhlas start with a piece of an ayah further on (cut from
+  a longer recording); his al-Qamar has all of ad-Dukhan after it in the same file: `[from ms, 0]` is the rest of
+  the file, and there the surah ends (the last ayah's tafsir, then the next surah), as at the file's end. What each
+  file says before ayah 1, and every ayah far longer than its words, was listened to with Whisper to find these.
 - Audio tafsir (setting `recTaf`, on by default; switch on the player bar, in the reciter list and in Settings): the reciter reads an
   ayah, then Mamosta Tahsin Doski's explanation of it plays, then the next ayah, for the whole Quran.
   `www/data/tafsir.json` lists, per surah, the clips in `tafsir/NNN/` (`i` = his isti'adha, `0` = his opening

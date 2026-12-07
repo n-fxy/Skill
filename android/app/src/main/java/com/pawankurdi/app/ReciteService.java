@@ -100,7 +100,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
     private int cue;                     // the next one
     private boolean wholeCue;            // the next loadCues keeps all the clips of the first cue ahead
     // parts of the file that are not of the surah (data/rec/<id>.json "x": al-Fatiha in a recording made in prayer),
-    // passed over: {from, to} ms
+    // passed over: {from, to} ms; {from, 0}: from there to its end (another surah after it), where the surah ends
     private int[] skipFrom = new int[0], skipTo = new int[0];
     private MediaPlayer taf;
     private boolean tafPrepared, endAfterTaf;
@@ -223,10 +223,7 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
                 update();
                 watchSoon(0);
             });
-            player.setOnCompletionListener(mp -> {
-                if (cue < cueAt.length && cueAt[cue] == AT_END) { endAfterTaf = true; startCue(); return; }
-                surahDone();
-            });
+            player.setOnCompletionListener(mp -> fileEnded());
             player.setOnErrorListener((mp, what, extra) -> { failed = true; finish(); return true; });
             player.setOnInfoListener((mp, what, extra) -> {
                 if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) buffering = true;
@@ -260,6 +257,12 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
         try { getAssets().open(String.format(Locale.ROOT, "www/tafsir/%03d/%s.m4a", surah, cl[0])).close(); return; }
         catch (IOException inTheApp) { /* not in the app: from the website */ }
         Keeper.keepTaf(this, SITE + "tafsir/", surah, cl);
+    }
+
+    /** The surah is over (its file ended, or what follows in it is not of the surah): the last tafsir, then the next. */
+    private void fileEnded() {
+        if (cue < cueAt.length && cueAt[cue] == AT_END) { endAfterTaf = true; startCue(); return; }
+        surahDone();
     }
 
     private void surahDone() {
@@ -488,6 +491,13 @@ public class ReciteService extends Service implements AudioManager.OnAudioFocusC
             if (pos >= 0) {
                 int next = cue < cueAt.length ? cueAt[cue] : AT_END;
                 int to = pastSkip(pos);
+                for (int i = 0; i < skipFrom.length; i++) {
+                    if (skipTo[i] <= skipFrom[i] && pos >= skipFrom[i] - 30) {   // the rest of the file is not of it
+                        try { player.pause(); } catch (IllegalStateException ignored) { }
+                        fileEnded();
+                        return;
+                    }
+                }
                 if (to != pos) {
                     try { player.seekTo(to); } catch (IllegalStateException ignored) { }
                     main.postDelayed(this::update, 300);   // the lock screen's position, once there

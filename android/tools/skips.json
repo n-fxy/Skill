@@ -1,4 +1,5 @@
 {
- "_": "Parts of a reciter's surah file that are not of the surah, which the player passes over (ms in the file): build_reciters.py puts them in www/data/rec/<id>.json as \"x\". Raad Kurdi's an-Najm and Ta-Ha were recorded in prayer: an-Najm starts with al-Fatiha and the people's amin; in Ta-Ha, after ayah 64 come the takbir, al-Fatiha of the next rak'ah and the amin, until the pause before ayah 65.",
- "raad": {"20": [[625400, 674000]], "53": [[0, 46700]]}
+ "_": "Parts of a reciter's surah file that are not of the surah, which the player passes over (ms in the file): build_reciters.py puts them in www/data/rec/<id>.json as \"x\". Raad Kurdi's an-Najm and Ta-Ha were recorded in prayer: an-Najm starts with al-Fatiha and the people's amin; in Ta-Ha, after ayah 64 come the takbir, al-Fatiha of the next rak'ah and the amin, until the pause before ayah 65. Islam Sobhi's files (also recorded in prayer) for al-An'am, Ta-Ha, al-Hajj, al-Haqqa and al-Ikhlas start with a piece of an ayah further on (the recording was cut from a longer one), passed over to ayah 1; his al-Qamar is followed in the same file by all of ad-Dukhan: [from, 0] means the rest of the file, and the surah ends there.",
+ "raad": {"20": [[625400, 674000]], "53": [[0, 46700]]},
+ "sobhi": {"6": [[0, 15400]], "20": [[0, 10320]], "22": [[0, 15700]], "54": [[428000, 0]], "69": [[0, 15200]], "112": [[0, 10600]]}
 }

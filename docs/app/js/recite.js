@@ -62,7 +62,8 @@
   };
 
   // ---------- ayah timings ----------
-  // SKIPS: parts of a file that are not of the surah (al-Fatiha in a recording made in prayer), passed over
+  // SKIPS: parts of a file that are not of the surah (al-Fatiha in a recording made in prayer), passed over;
+  // [from, 0]: from there to the end (another surah after it), where the surah ends
   var TABLE = {}, SIZES = {}, ISTI = {}, STOPS = {}, SKIPS = {}, LOADING = {};
   function loadTimes(rid) {
     if (rid in TABLE) return Promise.resolve(TABLE[rid]);
@@ -238,15 +239,17 @@
     // paused from outside (headphones out, the phone's controls): follow it
     au.addEventListener('pause', function () { if (inTaf < 0 && !au.ended && au.getAttribute('src')) wantPlay = false; webUpd(); });
     au.addEventListener('play', function () { if (inTaf < 0) wantPlay = true; });
-    au.addEventListener('ended', function () {
-      if (cues[0] && cues[0].at < 0) { endAfterTaf = true; startCue(); return; }
-      surahEnded();
-    });
+    au.addEventListener('ended', fileEnded);
     au.addEventListener('error', function () {
       if (!au.getAttribute('src')) return;
       P.toast('دەنگ نەهات. ئینتەرنێتێ بپشکنە، یان سوورەتێ بۆ بێ ئینتەرنێت دابەزینە.', 5000); P.rec.stop();
     });
     return au;
+  }
+  // the surah is over (its file ended, or what follows in it is not of the surah): the last tafsir, then the next
+  function fileEnded() {
+    if (cues[0] && cues[0].at < 0) { endAfterTaf = true; startCue(); return; }
+    surahEnded();
   }
   function surahEnded() {
     var nx = nextOf(P.reciter(st.rid), st.surah);
@@ -305,6 +308,7 @@
     var c = cues[0], pos = au.currentTime * 1000, wait = 250;
     if (inTaf < 0 && !au.paused) {
       var next = c && c.at >= 0 ? c.at : Infinity, to = pastSkip(pos);
+      for (var j = 0; j < sk.length; j++) if (sk[j][1] <= sk[j][0] && pos >= sk[j][0] - 30) { fileEnded(); return; } // [from, 0]: the rest is not of it
       if (to !== pos) { au.currentTime = to / 1000; watchTimer = setTimeout(watch, 250); return; }
       for (var i = 0; i < sk.length; i++) if (sk[i][0] > pos) next = Math.min(next, sk[i][0]);
       if (c && c.at >= 0 && pos >= c.at - 30) startCue();

@@ -42,6 +42,11 @@ model trained on speech in 1100 languages) and the pauses of the recording.
   the 29 surahs with letters and on every surah without a basmala; where the ayahs after ayah 1 were off too (a
   recording without a basmala aligned with it), the whole surah was aligned again (align.py, now with only the
   opening words heard).
+  Ayman Suwaid's (al-Mushaf al-Mu'allim, the teaching recitation) and Islam Sobhi's: first.py was checked by ear
+  (Whisper on each file's opening, and the pauses), and six of its moves were wrong and put back
+  (`tools/timings/`): into the isti'adha or basmala where it heard no "bismillah", into a piece of another ayah a
+  file starts with, into the closure of a doubled letter ("sabbaha"). Suwaid says Nun wal-qalam twice (with izhar,
+  then idgham): ayah 1 starts at the first.
 
 - **stops.py LEVELS_DIR ID...**: where the audio tafsir may stop the reciter, from the loudness of each recording
   (`LEVELS_DIR/<id>/NNN.npy`, `post.levels` as float16): a clear pause (0.15 s or more, down to the recording's
