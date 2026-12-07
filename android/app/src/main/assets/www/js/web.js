@@ -19,7 +19,7 @@
   }
 
   // ---------- muezzin recordings ----------
-  var FILES = { raad: 'adhan_raad', makkah: 'adhan_makkah', makkah_short: 'adhan_makkah_short', madinah: 'adhan_madinah',
+  var FILES = { raad: 'adhan_raad', shakoor: 'adhan_shakoor', makkah: 'adhan_makkah', makkah_short: 'adhan_makkah_short', madinah: 'adhan_madinah',
     madinah_short: 'adhan_madinah_short', v1: 'adhan', fakhri: 'adhan_fakhri' };
   function fileFor(id, key) {
     if (key === 'fajr' && id === 'makkah') return 'adhan_makkah_fajr';

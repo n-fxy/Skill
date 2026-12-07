@@ -87,6 +87,7 @@ public class AdhanService extends Service {
 
     private static String trackName(int res) {
         if (res == R.raw.adhan_raad) return "adhan_raad";
+        if (res == R.raw.adhan_shakoor) return "adhan_shakoor";
         if (res == R.raw.adhan_makkah) return "adhan_makkah";
         if (res == R.raw.adhan_makkah_fajr) return "adhan_makkah_fajr";
         if (res == R.raw.adhan_makkah_short) return "adhan_makkah_short";

@@ -56,6 +56,7 @@ final class Adhan {
     /** Adhan recording for a voice id chosen on the prayer screen. */
     static int voiceRes(String id) {
         if ("raad".equals(id)) return R.raw.adhan_raad;
+        if ("shakoor".equals(id)) return R.raw.adhan_shakoor;
         if ("makkah".equals(id)) return R.raw.adhan_makkah;
         if ("makkah_short".equals(id)) return R.raw.adhan_makkah_short;
         if ("madinah".equals(id)) return R.raw.adhan_madinah;

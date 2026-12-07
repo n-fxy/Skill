@@ -18,6 +18,7 @@
   // muezzin recordings bundled in the app (res/raw); ids must match Adhan.voiceRes in Java
   P.VOICES = [
     { id: 'raad', name: 'رعد کوردی', sub: 'بانگا هێدی و درێژ', len: '٤:٣٨' },
+    { id: 'shakoor', name: 'رمضان شکور', sub: 'رەحمەتا خودێ لێ بیت', len: '٢:٢١' },
     { id: 'makkah', name: 'بانگا مەککەهێ', sub: 'ل سپێدێ دگەل «الصلاة خير من النوم»', len: '٣:٢٦' },
     { id: 'makkah_short', name: 'بانگا مەککەهێ یا کورت', sub: 'چار جاران «الله أكبر»', len: '٠:٣٦' },
     { id: 'madinah', name: 'بانگا مەدینێ', sub: 'بانگا مزگەفتا پێغەمبەری', len: '٣:٤٩' },
