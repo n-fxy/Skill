@@ -1498,7 +1498,84 @@ def icon_blessing_hands(s, u):
     return orn.premul_resize(img, (int(s), int(s)))
 
 
+def icon_rain_sprout(s, u):
+    """A white cloud raining on a green sprout: Allah's provision coming down (نیعمەت / ڕەحمەت)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    m = _cloud_mask(n, n * 0.48, n * 0.27, n * 0.56)
+    img.alpha_composite(orn.fill_mask(m, orn.gradient_img(n, n, [(0, (250, 250, 246)), (1, (196, 206, 220))], "v")))
+    _mask_outline(img, m, (110, 122, 146), 3 * u * SS)
+    d = ImageDraw.Draw(img)
+    for (x, y) in ((0.28, 0.50), (0.42, 0.56), (0.56, 0.48), (0.70, 0.55), (0.35, 0.64), (0.63, 0.66)):
+        md = Image.new("L", (n, n), 0)
+        _teardrop(ImageDraw.Draw(md), n * x, n * y, n * 0.022, n * x, n * (y - 0.06))
+        img.alpha_composite(orn.fill_mask(md, Image.new("RGB", (n, n), (78, 140, 206))))
+    d = ImageDraw.Draw(img)
+    w = max(1, int(3 * u * SS))
+    d.chord([n * 0.12, n * 0.80, n * 0.88, n * 1.04], 180, 360, fill=(132, 88, 50, 255), outline=(84, 54, 28, 255), width=w)
+    d.line([(n * 0.5, n * 0.82), (n * 0.5, n * 0.70)], fill=(70, 130, 60, 255), width=w * 2)
+    for side in (-1, 1):                                                                # two leaves
+        lf = Image.new("L", (int(n * 0.22), int(n * 0.22)), 0)
+        ImageDraw.Draw(lf).ellipse([lf.width * 0.05, lf.height * 0.33, lf.width * 0.95, lf.height * 0.67], fill=255)
+        lf = lf.rotate(-28 * side, resample=Image.BICUBIC)
+        ml = Image.new("L", (n, n), 0)
+        ml.paste(255, (int(n * (0.5 + side * 0.085) - lf.width / 2), int(n * 0.67 - lf.height / 2)), lf)
+        img.alpha_composite(orn.fill_mask(ml, orn.gradient_img(n, n, [(0, (120, 186, 84)), (1, (58, 120, 50))], "v")))
+        _mask_outline(img, ml, (40, 84, 36), 2 * u * SS)
+    return orn.premul_resize(_fit(img, 0.86), (int(s), int(s)))
+
+
+def icon_fruits(s, u):
+    """A woven basket of dates, grapes and a pomegranate: the good things Allah gives (نیعمەتێن خودێ)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    w = max(1, int(3 * u * SS))
+    d = ImageDraw.Draw(img)
+    for k, (x, y) in enumerate(((0.33, 0.34), (0.40, 0.30), (0.37, 0.40), (0.44, 0.37), (0.30, 0.44), (0.41, 0.46),
+                                (0.48, 0.44), (0.35, 0.51), (0.45, 0.53))):              # grapes
+        r = n * 0.045
+        d.ellipse([n * x - r, n * y - r, n * x + r, n * y + r], fill=(104, 46, 96, 255), outline=(56, 20, 50, 255), width=w)
+        d.ellipse([n * x - r * 0.5, n * y - r * 0.6, n * x - r * 0.05, n * y - r * 0.15], fill=(170, 110, 160, 255))
+    d.line([(n * 0.38, n * 0.26), (n * 0.42, n * 0.17)], fill=(96, 70, 40, 255), width=w * 2)
+    d.polygon([(n * 0.42, n * 0.20), (n * 0.56, n * 0.14), (n * 0.50, n * 0.26)], fill=(96, 150, 70, 255), outline=(48, 90, 40, 255))
+    px, py, pr = n * 0.62, n * 0.42, n * 0.13                                            # pomegranate
+    mp = Image.new("L", (n, n), 0)
+    dp = ImageDraw.Draw(mp)
+    dp.ellipse([px - pr, py - pr, px + pr, py + pr], fill=255)
+    dp.polygon([(px - pr * 0.35, py - pr * 0.85), (px - pr * 0.25, py - pr * 1.3), (px, py - pr * 1.05),
+                (px + pr * 0.25, py - pr * 1.3), (px + pr * 0.35, py - pr * 0.85)], fill=255)
+    img.alpha_composite(orn.fill_mask(mp, orn.gradient_img(n, n, [(0, (214, 70, 56)), (1, (132, 24, 26))], "v")))
+    _mask_outline(img, mp, (80, 14, 12), 3 * u * SS)
+    d = ImageDraw.Draw(img)
+    d.arc([px - pr * 0.7, py - pr * 0.7, px + pr * 0.2, py + pr * 0.2], 200, 270, fill=(244, 150, 130, 255), width=w * 2)
+    for (x, ang) in ((0.70, 20), (0.80, -10)):                                           # dates
+        dm = Image.new("L", (int(n * 0.16), int(n * 0.16)), 0)
+        ImageDraw.Draw(dm).ellipse([dm.width * 0.30, dm.height * 0.06, dm.width * 0.70, dm.height * 0.94], fill=255)
+        dm = dm.rotate(ang, resample=Image.BICUBIC)
+        md = Image.new("L", (n, n), 0)
+        md.paste(255, (int(n * x - dm.width / 2), int(n * 0.50 - dm.height / 2)), dm)
+        img.alpha_composite(orn.fill_mask(md, orn.gradient_img(n, n, [(0, (150, 84, 40)), (1, (86, 42, 18))], "v")))
+        _mask_outline(img, md, (60, 28, 12), 2 * u * SS)
+    mb = Image.new("L", (n, n), 0)                                                      # basket
+    ImageDraw.Draw(mb).polygon([(n * 0.14, n * 0.56), (n * 0.86, n * 0.56), (n * 0.76, n * 0.88), (n * 0.24, n * 0.88)], fill=255)
+    img.alpha_composite(orn.fill_mask(mb, orn.gradient_img(n, n, [(0, (204, 156, 92)), (1, (150, 104, 54))], "v")))
+    _mask_outline(img, mb, (96, 62, 28), 3 * u * SS)
+    d = ImageDraw.Draw(img)
+    for k in range(1, 4):                                                               # weave
+        y = n * (0.56 + k * 0.08)
+        inset = (y - n * 0.56) / (n * 0.32) * n * 0.10
+        d.line([(n * 0.14 + inset, y), (n * 0.86 - inset, y)], fill=(120, 80, 38, 255), width=w)
+    for k in range(1, 8):
+        x0 = n * (0.14 + k * 0.09)
+        x1 = n * (0.24 + k * 0.065)
+        d.line([(x0, n * 0.56), (x1, n * 0.88)], fill=(120, 80, 38, 200), width=max(1, w // 2))
+    d.rounded_rectangle([n * 0.12, n * 0.54, n * 0.88, n * 0.60], radius=n * 0.03, fill=(176, 126, 66, 255),
+                        outline=(96, 62, 28, 255), width=w)
+    return orn.premul_resize(_fit(img, 0.86), (int(s), int(s)))
+
+
 ICONS = {"fist": icon_fist, "dua": icon_dua, "flame": icon_flame, "handshake": icon_handshake, "cry": icon_cry,
+         "rain_sprout": icon_rain_sprout, "fruits": icon_fruits,
          "shout": icon_shout, "help_hand": icon_help_hand, "gift": icon_gift, "wheat": icon_wheat,
          "blessing_hands": icon_blessing_hands,
          "kisra": icon_kisra, "rome": icon_rome, "worshipper": icon_worshipper, "worshippers": icon_worshippers, "medal": icon_medal, "mosque": icon_mosque,
