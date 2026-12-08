@@ -54,7 +54,7 @@ window.CLIPS = [
 window.BOOKS = [
   // { title: "ناڤێ کتێبێ", author: "ناڤێ نڤیسەری", category: "تەفسیر", file: "books/name.pdf", pages: 120, cover: "" },
 
-  { title: "ثلاثة الأصول وأدلتها", author: "محمد بن عبد الوهاب", category: "عەقیدە", file: "books/thalathat-al-usul.pdf", pages: 12 },
+  { title: "ثلاثة الأصول وأدلتها", author: "محمد بن عبد الوهاب", category: "عەقیدە", file: "books/thalathat-al-usul.pdf", pages: 12, cover: "books/thalathat-al-usul.jpg" },
   { title: "شروڤەکرنا کتێبا الأصول الثلاثة", author: "ملا جلیل صادق باخورنیفی", category: "عەقیدە", file: "books/sharh-al-usul-al-thalatha.pdf", pages: 70 },
   { title: "القواعد الأربع", author: "محمد بن عبد الوهاب", category: "عەقیدە", file: "books/al-qawaid-al-arba.pdf", pages: 9 },
   { title: "كتاب التوحيد", author: "محمد بن عبد الوهاب", category: "عەقیدە", file: "books/kitab-al-tawhid.pdf", pages: 168, cover: "books/kitab-al-tawhid.jpg" },
