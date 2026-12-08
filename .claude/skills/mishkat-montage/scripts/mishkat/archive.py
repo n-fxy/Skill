@@ -571,6 +571,8 @@ class ArchiveFootage(S.Scene):
         self.src_start = float(self.spec.get("src_start", self.start))
         self.speed = float(self.spec.get("speed", 1.0))
         self.gr = float(self.spec.get("grade", 0.35))
+        nm = self.spec.get("name")      # the speaker's name as a small tag on the card (no separate name scene)
+        self.name_tag = hanging_tag(nm, float(self.spec.get("name_size", 44)) * u, u) if nm else None
 
     def _video(self, t):
         st = self.src_start + max(0.0, t) * self.speed
@@ -600,6 +602,14 @@ class ArchiveFootage(S.Scene):
         place(img, card, cx, self.cy, s, e)
         place(img, self.pin, cx, self.cy - card.height / 2 + 24 * u, 1,
               1.0 if self.hook is not None else ease_out(prog(t, 0.3, 0.45)))
+        if self.name_tag is not None:
+            na = self.spec.get("name_at")
+            t0 = (float(na) - self.start) if na is not None else (0.0 if self.hook is not None else 0.4)
+            pn = prog(t, t0, t0 + 0.35)
+            if pn > 0:
+                x = cx + card.width / 2 - self.name_tag.width / 2 - 30 * u
+                y = self.cy + card.height / 2 - 6 * u
+                place(img, self.name_tag, x, y + (1 - ease_out(pn)) * 20 * u, 1, ease_out(pn), -2)
 
     def sfx(self):
         return ([] if self.spec.get("hook") else [(0.0, "paper", 0.7)]) + super().sfx()

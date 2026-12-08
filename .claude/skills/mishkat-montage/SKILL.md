@@ -207,7 +207,10 @@ shaped correctly, account name correct. Send the video to the user.
    `name` card with `"image"`: a clean portrait from `scripts/portrait.py` (crop inside
    the picture so no black bar shows, sharpest frame where he faces the camera, light
    sharpening). Put «ماموستا» in the name line, not as `epithet` (the portrait covers it).
-   Keep the card on screen until his first concrete word.
+   Keep the card on screen until his first concrete word. **When his footage is in the
+   video, skip the separate name scene** and put the name as a small tag on his first
+   footage card after the hook (`footage` `"name": "ماموستا …"`, optional `name_at`); see
+   rule 16.
 14. **Fillers** («هە»، «ئە») and breaths need no subtitle; every real word does.
 15. **Working with the owner:** keep messages short and few questions. Send a contact
    sheet, then the video. When you need something (text, one word), ask for exactly
@@ -226,6 +229,27 @@ shaped correctly, account name correct. Send the video to the user.
      back, but don't use it for Reels.
    - **Short versions.** Offer 30–45 s cuts, or a long lesson in parts (بەشێ ١، بەشێ ٢).
      Short Reels keep more viewers to the end.
+
+   **Second Reel (Talha, 71 s, teacher footage, hook «خەتا سۆر»)** had better numbers than
+   the first: skip rate 59.7 % (was 81 %), 11 s average watch time (was 4 s), and likes,
+   saves and reposts above the account's usual. But reach stayed low: its share rate was
+   below usual, 80 % of views came from followers' feed, and 2.5 % from the Reels tab.
+   Half the viewers left within 2 s, 80 % within 8 s, and about 5 % reached the end.
+   The owner said to apply these lessons from the next clip on (بو کلیپا بێت):
+   - **Hook with a picture, not an idea.** Pick the line a stranger can see in their head
+     and feel, e.g. «دڤیا ئەو بهێتە کوشتن و ستریەک ژی نەچت پێ پێغەمبەری دا ﷺ», rather
+     than an abstract phrase like «خەتا سۆرن». The hook title is a clear question that
+     names the subject, built from his words only, e.g. «کێ خوە دا بەر پێغەمبەری ﷺ؟».
+   - **First frame: the speaker looking up, at the camera or the audience,** never
+     reading with his head down. Choose a hook line where he does this, or start the
+     footage at such a frame.
+   - **Nothing slow after the hook.** No separate name scene (use the name tag, rule 13).
+     Cut introductory lines like «هندەک فەیدێت کێم ل سەر حەیاتا وی…» and go straight to
+     the first concrete point.
+   - **35–45 s is the main version.** Choose the strongest passage. When a clip is longer,
+     deliver the short cut as the main video and offer the full one.
+   - **End on the most shareable line** (a short, quotable verdict such as «پێغەمبەر ﷺ و
+     سەحابی خەتا سۆرن»), so the last thing people hear is worth sending on.
 17. **"Show the teacher" (سەیدا د کلیپێ دا) and "very clean" (گەلەک ساڤی).** When the owner
    asks for the speaker on screen, alternate `footage` scenes of him with icon cards, one
    after the other (footage, icon, footage, icon…), and open the hook on his footage
@@ -305,7 +329,7 @@ Scene types (all fields optional except those in the example):
 | `number` | years, counts | counts up (`count_from`, `count:false`), `unit` in a cartouche, `caption` |
 | `points` | lists, comparisons, sources | up to 5 cartouches; per item `at`, `mark:"check"`, `strike_at` |
 | `text` / `heading` | key phrase | big text (Noto Sans Arabic), `caption`, `size` |
-| `footage` | the user's own video | archive style: pinned photo card (`src_crop`/`meta.source_crop`, `src_start`, `src_end`, `hook`, `hook_size`, `w`, `h`, `cy`, `grade` 0.35, `sharpen` 0.35); classic: `frame:"arch"` or `"full"`; synced to the timeline (`src_start`, `speed`) |
+| `footage` | the user's own video | archive style: pinned photo card (`src_crop`/`meta.source_crop`, `src_start`, `src_end`, `hook`, `hook_size`, `name`/`name_at`/`name_size` (speaker tag), `w`, `h`, `cy`, `grade` 0.35, `sharpen` 0.35); classic: `frame:"arch"` or `"full"`; synced to the timeline (`src_start`, `speed`) |
 | `image` | a still the user gave | arch window, Ken Burns, warm grade |
 | `outro` | closing | account name, `@handle`, optional `logo`, `tagline`; `social` rows (instagram / tiktok / youtube + handle) replace the plain handle; `end` to lengthen; fades to lapis |
 | `icon` | a thing the speaker names | gold-rimmed medallion with `icon` + `label`; `strike_at` draws a red slash; `label_size`; archive: `card_at` (card drops on that word), `label_at`, `label2`/`label2_at`, `heading`/`heading_at`, `heading2`/`heading2_at` |
