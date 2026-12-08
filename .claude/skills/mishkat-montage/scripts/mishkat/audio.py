@@ -86,7 +86,7 @@ def sfx(kind, seed=0):
         n = int(SR * d)
         t = np.linspace(0, 1, n, dtype=np.float32)
         x = _sweep(_noise(n, rng), 900, 5200, 1.1)
-        env = np.sin(np.pi * t) ** 1.5
+        env = np.clip(np.sin(np.pi * t), 0, None) ** 1.5   # sin(pi) is -1e-16: a negative base gives NaN
         x = _norm(x * env, 1.0)
         return np.stack([x, x * 0.92], 1)
     raise ValueError(kind)
@@ -134,13 +134,13 @@ def build_mix(voice_path, events, total_dur, out_wav, sfx_on=True, denoise=False
             key = (kind, i % 4)
             if key not in cache:
                 cache[key] = sfx(kind, seed=i % 4)
-            s = cache[key]
+            s = np.nan_to_num(cache[key])   # a NaN here would silence the narration under it
             gain = ref * 3.2 * (10 ** ((GAIN_DB[kind] + sfx_level) / 20)) * 10 * g
             a = int(t * SR)
             b = min(n, a + len(s))
             mix[a:b] += s[: b - a] * gain
     tmp = out_wav + ".raw.wav"
-    write_wav(tmp, mix)
+    write_wav(tmp, np.nan_to_num(mix))
     # two-pass loudness normalisation to -14 LUFS (social video standard)
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", tmp, "-af",
                         "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
