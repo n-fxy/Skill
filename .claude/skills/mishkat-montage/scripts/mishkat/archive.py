@@ -200,7 +200,7 @@ class _Card:
         ic = vintage(house.ICONS[icon](size, u), seed=seed)
         self.base = deckled_card(size * 1.14, size * 1.14, seed, u=u)
         self.card = self.compose(ic)
-        tsize = 54 * u if size > 400 * u else 46 * u
+        tsize = 62 * u if size > 400 * u else 52 * u
         self.tag = hanging_tag(label, tsize, u) if label else None
         self.tag2 = hanging_tag(label2, tsize, u) if label2 else None
         self.pin = pin_sprite(u)

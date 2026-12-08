@@ -308,7 +308,7 @@ Scene types (all fields optional except those in the example):
 | `footage` | the user's own video | archive style: pinned photo card (`src_crop`/`meta.source_crop`, `src_start`, `src_end`, `hook`, `hook_size`, `w`, `h`, `cy`, `grade` 0.35, `sharpen` 0.35); classic: `frame:"arch"` or `"full"`; synced to the timeline (`src_start`, `speed`) |
 | `image` | a still the user gave | arch window, Ken Burns, warm grade |
 | `outro` | closing | account name, `@handle`, optional `logo`, `tagline`; `social` rows (instagram / tiktok / youtube + handle) replace the plain handle; `end` to lengthen; fades to lapis |
-| `icon` | a thing the speaker names | gold-rimmed medallion with `icon` + Kufi `label`; `strike_at` draws a red slash; `label_size`; archive: `card_at` (card drops on that word), `label_at`, `label2`/`label2_at`, `heading`/`heading_at`, `heading2`/`heading2_at` |
+| `icon` | a thing the speaker names | gold-rimmed medallion with `icon` + `label`; `strike_at` draws a red slash; `label_size`; archive: `card_at` (card drops on that word), `label_at`, `label2`/`label2_at`, `heading`/`heading_at`, `heading2`/`heading2_at` |
 | `pair` | two or three things said together | two or three cards (first on the right); `items` [{icon, label, strike_at}], `item_at` absolute times; optional `heading` |
 | `lamp` / `lamps` / `khatam` / `crescent` / `arcade` / `mandala` / `girih` / `medallion` | bridges without a concrete noun | ornamental; optional gold `text` caption (`text_role`, `size`, `text_y`, `text_at`); `crescent` takes `mosque_y` (0.64 with subtitles); `medallion` takes `logo` |
 
@@ -354,9 +354,9 @@ fractions of the frame).
 | paper | ivory zar-afshan manuscript paper: laid lines, fibres, foxing, **gold flecks**, jadwal frame (gold band + lapis + red rules, corner rosettes) |
 | dark backgrounds | lapis lazuli with gold 8-fold girih lattice; night sky with stars and lamp glow; floating gold motes |
 | palette | lapis `#162852`, gold `#CAA24C`/`#EED082`, turquoise `#288484`, ink `#261A10`, red ink `#A0241C`, ivory `#F8EFD8` |
-| fonts | Noto Sans Arabic Bold (subtitles: the owner chose it as plain and clear, over Reem Kufi), Reem Kufi Bold (icon labels, Kurdish titles), Aref Ruqaa (Arabic titles/names), Amiri / Amiri Quran (quotes / verses / Arabic captions) |
+| fonts | Noto Sans Arabic Bold for every Kurdish word on screen: subtitles, icon tags, headings, hook titles, cover title (the owner chose it as plain and clear, then asked again for the tags: "make it like the one at the bottom"; never Reem Kufi for Kurdish text), Aref Ruqaa (Arabic titles/names), Amiri / Amiri Quran (quotes / verses / Arabic captions) |
 | subtitles | Noto Sans Arabic Bold on a rounded plate (translucent lapis with a double gold frame and end stars; ivory on paper), y ≈ 77 % H, max 2 lines; each word fades/rises in **when spoken** (no dimmed preview); keywords coloured + underline |
-| icons | gold-rimmed cream medallions with flat illustrations, Kufi label below, appearing on the spoken word |
+| icons | gold-rimmed cream medallions with flat illustrations, label below (subtitle font), appearing on the spoken word |
 | branding | logo in a gold ring at the top right of every scene; outro with logo medallion, account name, social rows |
 | ornaments | shamsa sunburst, khatam star, mihrab arch + mishkat lamp, hexagonal cartouches, star-row ornaments (**no straight divider lines**) |
 | transitions | mihrab-arch iris with gold rim, rotating 8-point star iris, RTL page turn, golden light bloom, dissolve |

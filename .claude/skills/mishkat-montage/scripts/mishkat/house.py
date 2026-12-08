@@ -1363,6 +1363,9 @@ ICONS = {"spear": icon_spear, "arrows": icon_arrows, "shield_arrows": icon_shiel
 # draws every Kurdish letter (ێ ۆ ڕ ڵ ڤ ە) right. Reem Kufi stays for labels and titles.
 style.FONTS["sub"] = ("NotoSansArabic-Bold.ttf", None)
 style.FONTS["sub_reg"] = ("NotoSansArabic-Medium.ttf", None)
+# owner: the tags, titles and labels in the same plain font as the subtitles (not Kufi)
+style.FONTS["label"] = ("NotoSansArabic-Medium.ttf", None)
+style.FONTS["label_bold"] = ("NotoSansArabic-Bold.ttf", None)
 
 
 def make_medal(R, u):
