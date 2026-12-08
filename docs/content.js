@@ -54,8 +54,14 @@ window.CLIPS = [
 window.BOOKS = [
   // { title: "ناڤێ کتێبێ", author: "ناڤێ نڤیسەری", category: "تەفسیر", file: "books/name.pdf", pages: 120, cover: "" },
 
-  { example: true, title: "تەفسیرا جوزئێ عەمما", author: "ناڤێ نڤیسەری", category: "تەفسیر", file: "", pages: 186 },
-  { example: true, title: "رێبەرێ نڤێژێ", author: "ناڤێ نڤیسەری", category: "فقە", file: "", pages: 64 },
-  { example: true, title: "چل حەدیسێن نەوەوی", author: "ئیمام نەوەوی", category: "حەدیس", file: "", pages: 98 },
-  { example: true, title: "ژیاننامەیا پێغەمبەری ﷺ", author: "ناڤێ نڤیسەری", category: "سیرە", file: "", pages: 240 }
+  { title: "ثلاثة الأصول وأدلتها", author: "محمد بن عبد الوهاب", category: "عەقیدە", file: "books/thalathat-al-usul.pdf", pages: 12 },
+  { title: "شروڤەکرنا کتێبا الأصول الثلاثة", author: "ملا جلیل صادق باخورنیفی", category: "عەقیدە", file: "books/sharh-al-usul-al-thalatha.pdf", pages: 70 },
+  { title: "القواعد الأربع", author: "محمد بن عبد الوهاب", category: "عەقیدە", file: "books/al-qawaid-al-arba.pdf", pages: 9 },
+  { title: "كتاب التوحيد", author: "محمد بن عبد الوهاب", category: "عەقیدە", file: "books/kitab-al-tawhid.pdf", pages: 168, cover: "books/kitab-al-tawhid.jpg" },
+  { title: "مسائل كتاب التوحيد", author: "محمد بن عبد الوهاب", category: "عەقیدە", file: "books/masail-kitab-al-tawhid.pdf", pages: 41 },
+  { title: "٢٠٠ سؤال وجواب في العقيدة", author: "حافظ بن أحمد الحكمي", category: "عەقیدە", file: "books/200-sual-fi-al-aqida.pdf", pages: 224 },
+  { title: "مختصر أبي شجاع", author: "أبو شجاع الأصفهاني", category: "فقە", file: "books/mukhtasar-abi-shuja.pdf", pages: 180, cover: "books/mukhtasar-abi-shuja.jpg" },
+  { title: "شەرتێن نڤێژێ و رۆکنێن وێ و واجبێن وێ", author: "عبد المحسن العباد", category: "فقە", file: "books/shurut-al-salat.pdf", pages: 10, cover: "books/shurut-al-salat.jpg", description: "شرح شروط الصلاة وأركانها وواجباتها – بەرهەڤکرن: زیاد احمد" },
+  { title: "عمدة الأحكام من كلام خير الأنام", author: "عبد الغني المقدسي", category: "حەدیس", file: "books/umdat-al-ahkam.pdf", pages: 123, cover: "books/umdat-al-ahkam.jpg" },
+  { title: "ذم قسوة القلب", author: "ابن رجب الحنبلي", category: "تەزکیە", file: "books/dhamm-qaswat-al-qalb.pdf", pages: 8 }
 ];
