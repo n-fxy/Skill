@@ -898,6 +898,205 @@ def icon_worshippers(s, u):
     return orn.premul_resize(img, (int(s), int(s)))
 
 
+
+def _arrow(d, p0, p1, u, n, head=True, fletch=True, shaft=(150, 104, 56), feather=(176, 40, 32)):
+    """An arrow from tail p0 to tip p1 (supersampled draw)."""
+    x0, y0 = p0
+    x1, y1 = p1
+    L = math.hypot(x1 - x0, y1 - y0)
+    ux, uy = (x1 - x0) / L, (y1 - y0) / L
+    px, py = -uy, ux
+    w = n * 0.034
+    _capsule(d, (x0, y0), (x1 - ux * n * 0.06, y1 - uy * n * 0.06), w, fill=shaft + (255,))
+    if head:
+        hb, hw = n * 0.15, n * 0.065
+        bx, by = x1 - ux * hb, y1 - uy * hb
+        d.polygon([(x1, y1), (bx + px * hw, by + py * hw), (bx - ux * hb * 0.15, by - uy * hb * 0.15),
+                   (bx - px * hw, by - py * hw)], fill=(206, 212, 222, 255), outline=(80, 86, 98, 255))
+    if fletch:
+        for k in range(2):
+            fx, fy = x0 + ux * n * (0.01 + k * 0.06), y0 + uy * n * (0.01 + k * 0.06)
+            for sgn in (1, -1):
+                d.polygon([(fx, fy), (fx + ux * n * 0.09, fy + uy * n * 0.09),
+                           (fx + ux * n * 0.015 + sgn * px * n * 0.06, fy + uy * n * 0.015 + sgn * py * n * 0.06)],
+                          fill=feather + (255,))
+
+
+def icon_spear(s, u):
+    """A spear (رمح): long wooden shaft, broad leaf-shaped steel head, gold collar."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    a = math.radians(-50)
+    ux, uy = math.cos(a), math.sin(a)
+    x0, y0 = n * 0.10, n * 0.92
+    L = n * 1.08
+    x1, y1 = x0 + ux * L, y0 + uy * L
+    px, py = -uy, ux
+    hb = n * 0.34
+    bx, by = x1 - ux * hb, y1 - uy * hb
+    _capsule(d, (x0, y0), (bx, by), n * 0.05, fill=(126, 84, 42, 255))
+    _capsule(d, (x0 + ux * n * 0.04 + px * n * 0.008, y0 + uy * n * 0.04 + py * n * 0.008), (bx, by), n * 0.016, fill=(172, 122, 68, 255))
+    for k in range(3):                                 # leather grip
+        gx, gy = x0 + ux * n * (0.30 + 0.04 * k), y0 + uy * n * (0.30 + 0.04 * k)
+        _capsule(d, (gx + px * n * 0.03, gy + py * n * 0.03), (gx - px * n * 0.03, gy - py * n * 0.03), n * 0.022, fill=(70, 40, 20, 255))
+    leaf = [(x1, y1)]
+    for i in range(1, 24):
+        f = i / 24
+        wdt = n * 0.10 * math.sin(math.pi * f ** 0.8) ** 0.9
+        leaf.append((x1 - ux * hb * f + px * wdt, y1 - uy * hb * f + py * wdt))
+    leaf.append((bx, by))
+    for i in range(23, 0, -1):
+        f = i / 24
+        wdt = n * 0.10 * math.sin(math.pi * f ** 0.8) ** 0.9
+        leaf.append((x1 - ux * hb * f - px * wdt, y1 - uy * hb * f - py * wdt))
+    m = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(m).polygon(leaf, fill=255)
+    img.alpha_composite(orn.fill_mask(m, _steel(n)))
+    d = ImageDraw.Draw(img)
+    d.polygon(leaf, outline=(70, 76, 88, 255), width=max(1, int(3 * u * SS)))
+    d.line([(x1 - ux * n * 0.02, y1 - uy * n * 0.02), (bx, by)], fill=(120, 128, 140, 255), width=max(1, int(3 * u * SS)))
+    cx, cy = bx - ux * n * 0.02, by - uy * n * 0.02
+    _capsule(d, (cx + px * n * 0.05, cy + py * n * 0.05), (cx - px * n * 0.05, cy - py * n * 0.05), n * 0.05, fill=C["gold"] + (255,))
+    _capsule(d, (cx + px * n * 0.04, cy + py * n * 0.04), (cx - px * n * 0.04, cy - py * n * 0.04), n * 0.016, fill=C["gold_dark"] + (255,))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_arrows(s, u):
+    """A fan of three arrows (تیر)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    cross = (n * 0.50, n * 0.62)
+    for ang in (-112, -90, -68):
+        a = math.radians(ang)
+        tip = (cross[0] + math.cos(a) * n * 0.52, cross[1] + math.sin(a) * n * 0.52)
+        tail = (cross[0] - math.cos(a) * n * 0.36, cross[1] - math.sin(a) * n * 0.36)
+        _arrow(d, tail, tip, u, n)
+    d.rounded_rectangle([n * 0.40, n * 0.60, n * 0.60, n * 0.67], radius=n * 0.02, fill=C["gold"] + (255,),
+                        outline=C["gold_dark"] + (255,), width=max(1, int(2 * u * SS)))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_shield_arrows(s, u):
+    """A shield struck by arrows: taking the blows himself (خوە دا بەر)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    sh = icon_shield(s * 0.86, u)
+    sh = sh.resize((int(n * 0.86), int(n * 0.86)), Image.LANCZOS)
+    img.alpha_composite(sh, (int(n * 0.07), int(n * 0.11)))
+    d = ImageDraw.Draw(img)
+    for (tx, ty, ang, ln) in ((0.36, 0.33, -28, 0.46), (0.50, 0.50, 6, 0.40), (0.40, 0.66, 32, 0.44)):
+        a = math.radians(ang)                     # direction from the tip back to the tail
+        tip = (n * tx, n * ty)
+        tail = (tip[0] + math.cos(a) * n * ln, tip[1] + math.sin(a) * n * ln)
+        _arrow(d, tail, tip, u, n, head=False)
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_thorn(s, u):
+    """A thorny branch (ستری)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    pts = [(n * (0.10 + 0.80 * f), n * (0.78 - 0.50 * f + 0.10 * math.sin(math.pi * f * 1.5))) for f in [i / 40 for i in range(41)]]
+    stem = (96, 62, 34, 255)
+    for k in range(len(pts) - 1):
+        wdt = n * (0.040 - 0.022 * k / 40)
+        _capsule(d, pts[k], pts[k + 1], wdt, fill=stem)
+    rng = [0.12, 0.24, 0.36, 0.48, 0.60, 0.72, 0.84]
+    for j, f in enumerate(rng):
+        i = int(f * 40)
+        (xa, ya), (xb, yb) = pts[i], pts[i + 1]
+        L = math.hypot(xb - xa, yb - ya)
+        ux, uy = (xb - xa) / L, (yb - ya) / L
+        sgn = 1 if j % 2 == 0 else -1
+        px, py = -uy * sgn, ux * sgn
+        bw = n * 0.03
+        tl = n * (0.10 - 0.03 * f)
+        d.polygon([(xa - ux * bw, ya - uy * bw), (xa + ux * bw, ya + uy * bw),
+                   (xa + px * tl + ux * tl * 0.6, ya + py * tl + uy * tl * 0.6)], fill=(70, 44, 24, 255))
+    for f, sgn in ((0.30, 1), (0.66, -1)):
+        i = int(f * 40)
+        x, y = pts[i]
+        lw, lh = n * 0.09, n * 0.04
+        lay = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+        ImageDraw.Draw(lay).ellipse([x, y - lh, x + 2 * lw, y + lh], fill=(92, 120, 60, 255))
+        img.alpha_composite(lay.rotate(35 * sgn, center=(x, y), resample=Image.BICUBIC))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_red_line(s, u):
+    """A bold red-ink line (خەتا سۆر): one reed-pen stroke, tapered, with dry-brush streaks at the tail."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    rng = np.random.default_rng(11)
+    m = Image.new("L", (n, n), 0)
+    d = ImageDraw.Draw(m)
+    x0, x1, yc = n * 0.08, n * 0.92, n * 0.50
+    N = 80
+    for i in range(N):
+        f = i / (N - 1)
+        x = x0 + (x1 - x0) * f
+        y = yc - n * 0.05 * (f - 0.5) + n * 0.012 * math.sin(f * 6.0)
+        wdt = n * 0.12 * min(1.0, f / 0.06) * (1.0 - 0.55 * max(0.0, (f - 0.75) / 0.25))
+        d.ellipse([x - wdt * 0.55, y - wdt / 2, x + wdt * 0.55, y + wdt / 2], fill=255)
+    a = np.asarray(m).astype(np.float32)
+    xs = np.arange(n)[None, :] / n
+    streak = (rng.random((n, 1)) > 0.35).astype(np.float32)
+    streak = np.asarray(Image.fromarray((streak * 255).astype(np.uint8)).resize((1, n))).astype(np.float32) / 255
+    tail = np.clip((xs - 0.72) / 0.2, 0, 1)
+    a = a * (1 - tail * (1 - streak))
+    m = Image.fromarray(a.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(n * 0.002))
+    img.alpha_composite(orn.fill_mask(m, orn.gradient_img(n, n, [(0, (196, 40, 30)), (1, (150, 22, 20))], "v")))
+    d = ImageDraw.Draw(img)
+    for _ in range(7):
+        r = n * rng.uniform(0.006, 0.016)
+        x, y = n * rng.uniform(0.12, 0.88), n * (0.50 + rng.choice([-1, 1]) * rng.uniform(0.09, 0.16))
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(170, 30, 24, 230))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_purse(s, u):
+    """A money pouch with gold coins spilling out: generosity (مەرد / الجود)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    w = max(1, int(2 * u * SS))
+    cx = n * 0.56
+    m = Image.new("L", (n, n), 0)
+    dm = ImageDraw.Draw(m)
+    dm.ellipse([cx - n * 0.27, n * 0.38, cx + n * 0.27, n * 0.88], fill=255)            # belly
+    dm.polygon([(cx - n * 0.12, n * 0.42), (cx - n * 0.07, n * 0.30), (cx + n * 0.07, n * 0.30), (cx + n * 0.12, n * 0.42)], fill=255)
+    top = []                                                                          # frilled mouth
+    for i in range(41):
+        f = i / 40
+        ang = math.pi * (1 + f)
+        rr = n * (0.17 + 0.018 * math.sin(f * math.pi * 7))
+        top.append((cx + rr * math.cos(ang), n * 0.27 + rr * 0.55 * math.sin(ang)))
+    dm.polygon(top + [(cx + n * 0.08, n * 0.31), (cx - n * 0.08, n * 0.31)], fill=255)
+    tex = orn.gradient_img(n, n, [(0, (150, 108, 62)), (0.6, (120, 82, 44)), (1, (84, 56, 30))], "v")
+    img.alpha_composite(orn.fill_mask(m, tex))
+    _mask_outline(img, m, (64, 40, 20), 3 * u * SS)
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([cx - n * 0.11, n * 0.30, cx + n * 0.11, n * 0.35], radius=n * 0.02, fill=C["gold"] + (255,),
+                        outline=C["gold_dark"] + (255,), width=w)                     # gold tie
+    d.line([(cx + n * 0.08, n * 0.34), (cx + n * 0.15, n * 0.44)], fill=C["gold"] + (255,), width=max(1, int(6 * u * SS)))
+    d.polygon(orn.star_pts(cx, n * 0.63, n * 0.10, n * 0.075, 8, rot=math.pi / 8), fill=C["gold"] + (255,))
+    d.polygon(orn.star_pts(cx, n * 0.63, n * 0.06, n * 0.045, 8, rot=math.pi / 8), fill=(110, 76, 40, 255))
+
+    def coin(fx, fy, sc=1.0):
+        r = n * 0.058 * sc
+        x, y = n * fx, n * fy
+        d.ellipse([x - r, y - r * 0.8, x + r, y + r * 0.8], fill=C["gold"] + (255,), outline=C["gold_dark"] + (255,), width=w)
+        d.ellipse([x - r * 0.6, y - r * 0.48, x + r * 0.6, y + r * 0.48], outline=C["gold_pale"] + (255,), width=w)
+    for (fx, fy) in ((0.14, 0.88), (0.25, 0.90), (0.36, 0.91), (0.19, 0.82), (0.30, 0.84), (0.24, 0.76),
+                     (0.77, 0.91), (0.87, 0.89)):
+        coin(fx, fy)
+    for (fx, fy, sc) in ((0.40, 0.18, 0.8), (0.30, 0.30, 0.85), (0.22, 0.45, 0.9), (0.17, 0.60, 0.95)):
+        coin(fx, fy, sc)
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
 def icon_medal(s, u):
     """A gold star medal on a ribbon: a great virtue / merit (منقەبە)."""
     n = int(s * SS)
@@ -1154,7 +1353,8 @@ def icon_rome(s, u):
     return orn.premul_resize(img, (int(s), int(s)))
 
 
-ICONS = {"kisra": icon_kisra, "rome": icon_rome, "worshipper": icon_worshipper, "worshippers": icon_worshippers, "medal": icon_medal, "mosque": icon_mosque,
+ICONS = {"spear": icon_spear, "arrows": icon_arrows, "shield_arrows": icon_shield_arrows, "thorn": icon_thorn,
+         "red_line": icon_red_line, "purse": icon_purse, "kisra": icon_kisra, "rome": icon_rome, "worshipper": icon_worshipper, "worshippers": icon_worshippers, "medal": icon_medal, "mosque": icon_mosque,
          "door_closed": icon_door_closed, "door_open": icon_door_open, "arm": icon_arm, "scale": icon_scale, "prayer_rug": icon_prayer_rug, "crown": icon_crown, "helmet": icon_helmet, "armor": icon_armor, "flag": icon_flag, "swords": icon_swords, "tasbih": icon_tasbih, "heart": icon_heart, "quran": icon_quran, "sun": icon_sun, "moon": icon_moon,
          "shield": icon_shield, "bolt": icon_bolt, "storm": icon_storm, "lantern": icon_lantern,
          "mountain": icon_mountain, "drone": icon_drone, "cannon": icon_cannon}

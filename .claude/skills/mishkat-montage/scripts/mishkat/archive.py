@@ -334,7 +334,7 @@ class ArchiveIcon(S.Scene):
         cy = H * (0.43 if (self.head or self.head2) else 0.40)
         if self.animated:
             self.cardobj.card = self._card_at(t)
-        self.cardobj.draw(img, W / 2, cy, 0.0, t, strike=self._rel("strike_at"), circle=self._rel("circle_at"),
+        self.cardobj.draw(img, W / 2, cy, self._rel("card_at") or 0.0, t, strike=self._rel("strike_at"), circle=self._rel("circle_at"),
                           tag_at=self._rel("label_at"), tag2_at=self._rel("label2_at"))
         if self.seal is not None:
             ta = float(self.spec.get("seal_at", self.start + 1.0)) - self.start
@@ -345,7 +345,7 @@ class ArchiveIcon(S.Scene):
                 place(img, self.seal, x, y, 1.35 - 0.35 * ease_out(ps), ease_out(ps), -8)
 
     def sfx(self):
-        out = [(0.0, "paper", 0.8)]
+        out = [(self._rel("card_at") or 0.0, "paper", 0.8)]
         st = self.spec.get("strike_at")
         if st is not None:
             out.append((float(st) - self.start, "paper", 0.5))
@@ -365,9 +365,12 @@ class ArchivePair(S.Scene):
         u = self.u
         seed = int(self.start * 10) % 97
         self.cards = []
-        for k, it in enumerate(self.spec.get("items", [])[:2]):
-            rot = (-3.5 if k == 0 else 3.0) + ((seed + k) % 3 - 1)
-            self.cards.append((_Card(self, it["icon"], it.get("label"), 360 * u, rot, seed + k), it))
+        items = self.spec.get("items", [])[:3]
+        self.three = len(items) == 3
+        for k, it in enumerate(items):
+            rot = (-3.5, 3.0, -1.5)[k] + ((seed + k) % 3 - 1)
+            sz = float(self.spec.get("size", 250 if self.three else 360)) * u
+            self.cards.append((_Card(self, it["icon"], it.get("label"), sz, rot, seed + k), it))
         self.head = _heading(self)
         self._div = orn.divider(420 * u, u)
 
@@ -377,8 +380,12 @@ class ArchivePair(S.Scene):
         at = self.spec.get("item_at")
         for k, (card, it) in enumerate(self.cards):
             t0 = (float(at[k]) - self.start) if at else 0.3 + 0.5 * k
-            x = W * (0.70 if k == 0 else 0.30)
-            y = H * (0.41 if k == 0 else 0.47)
+            if self.three:          # right to left, the middle one a little lower
+                x = W * (0.79, 0.50, 0.21)[k]
+                y = H * (0.39, 0.43, 0.39)[k] + (40 * self.u if self.head else 0)
+            else:
+                x = W * (0.70 if k == 0 else 0.30)
+                y = H * (0.41 if k == 0 else 0.47)
             st = it.get("strike_at")
             card.draw(img, x, y, t0, t, strike=None if st is None else float(st) - self.start,
                       tag_side=0)    # straight below its own card: long labels never collide
@@ -522,8 +529,81 @@ class ArchiveQuote(S.Scene):
         return [(0.0, "paper", 1.0), (self._reveal_end() + 0.1, "thud", 0.8)] + super().sfx()
 
 
+class ArchiveFootage(S.Scene):
+    """The speaker's own video on a deckled photo card pinned to the board (clean, no tilt).
+    `src_crop` [x0, y0, x1, y1] cuts black bars / burned-in captions out of the source first;
+    `hook` puts a gold title on top from frame 0 (cold open) and the card is there at once."""
+    type = "footage"
+    default_bg = "archive"
+    default_transition = "dissolve"
+
+    def prepare(self):
+        u = self.u
+        hk = self.spec.get("hook")
+        self.hook = None
+        if hk:
+            hs = float(self.spec.get("hook_size", 112)) * u
+            mk = lambda sz: S.TextBlock([hk], "label_bold", sz, gold=True, glow=(18 * u, (255, 200, 110), 0.45, 0),  # noqa: E731
+                                        shadow=(6 * u, 0, 3 * u, (0, 0, 0), 0.75))
+            self.hook = mk(hs)
+            if self.hook.w > W_FIT * self.W:
+                self.hook = mk(hs * W_FIT * self.W / self.hook.w)
+            self._div = orn.divider(460 * u, u)
+        dw, dh, dcy = (760, 920, 0.462) if self.hook else (840, 1020, 0.404)
+        self.vw = int(float(self.spec.get("w", dw)) * u)
+        self.vh = int(float(self.spec.get("h", dh)) * u)
+        self.cy = float(self.spec.get("cy", dcy)) * self.H
+        b = int(16 * u)
+        self.border = b
+        self.card = deckled_card(self.vw + 2 * b, self.vh + 2 * b, int(self.start * 10) % 89, color=(248, 242, 228), u=u)
+        sh = Image.new("RGBA", self.card.size, (0, 0, 0, 0))
+        sh.putalpha(self.card.getchannel("A"))
+        self.shadow = S.shadow_sprite(sh, 22 * u, 0.6)
+        self.pin = pin_sprite(u)
+        src = self.ctx.path(self.spec.get("src") or self.ctx.meta.get("source_video"))
+        self.reader = S.VideoReader(src, self.vw, self.vh, self.ctx.fps,
+                                    crop=self.spec.get("src_crop", self.ctx.meta.get("source_crop")),
+                                    sharpen=self.spec.get("sharpen", 0.35))
+        self.src_start = float(self.spec.get("src_start", self.start))
+        self.speed = float(self.spec.get("speed", 1.0))
+        self.gr = float(self.spec.get("grade", 0.35))
+
+    def _video(self, t):
+        st = self.src_start + max(0.0, t) * self.speed
+        if self.spec.get("src_end") is not None:      # hold the last frame: never run into a jump cut
+            st = min(st, float(self.spec["src_end"]))
+        f = self.reader.frame(st).convert("RGB")
+        if self.gr > 0:
+            f = Image.blend(f, S.grade(f), self.gr)
+        return f
+
+    def draw(self, img, t):
+        W, H, u = self.W, self.H, self.u
+        if self.hook is not None:
+            pulse = 1.0 + 0.025 * math.sin(2 * math.pi * t / 1.6)
+            place(img, self.hook.img, W / 2, H * 0.15, pulse)
+            place(img, self._div, W / 2, H * 0.15 + self.hook.h / 2 + 24 * u)
+        p = 1.0 if self.hook is not None else prog(t, 0, 0.45)
+        if p <= 0:
+            return
+        card = self.card.copy()
+        card.paste(self._video(t), (self.border, self.border))
+        card.putalpha(self.card.getchannel("A"))
+        e = ease_out(p)
+        s = 1.0 if p >= 1 else 1.05 - 0.05 * e
+        cx = W / 2
+        place(img, self.shadow, cx + (4 + 6 * e) * u, self.cy + (8 + 12 * e) * u, s, e)
+        place(img, card, cx, self.cy, s, e)
+        place(img, self.pin, cx, self.cy - card.height / 2 + 24 * u, 1,
+              1.0 if self.hook is not None else ease_out(prog(t, 0.3, 0.45)))
+
+    def sfx(self):
+        return ([] if self.spec.get("hook") else [(0.0, "paper", 0.7)]) + super().sfx()
+
+
+
 ARCHIVE_TYPES = {"icon": ArchiveIcon, "pair": ArchivePair, "name": ArchiveName, "person": ArchiveName,
-                 "quote": ArchiveQuote, "hadith": ArchiveQuote}
+                 "quote": ArchiveQuote, "hadith": ArchiveQuote, "footage": ArchiveFootage}
 
 
 # ---------------------------------------------------------------- transitions

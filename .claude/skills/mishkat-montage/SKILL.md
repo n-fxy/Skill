@@ -226,6 +226,25 @@ shaped correctly, account name correct. Send the video to the user.
      back, but don't use it for Reels.
    - **Short versions.** Offer 30–45 s cuts, or a long lesson in parts (بەشێ ١، بەشێ ٢).
      Short Reels keep more viewers to the end.
+17. **"Show the teacher" (سەیدا د کلیپێ دا) and "very clean" (گەلەک ساڤی).** When the owner
+   asks for the speaker on screen, alternate `footage` scenes of him with icon cards, one
+   after the other (footage, icon, footage, icon…), and open the hook on his footage
+   (`footage` with `"hook"`: the gold title above him from frame 0).
+   - **Archive footage** is the speaker's video on a clean cream photo card pinned to the
+     board (no tilt, light warm grade, light sharpening). Set `meta.source_crop` to
+     `[x0, y0, x1, y1]` in source pixels so the card never shows black pillars or the
+     clip's burned-in captions (draw the box on a frame and check it first). Card 840×1020
+     at cy 0.404 (760×920 at cy 0.462 under a hook title); the crop should have the same
+     aspect (≈0.82). The crop stays smaller than the card where possible, so the picture
+     is downscaled or only slightly upscaled and stays sharp.
+   - **Tighten long pauses.** Cut every pause longer than 0.9 s down to 0.55 s, and cut
+     a stuttered repeat («و کو… کو»). Cut the source video and audio together
+     (`cut.mov`, one ffmpeg trim/concat), remap word times, and run everything on the cut
+     clip. Each `footage` scene must stay between two cut points (`src_start` = its time
+     on the cut clock, `src_end` = just before the next cut, so the picture holds instead
+     of jumping); put the icon cards across the cut points.
+   - Salawat (صلى الله عليه وسلم) said after the Prophet's name goes in the subtitles in
+     Arabic script with tashkeel, as he says it (with or without تعالى).
 
 ## Plan format (plan.json)
 
@@ -286,11 +305,11 @@ Scene types (all fields optional except those in the example):
 | `number` | years, counts | counts up (`count_from`, `count:false`), `unit` in a cartouche, `caption` |
 | `points` | lists, comparisons, sources | up to 5 cartouches; per item `at`, `mark:"check"`, `strike_at` |
 | `text` / `heading` | key phrase | big calligraphy (Ruqaa for Arabic, Amiri for Kurdish), `caption`, `size` |
-| `footage` | the user's own video | `frame:"arch"` (window on paper/lapis) or `"full"`; synced to the timeline (`src_start`, `speed`) |
+| `footage` | the user's own video | archive style: pinned photo card (`src_crop`/`meta.source_crop`, `src_start`, `src_end`, `hook`, `hook_size`, `w`, `h`, `cy`, `grade` 0.35, `sharpen` 0.35); classic: `frame:"arch"` or `"full"`; synced to the timeline (`src_start`, `speed`) |
 | `image` | a still the user gave | arch window, Ken Burns, warm grade |
 | `outro` | closing | account name, `@handle`, optional `logo`, `tagline`; `social` rows (instagram / tiktok / youtube + handle) replace the plain handle; `end` to lengthen; fades to lapis |
-| `icon` | a thing the speaker names | gold-rimmed medallion with `icon` + Kufi `label`; `strike_at` draws a red slash; `label_size` |
-| `pair` | two things said together | two medallions (first on the right); `items` [{icon, label, strike_at}], `item_at` absolute times; optional `heading` |
+| `icon` | a thing the speaker names | gold-rimmed medallion with `icon` + Kufi `label`; `strike_at` draws a red slash; `label_size`; archive: `card_at` (card drops on that word), `label_at`, `label2`/`label2_at`, `heading`/`heading_at`, `heading2`/`heading2_at` |
+| `pair` | two or three things said together | two or three cards (first on the right); `items` [{icon, label, strike_at}], `item_at` absolute times; optional `heading` |
 | `lamp` / `lamps` / `khatam` / `crescent` / `arcade` / `mandala` / `girih` / `medallion` | bridges without a concrete noun | ornamental; optional gold `text` caption (`text_role`, `size`, `text_y`, `text_at`); `crescent` takes `mosque_y` (0.64 with subtitles); `medallion` takes `logo` |
 
 Icons (`house.ICONS`): tasbih, heart, quran, sun, moon, shield, bolt, storm, lantern,
@@ -298,7 +317,9 @@ mountain, drone, cannon, flag (battle standard), swords, helmet (warrior), armor
 scale (balance: equal/alike, can move), prayer_rug, crown (an empire/state), worshipper (sujood:
 worship), worshippers (a row praying: people worshipping), medal (a great virtue), mosque (Islam,
 becoming Muslim), door_closed (hiding, fear), door_open (openness), arm (strength), kisra (Persian
-state: Taq Kasra arch), rome (Roman state: temple front). In a `pair`, each item may
+state: Taq Kasra arch), rome (Roman state: temple front), spear (رمح), arrows (تیر),
+shield_arrows (taking the blows himself: خوە دا بەر), thorn (ستری), red_line (خەتا سۆر),
+purse (generosity: مەرد / الجود). In a `pair`, each item may
 have its own `strike_at`. `hadith`/`quote` and `verse` accept `lines` (explicit line
 breaks; `text` must equal the lines joined by spaces). `"watermark": false` hides the
 logo on one scene.
