@@ -304,7 +304,7 @@ Scene types (all fields optional except those in the example):
 | `name` / `person` | scholars, people, places | mihrab arch with hanging lamp; `epithet`, `dates`, `note`, `image` (portrait in a gold ring) |
 | `number` | years, counts | counts up (`count_from`, `count:false`), `unit` in a cartouche, `caption` |
 | `points` | lists, comparisons, sources | up to 5 cartouches; per item `at`, `mark:"check"`, `strike_at` |
-| `text` / `heading` | key phrase | big calligraphy (Ruqaa for Arabic, Amiri for Kurdish), `caption`, `size` |
+| `text` / `heading` | key phrase | big text (Noto Sans Arabic), `caption`, `size` |
 | `footage` | the user's own video | archive style: pinned photo card (`src_crop`/`meta.source_crop`, `src_start`, `src_end`, `hook`, `hook_size`, `w`, `h`, `cy`, `grade` 0.35, `sharpen` 0.35); classic: `frame:"arch"` or `"full"`; synced to the timeline (`src_start`, `speed`) |
 | `image` | a still the user gave | arch window, Ken Burns, warm grade |
 | `outro` | closing | account name, `@handle`, optional `logo`, `tagline`; `social` rows (instagram / tiktok / youtube + handle) replace the plain handle; `end` to lengthen; fades to lapis |
@@ -354,7 +354,7 @@ fractions of the frame).
 | paper | ivory zar-afshan manuscript paper: laid lines, fibres, foxing, **gold flecks**, jadwal frame (gold band + lapis + red rules, corner rosettes) |
 | dark backgrounds | lapis lazuli with gold 8-fold girih lattice; night sky with stars and lamp glow; floating gold motes |
 | palette | lapis `#162852`, gold `#CAA24C`/`#EED082`, turquoise `#288484`, ink `#261A10`, red ink `#A0241C`, ivory `#F8EFD8` |
-| fonts | Noto Sans Arabic Bold for every Kurdish word on screen: subtitles, icon tags, headings, hook titles, cover title (the owner chose it as plain and clear, then asked again for the tags: "make it like the one at the bottom"; never Reem Kufi for Kurdish text), Aref Ruqaa (Arabic titles/names), Amiri / Amiri Quran (quotes / verses / Arabic captions) |
+| fonts | **One font for all text: Noto Sans Arabic** (Bold; Medium for lighter roles): subtitles, icon tags, headings, hook titles, name card, quotes, numbers, outro, cover. The owner chose it as plain and clear, then asked for the tags "like the one at the bottom" and then "هەمی" (all of it). The only exception is Qur'an verses, which keep Amiri Quran for the Mushaf marks. No Reem Kufi, Aref Ruqaa or Amiri on screen. |
 | subtitles | Noto Sans Arabic Bold on a rounded plate (translucent lapis with a double gold frame and end stars; ivory on paper), y ≈ 77 % H, max 2 lines; each word fades/rises in **when spoken** (no dimmed preview); keywords coloured + underline |
 | icons | gold-rimmed cream medallions with flat illustrations, label below (subtitle font), appearing on the spoken word |
 | branding | logo in a gold ring at the top right of every scene; outro with logo medallion, account name, social rows |

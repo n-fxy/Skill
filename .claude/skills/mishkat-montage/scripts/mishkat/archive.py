@@ -410,7 +410,11 @@ class ArchiveName(S.Scene):
         for k in range(6):
             yy = lh * 0.62 + k * 30 * u
             d.line([(80 * u, yy), (lw - 80 * u, yy)], fill=(120, 96, 70, 60), width=max(1, int(2 * u)))
-        nm = self.block(self.spec.get("name", ""), "title", 92 * u, lw - 120 * u, color=INK, max_lines=2, line_h=1.3,
+        nsz = float(self.spec.get("name_size", 92)) * u
+        nw = S.text_width(self.spec.get("name", ""), "title", nsz)
+        if nw > lw - 120 * u and nw * 0.78 <= lw - 120 * u:      # a little too wide: one line, smaller
+            nsz *= (lw - 120 * u) / nw
+        nm = self.block(self.spec.get("name", ""), "title", nsz, lw - 120 * u, color=INK, max_lines=2, line_h=1.3,
                         shadow=None)
         place(leaf, nm.img, lw / 2, lh * 0.30)
         ep = self.spec.get("epithet")

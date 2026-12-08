@@ -1366,6 +1366,11 @@ style.FONTS["sub_reg"] = ("NotoSansArabic-Medium.ttf", None)
 # owner: the tags, titles and labels in the same plain font as the subtitles (not Kufi)
 style.FONTS["label"] = ("NotoSansArabic-Medium.ttf", None)
 style.FONTS["label_bold"] = ("NotoSansArabic-Bold.ttf", None)
+# owner ("هەمی" = all of it): every text on screen in that font; only Qur'an verses keep Amiri Quran
+for _r in ("title", "body_bold", "number"):
+    style.FONTS[_r] = ("NotoSansArabic-Bold.ttf", None)
+for _r in ("title_reg", "body"):
+    style.FONTS[_r] = ("NotoSansArabic-Medium.ttf", None)
 
 
 def make_medal(R, u):
