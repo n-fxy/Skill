@@ -41,9 +41,13 @@
         mim into one shape, and their two maddas fall on each other; a zero-width joiner between them keeps the
         letters joined but apart, each with its own madda;
       - the small (dagger) alif: the text has a fatha before it too ("ٱلْكِتَٰبُ"), which the font draws on top of
-        it; the mushaf has the small alif alone. */
+        it; the mushaf has the small alif alone;
+      - a madda on the small alif of an alif maqsura ("وَعَلَىٰٓ", "إِلَىٰٓ"): the font puts it over the letter
+        before, on that letter's fatha; as the small high madda it sits on the small alif. (On the small alif of
+        any other letter, "أُو۟لَٰٓئِكَ", the font places the madda right.) */
   Q.show = function (t) {
-    return t.replace(/\u0644\u0653\u0645\u0653/g, '\u0644\u0653\u200d\u0645\u0653').replace(/\u064e(?=\u0670)/g, '');
+    return t.replace(/\u0644\u0653\u0645\u0653/g, '\u0644\u0653\u200d\u0645\u0653').replace(/\u064e(?=\u0670)/g, '')
+      .replace(/\u0649\u0670\u0653/g, '\u0649\u0670\u06e4');
   };
   /** Q.show as HTML: the place of sajdah (۩) in the mushaf's own sign (a mihrab; the Quran font has a flower). */
   Q.html = function (t) { return P.esc(Q.show(t)).replace(/\u06e9/g, '<span class="sajda-sign">\u06e9</span>'); };
