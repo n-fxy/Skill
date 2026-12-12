@@ -15,7 +15,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
-/** Shows the game page (assets/index.html) full screen. */
+/** Shows the games page (assets/index.html) full screen. */
 public class MainActivity extends Activity {
 
     // Assets are served from this https origin so fonts and localStorage behave as on the web.
@@ -86,6 +86,18 @@ public class MainActivity extends Activity {
         if (path.endsWith(".png")) return "image/png";
         if (path.endsWith(".svg")) return "image/svg+xml";
         return "application/octet-stream";
+    }
+
+    /** Back goes one screen back inside the game; on the game list it closes the app. */
+    @Override
+    public void onBackPressed() {
+        if (web == null) {
+            super.onBackPressed();
+            return;
+        }
+        web.evaluateJavascript("(window.chlrBack&&window.chlrBack())?'1':'0'", v -> {
+            if (v == null || !v.contains("1")) finish();
+        });
     }
 
     @Override

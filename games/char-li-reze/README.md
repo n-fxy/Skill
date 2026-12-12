@@ -1,20 +1,27 @@
-# چار ل ڕێزێ — Çar li rêzê
+# مالا یاریان — Mala yariyan
 
-یاریا چار دانکان ل سەر ئێک ڕێزێ، ب کوردی (بادینی).
+شەش یاریێن کوردی (بادینی) بۆ ١ تا ٤ یاریکەران ل سەر ئێک مۆبایلێ، هەمی ئۆفلاین.
+ئێک یاریکەر: دگەل کۆمپیوتەری، یان ب تنێ.
 
-- **کۆمپیوتەر** — ئۆفلاین، سێ ئاست: ئاسان، ناڤنجی، زەحمەت
-- **دوو کەس** — ئۆفلاین، ل سەر ئێک مۆبایلێ
-- **ئۆنلاین** — دگەل هەڤالەکی: ژوورەکێ چێکە و ژمارا وێ بفرێکە بۆ هەڤالێ خۆ
+| یاری | چ یە | یاریکەر |
+|---|---|---|
+| چار ل ڕێزێ | four in a row (bigger board for 3–4), online for two | ١–٤ |
+| خال و خانە | dots and boxes | ١–٤ |
+| جووتان ببینە | memory pairs with Kurdish words | ١–٤ |
+| پەیژە و مار | snakes and ladders | ١–٤ |
+| زار و بەخت | dice push-your-luck, first to 50 | ١–٤ |
+| زوو بکە! | reaction game, everyone at once on one phone | ١–٤ |
 
 ## Install on Android
 
-`CharLiReze.apk` in this folder. Copy it to the phone, open it, and allow
+`MalaYariyan.apk` in this folder. Copy it to the phone, open it, and allow
 "install unknown apps" when Android asks. Both players install the same APK.
 
 ## Layout
 
-- `www/` — the game: one HTML page plus two subset fonts. The same page is the
-  Claude artifact and the app's content.
+- `www/` — the games: `index.html` (layout and styles), `js/core.js` (players,
+  screens, dice, sound), one file per game in `js/`, `js/net.js` (online rooms)
+  and two subset fonts. The same files are the Claude artifact and the app's content.
 - `android/` — a small WebView app that serves `www/` from its assets.
 
 ## Online play
