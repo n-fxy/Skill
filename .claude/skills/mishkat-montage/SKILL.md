@@ -252,6 +252,11 @@ shaped correctly, account name correct. Send the video to the user.
      deliver the short cut as the main video and offer the full one.
    - **End on the most shareable line** (a short, quotable verdict such as «پێغەمبەر ﷺ و
      سەحابی خەتا سۆرن»), so the last thing people hear is worth sending on.
+   - **When to post.** The owner's Instagram audience data (Dec 2026, GMT+3, Duhok time) shows
+     followers are most active from 6 PM to midnight, with 6–9 PM and 9 PM–12 AM equally high.
+     The best days are Tuesday and Wednesday, 6–9 PM. When delivering a clip, suggest posting
+     early in that window (about 6:30–7:30 PM) so the first hours fall in the peak, and the
+     strongest clips on Tuesday or Wednesday evening.
 17. **"Show the teacher" (سەیدا د کلیپێ دا) and "very clean" (گەلەک ساڤی).** When the owner
    asks for the speaker on screen, alternate `footage` scenes of him with icon cards, one
    after the other (footage, icon, footage, icon…), and open the hook on his footage
