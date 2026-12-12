@@ -344,7 +344,7 @@ worship), worshippers (a row praying: people worshipping), medal (a great virtue
 becoming Muslim), door_closed (hiding, fear), door_open (openness), arm (strength), kisra (Persian
 state: Taq Kasra arch), rome (Roman state: temple front), spear (رمح), arrows (تیر),
 shield_arrows (taking the blows himself: خوە دا بەر), thorn (ستری), red_line (خەتا سۆر),
-purse (generosity: مەرد / الجود). In a `pair`, each item may
+purse (generosity: مەرد / الجود), kaaba (کەعبە), camel (the hijra: هجرەت). In a `pair`, each item may
 have its own `strike_at`. `hadith`/`quote` and `verse` accept `lines` (explicit line
 breaks; `text` must equal the lines joined by spaces). `"watermark": false` hides the
 logo on one scene.
