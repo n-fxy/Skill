@@ -125,6 +125,10 @@ CARDS = ["knight", "archers", "giant", "musketeer", "mini_pekka", "fireball", "a
          "inferno_dragon", "royal_giant", "zap", "goblin_gang", "bandit", "night_witch", "lumberjack",
          "magic_archer", "ram_rider", "royal_ghost", "golden_knight", "archer_queen", "skeleton_king",
          "mighty_miner", "monk", "little_prince", "goblinstein", "boss_bandit", "electro_giant", "firecracker"]
+CHAMPIONS = {"chr_archer_queen": "chr_champions/champion_hires_archer_queen.png",
+             "chr_golden_knight": "chr_champions/champion_hires_golden_knight.png",
+             "chr_mighty_miner": "chr_champions/champion_hires_mighty_miner_dl.png",
+             "chr_skeleton_king": "chr_champions/champion_hires_skeleton_king.png"}
 CHARS = ["knight", "archers", "giant", "musketeer", "mini_pekka", "hog_rider", "valkyrie", "baby_dragon", "prince",
          "witch", "pekka", "wizard", "mega_knight", "electro_wizard", "princess", "miner", "royal_giant", "bandit",
          "goblins", "barbarians", "bowler", "ice_spirit", "lumberjack", "night_witch", "magic_archer"]
@@ -255,6 +259,9 @@ def main():
         print("[pack] cards")
         for c in CARDS:
             fetch_one(f"card_{c}", "card", f"rapi:cards-150/{c.replace('_', '-')}.png", m, a.repo)
+        print("[pack] champions")
+        for name, path in CHAMPIONS.items():
+            fetch_one(name, "character", "rapi:" + path, m, a.repo)
         print("[pack] characters")
         for c in CHARS:
             fetch_one(f"chr_{c}", "character", f"rapi:chr/{c}.png", m, a.repo)

@@ -1,0 +1,159 @@
+{
+ "meta": {
+  "lang": "ckb",
+  "account": "Janaral",
+  "tag": "Janaral",
+  "socials": [
+   {
+    "platform": "instagram",
+    "handle": "janaral_cr"
+   },
+   {
+    "platform": "youtube",
+    "handle": "janaral_cr"
+   },
+   {
+    "platform": "tiktok",
+    "handle": "janaral_cr"
+   }
+  ],
+  "music": "cr:battle"
+ },
+ "audio": "voice.wav",
+ "words": "words.json",
+ "scenes": [
+  {
+   "type": "hype",
+   "start": 0.0,
+   "bg": "cr:evolution_origins",
+   "icon": "chr_archer_queen",
+   "icon_size": 0.5,
+   "lines": [
+    "ئیڤۆڵوشنی",
+    "ئارچەر کوین"
+   ]
+  },
+  {
+   "type": "hype",
+   "start": 3.26,
+   "bg": "cr:honor_and_exile",
+   "icon": "chr_archers",
+   "icon_size": 0.5,
+   "lines": [
+    "دوو",
+    "ئارچەری"
+   ]
+  },
+  {
+   "type": "hype",
+   "start": 7.1,
+   "bg": "cr:fight_night",
+   "icon": "card_archer_queen",
+   "lines": [
+    "هەر سێکیان",
+    "پێکەوە"
+   ]
+  },
+  {
+   "type": "hype",
+   "start": 9.89,
+   "bg": "cr:khaos",
+   "icon": "emote_king_hmm_anim",
+   "lines": [
+    "توانستەکەی"
+   ]
+  },
+  {
+   "type": "hype",
+   "start": 12.3,
+   "bg": "cr:midnight_mischief",
+   "transition": "zoom",
+   "icon": "emote_goblin_cool_anim",
+   "lines": [
+    "نادیار",
+    "دەبن!"
+   ]
+  },
+  {
+   "type": "hype",
+   "start": 14.57,
+   "bg": "cr:rock_and_rule",
+   "icon": "emote_barbarian_hype_anim",
+   "lines": [
+    "خێراتر",
+    "هێرش دەکەن"
+   ]
+  },
+  {
+   "type": "panel",
+   "start": 16.75,
+   "bg": "cr:siege_and_swish",
+   "header": "لە بەرگریدا",
+   "card": {
+    "title": "هێرشەکان ڕادەگرێت",
+    "accent": "green",
+    "items": [
+     {
+      "icon": "card_hog_rider",
+      "label": "هۆگ ڕایدەر"
+     },
+     {
+      "icon": "card_royal_giant",
+      "label": "ڕۆیاڵ جاینت"
+     },
+     {
+      "icon": "card_lava_hound",
+      "label": "لاڤا هاوند"
+     }
+    ]
+   }
+  },
+  {
+   "type": "hype",
+   "start": 25.1,
+   "bg": "cr:the_heist",
+   "transition": "zoom",
+   "icon": "tower_king_red",
+   "lines": [
+    "زیانێکی زۆر",
+    "لە تاوەر!"
+   ]
+  },
+  {
+   "type": "hype",
+   "start": 29.48,
+   "bg": "cr:stone_cold",
+   "icon": "card_musketeer",
+   "lines": [
+    "سێ مەسکەتیری",
+    "نادیار!"
+   ]
+  },
+  {
+   "type": "hype",
+   "start": 32.93,
+   "bg": "cr:goblin_world",
+   "icon": "emote_king_hmm_anim",
+   "lines": [
+    "ئایا زۆر",
+    "بەهێزە؟"
+   ]
+  },
+  {
+   "type": "hype",
+   "start": 36.16,
+   "bg": "cr:10th_anniversary",
+   "icon": "emote_king_thumbs_anim",
+   "lines": [
+    "ڕاکەت لە",
+    "کۆمێنت بنووسە"
+   ],
+   "end": 42.1
+  },
+  {
+   "type": "outro",
+   "start": 42.15,
+   "end": 47.15
+  }
+ ]
+}

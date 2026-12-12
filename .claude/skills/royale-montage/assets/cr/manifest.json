@@ -657,6 +657,13 @@
   "h": 133,
   "src": "rapi:chests/chest-wooden.png"
  },
+ "chr_archer_queen": {
+  "file": "chr_archer_queen.png",
+  "kind": "character",
+  "w": 495,
+  "h": 512,
+  "src": "rapi:chr_champions/champion_hires_archer_queen.png"
+ },
  "chr_archers": {
   "file": "chr_archers.png",
   "kind": "character",
@@ -713,6 +720,13 @@
   "h": 431,
   "src": "rapi:chr/goblins.png"
  },
+ "chr_golden_knight": {
+  "file": "chr_golden_knight.png",
+  "kind": "character",
+  "w": 512,
+  "h": 496,
+  "src": "rapi:chr_champions/champion_hires_golden_knight.png"
+ },
  "chr_hog_rider": {
   "file": "chr_hog_rider.png",
   "kind": "character",
@@ -754,6 +768,13 @@
   "w": 512,
   "h": 381,
   "src": "rapi:chr/mega_knight.png"
+ },
+ "chr_mighty_miner": {
+  "file": "chr_mighty_miner.png",
+  "kind": "character",
+  "w": 473,
+  "h": 512,
+  "src": "rapi:chr_champions/champion_hires_mighty_miner_dl.png"
  },
  "chr_miner": {
   "file": "chr_miner.png",
@@ -810,6 +831,13 @@
   "w": 512,
   "h": 344,
   "src": "rapi:chr/royal_giant.png"
+ },
+ "chr_skeleton_king": {
+  "file": "chr_skeleton_king.png",
+  "kind": "character",
+  "w": 512,
+  "h": 488,
+  "src": "rapi:chr_champions/champion_hires_skeleton_king.png"
  },
  "chr_valkyrie": {
   "file": "chr_valkyrie.png",
