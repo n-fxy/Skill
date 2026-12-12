@@ -41,7 +41,8 @@ def main():
     ap.add_argument("--from", dest="t_from", type=float)
     ap.add_argument("--to", dest="t_to", type=float)
     ap.add_argument("--no-sfx", action="store_true", help="narration only, no sound effects")
-    ap.add_argument("--sfx-level", type=float, default=0.0, help="dB offset for all sound effects")
+    ap.add_argument("--sfx-level", type=float, default=-6.0,
+                    help="dB offset for all sound effects (owner: quieter effects, so -6 by default)")
     ap.add_argument("--denoise", action="store_true", help="light FFT denoise + high-pass on the voice")
     ap.add_argument("--stills", help="comma-separated times (s)")
     ap.add_argument("--sheet", type=float, help="contact sheet: one still every N seconds")
