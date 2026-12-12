@@ -1,0 +1,111 @@
+/* Quran data: surah index, per-surah text, bookmarks, last read, search. */
+(function () {
+  'use strict';
+  var P = window.Pawan;
+  var Q = P.Q = { index: null, cache: {} };
+
+  // Tafsira Sanahi is the one text under the ayahs ("none" hides it)
+  Q.TRANS = {
+    t4: { name: 'تەفسیرا ساناهی', by: 'مامۆستا تەحسین ئیبراهیم دۆسکی (بادینی)' }
+  };
+  Q.trKey = function () { return 't4'; };
+  Q.tr = function (d) { return d.t4; };
+  /** Tafsira Sanahi explains some ayahs together: the [first, last] ayah of the group holding ayah a. */
+  Q.group = function (d, a) {
+    var g = d.g4 || [];
+    for (var i = 0; i < g.length; i++) if (a >= g[i][0] && a <= g[i][1]) return g[i];
+    return [a, a];
+  };
+  /** The explanation shown for ayah a (for a group, the explanation of the whole group). */
+  Q.trText = function (d, a) { return d.t4[Q.group(d, a)[0] - 1]; };
+  // a few short, well-known ayahs for "ayah of the day"
+  Q.DAILY = [[2, 152], [2, 186], [2, 286], [3, 8], [3, 139], [3, 173], [7, 56], [8, 46], [9, 51], [11, 88],
+    [13, 28], [14, 7], [16, 97], [17, 24], [18, 10], [20, 114], [21, 87], [25, 63], [29, 69], [33, 41],
+    [39, 53], [40, 60], [49, 13], [51, 56], [55, 13], [59, 22], [65, 3], [93, 5], [94, 5], [94, 6]];
+
+  function getJSON(url) {
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error(url); return r.json(); });
+  }
+  Q.loadIndex = function () {
+    if (Q.index) return Promise.resolve(Q.index);
+    return getJSON('data/index.json').then(function (d) { Q.index = d; return d; });
+  };
+  Q.surah = function (n) {
+    if (Q.cache[n]) return Promise.resolve(Q.cache[n]);
+    return getJSON('data/q/' + n + '.json').then(function (d) { Q.cache[n] = d; return d; });
+  };
+  Q.info = function (n) { return Q.index.surahs[n - 1]; };
+  Q.plainName = function (n) { return Q.info(n).ar.replace(/[\u064b-\u0670\u06d6-\u06ed]/g, ''); };
+  /** An ayah's text (or a surah's name) for the screen, as the mushaf has it:
+      - alif-lam-mim on its own (al-Baqarah, Al Imran, al-Ankabut to as-Sajda): the Quran font joins the lam and the
+        mim into one shape, and their two maddas fall on each other; a zero-width joiner between them keeps the
+        letters joined but apart, each with its own madda;
+      - the small (dagger) alif: the text has a fatha before it too ("ٱلْكِتَٰبُ"), which the font draws on top of
+        it; the mushaf has the small alif alone;
+      - a madda on the small alif of an alif maqsura ("وَعَلَىٰٓ", "إِلَىٰٓ"): the font puts it over the letter
+        before, on that letter's fatha; as the small high madda it sits on the small alif. (On the small alif of
+        any other letter, "أُو۟لَٰٓئِكَ", the font places the madda right.) */
+  Q.show = function (t) {
+    return t.replace(/\u0644\u0653\u0645\u0653/g, '\u0644\u0653\u200d\u0645\u0653').replace(/\u064e(?=\u0670)/g, '')
+      .replace(/\u0649\u0670\u0653/g, '\u0649\u0670\u06e4');
+  };
+  /** Q.show as HTML: the place of sajdah (۩) in the mushaf's own sign (a mihrab; the Quran font has a flower). */
+  Q.html = function (t) { return P.esc(Q.show(t)).replace(/\u06e9/g, '<span class="sajda-sign">\u06e9</span>'); };
+  Q.typeName = function (t) { return t === 'm' ? 'مەککی' : 'مەدەنی'; };
+
+  // ---------- last read & bookmarks ----------
+  Q.lastRead = function () { return P.load('lastRead', null); };
+  Q.setLastRead = function (s, a) { P.save('lastRead', { s: s, a: a, t: Date.now() }); };
+  Q.bookmarks = function () { return P.load('bookmarks', []); };
+  Q.isBookmarked = function (s, a) { return Q.bookmarks().some(function (b) { return b.s === s && b.a === a; }); };
+  Q.toggleBookmark = function (s, a) {
+    var list = Q.bookmarks(), i = -1;
+    list.forEach(function (b, k) { if (b.s === s && b.a === a) i = k; });
+    if (i > -1) list.splice(i, 1); else list.unshift({ s: s, a: a, t: Date.now() });
+    P.save('bookmarks', list);
+    return i === -1;
+  };
+
+  // ---------- ayah of the day ----------
+  Q.daily = function (date) {
+    var d = date || new Date();
+    var day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000));
+    return Q.DAILY[day % Q.DAILY.length];
+  };
+
+  // ---------- full-text search ----------
+  var all = null;
+  Q.loadAll = function () {
+    if (all) return Promise.resolve(all);
+    var jobs = [];
+    for (var n = 1; n <= 114; n++) jobs.push(Q.surah(n));
+    return Promise.all(jobs).then(function (list) {
+      all = list.map(function (d) {
+        return {
+          n: d.n,
+          a: d.a.map(P.norm),
+          t4: d.t4.map(P.norm)
+        };
+      });
+      return all;
+    });
+  };
+  Q.search = function (query, limit) {
+    var words = P.norm(query).split(/\s+/).filter(Boolean);
+    if (!words.length) return Promise.resolve({ total: 0, items: [] });
+    var tr = Q.trKey();
+    return Q.loadAll().then(function (data) {
+      var items = [], total = 0;
+      data.forEach(function (s) {
+        for (var i = 0; i < s.a.length; i++) {
+          var hay = s.a[i] + ' ' + s[tr][i];
+          if (words.every(function (w) { return hay.indexOf(w) > -1; })) {
+            total++;
+            if (items.length < (limit || 150)) items.push({ s: s.n, a: i + 1 });
+          }
+        }
+      });
+      return { total: total, items: items };
+    });
+  };
+})();

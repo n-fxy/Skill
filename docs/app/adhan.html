@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>بانگ</title>
+<!--
+  The screen while the adhan plays (AdhanActivity, also over the lock screen): a drawn sky for the prayer's time of
+  day, the mosque, the call going out from its minarets, and the adhan's words as the muezzin says them. When the
+  adhan is over, the screen closes after a while. ?k=fajr|dhuhr|asr|maghrib|isha|test &n=name &t=time, from the app;
+  window.PawanAdhan: stop(), close(), playing().
+-->
+<style>
+@font-face { font-family: "Kufi"; src: url("fonts/reem-kufi.ttf"); font-weight: 400 700; font-display: block; }
+@font-face { font-family: "Quran"; src: url("fonts/amiri-quran.ttf"); font-display: block; }
+:root {
+  --sky1: #050b1f; --sky2: #0d1d48; --sky3: #27407a; --glow: rgba(255, 214, 140, .0);
+  --sil: #060c1d; --sil2: rgba(10, 20, 48, .75); --win: #ffcf7a; --gold: #f1d58a; --ink: #fff7e6;
+  --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--sky1); color: var(--ink); font-family: "Kufi", sans-serif; -webkit-user-select: none; user-select: none; }
+
+/* ---------- the sky, by the time of the prayer ---------- */
+.sky { position: fixed; inset: 0; background: linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 48%, var(--sky3) 78%); animation: in 1.6s ease-out both; }
+.sky::after { /* light low over the horizon, behind the mosque */
+  content: ""; position: absolute; left: -20%; right: -20%; bottom: 8%; height: 55%;
+  background: radial-gradient(ellipse 50% 55% at 50% 100%, var(--glow), transparent 70%); animation: breathe 7s ease-in-out infinite;
+}
+body.fajr    { --sky1: #070d26; --sky2: #2a2f6b; --sky3: #c77d8a; --glow: rgba(255, 170, 140, .55); --sil: #0a0f26; --sil2: rgba(40, 40, 90, .6); }
+body.dhuhr   { --sky1: #1f5fb8; --sky2: #4f95dc; --sky3: #b9dcf3; --glow: rgba(255, 255, 230, .55); --sil: #122448; --sil2: rgba(40, 80, 140, .45); }
+body.asr     { --sky1: #2d5b9e; --sky2: #d39a55; --sky3: #f3cf8a; --glow: rgba(255, 210, 130, .6); --sil: #1d1a33; --sil2: rgba(110, 80, 70, .45); }
+body.maghrib { --sky1: #241a4d; --sky2: #9c3f6b; --sky3: #f39a4d; --glow: rgba(255, 140, 70, .75); --sil: #160d26; --sil2: rgba(80, 35, 70, .55); }
+body.isha    { --sky1: #02050f; --sky2: #0a1538; --sky3: #1b2d63; --glow: rgba(120, 150, 255, .25); --sil: #03071a; --sil2: rgba(20, 35, 80, .7); }
+
+.stars { position: fixed; inset: 0 0 35% 0; pointer-events: none; }
+.stars i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px rgba(255, 255, 255, .8); animation: twinkle 3s ease-in-out infinite; }
+body.dhuhr .stars, body.asr .stars { display: none; }
+body.fajr .stars { opacity: .55; }
+body.maghrib .stars { opacity: .35; inset: 0 0 60% 0; }
+
+.sun { position: fixed; width: 92px; height: 92px; border-radius: 50%; pointer-events: none; display: none; animation: in 2s .3s ease-out both; }
+.sun::before { content: ""; position: absolute; inset: -150%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 240, 200, .55), rgba(255, 220, 150, .15) 35%, transparent 60%); animation: breathe 6s ease-in-out infinite; }
+.sun::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fffef5, #fff1b8 55%, #ffd77a); }
+body.dhuhr .sun { display: block; top: calc(3% + var(--sat)); left: 5%; width: 64px; height: 64px; }
+body.asr .sun { display: block; top: 43%; left: 6%; width: 62px; height: 62px; }
+body.asr .sun::after { background: radial-gradient(circle at 40% 35%, #fff8e0, #ffd98a 60%, #ffb85a); }
+body.maghrib .sun { display: block; bottom: 25%; left: calc(50% - 70px); width: 140px; height: 140px; }
+body.maghrib .sun::after { background: radial-gradient(circle at 50% 40%, #ffe4a0, #ff9a4a 60%, #f0643a); }
+body.maghrib .sun::before { background: radial-gradient(circle, rgba(255, 150, 80, .6), rgba(255, 110, 60, .2) 35%, transparent 62%); }
+
+.moon { position: fixed; top: calc(3% + var(--sat)); left: 7%; width: 50px; height: 50px; display: none; animation: in 2s .4s ease-out both; }
+.moon::before { content: ""; position: absolute; inset: -60%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 240, 200, .25), transparent 60%); }
+.moon::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset -11px 6px 0 0 #fbe7b0; transform: rotate(-20deg); filter: drop-shadow(0 0 10px rgba(255, 230, 170, .6)); }
+body.isha .moon, body.fajr .moon { display: block; }
+body.fajr .moon { opacity: .6; }
+
+/* dust of light, going up slowly */
+.dust { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.dust i { position: absolute; bottom: -10px; width: 4px; height: 4px; border-radius: 50%; background: radial-gradient(circle, #fff3c4, rgba(255, 210, 120, 0)); animation: rise linear infinite; }
+
+/* ---------- the mosque ---------- */
+.scene { position: fixed; left: 0; right: 0; bottom: 0; height: 52%; animation: up 1.6s .2s cubic-bezier(.2, .8, .2, 1) both; }
+.scene svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.far { fill: var(--sil2); }
+.near { fill: var(--sil); }
+.win { fill: var(--win); animation: lamp 4s ease-in-out infinite; }
+.win.b { animation-delay: -1.3s; } .win.c { animation-delay: -2.6s; }
+.halo { fill: url(#halo); animation: lamp 4s ease-in-out infinite; }
+.ring { fill: none; stroke: var(--gold); stroke-width: 1.4; transform-box: fill-box; transform-origin: center; opacity: 0; animation: call 3.6s cubic-bezier(.2, .6, .3, 1) infinite; }
+.ring.d1 { animation-delay: 1.2s; } .ring.d2 { animation-delay: 2.4s; }
+.crescent { fill: var(--gold); }
+.ground { fill: var(--sil); }
+
+/* ---------- the words ---------- */
+.top { position: fixed; top: calc(7% + var(--sat)); left: 0; right: 0; text-align: center; padding: 0 20px; }
+.kicker { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(241, 213, 138, .35); font-size: 14px; color: var(--gold); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: drop .9s .5s ease-out both; }
+.kicker .dot { width: 7px; height: 7px; border-radius: 50%; background: #ff6b5a; box-shadow: 0 0 0 0 rgba(255, 107, 90, .7); animation: live 1.6s ease-out infinite; }
+.title { margin: 14px 0 0; font-size: 34px; font-weight: 700; line-height: 1.3; text-shadow: 0 4px 20px rgba(0, 0, 0, .35); animation: drop 1s .7s ease-out both; }
+.time { margin-top: 2px; font-size: 17px; color: rgba(255, 247, 230, .85); direction: rtl; animation: drop 1s .85s ease-out both; }
+/* the words of the adhan, each as the muezzin says it: the phrase before goes up and fades out first, then the
+   next comes in word by word, each rising out of a soft blur, with light passing over it */
+.words { position: relative; margin-top: 3vh; min-height: 3.3em; display: grid; align-items: center; font-family: "Quran", serif;
+  font-size: clamp(40px, 12.5vw, 60px); line-height: 1.45; animation: drop 1.2s 1s ease-out both;
+  --ph-a: #c99a3e; --ph-b: #fff3c4; --ph-c: #f1d58a; --ph-shadow: rgba(0, 0, 0, .4); }
+/* on the bright skies (noon, afternoon, sunset): light words with a deeper shadow, so they stand out from the sky */
+body.dhuhr .words, body.asr .words, body.maghrib .words { --ph-a: #fff1d2; --ph-b: #ffffff; --ph-c: #fff8e6; --ph-shadow: rgba(70, 35, 5, .6); }
+.words .ph { grid-area: 1 / 1; display: block; padding: .1em 6px .32em; filter: drop-shadow(0 3px 12px var(--ph-shadow)); }
+.words .ph.long { font-size: .74em; }
+.words .ph.out { animation: phOut .42s ease-in forwards; }
+.words .w { display: inline-block; padding: .1em .04em .3em; margin: -.1em 0 -.3em;
+  background: linear-gradient(100deg, var(--ph-a) 20%, var(--ph-b) 40%, var(--ph-c) 50%, var(--ph-a) 70%); background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  opacity: 0; animation: wIn .75s cubic-bezier(.2, .8, .2, 1) forwards, shine 5s ease-in-out infinite; animation-delay: var(--d), calc(var(--d) + .8s); }
+/* where in the adhan: a dot for each phrase */
+.steps { display: flex; justify-content: center; gap: 7px; margin-top: 18px; min-height: 8px; direction: rtl; animation: in 1s 1.4s both; }
+.steps i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 247, 230, .4); transition: background .4s, transform .4s, box-shadow .4s; }
+.steps i.past { background: rgba(241, 213, 138, .75); }
+.steps i.now { background: var(--gold); transform: scale(1.5); box-shadow: 0 0 10px rgba(241, 213, 138, .9); }
+body.done .steps { display: none; }
+body.done .kicker .dot { display: none; }
+body.done .ring { animation: none; opacity: 0; }
+
+.bottom { position: fixed; left: 0; right: 0; bottom: calc(26px + var(--sab)); display: grid; justify-items: center; gap: 10px; }
+.stop { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 58px; padding: 0 30px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .35);
+  background: rgba(8, 14, 36, .58); color: #fff; font: 700 18px "Kufi", sans-serif; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .5); animation: up 1s 1.3s ease-out both; transition: transform .15s; }
+.stop:active { transform: scale(.95); }
+.stop::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 2px solid rgba(241, 213, 138, .7); animation: pulse 2.2s ease-out infinite; }
+.stop svg { width: 22px; height: 22px; }
+body.done .stop::before { display: none; }
+
+@keyframes in { from { opacity: 0; } }
+@keyframes up { from { opacity: 0; transform: translateY(40px); } }
+@keyframes drop { from { opacity: 0; transform: translateY(-14px); } }
+@keyframes twinkle { 0%, 100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes breathe { 0%, 100% { opacity: .8; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes rise { from { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } to { transform: translateY(-75vh); opacity: 0; } }
+@keyframes lamp { 0%, 100% { opacity: .82; } 50% { opacity: 1; } }
+@keyframes call { 0% { transform: scale(.4); opacity: .0; } 10% { opacity: .85; } 100% { transform: scale(9); opacity: 0; } }
+@keyframes shine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+@keyframes live { 0% { box-shadow: 0 0 0 0 rgba(255, 107, 90, .7); } 100% { box-shadow: 0 0 0 9px rgba(255, 107, 90, 0); } }
+@keyframes pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.12, 1.4); opacity: 0; } }
+@keyframes wIn { from { opacity: 0; transform: translateY(.45em) scale(.88); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes phOut { to { opacity: 0; transform: translateY(-.5em) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; } .words .w { animation-delay: 0s !important; } }
+@media (max-height: 620px) { .words { font-size: 36px; margin-top: 1vh; } .title { font-size: 28px; } .scene { height: 46%; } }
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<div class="stars" id="stars"></div>
+<div class="sun"></div>
+<div class="moon"></div>
+<div class="dust" id="dust"></div>
+
+<div class="scene" aria-hidden="true">
+  <svg viewBox="50 0 300 300" preserveAspectRatio="xMidYMax meet">
+    <defs>
+      <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <!-- the town far away -->
+    <g class="far">
+      <path d="M-40 300V228h30v-14c0-10 14-18 14-18s14 8 14 18v14h22v-30h8v-26l4-8 4 8v26h8v30h26v-10c0-12 18-20 18-20s18 8 18 20v10h18V300z"/>
+      <path d="M262 300v-62h18v-12c0-11 16-19 16-19s16 8 16 19v12h20v-36h6v-30l5-9 5 9v30h6v36h24v-8c0-9 13-15 13-15s13 6 13 15v8h20V300z"/>
+    </g>
+    <!-- the call going out from the minarets -->
+    <circle class="ring" cx="74" cy="104" r="6"/><circle class="ring d1" cx="74" cy="104" r="6"/><circle class="ring d2" cx="74" cy="104" r="6"/>
+    <circle class="ring d1" cx="326" cy="104" r="6"/><circle class="ring d2" cx="326" cy="104" r="6"/><circle class="ring" cx="326" cy="104" r="6"/>
+    <!-- light behind the dome -->
+    <ellipse class="halo" cx="200" cy="150" rx="150" ry="90"/>
+    <g class="near">
+      <!-- minarets -->
+      <path d="M66 300V120h-5v-8h26v8h-5V300z"/>
+      <path d="M67 112V84c0-6 7-10 7-10s7 4 7 10v28z"/>
+      <path d="M69 76l5-30 5 30z"/>
+      <path d="M64 182h20v7H64z"/>
+      <path d="M318 300V120h-5v-8h26v8h-5V300z"/>
+      <path d="M319 112V84c0-6 7-10 7-10s7 4 7 10v28z"/>
+      <path d="M321 76l5-30 5 30z"/>
+      <path d="M316 182h20v7h-20z"/>
+      <!-- the wings and their small domes -->
+      <path d="M86 300V212h28v88z"/>
+      <path d="M86 212c0-10 14-18 14-18s14 8 14 18z"/>
+      <path d="M286 300V212h28v88z"/>
+      <path d="M286 212c0-10 14-18 14-18s14 8 14 18z"/>
+      <!-- the prayer hall and its dome -->
+      <path d="M110 300V176h180v124z"/>
+      <path d="M118 178c0-46 40-70 82-96 42 26 82 50 82 96z"/>
+      <path d="M124 178h152v-6H124z"/>
+      <path d="M198.5 82V60h3v22z"/>
+    </g>
+    <path class="crescent" d="M203.2 44.5a8 8 0 1 0 0 13 6.3 6.3 0 1 1 0-13z"/>
+    <path class="crescent" d="M77 34a5 5 0 1 0 0 8 3.9 3.9 0 1 1 0-8zM329 34a5 5 0 1 0 0 8 3.9 3.9 0 1 1 0-8z"/>
+    <!-- lit windows and the door -->
+    <g>
+      <path class="win" d="M132 252v-22a9 9 0 0 1 18 0v22z"/>
+      <path class="win b" d="M160 252v-22a9 9 0 0 1 18 0v22z"/>
+      <path class="win c" d="M222 252v-22a9 9 0 0 1 18 0v22z"/>
+      <path class="win" d="M250 252v-22a9 9 0 0 1 18 0v22z"/>
+      <path class="win b" d="M186 300v-50a14 14 0 0 1 28 0v50z"/>
+      <path class="win c" d="M94 262v-14a6 6 0 0 1 12 0v14z"/>
+      <path class="win" d="M294 262v-14a6 6 0 0 1 12 0v14z"/>
+      <path class="win b" d="M70.5 160v-14a3.5 3.5 0 0 1 7 0v14zM322.5 160v-14a3.5 3.5 0 0 1 7 0v14z"/>
+      <path class="win c" d="M192 156v-14a8 8 0 0 1 16 0v14z"/>
+    </g>
+    <rect class="ground" x="-200" y="296" width="800" height="40"/>
+  </svg>
+</div>
+
+<div class="top">
+  <div class="kicker"><span class="dot"></span><span id="kick">بانگ دهێتە خواندن</span></div>
+  <h1 class="title" id="title">بانگ</h1>
+  <div class="time" id="time"></div>
+  <div class="words" id="words"></div>
+  <div class="steps" id="steps"></div>
+</div>
+
+<div class="bottom">
+  <button class="stop" id="stop" type="button"><svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor"/></svg><span id="stopTxt">راوەستاندنا بانگێ</span></button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var A = window.PawanAdhan || null;
+  var q = {};
+  location.search.slice(1).split('&').forEach(function (kv) { if (!kv) return; var i = kv.indexOf('='); q[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1)); });
+  var key = q.k || 'test', name = q.n || '', time = q.t || '';
+  // the sky of the prayer's time; the test adhan gets the sky of now
+  var look = key;
+  if (['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].indexOf(look) < 0) {
+    var h = new Date().getHours();
+    look = h >= 4 && h < 7 ? 'fajr' : h >= 7 && h < 15 ? 'dhuhr' : h >= 15 && h < 17 ? 'asr' : h >= 17 && h < 19 ? 'maghrib' : 'isha';
+  }
+  document.body.className = look;
+  document.getElementById('title').textContent = key === 'test' ? 'تاقیکرنا بانگێ' : 'بانگا ' + name;
+  document.getElementById('time').textContent = key === 'test' ? 'بانگ ل سەر ڤێ مۆبایلێ کار دکەت' : 'دەمێ نڤێژا ' + name + ' هات' + (time ? ' · ' + time : '');
+
+  // stars and dust, scattered anew each time
+  var R = Math.random, stars = document.getElementById('stars'), dust = document.getElementById('dust'), i, s;
+  for (i = 0; i < 90; i++) {
+    s = document.createElement('i');
+    var z = R() < .15 ? 3 : R() < .5 ? 2 : 1.4;
+    s.style.cssText = 'left:' + (R() * 100) + '%;top:' + (Math.pow(R(), 1.4) * 100) + '%;width:' + z + 'px;height:' + z + 'px;animation-delay:' + (-R() * 3) + 's;animation-duration:' + (2 + R() * 3) + 's';
+    stars.appendChild(s);
+  }
+  for (i = 0; i < 22; i++) {
+    s = document.createElement('i');
+    var d = 3 + R() * 4;
+    s.style.cssText = 'left:' + (R() * 100) + '%;width:' + d + 'px;height:' + d + 'px;animation-duration:' + (9 + R() * 10) + 's;animation-delay:' + (-R() * 18) + 's';
+    dust.appendChild(s);
+  }
+
+  // ---- the words, as the muezzin says them ----
+  // Each recording's phrases (seconds where each starts, found from its pauses and checked with a speech model):
+  // a = "Allahu akbar" twice in one breath, s1/s2 the two testimonies, p/f "come to prayer / to success",
+  // k "prayer is better than sleep" (fajr), l "la ilaha illa Allah".
+  var PH = {
+    a: 'ٱللَّهُ أَكْبَرُ<br>ٱللَّهُ أَكْبَرُ',
+    s1: 'أَشْهَدُ أَن لَّا إِلَٰهَ إِلَّا ٱللَّهُ',
+    s2: 'أَشْهَدُ أَنَّ مُحَمَّدًا رَّسُولُ ٱللَّهِ',
+    p: 'حَيَّ عَلَى ٱلصَّلَاةِ',
+    f: 'حَيَّ عَلَى ٱلْفَلَاحِ',
+    k: 'ٱلصَّلَاةُ خَيْرٌ مِّنَ ٱلنَّوْمِ',
+    l: 'لَا إِلَٰهَ إِلَّا ٱللَّهُ'
+  };
+  var LONG = { s1: 1, s2: 1, k: 1 };
+  var STD = 'a a s1 s1 s2 s2 p p f f a l';
+  var TIMES = {
+    adhan_raad: [STD, '0 20.9 46.8 72 99.9 121.9 147.8 168.8 191.2 212.4 240.3 257.8'],
+    adhan_shakoor: [STD, '0.2 12.7 25.6 40.8 56.1 67.4 81.4 90 100.6 109.7 121 129.2'],
+    adhan: [STD, '0.9 18.4 33 45.4 60.7 72.8 86.2 96.2 106.9 117.5 128.3 144.7'],
+    adhan_fakhri: [STD, '2.1 17 32.6 44 55.7 67.6 84.9 94.6 112.6 123.3 136.2 150.2'],
+    adhan_makkah: [STD, '0.3 20.2 39.2 52.6 73 85.5 105.4 123 142.7 159.8 177.5 194.7'],
+    adhan_makkah_fajr: ['a a s1 s1 s2 s2 p p f f k k a l', '0.3 20.2 39.2 52.6 73 85.5 105.4 123 142.7 159.8 178.6 200.5 220.1 237.3'],
+    adhan_makkah_short: ['a a', '0.3 20.2'],
+    adhan_madinah: ['a a s1 s2 s2 p p f f a l', '1 22.9 47.5 68.2 91.8 113.1 134.3 154.5 176.3 195.2 212.1'],
+    adhan_madinah_short: ['a a', '1 22.4']
+  };
+  var words = document.getElementById('words'), steps = document.getElementById('steps');
+  var track = A && A.track ? String(A.track() || '') : (q.track || 'adhan_raad');
+  var t0 = Date.now(), speed = parseFloat(q.speed) || 1;
+  var plan = TIMES[track] ? { ks: TIMES[track][0].split(' '), at: TIMES[track][1].split(' ').map(Number) } : null;
+  var shown = -1;
+  function pos() {    // where the adhan is, in seconds (in a browser: as if it started when the page did)
+    if (A && A.position) { var ms = A.position(); return ms < 0 ? -1 : ms / 1000; }
+    return (Date.now() - t0) / 1000 * speed;
+  }
+  // a phrase in, word by word (a line each for Allahu akbar said twice); after the one before has gone (wait ms)
+  function phrase(k, wait) {
+    var el = document.createElement('span'), n = 0;
+    el.className = 'ph' + (LONG[k] ? ' long' : '');
+    el.innerHTML = PH[k].split('<br>').map(function (line) {
+      return line.split(' ').map(function (w) {
+        return '<span class="w" style="--d:' + (wait + 160 * n++) + 'ms">' + w + '</span>';
+      }).join(' ');
+    }).join('<br>');
+    words.appendChild(el);
+  }
+  function show(i) {
+    var k = plan.ks[i], old = words.querySelector('.ph:not(.out)');
+    if (old) {    // the words before go up and fade, then the next come (also when the same words are said again)
+      old.classList.add('out');
+      setTimeout(function () { if (old.parentNode) old.parentNode.removeChild(old); }, 450);
+    }
+    phrase(k, old ? 420 : 1000);
+    shown = i;
+    var dots = steps.children;
+    for (var d = 0; d < dots.length; d++) dots[d].className = d < i ? 'past' : d === i ? 'now' : '';
+  }
+  function follow() {
+    if (over) return;
+    var t = pos();
+    if (t >= 0) {
+      var i = -1;
+      while (i + 1 < plan.at.length && plan.at[i + 1] <= t + 0.3) i++;    // a moment early: the words as the voice starts
+      if (i >= 0 && i !== shown) show(i);
+    }
+    setTimeout(follow, 200);
+  }
+  if (plan) {
+    steps.innerHTML = plan.ks.map(function () { return '<i></i>'; }).join('');
+    setTimeout(follow, 300);
+  } else {
+    phrase('a', 900);
+  }
+
+  // when the adhan is over: the screen goes after a while
+  var over = false, closeTimer = 0;
+  window.adhanEnded = function () {
+    if (over) return; over = true;
+    document.body.classList.add('done');
+    document.getElementById('kick').textContent = 'بانگ ب دوماهی هات';
+    document.getElementById('stopTxt').textContent = 'گرتن';
+    closeTimer = setTimeout(close, 20000);
+  };
+  function close() {
+    document.body.style.transition = 'opacity .6s'; document.body.style.opacity = '0';
+    setTimeout(function () { if (A) A.close(); }, 600);
+  }
+  document.getElementById('stop').addEventListener('click', function () {
+    if (!over && A) A.stop();
+    clearTimeout(closeTimer); close();
+  });
+  // in a browser (no app): as if an adhan of 25 s
+  if (!A) setTimeout(window.adhanEnded, plan && q.speed ? (plan.at[plan.at.length - 1] + 18) * 1000 / speed : 25000);
+})();
+</script>
+</body>
+</html>

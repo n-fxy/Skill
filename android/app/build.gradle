@@ -1,0 +1,50 @@
+plugins {
+    id "com.android.application"
+}
+
+// Signing secrets live in keystore.properties (never committed):
+//   storeFile=/path/to/pawan-release.jks
+//   storePassword=...
+//   keyAlias=pawan
+//   keyPassword=...
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file("keystore.properties")
+if (keystoreFile.exists()) keystoreFile.withInputStream { keystoreProps.load(it) }
+
+android {
+    namespace "com.pawankurdi.app"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.pawankurdi.app"
+        minSdk 24
+        targetSdk 36
+        versionCode 45
+        versionName "6.3.3"
+    }
+
+    signingConfigs {
+        release {
+            if (keystoreProps["storeFile"]) {
+                storeFile file(keystoreProps["storeFile"])
+                storePassword keystoreProps["storePassword"]
+                keyAlias keystoreProps["keyAlias"]
+                keyPassword keystoreProps["keyPassword"]
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
+            if (keystoreProps["storeFile"]) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
