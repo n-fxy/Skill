@@ -43,7 +43,8 @@
       - the small (dagger) alif: the text has a fatha before it too ("ٱلْكِتَٰبُ"), which the font draws on top of
         it; the mushaf has the small alif alone;
       - a madda on the small alif of an alif maqsura ("وَعَلَىٰٓ", "إِلَىٰٓ"): the font puts it over the letter
-        before, on that letter's fatha; as the small high madda it sits on the small alif. (On the small alif of
+        before, against its stem and fatha; as the small high madda (which tools/quran_font.py moved in the font) it sits
+        on the small alif, apart from them. (On the small alif of
         any other letter, "أُو۟لَٰٓئِكَ", the font places the madda right.) */
   Q.show = function (t) {
     return t.replace(/\u0644\u0653\u0645\u0653/g, '\u0644\u0653\u200d\u0645\u0653').replace(/\u064e(?=\u0670)/g, '')
