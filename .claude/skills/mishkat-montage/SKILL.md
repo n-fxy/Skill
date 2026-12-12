@@ -214,7 +214,8 @@ shaped correctly, account name correct. Send the video to the user.
 14. **Fillers** («هە»، «ئە») and breaths need no subtitle; every real word does.
 15. **Working with the owner:** keep messages short and few questions. Send a contact
    sheet, then the video. When you need something (text, one word), ask for exactly
-   that.
+   that. A clips session is only for clips (owner: «ئەڤە جهێ کلیپێت مەیە»): do no
+   app or website work there; that work belongs in its own session.
 16. **Hook the first second (from the channel's Instagram insights).** A 75 s Reel had an
    81 % skip rate and 4 s average watch time. Its first frame was a dark fade and the
    opening was a name card. But the people who stayed shared it more than usual, so the
