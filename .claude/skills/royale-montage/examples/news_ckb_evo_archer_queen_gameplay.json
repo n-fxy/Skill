@@ -1,0 +1,218 @@
+{
+ "meta": {
+  "lang": "ckb",
+  "account": "Janaral",
+  "tag": "Janaral",
+  "socials": [
+   {
+    "platform": "instagram",
+    "handle": "janaral_cr"
+   },
+   {
+    "platform": "youtube",
+    "handle": "janaral_cr"
+   },
+   {
+    "platform": "tiktok",
+    "handle": "janaral_cr"
+   }
+  ],
+  "music": "cr:battle"
+ },
+ "audio": "voice.wav",
+ "words": "words.json",
+ "scenes": [
+  {
+   "type": "hype",
+   "start": 0.0,
+   "bg": "cr:evolution_origins",
+   "icon": "chr_archer_queen",
+   "icon_size": 0.5,
+   "lines": [
+    "ئیڤۆڵوشنی",
+    "ئارچەر کوین"
+   ]
+  },
+  {
+   "type": "clip",
+   "start": 3.26,
+   "video": "gameplay.mp4",
+   "src_start": 4.4,
+   "speed": 1.0,
+   "crop": [
+    0.037,
+    0.227,
+    0.63,
+    0.713
+   ],
+   "subs": true,
+   "zoom": 0.06,
+   "y": 0.2,
+   "lines": [
+    "دوو",
+    "ئارچەری"
+   ]
+  },
+  {
+   "type": "clip",
+   "start": 7.1,
+   "video": "gameplay.mp4",
+   "src_start": 8.2,
+   "speed": 1.0,
+   "crop": [
+    0.037,
+    0.227,
+    0.63,
+    0.713
+   ],
+   "subs": true,
+   "zoom": 0.06,
+   "y": 0.2,
+   "lines": [
+    "هەر سێکیان",
+    "پێکەوە"
+   ]
+  },
+  {
+   "type": "clip",
+   "start": 9.89,
+   "video": "gameplay.mp4",
+   "src_start": 6.6,
+   "speed": 0.6,
+   "crop": [
+    0.037,
+    0.227,
+    0.63,
+    0.713
+   ],
+   "subs": true,
+   "zoom": 0.06,
+   "y": 0.2,
+   "lines": [
+    "توانستەکەی"
+   ]
+  },
+  {
+   "type": "clip",
+   "start": 12.3,
+   "video": "gameplay.mp4",
+   "src_start": 11.0,
+   "speed": 1.0,
+   "crop": [
+    0.037,
+    0.227,
+    0.63,
+    0.713
+   ],
+   "subs": true,
+   "zoom": 0.06,
+   "y": 0.2,
+   "lines": [
+    "نادیار",
+    "دەبن!"
+   ]
+  },
+  {
+   "type": "clip",
+   "start": 14.57,
+   "video": "gameplay.mp4",
+   "src_start": 13.0,
+   "speed": 1.0,
+   "crop": [
+    0.037,
+    0.227,
+    0.63,
+    0.713
+   ],
+   "subs": true,
+   "zoom": 0.06,
+   "y": 0.2,
+   "lines": [
+    "خێراتر",
+    "هێرش دەکەن"
+   ]
+  },
+  {
+   "type": "panel",
+   "start": 16.75,
+   "bg": "cr:siege_and_swish",
+   "header": "لە بەرگریدا",
+   "card": {
+    "title": "هێرشەکان ڕادەگرێت",
+    "accent": "green",
+    "items": [
+     {
+      "icon": "card_hog_rider",
+      "label": "هۆگ ڕایدەر"
+     },
+     {
+      "icon": "card_royal_giant",
+      "label": "ڕۆیاڵ جاینت"
+     },
+     {
+      "icon": "card_lava_hound",
+      "label": "لاڤا هاوند"
+     }
+    ]
+   }
+  },
+  {
+   "type": "hype",
+   "start": 25.1,
+   "bg": "cr:the_heist",
+   "transition": "zoom",
+   "icon": "tower_king_red",
+   "lines": [
+    "زیانێکی زۆر",
+    "لە تاوەر!"
+   ]
+  },
+  {
+   "type": "hype",
+   "start": 29.48,
+   "bg": "cr:stone_cold",
+   "icon": "card_musketeer",
+   "lines": [
+    "سێ مەسکەتیری",
+    "نادیار!"
+   ]
+  },
+  {
+   "type": "clip",
+   "start": 32.93,
+   "video": "gameplay.mp4",
+   "src_start": 14.6,
+   "speed": 1.0,
+   "crop": [
+    0.037,
+    0.227,
+    0.63,
+    0.713
+   ],
+   "subs": true,
+   "zoom": 0.06,
+   "y": 0.2,
+   "lines": [
+    "ئایا زۆر",
+    "بەهێزە؟"
+   ],
+   "transition": "zoom"
+  },
+  {
+   "type": "hype",
+   "start": 36.16,
+   "bg": "cr:10th_anniversary",
+   "icon": "emote_king_thumbs_anim",
+   "lines": [
+    "ڕاکەت لە",
+    "کۆمێنت بنووسە"
+   ],
+   "end": 42.1
+  },
+  {
+   "type": "outro",
+   "start": 42.15,
+   "end": 47.15
+  }
+ ]
+}

@@ -41,10 +41,10 @@ class Ctx:
             return None
         return p if os.path.isabs(p) else os.path.join(self.base_dir, p)
 
-    def reader(self, path, offset, clean):
-        key = (path, round(offset, 3), tuple(clean) if clean else None)
+    def reader(self, path, offset, clean, crop=None):
+        key = (path, round(offset, 3), tuple(clean) if clean else None, tuple(crop) if crop else None)
         if key not in self._readers:
-            self._readers[key] = VideoReader(path, self.W, self.H, self.fps, clean)
+            self._readers[key] = VideoReader(path, self.W, self.H, self.fps, clean, crop)
         return self._readers[key]
 
     def proc_bg(self, kind):
@@ -154,7 +154,7 @@ class Scene:
             self.src_offset = float(spec.get("src_start", self.start)) - self.start
             self.speed = float(spec.get("speed", 1.0))
             clean = spec.get("clean", ctx.meta.get("clean_text"))
-            self.reader = ctx.reader(src, self.src_offset, clean)
+            self.reader = ctx.reader(src, self.src_offset, clean, spec.get("crop", ctx.meta.get("crop")))
         elif bg_art_path(bg):                       # official Clash Royale scene art (assets/cr_bg)
             self._still = Image.open(bg_art_path(bg)).convert("RGB")
             if "dim" not in spec:

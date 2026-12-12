@@ -204,13 +204,18 @@ outro), `industrious_goblin`, `back_to_drool`, `balloon_festival`, `bone_pit`, `
 `minion_academy`, `muskets_at_dawn`, `naughty_or_nice`, `rock_and_rule`, `runic_mountain`,
 `when_hogs_fly`. Use a different one per scene, matching the topic (gold → treasures / goblin
 world, battles → fight night / siege, sad → undead march). Panels blur and dim it.
-Never use another creator's video as the background; the user's own recordings are fine.
+Never use another creator's video as the background; the user's own recordings are fine
+(their battles, replays from Battle Log / TV Royale, the official trailers). Google Drive links
+download with `curl -L "https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t"`.
 
 Common fields: `bg` (`cr:<scene art>` · `vault` warm gold treasury · `arena` royal blue ·
 `purple` magic · `dark` · `rays` turning sunburst · `footage` · or an image path), `video` (per-scene
 footage file), `src_start` (time in the footage; default = synced to the timeline),
-`speed`, `clean` ([y0, y1] band, fraction of height, where burned-in captions of the
-source clip are inpainted away), `blur`, `dim`, `zoom`, `transition` (`slide` default ·
+`speed` (0.6 = slow motion for a key moment), `crop` ([x0, y0, x1, y1] fractions of the
+source: zoom into the action and cut off the game UI — for a 1080x2340 phone recording of a
+battle, a 9:16 box around the fight such as `[0.037, 0.227, 0.63, 0.713]`; with `"y": 0.2` the
+caption lines sit at the top, out of the action), `clean` ([y0, y1] band, fraction of height,
+where burned-in captions of the source clip are inpainted away), `blur`, `dim`, `zoom`, `transition` (`slide` default ·
 `slide_left` · `zoom` · `pop` · `flash` · `cut`), `tdur` (0.32), `subs`, `particles`
 (false to hide coins/cards). With `meta.source_video` set, scenes default to `bg: footage`
 (panels blur and dim it).

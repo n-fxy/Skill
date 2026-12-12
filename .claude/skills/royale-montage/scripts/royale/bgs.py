@@ -134,9 +134,10 @@ def _rays_sprite(S, n):
 class VideoReader:
     """Sequential ffmpeg reader, cover-cropped to (w, h). clean=(y0, y1) inpaints burned-in text there."""
 
-    def __init__(self, path, w, h, fps, clean=None):
+    def __init__(self, path, w, h, fps, clean=None, crop=None):
         self.path, self.w, self.h, self.fps = path, int(w), int(h), fps
         self.clean = clean
+        self.crop = crop          # [x0, y0, x1, y1] fractions: zoom into the action, drop game UI
         self.proc = None
         self.t0 = None
         self.k = -1
@@ -144,7 +145,11 @@ class VideoReader:
 
     def _start(self, t):
         self.close()
-        vf = (f"fps={self.fps},scale={self.w}:{self.h}:force_original_aspect_ratio=increase,"
+        pre = ""
+        if self.crop:
+            x0, y0, x1, y1 = self.crop
+            pre = f"crop=iw*{x1 - x0:.4f}:ih*{y1 - y0:.4f}:iw*{x0:.4f}:ih*{y0:.4f},"
+        vf = (f"fps={self.fps},{pre}scale={self.w}:{self.h}:force_original_aspect_ratio=increase:flags=lanczos,"
               f"crop={self.w}:{self.h}")
         cmd = ["ffmpeg", "-v", "error", "-ss", f"{max(0, t):.3f}", "-i", self.path, "-an", "-vf", vf,
                "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
