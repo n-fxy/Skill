@@ -42,13 +42,28 @@
         between them (two between lam and mim) draws the letters apart, still joined, each with its own madda;
       - a madda on the small alif of an alif maqsura ("وَعَلَىٰٓ", "إِلَىٰٓ"): the font puts it over the letter
         before, against its stem and fatha; as the small high madda (which tools/quran_font.py moved in the font) it
-        sits on the small alif, apart from them.
+        sits on the small alif, apart from them;
+      - the words of js/kashida.js (P.kashida, made by tools/quran_spacing.py for the whole Quran): a tatweel
+        between two joined letters whose marks the font would run into each other ("بِمَـآ", "فَلَمَّـآ").
       A fatha with a small alif after it ("ٱلرَّحْمَٰنِ", "أُو۟لَٰٓئِكَ") stays as it is: tools/quran_font.py moves the
-      small alif (and a madda on it) off the fatha in the font. tools/quran_marks.py makes these same changes. */
+      small alif (and a madda on it) off the fatha in the font; letters that do not join get more room in the font
+      (tools/quran_spacing.py). tools/quran_marks.py makes these same changes, to measure them. */
+  var kashida = null;
+  function stretched() {
+    if (!kashida) {
+      kashida = {};
+      (P.kashida || '').split(' ').forEach(function (w) {
+        if (w) kashida[w.replace(/\+/g, '')] = w.replace(/\+/g, '\u0640');
+      });
+    }
+    return kashida;
+  }
   Q.show = function (t) {
+    var k = stretched();
     return t.replace(/\u0644\u0653\u0645\u0653/g, '\u0644\u0653\u0640\u0640\u0645\u0653')
       .replace(/([\u0644\u0633\u0639\u0637\u062d\u064a\u0647\u0643\u0645\u0642\u0646\u0635])\u0653(?=[\u0621-\u064a]\u0653)/g, '$1\u0653\u0640')
-      .replace(/\u0649\u0670\u0653/g, '\u0649\u0670\u06e4');
+      .replace(/\u0649\u0670\u0653/g, '\u0649\u0670\u06e4')
+      .split(' ').map(function (w) { return k[w] || w; }).join(' ');
   };
   /** Q.show as HTML: the place of sajdah (۩) in the mushaf's own sign (a mihrab; the Quran font has a flower). */
   Q.html = function (t) { return P.esc(Q.show(t)).replace(/\u06e9/g, '<span class="sajda-sign">\u06e9</span>'); };

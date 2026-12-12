@@ -161,8 +161,9 @@ Android app it does nothing.
 Data sources: Quran text © Tanzil (tanzil.net, verbatim); Tafsira Sanahi (al-Tafsir al-Muyassar, by a group of scholars supervised by Dr. Abdullah
 al-Turki), Kurmanji translation by Mamosta Tahsin Ibrahim Doski, 2nd edition 2008, used with his permission, under his
 name and with the words unchanged. Fonts: Amiri Quran, Noto Naskh Arabic, Reem Kufi (SIL Open Font License).
-Amiri Quran is changed by `tools/quran_font.py` (some marks moved, see there; `tools/quran_marks.py` measures
-how near the marks are in every ayah); the OFL allows this.
+Amiri Quran is changed by `tools/quran_font.py` (some marks moved, see there) and `tools/quran_spacing.py` (room
+between letters whose marks touch; it also writes `www/js/kashida.js`, the words drawn with a tatweel);
+`tools/quran_marks.py` measures how near the marks are in every ayah. The OFL allows this.
 Adhan audio (`res/raw/`, all from Wikimedia Commons, silence-trimmed and loudness-matched):
 `adhan.ogg` — "Azan.ogg" by Andrewler, CC BY-SA 4.0, cut before the closing dua;
 `adhan_fakhri.ogg` — "Call to prayer by Sabah Fakhry.mp3", public domain;
