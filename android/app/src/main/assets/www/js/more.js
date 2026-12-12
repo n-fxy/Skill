@@ -269,7 +269,7 @@
     el.innerHTML = bar('ناڤێن خودێ یێن جوان', true) + '<div class="wrap"><div class="card ayah-day" id="nmA"></div><div class="names" id="nm"></div></div>';
     bindBack(el);
     Q.surah(7).then(function (d) {
-      $('#nmA', el).innerHTML = '<div class="ar">' + esc(d.a[179]) + '</div><div class="ref">الأعراف – ' + kn(180) + '</div>';
+      $('#nmA', el).innerHTML = '<div class="ar">' + P.Q.html(d.a[179]) + '</div><div class="ref">الأعراف – ' + kn(180) + '</div>';
     });
     getJSON('data/names.json').then(function (list) {
       $('#nm', el).innerHTML = list.map(function (n, i) {

@@ -71,7 +71,7 @@
           '<a class="card continue" href="#/surah/' + lr.s + '?a=' + lr.a + '">' +
           '<span class="badge-star">' + icon('star') + '<b>' + kn(lr.s) + '</b></span>' +
           '<div class="spacer"><div class="muted" style="font:500 13.5px var(--f-ui)">بەردەوامبوون ل خواندنێ</div>' +
-          '<div class="ar">' + esc(info.ar) + '</div></div>' +
+          '<div class="ar">' + esc(Q.show(info.ar)) + '</div></div>' +
           '<div style="font:600 15px var(--f-ui);color:var(--gold-ink)">ئایەتا ' + kn(lr.a) + '</div></a>';
       }
       var ref = Q.daily();
@@ -79,7 +79,7 @@
         $('#hDaily', el).innerHTML =
           '<a class="card ayah-day" href="#/surah/' + ref[0] + '?a=' + ref[1] + '">' +
           '<h2>' + icon('star') + 'ئایەتا ئەڤرۆ</h2>' +
-          '<div class="ar">' + esc(Q.show(d.a[ref[1] - 1])) + '</div>' +
+          '<div class="ar">' + Q.html(d.a[ref[1] - 1]) + '</div>' +
           (P.settings.trans === 'none' ? '' : '<p class="tr">' + esc(Q.trText(d, ref[1])) + '</p>') +
           '<div class="ref">' + esc(Q.plainName(ref[0])) + ' – ' + kn(ref[1]) + '</div></a>';
       });
@@ -111,7 +111,7 @@
     function surahRow(s) {
       return '<a class="item" href="#/surah/' + s.n + '">' +
         '<span class="badge-star">' + icon('star') + '<b>' + kn(s.n) + '</b></span>' +
-        '<div class="main"><div class="ar">' + esc(s.ar) + '</div>' +
+        '<div class="main"><div class="ar">' + esc(Q.show(s.ar)) + '</div>' +
         '<div class="sub">' + Q.typeName(s.t) + ' – ' + kn(s.c) + ' ئایەت</div></div></a>';
     }
     function render() {
@@ -145,7 +145,7 @@
         bms.forEach(function (b, i) {
           Q.surah(b.s).then(function (d) {
             var t = d.a[b.a - 1], node = $('#bm' + i, el);
-            if (node) node.textContent = t.length > 70 ? t.slice(0, 70) + '…' : t;
+            if (node) node.textContent = Q.show(t.length > 70 ? t.slice(0, 70) + '…' : t);
           });
         });
       }
@@ -171,11 +171,11 @@
 
     Q.loadIndex().then(function () { return Q.surah(n); }).then(function (d) {
       var info = Q.info(n);
-      $('.bar h1', el).innerHTML = '<span class="ar">' + esc(info.ar) + '</span>';
+      $('.bar h1', el).innerHTML = '<span class="ar">' + esc(Q.show(info.ar)) + '</span>';
       var trKey = P.settings.trans;
       var juzStarts = {};
       Q.index.juz.forEach(function (j, i) { if (j[0] === n) juzStarts[j[1]] = i + 1; });
-      var html = '<div class="surah-head"><div class="ar">سُورَةُ ' + esc(info.ar) + '</div>' +
+      var html = '<div class="surah-head"><div class="ar">سُورَةُ ' + esc(Q.show(info.ar)) + '</div>' +
         '<div class="meta">' + Q.typeName(info.t) + ' – ' + kn(info.c) + ' ئایەت – ژمارە ' + kn(n) + '</div></div>';
       if (n !== 1 && n !== 9) html += '<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
       if (d.i4 && trKey !== 'none') html += '<div class="tr-intro">' + esc(d.i4) + '</div>';
@@ -194,7 +194,7 @@
         if (Q.isBookmarked(n, a)) tags += '<span class="tag bm">' + icon('bookmark-f') + 'نیشانکری</span>';
         html += '<article class="ayah" id="a' + a + '" data-a="' + a + '">' +
           (tags ? '<div class="tags">' + tags + '</div>' : '') +
-          '<div class="ar">' + esc(Q.show(ar)) + '<span class="num">۝' + kn(a) + '</span></div>' +
+          '<div class="ar">' + Q.html(ar) + '<span class="num">۝' + kn(a) + '</span></div>' +
           trHtml(a) + '</article>';
       });
       html += '</div><div class="reader-nav">' +
@@ -388,7 +388,7 @@
           var d = Q.cache[it.s], ar = d.a[it.a - 1], tr = Q.trText(d, it.a);
           return '<a class="item" href="#/surah/' + it.s + '?a=' + it.a + '"><div class="main">' +
             '<div class="title" style="color:var(--gold-ink)">' + esc(Q.plainName(it.s)) + ' – ئایەتا ' + kn(it.a) + '</div>' +
-            '<div class="ar" style="font-size:21px;line-height:1.9">' + esc(Q.show(ar.length > 90 ? ar.slice(0, 90) + '…' : ar)) + '</div>' +
+            '<div class="ar" style="font-size:21px;line-height:1.9">' + Q.html(ar.length > 90 ? ar.slice(0, 90) + '…' : ar) + '</div>' +
             '<div class="snip">' + esc(tr.length > 170 ? tr.slice(0, 170) + '…' : tr) + '</div></div></a>';
         }).join('');
       });
@@ -802,7 +802,7 @@
           '<div class="ayah" style="border:0;padding:8px 0 0"><div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<span class="num">۝' + kn(1) + '</span></div><div class="tr">ب ناڤێ ئەللاهی ئەز دەست پێ دکەم، دا ئەو هاریکارییا من ل سەر خواندنێ بکەت…</div></div></div>' +
         (P.socialHtml() ? '<div class="card"><h2>' + icon('share') + 'پەیجێن مە</h2>' + P.socialHtml() + '</div>' : '') +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('6.3') + '</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('6.3.2') + '</p>' +
           '<p>دەقێ قورئانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
           '<p>تەفسیرا ساناهی (التفسیر المیسر): وەرگێڕانا کرمانجی یا مامۆستا تەحسین ئیبراهیم دۆسکی، ب دەستویرا وی (چاپا دووێ، ' + kn('2008') + '). دانان ب عەرەبی: هژمارەکا زانایان ب چاڤدێریا د. عبد اللە الترکی. پەیڤ وەک خۆ نە و چ تشت لێ نەهاتییە گوهۆڕین.</p>' +
           '<p>دەنگێ قارئان و دەمێن ئایەتان: mp3quran.net و archive.org (ب ئینتەرنێتێ، یان ژ سوورەتێن تە دابەزاندین).</p>' +

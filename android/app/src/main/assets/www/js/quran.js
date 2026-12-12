@@ -36,10 +36,17 @@
   };
   Q.info = function (n) { return Q.index.surahs[n - 1]; };
   Q.plainName = function (n) { return Q.info(n).ar.replace(/[\u064b-\u0670\u06d6-\u06ed]/g, ''); };
-  /** An ayah's text for the screen. Alif-lam-mim on its own (al-Baqarah, Al Imran, al-Ankabut to as-Sajda): the
-      Quran font joins the lam and the mim into one shape, and their two maddas fall on each other; a zero-width
-      joiner between them keeps the letters joined but apart, each with its own madda, as in the mushaf. */
-  Q.show = function (t) { return t.replace(/\u0644\u0653\u0645\u0653/g, '\u0644\u0653\u200d\u0645\u0653'); };
+  /** An ayah's text (or a surah's name) for the screen, as the mushaf has it:
+      - alif-lam-mim on its own (al-Baqarah, Al Imran, al-Ankabut to as-Sajda): the Quran font joins the lam and the
+        mim into one shape, and their two maddas fall on each other; a zero-width joiner between them keeps the
+        letters joined but apart, each with its own madda;
+      - the small (dagger) alif: the text has a fatha before it too ("ٱلْكِتَٰبُ"), which the font draws on top of
+        it; the mushaf has the small alif alone. */
+  Q.show = function (t) {
+    return t.replace(/\u0644\u0653\u0645\u0653/g, '\u0644\u0653\u200d\u0645\u0653').replace(/\u064e(?=\u0670)/g, '');
+  };
+  /** Q.show as HTML: the place of sajdah (۩) in the mushaf's own sign (a mihrab; the Quran font has a flower). */
+  Q.html = function (t) { return P.esc(Q.show(t)).replace(/\u06e9/g, '<span class="sajda-sign">\u06e9</span>'); };
   Q.typeName = function (t) { return t === 'm' ? 'مەککی' : 'مەدەنی'; };
 
   // ---------- last read & bookmarks ----------

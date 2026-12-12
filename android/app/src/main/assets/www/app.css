@@ -262,6 +262,8 @@ body.reading .view { padding-bottom: calc(24px + var(--sab)); }
 .ayah .tags { display: flex; gap: 8px; margin-bottom: 4px; }
 .tag { font: 500 12px/1 var(--f-ui); padding: 5px 9px; border-radius: 999px; background: var(--gold-soft); color: var(--gold-ink); display: inline-flex; gap: 5px; align-items: center; }
 .tag svg { width: 13px; height: 13px; }
+/* the place of sajdah at the end of its ayah: the mushaf's mihrab sign (not the Quran font's flower), in gold */
+.sajda-sign { font-family: "Naskh", serif; color: var(--gold-ink); font-size: .8em; margin-inline: .15em; }
 .reader-nav { display: flex; gap: 10px; padding: 16px 14px 4px; }
 .reader-nav .btn { flex: 1; }
 .translation-off .ayah .tr { display: none; }
