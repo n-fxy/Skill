@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Release signing: set CHLR_KEYSTORE (path) and CHLR_KEY_PASS. Without them the
+// release build is signed with the debug key, which still installs fine.
+def ks = System.getenv('CHLR_KEYSTORE')
+
+android {
+    namespace 'krd.charlireze'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'krd.charlireze'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    // The game itself is the web page in ../../www (same file as the Claude artifact).
+    sourceSets {
+        main { assets.srcDirs = ['../../www'] }
+    }
+
+    signingConfigs {
+        if (ks) {
+            release {
+                storeFile file(ks)
+                storePassword System.getenv('CHLR_KEY_PASS')
+                keyAlias 'charlireze'
+                keyPassword System.getenv('CHLR_KEY_PASS')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ks ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
