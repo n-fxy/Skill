@@ -86,7 +86,7 @@ def sfx(kind, seed=0):
         n = int(SR * d)
         t = np.linspace(0, 1, n, dtype=np.float32)
         x = _sweep(_noise(n, rng), 900, 5200, 1.1)
-        env = np.sin(np.pi * t) ** 1.5
+        env = np.clip(np.sin(np.pi * t), 0, None) ** 1.5
         x = _norm(x * env, 1.0)
         return np.stack([x, x * 0.92], 1)
     raise ValueError(kind)

@@ -44,6 +44,8 @@ class Timeline:
         self.ctx = Ctx(W, H, self.fps, cache, base, meta)
         self.W, self.H = W, H
         self.audio = self.ctx.path(plan.get("audio"))
+        if self.audio:
+            self.ctx.meta.setdefault("audio_path", self.audio)
         self.audio_dur = probe_duration(self.audio) if self.audio else 0.0
 
         specs = sorted(plan["scenes"], key=lambda s: float(s["start"]))
@@ -108,8 +110,9 @@ class Timeline:
             dom = cur
         if self.subs and dom.subs:
             self.subs.draw(img, t, BG_THEME.get(dom.bg, "dark"))
-        if t < 0.35:   # fade in from lapis at the very start
-            ov = Image.new("RGBA", img.size, C["lapis_dark"] + (int(255 * (1 - t / 0.35)),))
+        fi = float(self.ctx.meta.get("fade_in", 0))   # off by default: the first frame is the Reel's preview
+        if t < fi:                                 # and a dark one makes people scroll past
+            ov = Image.new("RGBA", img.size, C["lapis_dark"] + (int(255 * (1 - t / fi)),))
             img.alpha_composite(ov)
         return self.post(img.convert("RGB"), t)
 
@@ -216,3 +219,8 @@ def stills(plan_path, times, out_dir, res=None):
         im.save(p, quality=90)
         paths.append(p)
     return paths, tl
+
+
+# channel house style: extra scenes, icons, plate subtitles, logo watermark, social outro
+from . import house  # noqa: E402,F401
+from . import archive  # noqa: E402,F401  "archive" house style (meta style: archive)
