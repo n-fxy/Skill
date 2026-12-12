@@ -84,7 +84,7 @@ python3 $SK/scripts/render.py $W/plan.json --stills 4.2,17.9 --res 1080
 
 # 5. Render (≈ 2.5 s of compute per second of video on 4 cores, run it in background)
 python3 $SK/scripts/render.py $W/plan.json -o $W/final.mp4
-#    flags: --res 720 (draft) · --no-sfx · --sfx-level (default -6: the owner asked for
+#    flags: --res 720 (draft) · --no-sfx · --sfx-level (default -10: the owner asked twice for
 #    quieter effects, «دەنگێن ئەفێکتا کێم بکە»; go lower, never louder) · --denoise · --from/--to
 
 # 5b. Speaker on screen: clean portrait for the opening name card
@@ -387,7 +387,7 @@ fractions of the frame).
 | ornaments | shamsa sunburst, khatam star, mihrab arch + mishkat lamp, hexagonal cartouches, star-row ornaments (**no straight divider lines**) |
 | transitions | mihrab-arch iris with gold rim, rotating 8-point star iris, RTL page turn, golden light bloom, dissolve |
 | motion | frame and background stay still (no push-in); ink-wipe reveals right-to-left, gentle lamp swing, counting numbers, icons pop in on their word |
-| sound | narration only + soft synthesized whoosh (pans right→left), paper rustle, low stamp thud, air swell; **no music**; loudness −14 LUFS; effects kept low (−6 dB by default, owner's wish) |
+| sound | narration only + soft synthesized whoosh (pans right→left), paper rustle, low stamp thud, air swell; **no music**; loudness −14 LUFS; effects kept low (−10 dB by default; the owner asked twice) |
 
 Do not reintroduce the reference videos' look: no beige cloudy parchment with
 dark-green panels, no teal medallions in 8-point gold stars, no polaroids or
