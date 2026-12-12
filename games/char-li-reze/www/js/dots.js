@@ -8,7 +8,7 @@ const ART='<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff8
  [0,1,2,3].map(c=>[0,1,2].map(r=>'<circle cx="'+(40+c*26)+'" cy="'+(20+r*26)+'" r="4" fill="#3b2a12"/>').join('')).join('')+
  '<use href="#pom" x="45" y="25" width="16" height="16"/><use href="#star" x="71" y="51" width="16" height="16"/></svg>';
 
-K.games.push({id:'dots',title:'خال و خانە',min:1,max:4,cpu:true,levels:true,art:ART,
+K.games.push({id:'dots',cat:'board',tc:'#6a7f2a',title:'خال و خانە',min:1,max:4,cpu:true,levels:true,art:ART,
  rules:'ل نۆرا خۆ خەتەکی د ناڤبەرا دوو خالێن نێزیک دا بکێشە. ئەگەر تە لایێ چارێ یێ خانەکێ کێشا، ئەو خانە یا تەیە و جارەکا دی یاری دکەی. دەمێ هەمی خانە هاتنە گرتن، یێ پتر خانە گرتین دبەت.',
  start(area,cfg,api){
   const ps=cfg.players,P=ps.length,n=P<=2?5:6,H=(n+1)*n,V=n*(n+1),L=H+V,U=10,M=3,W=n*U+2*M;

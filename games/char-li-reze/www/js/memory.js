@@ -7,7 +7,7 @@ const ART='<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f4c3
  '<g transform="rotate(7 112 52)"><rect x="90" y="22" width="44" height="58" rx="7" fill="#fff8ec"/><use href="#m-apple" x="98" y="30" width="28" height="28"/><text x="112" y="72" font-size="11" text-anchor="middle" font-weight="700" fill="#1d2f22">سێڤ</text></g>'+
  '<g><rect x="58" y="18" width="44" height="58" rx="7" fill="#fff8ec" stroke="#ed2024" stroke-width="3"/><use href="#pom" x="66" y="24" width="28" height="28"/><text x="80" y="68" font-size="11" text-anchor="middle" font-weight="700" fill="#1d2f22">هنار</text></g></svg>';
 
-K.games.push({id:'memo',title:'جووتان ببینە',min:1,max:4,cpu:false,art:ART,
+K.games.push({id:'memo',cat:'board',tc:'#278e43',title:'جووتان ببینە',min:1,max:4,cpu:false,art:ART,
  rules:'ل نۆرا خۆ دوو کارتان ڤەکە. ئەگەر وەکهەڤ بن، دبنە یێن تە و جارەکا دی ڤەدکەی. ئەگەر نە، نۆرە دچیتە یێ دی. دەمێ هەمی جووت هاتنە دیتن، یێ پتر جووت دیتین دبەت. ب تنێ: هەمیان ب کێمترین هەولان ببینە.',
  start(area,cfg,api){
   const ps=cfg.players,P=ps.length,pairs=P===1?8:P===2?10:12;

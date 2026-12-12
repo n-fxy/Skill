@@ -17,7 +17,7 @@ const ART='<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f7e7
  '<path d="M128 16C96 34 150 56 112 86" stroke="#1d2f22" stroke-width="10" fill="none" stroke-linecap="round" opacity=".5"/><path d="M128 16C96 34 150 56 112 86" stroke="#2e9b4a" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="128" cy="16" r="7" fill="#2e9b4a"/><circle cx="125" cy="14" r="1.6" fill="#fff"/><circle cx="131" cy="14" r="1.6" fill="#fff"/>'+
  '<use href="#pom" x="84" y="60" width="18" height="18"/><use href="#sun" x="98" y="70" width="18" height="18"/></svg>';
 
-K.games.push({id:'snakes',title:'پەیژە و مار',min:1,max:4,cpu:true,art:ART,
+K.games.push({id:'snakes',cat:'board',tc:'#b7791f',title:'پەیژە و مار',min:1,max:4,cpu:true,art:ART,
  rules:'زارێ بهاڤێژە و دانکا خۆ ب ئەوقاس خانان ببە پێش. پەیژە تە دبەتە سەر، مار تە دئینیتە خوار. ئەگەر ٦ هات، جارەکا دی بهاڤێژە. یێ پێشی ب دروستی بگەهیتە ١٠٠ دبەت؛ ئەگەر زار پتر بوو، دزڤڕیتە پاش.',
  start(area,cfg,api){
   const ps=cfg.players,P=ps.length,vsCpu=ps.some(p=>p.cpu);

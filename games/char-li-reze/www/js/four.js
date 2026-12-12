@@ -48,7 +48,7 @@ const ART='<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f4c3
  [0,1,2,3].map(c=>[0,1,2].map(r=>'<circle cx="'+(46+c*23)+'" cy="'+(32+r*22)+'" r="9" fill="#1a4431"/>').join('')).join('')+
  '<use href="#pom" x="37" y="67" width="18" height="18"/><use href="#sun" x="60" y="67" width="18" height="18"/><use href="#pom" x="60" y="45" width="18" height="18"/><use href="#leaf" x="83" y="67" width="18" height="18"/><use href="#star" x="106" y="67" width="18" height="18"/><use href="#sun" x="83" y="45" width="18" height="18"/></svg>';
 
-K.games.push({id:'four',title:'چار ل ڕێزێ',min:1,max:4,cpu:true,levels:true,online:true,art:ART,
+K.games.push({id:'four',cat:'board',tc:'#a0582a',title:'چار ل ڕێزێ',min:1,max:4,cpu:true,levels:true,online:true,art:ART,
  rules:'ل نۆرا خۆ ستوونەکێ هەلبژێرە، دانکا تە دکەڤیتە خوارێ. یێ پێشی چار دانکان ل سەر ئێک ڕێزێ کۆم بکەت — ئاسۆیی، ستوونی یان لار — دبەت. بۆ ٣ و ٤ یاریکەران تەخت مەزنترە. ئۆنلاین: ژوورەکێ چێکە و ژمارا وێ بفرێکە بۆ هەڤالێ خۆ.',
  start(area,cfg,api){
   const online=cfg.online,P=online?2:cfg.players.length,G=P<=2?rules(7,6):P===3?rules(8,7):rules(9,7),C=G.C,R=G.R,N=G.N,ps=cfg.players;

@@ -5,7 +5,7 @@ const ART='<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f4c3
  '<g transform="rotate(-14 58 50)"><rect x="34" y="26" width="48" height="48" rx="9" fill="#fff8ec" stroke="#c9b48a" stroke-width="2"/><circle cx="46" cy="38" r="4.5" fill="#1d2f22"/><circle cx="58" cy="50" r="4.5" fill="#1d2f22"/><circle cx="70" cy="62" r="4.5" fill="#1d2f22"/></g>'+
  '<g transform="rotate(12 104 50)"><rect x="80" y="26" width="48" height="48" rx="9" fill="#fff8ec" stroke="#c9b48a" stroke-width="2"/><circle cx="104" cy="50" r="6" fill="#ed2024"/></g></svg>';
 
-K.games.push({id:'pig',title:'زار و بەخت',min:1,max:4,cpu:true,art:ART,
+K.games.push({id:'pig',cat:'board',tc:'#c2410c',title:'زار و بەخت',min:1,max:4,cpu:true,art:ART,
  rules:'ل نۆرا خۆ زارێ بهاڤێژە و خالان کۆم بکە، هندی تە بڤێت. لێ ئەگەر ١ هات، خالێن ڤێ نۆرێ هەمی دچن! هەر دەمەکێ تە ڤیا «بپارێزە» بکە دا خال بۆ تە بمینن. یێ پێشی بگەهیتە ٥٠ دبەت.',
  start(area,cfg,api){
   const ps=cfg.players,P=ps.length,vsCpu=ps.some(p=>p.cpu);

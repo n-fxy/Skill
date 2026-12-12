@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مالا یاریان</title>
-<meta name="claude:search" content="A collection of six Kurdish (Badini) board and party games for one to four players on one device: four in a row, dots and boxes, a memory pairs game with Kurdish words, snakes and ladders, a dice push-your-luck game and a reaction tapping game. Pieces are pomegranates, the 21-ray Kurdish sun, leaves and stars under green mountains, with the Kurdish flag colours. One player plays the computer or alone; four in a row can also be played online with a friend by room number.">
+<meta name="claude:search" content="A collection of twenty Kurdish (Badini) games for one to four people on one phone, offline. Pick the number of players, then a game from coloured tiles. Play-at-once games give each player a big button in a corner: push others off a rug, coloured worms, chickens pecking grain, jump the rope, table ball, tug of war, a one-button car race, a snowball fight, stop the clock at ten seconds, quick sums, colour words, rock paper scissors and a reaction game. Also four in a row (online too), dots and boxes, memory pairs, snakes and ladders, a dice game, three in a row, a who-doesn't-know-the-word party game for 3 to 8 and a hidden-word guessing game with a flower. Kurdish flag colours, pomegranates and the 21-ray sun.">
 <style>
 @font-face{font-family:Kufi;src:url(fonts/kufi.woff2) format("woff2");font-weight:700 900;font-display:swap}
 @font-face{font-family:NSans;src:url(fonts/sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
@@ -47,14 +47,21 @@ h3{font:700 17px/1.3 var(--kd);margin:18px 0 10px}
 .mut{color:var(--mut);font-size:15px}
 .ic{width:26px;height:26px;flex:none}
 /* hub */
-.hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:14px}
+.pick{background:var(--bg2);border-radius:20px;padding:12px;margin:6px 0 4px;display:grid;gap:8px}
+.pick>b{font:700 17px/1.3 var(--kd);padding:0 6px}
+.seg.pn button{display:grid;gap:2px;justify-items:center;min-height:62px;padding:6px 0}
+.seg.pn i{font:900 26px/1 var(--kd);font-style:normal}
+.seg.pn small{font:700 12px/1 NSans,sans-serif;opacity:.8}
+#hub h3{margin:22px 4px 10px}
+.hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
 @media(max-width:420px){.hub{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
-.gcard{border:0;border-radius:18px;background:var(--bg2);padding:10px 10px 12px;text-align:start;display:grid;gap:4px;align-content:start}
-.gcard:hover{background:var(--bg3)}
-.gcard .art{border-radius:12px;overflow:hidden;background:var(--sky);aspect-ratio:16/10}
+.gcard{border:0;border-radius:20px;background:var(--tc);color:#fff;padding:8px 8px 10px;text-align:center;display:grid;gap:2px;align-content:start;box-shadow:inset 0 -6px 0 rgba(0,0,0,.22),0 3px 0 rgba(0,0,0,.18);transition:transform .12s}
+.gcard:hover{filter:brightness(1.08)}
+.gcard:active{transform:translateY(2px) scale(.98)}
+.gcard .art{border-radius:14px;overflow:hidden;background:var(--sky);aspect-ratio:16/10;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
 .gcard .art svg,.sart svg{display:block;width:100%;height:100%}
-.gcard b{font:700 17px/1.3 var(--kd);margin-top:6px}
-.gcard small{color:var(--mut);font-size:13px}
+.gcard b{font:900 18px/1.25 var(--kd);margin-top:7px;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.gcard small{font-size:12.5px;font-weight:700;opacity:.9}
 .foot{display:flex;justify-content:center;margin-top:22px}
 /* setup */
 .wrap{max-width:620px;margin:auto}
@@ -166,6 +173,60 @@ details.rules p{color:var(--mut);margin:8px 0 0}
 .qmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,calc(min(20vw,17vh) + 12px));font:700 18px/1.3 var(--kd);text-align:center;width:80%}
 .qmsg.t{transform:translate(-50%,calc(-1 * min(20vw,17vh) - 12px)) rotate(180deg);top:50%}
 .qx{position:absolute;left:10px;top:50%;transform:translateY(-50%);border:0;border-radius:50%;width:48px;height:48px;background:var(--bg2);font-size:22px;line-height:1}
+/* three in a row */
+.ttt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,380px);background:var(--wood);padding:10px;border-radius:22px;box-shadow:inset 0 -8px 0 var(--wood2)}
+.tc{aspect-ratio:1;border:0;border-radius:14px;background:var(--paper);display:grid;place-items:center;padding:12%}
+.tc svg{width:100%;height:100%}
+.tc:disabled{cursor:default}
+.tc.win{box-shadow:0 0 0 4px var(--acc);animation:glow .6s ease-in-out infinite alternate}
+/* word games */
+.imp,.hm{width:min(100%,520px);background:var(--bg2);border-radius:22px;padding:20px 16px;display:grid;gap:12px;justify-items:center;text-align:center}
+.imp p,.hm p{margin:0}
+.who{display:grid;justify-items:center;gap:4px}.who b{font:900 26px/1.2 var(--kd)}
+.ic.big{width:72px;height:72px}
+.card2{background:var(--paper);color:#1d2f22;border-radius:20px;padding:18px 26px;display:grid;gap:4px;min-width:70%;box-shadow:inset 0 -6px 0 rgba(0,0,0,.12)}
+.card2 b{font:900 clamp(32px,9vw,48px)/1.25 var(--kd);color:#2c6a4e}
+.card2.fk b{color:#c0262b}
+.card2 small{font-weight:700;color:#5a4a2a}
+.clock{font:900 54px/1 var(--kd);color:var(--acc)}.clock.end{color:#ff6b6b}
+.vg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.vb{border:0;border-radius:14px;background:var(--bg3);min-height:52px;display:flex;align-items:center;gap:8px;padding:6px 10px;font-weight:700;box-shadow:inset 0 0 0 2px var(--pc,transparent)}
+.vb.w{justify-content:center;font:700 19px/1.2 var(--kd)}
+.vb[aria-pressed=true]{background:var(--paper);color:#1d2f22;box-shadow:0 0 0 3px var(--acc)}
+.flwr .flw{width:min(36vw,150px);height:auto;display:block}
+.flw .pt{transition:transform .6s,opacity .6s;transform-box:fill-box;transform-origin:center}
+.flw .pt.off{transform:translateY(60px) rotate(40deg);opacity:0}
+.slots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.slots .sl{width:clamp(30px,8vw,40px);height:clamp(40px,10vw,50px);border-bottom:4px solid var(--paper);display:grid;place-items:center;font:900 clamp(22px,6vw,30px)/1 var(--kd)}
+.slots .sl.miss{color:#ff8a8a}.slots .sp{width:18px}
+.kb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;width:100%;direction:rtl}
+.kb button{border:0;border-radius:10px;min-height:46px;background:var(--paper);color:#1d2f22;font:900 20px/1 var(--kd)}
+.kb button.ok{background:#3fbf62;color:#fff}.kb button.no{background:#5a3a3a;color:#c9a9a9}
+.kb button:disabled{cursor:default}
+/* arena: everyone plays at once */
+.ar{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ar canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ab{position:absolute;border:0;border-radius:50%;display:grid;place-items:center;align-content:center;transform:translate(-50%,-50%);box-shadow:inset 0 -7px 0 rgba(0,0,0,.25),0 4px 0 rgba(0,0,0,.3);touch-action:none;padding:6px;z-index:2;-webkit-tap-highlight-color:transparent}
+.ab.flip{transform:translate(-50%,-50%) rotate(180deg)}
+.ab.on{box-shadow:inset 0 4px 0 rgba(0,0,0,.25);filter:brightness(1.18)}
+.ab b{font:900 30px/1 var(--kd)}
+.ab span{font-weight:700;font-size:13px;line-height:1.3;max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ab.cpu{opacity:.75;pointer-events:none}
+.arm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92%;font:900 clamp(26px,7vw,46px)/1.25 var(--kd);text-align:center;pointer-events:none;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 14px rgba(0,0,0,.5);z-index:3}
+.ar.two .arm{top:62%}
+.ar.two .arm.t{top:38%;transform:translate(-50%,-50%) rotate(180deg)}
+.ar .qx{z-index:4;top:50%;left:8px;width:44px;height:44px;opacity:.85}
+.ab.done::after{content:"✓";position:absolute;top:6%;font:900 20px/1 sans-serif}
+.rg{position:absolute;z-index:2;display:grid;gap:4px;justify-items:center}
+.rg.b{left:50%;bottom:10px;transform:translateX(-50%)}.rg.t{left:50%;top:10px;transform:translateX(-50%) rotate(180deg)}
+.rg.bl{left:8px;bottom:10px}.rg.br{right:8px;bottom:10px}.rg.tl{left:8px;top:10px;transform:rotate(180deg)}.rg.tr{right:8px;top:10px;transform:rotate(180deg)}
+.rg>div{display:flex;gap:6px;direction:ltr}
+.rg .rn{font-weight:700;font-size:14px;background:var(--pc);color:#fff;border-radius:999px;padding:0 10px;max-width:150px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rg button{border:0;border-radius:16px;width:clamp(50px,14vw,74px);aspect-ratio:1;background:#fff8ec;color:#1d2f22;display:grid;place-items:center;align-content:center;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),0 0 0 3px var(--pc);padding:2px}
+.rg button i{font-style:normal;font-size:clamp(22px,6vw,32px);line-height:1.1}
+.rg button small{font-size:11px;font-weight:700}
+.rg.done button{opacity:.35}.rg.done button.sel{opacity:1;background:var(--pc);color:#fff}
+.rg.cpu button{pointer-events:none}
 /* banner */
 .ban{position:fixed;inset:0;z-index:100;background:rgba(5,15,10,.55);display:grid;place-items:center;padding:16px}
 .ban .bx{background:var(--paper);color:#1d2f22;border-radius:22px;padding:24px 20px;width:min(100%,400px);text-align:center;display:grid;gap:14px;justify-items:center}
@@ -223,7 +284,7 @@ details.rules p{color:var(--mut);margin:8px 0 0}
  <claude-header>
   <div class="ttl">
    <h1>مالا یاریان</h1>
-   <p>یاریێن کوردی · ژ ١ تا ٤ یاریکەران · ئۆفلاین</p>
+   <p><span id="h-cnt"></span> یاریێن کوردی · ژ ١ تا ٤ کەسان ل سەر ئێک مۆبایلێ · ئۆفلاین</p>
   </div>
  </claude-header>
  <svg class="hills" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true">
@@ -236,7 +297,9 @@ details.rules p{color:var(--mut);margin:8px 0 0}
 
 <main>
  <section id="v-hub">
-  <div class="hub" id="hub"></div>
+  <div class="pick"><b>چەند کەس دێ یاری کەن؟</b>
+   <div class="seg pn" id="h-n" role="group" aria-label="ژمارا یاریکەران"><button data-n="1"><i>١</i><small>ب تنێ</small></button><button data-n="2"><i>٢</i><small>کەس</small></button><button data-n="3"><i>٣</i><small>کەس</small></button><button data-n="4"><i>٤+</i><small>کەس</small></button></div></div>
+  <div id="hub"></div>
   <div class="foot"><button class="btn gh" id="snd" aria-pressed="true">دەنگ: ڤەکری</button></div>
  </section>
 
@@ -244,9 +307,7 @@ details.rules p{color:var(--mut);margin:8px 0 0}
   <div class="bar"><button class="back" id="s-back"><svg aria-hidden="true"><use href="#back-ar"/></svg>زڤڕین</button><h2 id="s-title"></h2></div>
   <div class="sart" id="s-art"></div>
   <h3>چەند یاریکەر؟</h3>
-  <div class="seg" id="s-n" role="group" aria-label="ژمارا یاریکەران">
-   <button data-n="1">١</button><button data-n="2">٢</button><button data-n="3">٣</button><button data-n="4">٤</button>
-  </div>
+  <div class="seg" id="s-n" role="group" aria-label="ژمارا یاریکەران"></div>
   <p class="mut" id="s-hint" style="margin:8px 4px 0"></p>
   <h3>ناڤ</h3>
   <div id="s-names"></div>
@@ -256,6 +317,7 @@ details.rules p{color:var(--mut);margin:8px 0 0}
     <button data-l="0">ئاسان</button><button data-l="1">ناڤنجی</button><button data-l="2">زەحمەت</button>
    </div>
   </div>
+  <div id="s-opts"></div>
   <div class="go">
    <button class="btn big" id="s-go">دەست پێ بکە</button>
    <button class="btn gh big" id="s-online" hidden>یاریا ئۆنلاین دگەل هەڤالەکی</button>
@@ -289,6 +351,21 @@ details.rules p{color:var(--mut);margin:8px 0 0}
 <script src="js/snakes.js"></script>
 <script src="js/pig.js"></script>
 <script src="js/quick.js"></script>
+<script src="js/words.js"></script>
+<script src="js/push.js"></script>
+<script src="js/worms.js"></script>
+<script src="js/chicks.js"></script>
+<script src="js/jump.js"></script>
+<script src="js/pong.js"></script>
+<script src="js/tug.js"></script>
+<script src="js/race.js"></script>
+<script src="js/snow.js"></script>
+<script src="js/stop.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/rps.js"></script>
+<script src="js/ttt.js"></script>
+<script src="js/imposter.js"></script>
+<script src="js/hangman.js"></script>
 <script>KG.boot()</script>
 </body>
 </html>
