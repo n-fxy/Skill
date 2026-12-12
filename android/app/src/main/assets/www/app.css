@@ -563,7 +563,8 @@ a.reciter-pick { text-decoration: none; }
 
 /* ---------- the player bar: a handle (tap to open the player) and the progress through the surah ---------- */
 .rec-bar { padding-top: 9px; padding-bottom: 9px; }
-.rec-bar .rb-grip { position: absolute; top: 4px; left: 50%; width: 30px; height: 3.5px; margin-left: -15px; border-radius: 3px; background: rgba(255, 255, 255, .45); pointer-events: none; }
+.rec-bar { touch-action: none; } /* a swipe on the bar pulls the player up; the page under it does not scroll */
+.rec-bar .rb-grip { position: absolute; top: 4px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 3px; background: rgba(255, 255, 255, .6); pointer-events: none; }
 .rec-bar .rb-prog { position: absolute; inset-inline: 16px; bottom: 4px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .2); overflow: hidden; pointer-events: none; }
 .rec-bar .rb-prog i { display: block; height: 100%; width: 0; background: #fff; border-radius: 3px; transition: width .4s; }
 

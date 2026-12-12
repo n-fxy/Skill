@@ -567,6 +567,54 @@
     paintBar();
   });
   $('.rb-info', bar).addEventListener('click', function () { P.playerSheet(); });
+  // the grip and the bar's empty space open the player too
+  bar.addEventListener('click', function (e) { if (!e.target.closest('button')) P.playerSheet(); });
+
+  // ---------- pull the bar up like a curtain: the player rises with the finger ----------
+  (function () {
+    var sh = $('#sheet'), bd = $('#sheetBackdrop');
+    var x0 = 0, y0 = 0, t0 = 0, pull = 0, h = 1, maybe = false, on = false, ate = false;
+    bar.addEventListener('touchstart', function (e) {
+      maybe = on = ate = false;
+      if (e.touches.length !== 1 || !st.active) return;
+      var t = e.touches[0];
+      x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); pull = 0; maybe = true;
+    }, { passive: true });
+    bar.addEventListener('touchmove', function (e) {
+      if (!maybe) return;
+      var t = e.touches[0], d = y0 - t.clientY, dx = Math.abs(t.clientX - x0);
+      if (!on) {
+        if (dx > 10 && dx > Math.abs(d)) { maybe = false; return; }   // sideways: not a pull
+        if (d < -10) { maybe = false; return; }                        // downwards: not a pull
+        if (d < 8) return;
+        P.playerSheet();
+        if (sh.hidden || !$('.np', sh)) { maybe = false; return; }
+        on = ate = true;
+        h = Math.max(1, sh.offsetHeight);
+        sh.classList.add('drag'); bd.style.transition = 'none';
+        y0 -= 8; t0 = Date.now(); d = y0 - t.clientY;
+      }
+      pull = Math.max(0, Math.min(h, d));
+      sh.style.transform = 'translateY(' + (h - pull) + 'px)';
+      bd.style.opacity = String(pull / h);
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    function end() {
+      maybe = false;
+      if (!on) return;
+      on = false;
+      var fast = pull / Math.max(1, Date.now() - t0) > 0.4 && pull > 30;
+      sh.classList.remove('drag'); bd.style.transition = '';
+      if (pull > h * 0.25 || fast) { sh.style.transform = ''; bd.style.opacity = ''; }   // up it goes
+      else P.closeSheet();                                                               // back down
+    }
+    bar.addEventListener('touchend', end);
+    bar.addEventListener('touchcancel', end);
+    // a pull is not a tap on the button under the finger
+    bar.addEventListener('click', function (e) {
+      if (ate) { ate = false; e.stopPropagation(); e.preventDefault(); }
+    }, true);
+  })();
 
   // ---------- the player, opened from the bar ----------
   var np = null, dragging = false;

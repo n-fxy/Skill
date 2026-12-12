@@ -84,7 +84,7 @@
   `SCHEDULE_EXACT_ALARM` and ask the user for the "Alarms & reminders" permission.
 - Recitation: `www/js/recite.js` (reciter list, player state, the bottom bar; `P.rec.play(surah, ayah)`;
   `P.reciterSheet()`: the tafsir and keep switches at the top, then the reciters as cards, Kurdish ones first;
-  tapping the bar opens the player sheet `P.playerSheet()`: surah, ayah slider (`P.rec.go(ayah)`), big controls,
+  tapping the bar (or pulling it up like a curtain: the sheet follows the finger and opens past a quarter of its height or on a flick, else slides back) opens the player sheet `P.playerSheet()`: surah, ayah slider (`P.rec.go(ayah)`), big controls,
   the reciter with a change button, the tafsir and keep switches, open the surah, stop)
   and `ReciteService.java` (foreground `mediaPlayback` service: MediaPlayer streaming one file per surah over
   https, audio focus, pauses when headphones are unplugged and when the adhan starts, MediaSession + media
