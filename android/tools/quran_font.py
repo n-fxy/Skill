@@ -15,7 +15,7 @@
    tools/quran_marks.py (--gap 8, i.e. closer than 1/8 em): a small alif or madda that near its own letter or that
    letter's other marks, 10212 times before and 2068 after (those left are mostly a madda on top of its small alif,
    as in the mushaf, and the small alif of an alif maqsura, which these rules leave alone); near the marks of the
-   letters beside it, 3652 times before and 1841 after.
+   letters beside it, 3640 times before and 1829 after.
 
 Run again, it changes nothing (the madda is put at one place, not moved by a step; the rule is set, not added twice).
 """

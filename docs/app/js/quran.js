@@ -37,17 +37,17 @@
   Q.info = function (n) { return Q.index.surahs[n - 1]; };
   Q.plainName = function (n) { return Q.info(n).ar.replace(/[\u064b-\u0670\u06d6-\u06ed]/g, ''); };
   /** An ayah's text (or a surah's name) for the screen, as the mushaf has it:
-      - alif-lam-mim on its own (al-Baqarah, Al Imran, al-Ankabut to as-Sajda): the Quran font joins the lam and the
-        mim into one shape, and their two maddas fall on each other; a zero-width joiner between them keeps the
-        letters joined but apart, each with its own madda;
+      - the opening letters of a surah with a madda on two joined letters in a row ("الٓمٓ", "طسٓمٓ", "عٓسٓقٓ"): the
+        Quran font sets the letters so close that the two maddas run into one line (lam and mim the most); a tatweel
+        between them (two between lam and mim) draws the letters apart, still joined, each with its own madda;
       - a madda on the small alif of an alif maqsura ("وَعَلَىٰٓ", "إِلَىٰٓ"): the font puts it over the letter
         before, against its stem and fatha; as the small high madda (which tools/quran_font.py moved in the font) it
-        sits on the small alif, apart from them. (On the small alif of any other letter, "أُو۟لَٰٓئِكَ", the font
-        places the madda right.)
-      A fatha with a small alif after it ("ٱلرَّحْمَٰنِ") stays as it is: tools/quran_font.py moves the small alif off
-      the fatha in the font. */
+        sits on the small alif, apart from them.
+      A fatha with a small alif after it ("ٱلرَّحْمَٰنِ", "أُو۟لَٰٓئِكَ") stays as it is: tools/quran_font.py moves the
+      small alif (and a madda on it) off the fatha in the font. tools/quran_marks.py makes these same changes. */
   Q.show = function (t) {
-    return t.replace(/\u0644\u0653\u0645\u0653/g, '\u0644\u0653\u200d\u0645\u0653')
+    return t.replace(/\u0644\u0653\u0645\u0653/g, '\u0644\u0653\u0640\u0640\u0645\u0653')
+      .replace(/([\u0644\u0633\u0639\u0637\u062d\u064a\u0647\u0643\u0645\u0642\u0646\u0635])\u0653(?=[\u0621-\u064a]\u0653)/g, '$1\u0653\u0640')
       .replace(/\u0649\u0670\u0653/g, '\u0649\u0670\u06e4');
   };
   /** Q.show as HTML: the place of sajdah (۩) in the mushaf's own sign (a mihrab; the Quran font has a flower). */

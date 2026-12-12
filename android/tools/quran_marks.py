@@ -16,6 +16,7 @@ Used to choose the moves in tools/quran_font.py.
 import collections
 import json
 import pathlib
+import re
 import sys
 
 import freetype
@@ -28,10 +29,14 @@ PX = 64
 WATCH = {'uni0670', 'uni0653', 'uni06E4'}   # small alif, madda, small high madda: near their own letter counts too
 
 
+JOINED_MADDA = re.compile('([\u0644\u0633\u0639\u0637\u062d\u064a\u0647\u0643\u0645\u0642\u0646\u0635])\u0653(?=[\u0621-\u064a]\u0653)')
+
+
 def show(t):
     """js/quran.js Q.show"""
-    t = t.replace('لٓمٓ', 'لٓ‍مٓ')
-    return t.replace('ىٰٓ', 'ىٰۤ')
+    t = t.replace('\u0644\u0653\u0645\u0653', '\u0644\u0653\u0640\u0640\u0645\u0653')
+    t = JOINED_MADDA.sub('\\1\u0653\u0640', t)
+    return t.replace('\u0649\u0670\u0653', '\u0649\u0670\u06e4')
 
 
 class Font:
