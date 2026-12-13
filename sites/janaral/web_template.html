@@ -310,6 +310,8 @@ dialog::backdrop{background:rgba(5,8,16,.72);backdrop-filter:blur(3px)}
 .dlg h3{margin:0;font-size:20px;font-weight:800}
 .dlg p{color:var(--muted)}
 .dlg .acts{justify-content:center;padding:0}
+.dlg .acts.stk{display:grid;grid-template-columns:1fr;width:100%;max-width:320px}
+.dlg .hint{margin:0;max-width:320px;font-size:13px;line-height:1.7}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;transform:translate(-50%,10px);opacity:0;pointer-events:none;padding:8px 18px;border-radius:999px;background:var(--text);color:var(--bg);font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .2s,transform .2s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -429,7 +431,7 @@ function vDecks(){const tags=TAGS.filter(t=>S.decks.some(d=>d.tag===t)).map(t=>[
  if(deckSrc==='meta')return '<div class="wrap">'+vhead('meta','تەشکیلی باشترینەکان','ئەو تەشکیلانەی باشترین یاریزانانی جیهان ئێستا یارییان پێ دەکەن.')+seg+vMeta()+'</div>';
  return '<div class="wrap">'+vhead('decks','تەشکیلەکان','هەموو تەشکیلەکانی Janaral، نوێترین لە سەرەوە.')+seg+'<p><a class="btn g" href="#build">دروستکردنی تەشکیلی خۆت</a></p>'+(tags.length>1?chips(tags,deckTag,'tag'):'')+forms('deck')+
  (list.length?'<div class="decks">'+list.map(d=>deckHtml(d,false)).join('')+'</div>':'<div class="empty">هێشتا تەشکیل نییە.</div>')+'</div>'}
-function vEmotes(){return '<div class="wrap">'+vhead('emotes','ئیمۆجی','دەستی لێ بدە بۆ گەورەکردن و داگرتن.')+forms('emote')+
+function vEmotes(){return '<div class="wrap">'+vhead('emotes','ئیمۆجی','دەستی لێ بدە بۆ داگرتن وەک ستیکەری واتسئاپ و ئینستاگرام.')+forms('emote')+
  (S.emotes.length?'<div class="emos">'+S.emotes.map(e=>emoHtml(e,false)).join('')+'</div>':'<div class="empty">هێشتا ئیمۆجی نییە.</div>')+'</div>'}
 function vNews(){const types=Object.keys(TYPES).filter(t=>S.posts.some(p=>p.type===t)).map(t=>[t,TYPES[t]]);const list=S.posts.slice().reverse().filter(p=>!postType||p.type===postType);
  return '<div class="wrap">'+vhead('news','هەواڵ و گیڤئەوەی','نوێترین هەواڵ، گیڤئەوەی و ڤیدیۆکانی Janaral.')+(types.length>1?chips(types,postType,'ptype'):'')+forms('post')+
@@ -592,13 +594,26 @@ function render(){$('#app').innerHTML=top()+'<main>'+({home:vHome,decks:vDecks,c
 
 function share(id){const d=S.decks.find(x=>x.id===id);if(!d)return;const url=SITE+'#d-'+encodeURIComponent(id);
  if(navigator.share)navigator.share({title:d.name+' | Janaral',text:'تەشکیلی '+d.name,url}).catch(()=>{});else copy(url)}
+// every built-in emote also has a 512x512 sticker: img/stickers/<name>.webp (WhatsApp) and .png (Instagram)
+let stkFile=null;
 function openEmote(id){const e=S.emotes.find(x=>x.id===id);if(!e)return;const u=safeUrl(e.url);
- const ext=(u.match(/^data:image\/(\w+)/)||u.match(/\.(\w+)$/)||[,'webp'])[1];
- $('#dlg').innerHTML='<div class="dlg"><img alt="'+esc(e.name)+'" src="'+esc(u)+'"><h3>'+esc(e.name)+'</h3><div class="acts"><a class="btn y" href="'+esc(u)+'" download="janaral-'+esc(e.id)+'.'+esc(ext)+'">داگرتن</a><button class="btn s" data-close>داخستن</button></div></div>';
- $('#dlg').showModal()}
+ const ext=(u.match(/^data:image\/(\w+)/)||u.match(/\.(\w+)$/)||[,'webp'])[1],sm=u.match(/^img\/emotes\/([\w-]+)\.webp$/),st=sm&&'img/stickers/'+sm[1];
+ $('#dlg').innerHTML='<div class="dlg"><img alt="'+esc(e.name)+'" src="'+esc(u)+'"><h3>'+esc(e.name)+'</h3>'+(st?
+  '<div class="acts stk"><button class="btn" data-stk="'+sm[1]+'" hidden>ناردن بۆ واتسئاپ</button>'+
+  '<a class="btn g" href="'+st+'.webp" download="janaral-'+sm[1].replace(/^emote_/,'')+'.webp">ستیکەری واتسئاپ</a>'+
+  '<a class="btn g" href="'+st+'.png" download="janaral-'+sm[1].replace(/^emote_/,'')+'.png">PNG بۆ ئینستاگرام</a></div>'+
+  '<p class="hint">واتسئاپ: ستیکەرەکە بنێرە بۆ چاتێک، پاشان دەستی لێ بدە و «زیادکردن بۆ دڵخوازەکان» هەڵبژێرە.<br>ئینستاگرام: وێنەی PNG لە ستۆری وەک ستیکەری وێنە دابنێ.</p>'+
+  '<div class="acts"><button class="btn s" data-close>داخستن</button></div>'
+  :'<div class="acts"><a class="btn" href="'+esc(u)+'" download="janaral-'+esc(e.id)+'.'+esc(ext)+'">داگرتن</a><button class="btn s" data-close>داخستن</button></div>')+'</div>';
+ $('#dlg').showModal();stkFile=null;
+ // the file is fetched now, so the tap on "send" can open the share sheet at once (browsers allow it only right after a tap)
+ if(st&&navigator.canShare)fetch(st+'.webp').then(r=>r.ok?r.blob():null).then(b=>{if(!b)return;
+  const f=new File([b],'janaral-'+sm[1].replace(/^emote_/,'')+'.webp',{type:'image/webp'});
+  const x=$('#dlg [data-stk="'+sm[1]+'"]');if(x&&navigator.canShare({files:[f]})){stkFile=f;x.hidden=false}}).catch(()=>{})}
 // an evolution picture that fails to load falls back to the normal card
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.fb){const f=t.dataset.fb;delete t.dataset.fb;t.src=f}},true);
-$('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget||e.target.closest('[data-close]'))$('#dlg').close()});
+$('#dlg').addEventListener('click',e=>{const sb=e.target.closest('[data-stk]');if(sb){if(stkFile&&stkFile.name==='janaral-'+sb.dataset.stk.replace(/^emote_/,'')+'.webp')navigator.share({files:[stkFile]}).catch(()=>{});return}
+ if(e.target===e.currentTarget||e.target.closest('[data-close]'))$('#dlg').close()});
 
 const app=$('#app');
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;

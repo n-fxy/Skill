@@ -25,3 +25,9 @@ and the page shows a "coming soon" note.
 
 Emotes: 41 of the 51 play the real in-game animation. Seven of them (`*_g.webp`) were cut from recordings of the game's own emote animation, with the blue background keyed out.
 The other 10 are still pictures until a recording of their in-game animation is available.
+
+Stickers: `make_stickers.py` makes a 512x512 sticker of every emote into `assets/stickers/` (copied to `web/img/stickers/`):
+`<name>.webp` for WhatsApp (transparent; animated ones stay animated within WhatsApp's 500 KB and 10 s, still ones within 100 KB)
+and `<name>.png` for an Instagram story. The emote dialog offers both, plus "send to WhatsApp" through the phone's share sheet.
+Sources are the largest copies in the royale-montage pack (`assets/cr_anim`, `assets/cr`); with `--sr RealESRGAN_x4plus.pth`
+sources under 240 px are enlarged with Real-ESRGAN instead of plain resizing.

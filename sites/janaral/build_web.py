@@ -3,7 +3,7 @@
 web/index.html   from web_template.html, with the 120 cards embedded
 web/data.js      the content Janaral edits: decks, posts, emotes (kept unless --reset-data)
 web/functions/   Cloudflare Pages Functions for /api/* (needs the CR_API_KEY secret in Cloudflare)
-web/img/         card pictures, emotes, and the game UI art (img/ui) from the royale-montage skill assets
+web/img/         card pictures, emotes, emote stickers (img/stickers), and the game UI art (img/ui) from the royale-montage skill assets
 Open index.html?admin to edit; "داگرتنی data.js" downloads the new data.js to upload in place of the old one.
 web/ is copied into the n-fxy/janaral repo (served by Cloudflare Pages at https://janaral.pages.dev). Take data.js from that repo before rebuilding.
 """
@@ -31,7 +31,8 @@ crown = page.split("const CROWN='", 1)[1].split("';", 1)[0]
 open(os.path.join(WEB, "favicon.svg"), "w", encoding="utf-8").write(
     crown.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1).replace(' aria-hidden="true"', ""))
 
-for sub_dir in ("cards", "emotes"):
+# stickers: 512x512 WhatsApp WebP + Instagram PNG of every emote, made by make_stickers.py
+for sub_dir in ("cards", "emotes", "stickers"):
     dst = os.path.join(WEB, "img", sub_dir)
     os.makedirs(dst, exist_ok=True)
     for f in os.listdir(os.path.join(HERE, "assets", sub_dir)):

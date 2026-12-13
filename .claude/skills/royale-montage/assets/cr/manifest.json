@@ -1590,5 +1590,149 @@
   "w": 506,
   "h": 512,
   "src": "wiki:Rare_Wild_Card.png"
+ },
+ "emote_knight_point_anim": {
+  "file": "../cr_anim/emote_knight_point_anim.webp",
+  "kind": "emote_anim",
+  "w": 340,
+  "h": 404,
+  "fps": 15.15,
+  "frames": 45,
+  "src": "giphy:1LKRwo4SfT0zExOrBC"
+ },
+ "emote_tombstone_pancakes_anim": {
+  "file": "../cr_anim/emote_tombstone_pancakes_anim.webp",
+  "kind": "emote_anim",
+  "w": 304,
+  "h": 355,
+  "fps": 15.15,
+  "frames": 33,
+  "src": "giphy:9mDmHhHF5IzPsPHbGx"
+ },
+ "emote_blue_dragon_anim": {
+  "file": "../cr_anim/emote_blue_dragon_anim.webp",
+  "kind": "emote_anim",
+  "w": 352,
+  "h": 391,
+  "fps": 15.15,
+  "frames": 71,
+  "src": "giphy:Iq2yfDw4ijrgFc4ffy"
+ },
+ "emote_wizard_fire_anim": {
+  "file": "../cr_anim/emote_wizard_fire_anim.webp",
+  "kind": "emote_anim",
+  "w": 371,
+  "h": 255,
+  "fps": 15.15,
+  "frames": 54,
+  "src": "giphy:gE1qqPs5YNYsbCY9Dr"
+ },
+ "emote_wizard_shrug_anim": {
+  "file": "../cr_anim/emote_wizard_shrug_anim.webp",
+  "kind": "emote_anim",
+  "w": 420,
+  "h": 305,
+  "fps": 15.15,
+  "frames": 53,
+  "src": "giphy:vX12shVFJf30fTA8aS"
+ },
+ "emote_hog_scream_anim": {
+  "file": "../cr_anim/emote_hog_scream_anim.webp",
+  "kind": "emote_anim",
+  "w": 196,
+  "h": 188,
+  "fps": 15.15,
+  "frames": 75,
+  "src": "giphy:JoIpcS8zWffG6cO1Py"
+ },
+ "emote_barbarian_crown_scream_anim": {
+  "file": "../cr_anim/emote_barbarian_crown_scream_anim.webp",
+  "kind": "emote_anim",
+  "w": 196,
+  "h": 203,
+  "fps": 15.15,
+  "frames": 67,
+  "src": "giphy:em5eN1yp5HaI54vcKd"
+ },
+ "emote_barbarian_nose_anim": {
+  "file": "../cr_anim/emote_barbarian_nose_anim.webp",
+  "kind": "emote_anim",
+  "w": 196,
+  "h": 170,
+  "fps": 15.15,
+  "frames": 75,
+  "src": "giphy:htRVL4AQ4n8jDmj8mY"
+ },
+ "emote_valkyrie_hi_anim": {
+  "file": "../cr_anim/emote_valkyrie_hi_anim.webp",
+  "kind": "emote_anim",
+  "w": 340,
+  "h": 312,
+  "fps": 15.15,
+  "frames": 34,
+  "src": "giphy:weXLqLwaQyPCF1zU3H"
+ },
+ "emote_goblin_grinch_anim": {
+  "file": "../cr_anim/emote_goblin_grinch_anim.webp",
+  "kind": "emote_anim",
+  "w": 141,
+  "h": 118,
+  "fps": 15.15,
+  "frames": 65,
+  "src": "tenor:14400160800023197691"
+ },
+ "emote_king_chess_anim": {
+  "file": "../cr_anim/emote_king_chess_anim.webp",
+  "kind": "emote_anim",
+  "w": 254,
+  "h": 207,
+  "fps": 15.15,
+  "frames": 57,
+  "src": "tenor:8475376968549347293"
+ },
+ "emote_king_scream_anim": {
+  "file": "../cr_anim/emote_king_scream_anim.webp",
+  "kind": "emote_anim",
+  "w": 420,
+  "h": 414,
+  "fps": 15.15,
+  "frames": 90,
+  "src": "tenor:10622856747190442464"
+ },
+ "emote_king_think_anim": {
+  "file": "../cr_anim/emote_king_think_anim.webp",
+  "kind": "emote_anim",
+  "w": 110,
+  "h": 111,
+  "fps": 15.15,
+  "frames": 71,
+  "src": "tenor:1655930054361877047"
+ },
+ "emote_pekka_balloons_anim": {
+  "file": "../cr_anim/emote_pekka_balloons_anim.webp",
+  "kind": "emote_anim",
+  "w": 420,
+  "h": 295,
+  "fps": 15.15,
+  "frames": 88,
+  "src": "tenor:17335000034104625881"
+ },
+ "emote_princess_shush_anim": {
+  "file": "../cr_anim/emote_princess_shush_anim.webp",
+  "kind": "emote_anim",
+  "w": 237,
+  "h": 231,
+  "fps": 15.15,
+  "frames": 67,
+  "src": "tenor:4174159529847014461"
+ },
+ "emote_skeleton_dance_anim": {
+  "file": "../cr_anim/emote_skeleton_dance_anim.webp",
+  "kind": "emote_anim",
+  "w": 408,
+  "h": 332,
+  "fps": 15.15,
+  "frames": 41,
+  "src": "tenor:17680923832144949587"
  }
 }
