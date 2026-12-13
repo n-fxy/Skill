@@ -426,7 +426,7 @@ const fmt=n=>n==null||n===''?'–':Number(n).toLocaleString('en-US');
 const normTag=s=>{s=String(s||'').trim().toUpperCase().replace(/^#/,'').replace(/\s/g,'').replace(/O/g,'0');return /^[0289PYLQGRJCUV]{3,12}$/.test(s)?s:''};
 const LS={get(k,ttl){try{const v=JSON.parse(localStorage.getItem('janaral-'+k)||'null');return v&&(!ttl||Date.now()-v.t<ttl)?v.d:null}catch(e){return null}},
  set(k,d){try{localStorage.setItem('janaral-'+k,JSON.stringify({t:Date.now(),d}))}catch(e){}},del(k){try{localStorage.removeItem('janaral-'+k)}catch(e){}}};
-const AERR={no_key:'ئەم بەشە بەم زووانە کار دەکات (کلیلی API ی کلاش ڕۆیاڵ هێشتا دانەنراوە).',noapi:'ئەم بەشە تەنها لەسەر janaral.pages.dev کار دەکات.',
+const AERR={no_key:'ئەم بەشە بەم زووانە کار دەکات.',noapi:'ئەم بەشە تەنها لەسەر janaral.pages.dev کار دەکات.',
  not_found:'ئەم تاگە نەدۆزرایەوە، دڵنیابەرەوە لە تاگەکە.',bad_tag:'تاگەکە دروست نییە. تاگ تەنها ئەمانەی تێدایە: 0 2 8 9 P Y L Q G R J C U V',
  short:'لانیکەم ٣ پیت بنووسە.',key:'کێشەیەک لە کلیلی API هەیە.',busy:'سێرڤەر قەرەباڵغە، چەند چرکەیەکی تر هەوڵ بدەرەوە.',
  maintenance:'کلاش ڕۆیاڵ لە چاکسازیدایە، دواتر هەوڵ بدەرەوە.',net:'پەیوەندی نییە، دووبارە هەوڵ بدەرەوە.'};
