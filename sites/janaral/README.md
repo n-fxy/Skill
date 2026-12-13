@@ -21,4 +21,7 @@ read the live artifact first and rebuild from it instead of republishing `index.
 `/api/player/<tag>`, `/api/clan/<tag>`, `/api/clans?name=`, `/api/cards`, `/api/meta` (the current decks of the top Path of Legends players, cached about 6 h).
 It calls the official API through the RoyaleAPI proxy (`proxy.royaleapi.dev`) with the key from the Cloudflare secret `CR_API_KEY`;
 the key is created at developer.clashroyale.com with the allowed IP `45.79.218.79`. Without the secret every endpoint answers `503 {"error":"no_key"}`
-and the page shows a "coming soon" note. `animate_emotes.py` turns the still emote PNGs into animated WebPs (`*_a.webp`).
+and the page shows a "coming soon" note.
+
+Emotes: 41 of the 51 play the real in-game animation. Seven of them (`*_g.webp`) were cut from recordings of the game's own emote animation, with the blue background keyed out.
+The other 10 are still pictures until a recording of their in-game animation is available.

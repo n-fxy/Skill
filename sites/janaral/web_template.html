@@ -119,7 +119,9 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .cd i{position:absolute;top:-6px;left:-4px;display:grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border:2px solid var(--surface);border-radius:999px;background:var(--elixir);color:#fff;font:700 12px/1 "Vazirmatn",sans-serif;font-style:normal}
 .cd .lv{position:absolute;bottom:-4px;inset-inline:14%;padding:0 3px;border-radius:6px;background:rgba(10,14,26,.88);color:#fff;font:700 11px/1.6 "Vazirmatn",sans-serif;text-align:center}
 .cd .lv.max{background:var(--accent);color:var(--accent-ink)}
-.cd.evo::after,.cd.hro::after{content:"";position:absolute;inset:-3px;border-radius:10px;pointer-events:none}
+.cd.evo::after,.cd.hro::after,.cd.s-evo::after,.cd.s-hro::after{content:"";position:absolute;inset:-3px;border-radius:10px;pointer-events:none}
+.cd.s-evo::after{box-shadow:0 0 0 1.5px rgba(180,140,255,.55)}
+.cd.s-hro::after{box-shadow:0 0 0 1.5px rgba(245,183,47,.55)}
 .cd.evo::after{box-shadow:0 0 0 2px var(--purple),0 0 14px rgba(180,140,255,.6)}
 .cd.hro::after{box-shadow:0 0 0 2px var(--accent),0 0 14px rgba(245,183,47,.55)}
 .cd.no img{filter:grayscale(1);opacity:.35}
@@ -372,7 +374,12 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show')
 async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m||'لینکەکە کۆپی کرا')}catch(e){toast('کۆپی نەکرا')}}
 
 const evArt=(ev,ei,hi)=>(ev&1&&ei)||(ev&2&&hi)||'',evCls=(ev,u)=>u?(ev&1?' evo':' hro'):'';
-function card(id,ev,cls){const c=BYID[id];if(!c)return '<div class="cd"><span>?</span></div>';const art=evArt(ev,c.ei,c.hi),evo=evCls(ev,art),u=art||CARDS.img[c.k],fb=u!==CARDS.img[c.k]?' data-fb="'+esc(safeUrl(CARDS.img[c.k]))+'"':'';
+// the deck's special slots in the game: 1st evolution, 2nd hero, 3rd evolution.
+// A card shows its evolved / hero form only in a matching slot and only if the player has unlocked it (ev bits: 1 evolution, 2 hero).
+const SLOTS=['evo','hro','evo'];
+const slotForm=(ev,i)=>SLOTS[i]==='evo'?(ev&1):SLOTS[i]==='hro'?(ev&2):0;
+const slotCls=i=>SLOTS[i]?'s-'+SLOTS[i]:'';
+function card(id,ev,cls){const c=BYID[id];if(!c)return '<div class="cd"><span>?</span></div>';if(c.r==='H')ev=0;const art=evArt(ev,c.ei,c.hi),evo=evCls(ev,art),u=art||CARDS.img[c.k],fb=u!==CARDS.img[c.k]?' data-fb="'+esc(safeUrl(CARDS.img[c.k]))+'"':'';
  return '<div class="cd'+evo+(cls?' '+cls:'')+'" title="'+esc(c.n)+'">'+(u?'<img loading="lazy" alt="'+esc(c.n)+'" src="'+esc(safeUrl(u))+'"'+fb+'>':'<span>'+esc(c.n)+'</span>')+'<i>'+esc(c.e??'?')+'</i></div>'}
 function delBtn(kind,id){const k=kind+':'+id;return '<div class="del">'+(confirmDel===k?'<button class="btn r sm" data-act="delok" data-k="'+esc(k)+'">بیسڕەوە</button><button class="btn s sm" data-act="delno">نا</button>':'<button class="btn s sm" data-act="del" data-k="'+esc(k)+'">سڕینەوە</button>')+'</div>'}
 function deckHtml(d,big){const link=deckLink(d),qk=(big?'h:':'g:')+d.id;
@@ -485,17 +492,17 @@ function ago(t){const m=String(t||'').match(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\
 const deckUrl=ids=>'https://link.clashroyale.com/en/?clashroyale://copyDeck?deck='+ids.join(';')+'&l=Royals';
 function qrBox(qk,link){return qrOpen[qk]?'<div class="qr">'+qrSvg(link)+'<p>بە کامێرای مۆبایلەکەت سکانی بکە، تەشکیلەکە لە کلاش ڕۆیاڵدا دەکرێتەوە.</p><button class="btn s sm" data-act="copy" data-v="'+esc(link)+'">کۆپی لینکی تەشکیل</button></div>':''}
 // a card from the API (player cards, battle decks): our picture when we have it, the official one otherwise
-function acard(c,mx,ev,mini){const b=BYID[c.id],n=safeUrl((b&&CARDS.img[b.k])||c.i),art=safeUrl(evArt(ev,c.ei||b&&b.ei,c.hi||b&&b.hi)),evo=evCls(ev,art),u=art||n,e=c.e!=null?c.e:b&&b.e,lv=c.l!=null&&mx?c.l+(mx-c.m):null;
- return '<div class="cd'+evo+'" title="'+esc(c.n)+'">'+(u?'<img loading="lazy" alt="'+esc(c.n)+'" src="'+esc(u)+'"'+(u!==n&&n?' data-fb="'+esc(n)+'"':'')+'>':'<span>'+esc(c.n)+'</span>')+(!mini&&e!=null?'<i>'+esc(e)+'</i>':'')+(lv?'<span class="lv'+(lv>=mx?' max':'')+'">'+lv+'</span>':'')+'</div>'}
+function acard(c,mx,ev,mini,cls){const b=BYID[c.id];if(c.r==='champion'||b&&b.r==='H')ev=0;const n=safeUrl((b&&CARDS.img[b.k])||c.i),art=safeUrl(evArt(ev,c.ei||b&&b.ei,c.hi||b&&b.hi)),evo=evCls(ev,art),u=art||n,e=c.e!=null?c.e:b&&b.e,lv=c.l!=null&&mx?c.l+(mx-c.m):null;
+ return '<div class="cd'+evo+(cls?' '+cls:'')+'" title="'+esc(c.n)+'">'+(u?'<img loading="lazy" alt="'+esc(c.n)+'" src="'+esc(u)+'"'+(u!==n&&n?' data-fb="'+esc(n)+'"':'')+'>':'<span>'+esc(c.n)+'</span>')+(!mini&&e!=null?'<i>'+esc(e)+'</i>':'')+(lv?'<span class="lv'+(lv>=mx?' max':'')+'">'+lv+'</span>':'')+'</div>'}
 
 // ---------- automatic decks: what the world's top players use right now ----------
 let META=null,metaErr='',deckSrc='',metaN=6;
-function loadMeta(){if(META||metaErr||loadMeta.p)return;const hit=LS.get('meta',36e5);if(hit){useMeta(hit);return}
- loadMeta.p=api('meta').then(d=>{if(d.decks&&d.decks.length)LS.set('meta',d);useMeta(d)}).catch(e=>{metaErr=e.code||'net';loadMeta.p=null;if(view==='decks'||view==='home')render()})}
+function loadMeta(){if(META||metaErr||loadMeta.p)return;const hit=LS.get('meta2',36e5);if(hit){useMeta(hit);return}
+ loadMeta.p=api('meta').then(d=>{if(d.decks&&d.decks.length)LS.set('meta2',d);useMeta(d)}).catch(e=>{metaErr=e.code||'net';loadMeta.p=null;if(view==='decks'||view==='home')render()})}
 function useMeta(d){META=d;Object.entries(d.info||{}).forEach(([id,o])=>addApiCard(+id,o));if(view==='decks'||view==='home')render()}
 function mdeck(m,i){const p=m.players[0]||{},link=deckUrl(m.cards),qk='m:'+i,t=normTag(p.tag);
  return '<article class="deck"><div class="dhead"><h3 class="ol1"><bdi>'+esc(p.name)+'</bdi></h3><div class="chips"><span class="chip lat" dir="ltr">#'+esc(p.rank)+(p.elo?' · '+esc(p.elo):'')+'</span>'+(m.players.length>1?'<span class="chip pink">'+m.players.length+' یاریزان</span>':'')+'</div></div>'+
- '<div class="grid8">'+m.cards.map((id,j)=>card(id,j>1?0:m.ev?m.ev[j]:(m.evo||[]).includes(id)?1:0)).join('')+'</div>'+
+ '<div class="grid8">'+m.cards.map((id,j)=>card(id,slotForm(m.ev?m.ev[j]:(m.evo||[]).includes(id)?1:0,j),slotCls(j))).join('')+'</div>'+
  '<div class="dfoot"><div class="avg">'+DROP+'<span>تێکڕای ئیلیکسیر</span><b class="ol1">'+avg(m.cards)+'</b></div>'+(p.clan?'<span class="date"><bdi>'+esc(p.clan)+'</bdi></span>':'')+'</div>'+
  '<div class="acts"><a class="btn y" href="'+esc(link)+'">کۆپی بکە بۆ ناو یاری</a><button class="btn b" data-act="qr" data-k="'+qk+'" aria-expanded="'+!!qrOpen[qk]+'">QR کۆد</button><a class="btn s" href="#b-'+m.cards.join('.')+'">گۆڕین</a>'+(t?'<a class="btn s" href="#a-'+t+'">ئەکاونت</a>':'')+'</div>'+qrBox(qk,link)+'</article>'}
 function vMeta(){if(metaErr)return '<div class="empty">'+esc(aerr(metaErr))+'</div>';if(!META)return '<div class="spin" role="status" aria-label="بار دەبێت"></div>';
@@ -549,7 +556,7 @@ function vPlayer(d,head){const tag=normTag(d.tag),mx=Math.max(14,...d.cards.map(
   '<div class="acts" style="padding:0 14px 14px"><button class="btn '+(isMe?'s':'g')+' sm" data-act="me">'+(isMe?'ئەمە ئەکاونتی منە ✓':'ئەمە ئەکاونتی منە')+'</button><button class="btn s sm" data-act="copy" data-m="لینکەکە کۆپی کرا" data-v="'+esc(SITE+'#a-'+tag)+'">لینکی ئەم پەڕەیە</button></div></section>';
  if(d.deck.length===8){const ids=d.deck.map(c=>c.id),link=deckUrl(ids),qk='a:'+tag,tw=d.support&&d.support[0];
   h+='<h2 class="ttl">تەشکیلی ئێستا</h2><article class="deck big"><div class="dhead"><h3 class="ol1">تەشکیلی <bdi>'+esc(d.name)+'</bdi></h3>'+(tw?'<div class="chips"><span class="chip">تاوەر: <bdi class="lat">'+esc(tw.n)+'</bdi></span></div>':'')+'</div>'+
-  '<div class="grid8">'+d.deck.map((c,i)=>acard(c,mx,i<2?c.ev:0)).join('')+'</div><div class="dfoot"><div class="avg">'+DROP+'<span>تێکڕای ئیلیکسیر</span><b class="ol1">'+avg(ids)+'</b></div><span class="date">سووڕی ٤ کارت: '+cycle(ids)+'</span></div>'+
+  '<div class="grid8">'+d.deck.map((c,i)=>acard(c,mx,slotForm(c.ev||0,i),false,slotCls(i))).join('')+'</div><div class="dfoot"><div class="avg">'+DROP+'<span>تێکڕای ئیلیکسیر</span><b class="ol1">'+avg(ids)+'</b></div><span class="date">سووڕی ٤ کارت: '+cycle(ids)+'</span></div>'+
   '<div class="acts"><a class="btn y" href="'+esc(link)+'">کۆپی بکە بۆ ناو یاری</a><button class="btn b" data-act="qr" data-k="'+qk+'" aria-expanded="'+!!qrOpen[qk]+'">QR کۆد</button><a class="btn s" href="#b-'+ids.join('.')+'">گۆڕین</a></div>'+qrBox(qk,link)+'</article>'}
  if(d.chests&&d.chests.length)h+='<h2 class="ttl">سندووقەکانی داهاتوو</h2><div class="chests">'+d.chests.map(c=>'<div class="chest" title="'+esc(c.n)+'"><img loading="lazy" alt="'+esc(c.n)+'" src="img/chests/'+chestImg(c.n)+'.webp"><b class="ol1"'+(c.i?' dir="ltr"':'')+'>'+(c.i?'+'+(c.i+1):'دواتر')+'</b></div>').join('')+'</div>';
  if(d.log)h+='<h2 class="ttl">دوایین شەڕەکان</h2>'+(d.log.length?'<div class="battles">'+d.log.slice(0,logN).map(b=>battle(b,mx)).join('')+'</div>'+(d.log.length>logN?'<div class="more"><button class="btn b" data-act="more">زیاتر</button></div>':''):'<div class="empty">هیچ شەڕێکی ئەم دواییە نییە.</div>');
@@ -564,7 +571,7 @@ function vPlayer(d,head){const tag=normTag(d.tag),mx=Math.max(14,...d.cards.map(
  return h+'</div>'}
 function battle(b,mx){const sum=ps=>ps.reduce((a,p)=>a+(p.crowns||0),0),tc=sum(b.team),oc=sum(b.opp),r=tc>oc?'w':tc<oc?'l':'d',me=b.team[0]||{},ch=me.tc;
  const side=ps=>'<div class="side">'+ps.map(p=>{const t=normTag(p.tag);return (t?'<a class="who" href="#a-'+t+'">':'<span class="who">')+'<bdi>'+esc(p.name)+'</bdi><small>'+(p.clan?'<bdi>'+esc(p.clan.name)+'</bdi>':'&nbsp;')+'</small>'+(t?'</a>':'</span>')+
-  '<div class="mini">'+p.cards.map((c,i)=>acard(c,mx,i<2?c.ev:0,true)).join('')+'</div>'}).join('')+'</div>';
+  '<div class="mini">'+p.cards.map((c,i)=>acard(c,mx,slotForm(c.ev||0,i),true,slotCls(i))).join('')+'</div>'}).join('')+'</div>';
  return '<article class="bt"><div class="bh"><span class="rp '+r+'">'+{w:'بردنەوە',l:'دۆڕاندن',d:'یەکسان'}[r]+'</span><span>'+esc(BTYPE[b.type]||b.type||'')+'</span>'+(ch?'<span class="lat tch '+(ch>0?'up':'dn')+'" dir="ltr">'+(ch>0?'+':'')+esc(ch)+'</span>':'')+'<span class="ago">'+ago(b.time)+'</span></div>'+
  '<div class="bb">'+side(b.team)+'<div class="score">'+tc+' - '+oc+'</div>'+side(b.opp)+'</div></article>'}
 function vClan(d,head){const tag=normTag(d.tag),rv=d.river,fame={};(rv&&rv.me||[]).forEach(p=>fame[p.tag]=p);

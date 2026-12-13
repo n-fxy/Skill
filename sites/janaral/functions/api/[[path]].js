@@ -260,7 +260,7 @@ export async function onRequest(ctx) {
       return await cached(request, ctx, 'clans/' + encodeURIComponent(name.toLowerCase()), TTL.clans, () => clanSearch(env, name));
     }
     if (what === 'cards') return await cached(request, ctx, 'cards', TTL.cards, () => cards(env));
-    if (what === 'meta') return await cached(request, ctx, 'meta', TTL.meta, () => meta(env));
+    if (what === 'meta') return await cached(request, ctx, 'meta/v2', TTL.meta, () => meta(env));
     return json({ error: 'not_found' }, 404);
   } catch (e) {
     if (e instanceof ApiError) {
