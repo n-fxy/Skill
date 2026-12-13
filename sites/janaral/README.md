@@ -1,6 +1,6 @@
 # Janaral site
 
-The public website lives in its own repo, n-fxy/janaral (GitHub Pages: https://n-fxy.github.io/janaral/).
+The public website lives in its own repo, n-fxy/janaral, served by Netlify at https://janaral.netlify.app/.
 `python3 -I build_web.py` writes it to `web/` (gitignored); copy `web/` into that repo. Its `data.js` is the content
 Janaral edits, so pull it from n-fxy/janaral before rebuilding and never overwrite it with `--reset-data`.
 
