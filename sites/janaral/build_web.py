@@ -4,7 +4,7 @@ web/index.html   from web_template.html, with the 120 cards embedded
 web/data.js      the content Janaral edits: decks, posts, emotes (kept unless --reset-data)
 web/img/         card pictures, emotes, and the game UI art (img/ui) from the royale-montage skill assets
 Open index.html?admin to edit; "داگرتنی data.js" downloads the new data.js to upload in place of the old one.
-web/ is copied into the n-fxy/janaral repo (served by Netlify at https://janaral.netlify.app). Take data.js from that repo before rebuilding.
+web/ is copied into the n-fxy/janaral repo (served by Cloudflare Pages at https://janaral.pages.dev). Take data.js from that repo before rebuilding.
 """
 import json, os, shutil, sys
 from PIL import Image
@@ -12,7 +12,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")
 CR = os.path.join(HERE, "..", "..", ".claude", "skills", "royale-montage", "assets")
-SITE = "https://janaral.netlify.app/"
+SITE = "https://janaral.pages.dev/"
 DESC = "تەشکیل، ئیمۆجی، هەواڵ و گیڤئەوەییەکانی کلاش ڕۆیاڵ لە Janaral: تەشکیلەکە بە یەک کلیک یان بە QR کۆد بخەرە ناو یارییەکەت."
 
 cards = json.load(open(os.path.join(HERE, "cards_slim.json")))
