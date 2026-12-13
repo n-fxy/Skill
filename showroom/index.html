@@ -117,7 +117,9 @@ h3{font-size:17px;font-weight:600}
 .stub .h b{color:var(--ink)}
 .stub p{margin:6px 0 0}
 .tag{background:#1d4f91;color:#fff;border-radius:6px;padding:0 8px;font-size:13px;font-weight:600}
-.tag.sw2{background:#7a4a00}
+.tag.sw2{background:#7a4a00}.tag.by{background:#1f7a4d}
+.stat small{display:block;margin-top:4px;font-size:13px;color:var(--red);font-weight:600}
+td .tag{margin-inline-start:6px;white-space:nowrap}
 .owed{color:var(--red);font-weight:700}
 .paid{color:var(--ok);font-weight:600}
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
@@ -351,7 +353,7 @@ function lightbox(id){
 document.addEventListener('click',e=>{const g=e.target.closest('[data-lb]');if(g){e.preventDefault();lightbox(g.dataset.lb)}});
 function model(){
   if(MV===S.ver&&MC)return MC;
-  const C=S.contracts.slice().sort((a,b)=>((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||'')));
+  const C=S.contracts.slice().sort((a,b)=>((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''))||(a.created||0)-(b.created||0));
   const es=[];
   for(const c of C){
     es.push({c,car:c.car||{},from:c.s||{},to:c.b||{}});
@@ -385,14 +387,25 @@ function model(){
     if(p.addr)o.addr=p.addr;o.deals.push({c,role});
   }
   const people=Object.values(P).sort((a,b)=>b.deals.length-a.deals.length||a.name.localeCompare(b.name,'ar'));
-  MC={C,cars,byKey,people};MV=S.ver;return MC;
+  const prevBuy={};
+  for(const car of cars){let lb=null;for(const e of car.es){if(e.swap)continue;if(isBuy(e.c))lb=e.c;else if(lb){prevBuy[e.c.id]=lb;lb=null}}}
+  MC={C,cars,byKey,people,prevBuy};MV=S.ver;return MC;
 }
 const carOf=(M,c,second)=>{const x=(second?c.car2:c.car)||{};const pk=plateKey(x.plate),vk=vinKey(x.vin);return (pk&&M.byKey[slug(pk)])||(vk&&M.byKey['v'+vk.toLowerCase()])||M.byKey['c'+c.id+(second?'b':'')]||null};
 const carTitle=x=>[x.make,x.body,x.year].filter(Boolean).join(' · ')||'ترومبێل';
-const owed=c=>Math.max(0,num(c.price)-num(c.paid));
+const TYPES={sale:'فروتن',buy:'کڕین',swap:'گهورین'};
+const isBuy=c=>c.type==='buy';
+const typeName=c=>TYPES[c.type]||TYPES.sale;
+const typeTag=c=>c.type==='swap'?'sw2':isBuy(c)?'by':'';
+const amountOf=c=>isBuy(c)?num(c.buy):num(c.price);                 // the price agreed in this contract
+const left=c=>Math.max(0,amountOf(c)-num(c.paid));                   // not paid yet
+const owed=c=>isBuy(c)?0:left(c);                                     // people owe the showroom
+const owing=c=>isBuy(c)?left(c):0;                                    // the showroom owes a seller
+/* a sale after the showroom bought the car takes its cost from that purchase */
+const costOf=c=>isBuy(c)?num(c.buy):model().prevBuy[c.id]?0:num(c.buy);
 const fineOf=c=>c.fine!==undefined&&c.fine!==''&&c.fine!==null?num(c.fine):num(c.feeS)+num(c.feeB);
 const fineOpen=c=>fineOf(c)>0&&String(c.fineSt||'').trim()!==FINES[0];
-const profitOf=c=>num(c.buy)&&num(c.price)?num(c.price)-num(c.buy):null;
+const profitOf=c=>{if(isBuy(c))return null;const pr=num(c.price),bu=num(c.buy)||num((model().prevBuy[c.id]||{}).buy);return pr&&bu?pr-bu:null};
 const susd=n=>n==null?'—':(n>0?'+':n<0?'−':'')+usd(Math.abs(n)||0).replace('—','$0');
 const notesOf=()=>{const n=S.settings.notes;return Array.isArray(n)&&n.length?n:DEF.notes};
 
@@ -434,15 +447,15 @@ function homeV(){
 function paintHome(){
   const M=model();
   const sum=f=>M.C.reduce((a,c)=>a+(f(c)||0),0);
-  const tot=sum(c=>num(c.price)),buy=sum(c=>num(c.buy)),prof=sum(profitOf),ow=sum(owed);
+  const tot=sum(c=>isBuy(c)?0:num(c.price)),buy=sum(costOf),prof=sum(profitOf),ow=sum(owed),pay=sum(owing),hasProf=M.C.some(c=>profitOf(c)!=null);
   const open=M.C.filter(fineOpen),fines=open.reduce((a,c)=>a+fineOf(c),0);
   const stats=`<div class="stats">
   <div class="stat"><span>ترومبێل · گرێبەست</span><b>${M.cars.length} · ${M.C.length}</b></div>
   <div class="stat"><span>کۆیێ کڕینێ</span><b>${usd(buy)}</b></div>
   <div class="stat"><span>کۆیێ فروتنێ</span><b>${usd(tot)}</b></div>
-  <div class="stat"><span>فایدە</span><b class="${prof<0?'red':''}">${buy?susd(prof):'—'}</b></div>
+  <div class="stat"><span>فایدە</span><b class="${prof<0?'red':''}">${hasProf?susd(prof):'—'}</b></div>
   <div class="stat"><span>غەرامێن غیر واصل (دینار)</span><b class="${fines?'red':''}">${fines?Math.round(fines).toLocaleString('en-US'):'—'}</b></div>
-  <div class="stat"><span>پارێن مای ل سەر خەلکی</span><b class="${ow?'red':''}">${usd(ow)}</b></div></div>`;
+  <div class="stat"><span>پارێن مای ل سەر خەلکی</span><b class="${ow?'red':''}">${usd(ow)}</b>${pay?`<small>مای بۆ فروشیاران: <bdi>${usd(pay)}</bdi></small>`:''}</div></div>`;
   const fl=open.length?`<div class="sech"><h2>غەرامێن غیر واصل</h2><span class="empty">فروشیار بەرپرسە</span></div><div class="scroll"><table class="tbl stack"><thead><tr><th>ژمارە</th><th>مێژوو</th><th>ترومبێل</th><th>فروشیار</th><th>موبایل</th><th>غەرامە</th></tr></thead><tbody>${open.slice().reverse().map(c=>`<tr data-go="deal-${esc(c.id)}" tabindex="0"><td data-l="ژمارە">${esc(c.no||'—')}</td><td data-l="مێژوو" class="n">${fdate(c.date)}</td><td data-l="ترومبێل">${plate((c.car||{}).plate)}</td><td data-l="فروشیار">${esc((c.s||{}).name||'')}</td><td data-l="موبایل" class="n">${esc((c.s||{}).phone||'')}</td><td data-l="غەرامە" class="n owed">${iqd(fineOf(c))}</td></tr>`).join('')}</tbody></table></div>`:'';
   const cards=M.cars.length?`<div class="cars">${M.cars.slice(0,60).map(carCard).join('')}</div>`:`<div class="emptybox"><p>هێشتا چ گرێبەست نەهاتینە تومارکرن. ئێکەم گرێبەستێ زێدە بکە، ترومبێل ب خۆ دێ ب ژمارا خۆ ڤە دیار بیت.</p><a class="btn pri" href="#new">+ گرێبەستا نوی</a></div>`;
   $('#hb').innerHTML=stats+fl+`<div class="sech"><h2>ترومبێلێن دوماهیێ</h2><span class="empty">کلیک ل سەر ترومبێلێ بکە دا مێژوویا وێ ببینی</span></div>`+cards;
@@ -456,7 +469,7 @@ function carCard(car){
   <h3>${esc(carTitle(car.car))}</h3>
   <p>${sw(car.car.color)}${esc(car.car.color||'')}${car.car.color?' · ':''}${car.es.length} گرێبەست</p>
   <p>خودانێ نوکە: <b>${esc(car.owner.name||'—')}</b></p>
-  <p>دوماهیک بها: <b class="ltr">${usd(num(c.price))}</b> · ${fdate(c.date)}</p></article>`;
+  <p>دوماهیک بها: <b class="ltr">${usd(amountOf(c))}</b> · ${fdate(c.date)}${isBuy(c)?' · کڕین':''}</p></article>`;
 }
 function paintRes(){
   const el=$('#res');if(!el)return;const q=S.q||'';
@@ -472,7 +485,7 @@ function carV(id){
   const owners=[car.es[0].from,...car.es.map(e=>e.to)],L=owners.length-1;
   const pid=o=>o&&o.name?'p'+h36(normName(o.name)):'';
   const node=(o,i)=>{const t=`<span class="av">${esc(initial(o.name))}</span><span class="t"><b>${esc(o.name||'نەدیار')}</b><small>${i===L?'خودانێ نوکە':i===0?'خودانێ بەرێ':'خودان'}</small></span>`;return pid(o)?`<a class="nd ${i===L?'now':''}" href="#person-${pid(o)}">${t}</a>`:`<div class="nd">${t}</div>`};
-  const link=e=>`<div class="lk"><span class="ar"></span><span><b>${usd(num(e.c.price))}</b><br><small>${fdate(e.c.date)}</small>${e.c.type==='swap'?'<br><em>ب گهورینێ</em>':''}</span></div>`;
+  const link=e=>`<div class="lk"><span class="ar"></span><span><b>${usd(amountOf(e.c))}</b><br><small>${fdate(e.c.date)}</small>${e.c.type==='swap'?'<br><em>ب گهورینێ</em>':isBuy(e.c)?'<br><em>کڕین</em>':''}</span></div>`;
   const chain=owners.map((o,i)=>(i?link(car.es[i-1]):'')+node(o,i)).join('');
   const sales=car.es.filter(e=>e.c.type!=='swap'&&num(e.c.price)),prices=sales.map(e=>num(e.c.price));
   let delta='';
@@ -492,19 +505,19 @@ function carV(id){
   <div><h2>هەمی گرێبەست (${car.es.length})</h2><ol class="tl">${tl}</ol></div></div></section>`;
 }
 function stub(c,second){
-  const o=owed(c),from=second?c.b:c.s,to=second?c.s:c.b;
+  const o=left(c),from=second?c.b:c.s,to=second?c.s:c.b;
   return `<li class="stub" tabindex="0" data-go="deal-${esc(c.id)}">
-  <div class="h"><b>ژمارە ${esc(c.no||'—')}</b><span>${dayOf(c.date)} ${fdate(c.date)}${c.time?' · <span class="ltr">'+esc(c.time)+'</span>':''}</span><span class="tag ${c.type==='swap'?'sw2':''}">${c.type==='swap'?'گهورین':'فروتن'}</span></div>
+  <div class="h"><b>ژمارە ${esc(c.no||'—')}</b><span>${dayOf(c.date)} ${fdate(c.date)}${c.time?' · <span class="ltr">'+esc(c.time)+'</span>':''}</span><span class="tag ${typeTag(c)}">${typeName(c)}</span></div>
   <p>${esc((from||{}).name||'—')} ← <b>${esc((to||{}).name||'—')}</b></p>
-  <p><b class="ltr">${usd(num(c.price))}</b> · ${o?`<span class="owed">مای <span class="ltr">${usd(o)}</span></span>`:num(c.price)?'<span class="paid">هەمی پارە هاتیە وەرگرتن</span>':''}</p></li>`;
+  <p><b class="ltr">${usd(amountOf(c))}</b> · ${o?`<span class="owed">${isBuy(c)?'مای بۆ فروشیاری':'مای'} <span class="ltr">${usd(o)}</span></span>`:amountOf(c)?`<span class="paid">${isBuy(c)?'هەمی پارە هاتیە دان':'هەمی پارە هاتیە وەرگرتن'}</span>`:''}</p></li>`;
 }
 
 function dealRows(list,M){
-  return list.map(c=>{const car=carOf(M,c),o=owed(c);return `<tr data-go="deal-${esc(c.id)}">
-  <td data-l="ژمارە">${esc(c.no||'—')}</td><td data-l="مێژوو" class="n">${fdate(c.date)}</td>
+  return list.map(c=>{const car=carOf(M,c),o=left(c);return `<tr data-go="deal-${esc(c.id)}">
+  <td data-l="ژمارە">${esc(c.no||'—')}${c.type==='swap'||isBuy(c)?`<span class="tag ${typeTag(c)}">${typeName(c)}</span>`:''}</td><td data-l="مێژوو" class="n">${fdate(c.date)}</td>
   <td data-l="ترومبێل">${car?`<a href="#car-${esc(car.id)}">${plate((c.car||{}).plate)}</a>`:plate((c.car||{}).plate)}</td>
   <td data-l="جۆر">${esc(carTitle(c.car||{}))}</td><td data-l="فروشیار">${esc((c.s||{}).name||'')}</td><td data-l="بکر">${esc((c.b||{}).name||'')}</td>
-  <td data-l="کڕین" class="n">${usd(num(c.buy))}</td><td data-l="فروتن" class="n">${usd(num(c.price))}</td><td data-l="مای" class="n ${o?'owed':''}">${o?usd(o):'—'}</td></tr>`}).join('');
+  <td data-l="کڕین" class="n">${usd(num(c.buy))}</td><td data-l="فروتن" class="n">${isBuy(c)?'—':usd(num(c.price))}</td><td data-l="مای" class="n ${o?'owed':''}">${o?usd(o):'—'}</td></tr>`}).join('');
 }
 const dealHead='<thead><tr><th>ژمارە</th><th>مێژوو</th><th>ترومبێل</th><th>جۆر</th><th>فروشیار</th><th>بکر</th><th>کڕین</th><th>فروتن</th><th>مای</th></tr></thead>';
 function dealsV(){
@@ -514,7 +527,7 @@ function dealsV(){
 }
 function paintDeals(){
   const M=model(),f=normName(($('#df')||{}).value||''),only=($('#donly')||{}).checked;
-  const list=M.C.slice().reverse().filter(c=>(!only||owed(c)>0)&&(!f||normName([c.no,(c.s||{}).name,(c.b||{}).name,(c.car||{}).plate,(c.car||{}).make,(c.car||{}).vin,(c.car2||{}).plate].join(' ')).includes(f)));
+  const list=M.C.slice().reverse().filter(c=>(!only||left(c)>0)&&(!f||normName([c.no,(c.s||{}).name,(c.b||{}).name,(c.car||{}).plate,(c.car||{}).make,(c.car||{}).vin,(c.car2||{}).plate].join(' ')).includes(f)));
   $('#dl').innerHTML=list.length?`<div class="scroll"><table class="tbl stack">${dealHead}<tbody>${dealRows(list,M)}</tbody></table></div>`:`<p class="empty">چ گرێبەست نەهاتنە دیتن.</p>`;
 }
 function peopleV(){
@@ -531,10 +544,10 @@ function personV(id){
   if(!p)return nf('ئەڤ کەسە نەهاتە دیتن.');
   const list=p.deals.map(d=>d.c).filter((c,i,a)=>a.indexOf(c)===i).reverse();
   const bought=p.deals.filter(d=>d.role==='bought'),sold=p.deals.filter(d=>d.role==='sold');
-  const ow=bought.reduce((a,d)=>a+owed(d.c),0);
+  const ow=bought.reduce((a,d)=>a+owed(d.c),0),pay=sold.reduce((a,d)=>a+owing(d.c),0);
   return `<section class="band"><div class="wrap"><a class="back" href="#people">→ زڤڕین</a>
   <div class="carhead"><div class="row"><span class="av">${esc(initial(p.name))}</span><div class="meta"><h1>${esc(p.name)}</h1><p>${p.phones.map(x=>'<span class="ltr">'+esc(x)+'</span>').join(' · ')}${p.addr?' · '+esc(p.addr):''}</p></div></div></div>
-  <div class="stats" style="margin:18px 0"><div class="stat"><span>ترومبێلێن کڕین</span><b>${bought.length}</b></div><div class="stat"><span>ترومبێلێن فروتین</span><b>${sold.length}</b></div><div class="stat"><span>پارێن ل سەر مای</span><b class="${ow?'red':''}">${usd(ow)}</b></div></div>
+  <div class="stats" style="margin:18px 0"><div class="stat"><span>ترومبێلێن کڕین</span><b>${bought.length}</b></div><div class="stat"><span>ترومبێلێن فروتین</span><b>${sold.length}</b></div><div class="stat"><span>پارێن ل سەر مای</span><b class="${ow?'red':''}">${usd(ow)}</b></div>${pay?`<div class="stat"><span>پارێن مە بۆ وی مای</span><b class="red">${usd(pay)}</b></div>`:''}</div>
   <div class="scroll"><table class="tbl stack">${dealHead}<tbody>${dealRows(list,M)}</tbody></table></div></div></section>`;
 }
 function nf(msg){return `<section class="band"><div class="wrap"><a class="back" href="#home">→ زڤڕین</a><p class="empty">${msg}</p></div></section>`}
@@ -564,12 +577,12 @@ function sheetHTML(c){
   const CAR=(t,y)=>{y=y||{};const r=CARF.filter(([k])=>y[k]&&!OWNK.has(k)).map(([k,l])=>`<div><i>${l} </i><b${LTRK.has(k)?' class="sh-l"':OKK.has(k)&&y[k]===OKS[1]?' style="color:#c62a2f"':''}>${esc(y[k])}</b></div>`).join('');return r?`<div class="sh-sec">${t}</div><div class="sh-row">${r}</div>`:''};
   const fine=fineOf(c),notes=[...notesOf().filter(Boolean),c.notes].filter(Boolean);
   return `<div class="sheet"><div class="sh-head"><div><span class="sh-name">${esc(st.name)}</span><span class="sh-sub">بۆ کڕین و فروتنا هەمی جۆرێن ترومبێلا${st.addr?' — '+esc(st.addr):''}</span></div>${st.phone?`<span class="sh-ph">${esc(st.phone)}</span>`:''}</div>
-  <div class="sh-title">ڕێکەفتنا ${c.type==='swap'?'گهورینا':'فروتنا'} ترومبێلا</div>
+  <div class="sh-title">ڕێکەفتنا ${c.type==='swap'?'گهورینا':isBuy(c)?'کڕینا':'فروتنا'} ترومبێلا</div>
   <div class="sh-meta"><span>ژمارە: <b>${esc(c.no||'')}</b></span><span>مێژوو: <b class="sh-l">${fdate(c.date)}</b></span><span>ڕۆژ: <b>${dayOf(c.date)}</b></span><span>دەمژمێر: <b class="sh-l">${esc(c.time||'')}</b></span></div>
   ${P('فروشیار (لایێ ئێکێ)',c.s)}${P('بکر (لایێ دوویێ)',c.b)}
   ${x.owner||x.ownerPhone||x.ownerAddr?P('خودانێ سەنەوییێ',{name:x.owner,phone:x.ownerPhone,addr:x.ownerAddr}):''}
   ${CAR('ترومبێلا لایێ ئێکێ کو دایە لایێ دوویێ',x)}${c.type==='swap'?CAR('ترومبێلا لایێ دوویێ کو دایە لایێ ئێکێ',c.car2):''}
-  <div class="sh-sec">پارە</div><div class="sh-row"><div><i>بهایێ ترومبێلێ: </i><b class="sh-l">${usd(num(c.price))}</b></div><div><i>ژێ هاتە وەرگرتن: </i><b class="sh-l">${usd(num(c.paid))}</b></div><div><i>یێ مایی: </i><b class="sh-l">${usd(owed(c))}</b></div><div><i>هەتا مێژوویا: </i><b class="sh-l">${c.due?fdate(c.due):'—'}</b></div></div>
+  <div class="sh-sec">پارە</div><div class="sh-row"><div><i>بهایێ ترومبێلێ: </i><b class="sh-l">${usd(amountOf(c))}</b></div><div><i>${isBuy(c)?'هاتە دان: ':'ژێ هاتە وەرگرتن: '}</i><b class="sh-l">${usd(num(c.paid))}</b></div><div><i>یێ مایی: </i><b class="sh-l">${usd(left(c))}</b></div><div><i>هەتا مێژوویا: </i><b class="sh-l">${c.due?fdate(c.due):'—'}</b></div></div>
   ${fine?`<div class="sh-row"><div><i>غەرامە: </i><b>${iqd(fine)}</b></div><div><i>ڕەوش: </i><b${fineOpen(c)?' style="color:#c62a2f"':''}>${esc(c.fineSt||FINES[1])}</b></div></div>`:''}
   ${notes.length?`<div class="sh-sec">تێبینی</div><ol class="sh-terms">${notes.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:''}
   <div class="sh-sign"><div>لایێ ئێکێ (فروشیار)<b>${esc((c.s||{}).name||'')}</b></div><div>لایێ دوویێ (بکر)<b>${esc((c.b||{}).name||'')}</b></div><div>نڤیسەر<b>${esc(c.writer||'')}</b></div></div></div>`;
@@ -602,7 +615,7 @@ function formV(id,fromCar){
     const nos=S.contracts.map(c=>parseInt(digits(c.no),10)).filter(n=>n>0);
     S.edit={id:newId(),no:String(nos.length?Math.max(...nos)+1:1),type:'sale',date:today(),time:nowTime(),s:{},b:{},car:{},car2:{},photos:[],writer:S.settings.writer||''};
     const car=fromCar&&M.byKey[fromCar];
-    if(car){const x={...car.car};delete x.km;S.edit.car=x;S.edit.s={...car.owner}}
+    if(car){const x={...car.car};delete x.km;S.edit.car=x;S.edit.s={...car.owner};if(isBuy(car.last.c)&&num(car.last.c.buy))S.edit.buy=num(car.last.c.buy)}
   }
   const D=S.edit;S.phBusy=0;S.phNew=[];D.photos=(Array.isArray(D.photos)?D.photos:[]).filter(p=>typeof p==='string').slice(0,MAXPH);
   if(!D.fine&&(num(D.feeS)||num(D.feeB)))D.fine=num(D.feeS)+num(D.feeB);
@@ -614,7 +627,7 @@ function formV(id,fromCar){
   <form id="cform" novalidate>
   <fieldset class="fs"><legend>زانیاریێن گرێبەستێ</legend><div class="grid g3">
   ${F('no','ژمارا گرێبەستێ',{ltr:1})}
-  <div class="fl span2"><span>جۆرێ ڕێکەفتنێ</span><div class="seg"><label><input type="radio" name="type" value="sale"${D.type!=='swap'?' checked':''}><span>فروتن</span></label><label><input type="radio" name="type" value="swap"${D.type==='swap'?' checked':''}><span>گهورین</span></label></div></div>
+  <div class="fl span2"><span>جۆرێ ڕێکەفتنێ</span><div class="seg">${Object.entries(TYPES).map(([v,l])=>`<label><input type="radio" name="type" value="${v}"${(TYPES[D.type]?D.type:'sale')===v?' checked':''}><span>${l}</span></label>`).join('')}</div></div>
   ${F('date','مێژوو',{type:'date'})}<div class="fl"><span>ڕۆژ</span><div class="box"><b class="kd" id="dayname">${dayOf(D.date)||'—'}</b></div></div>${F('time','دەمژمێر',{type:'time'})}</div></fieldset>
   <fieldset class="fs"><legend>فروشیار، بکر و خودانێ سەنەوییێ</legend>${prow('ناڤێ فروشیاری','s.')}${prow('ناڤێ بکری','b.')}${ownRow()}</fieldset>
   <fieldset class="fs" id="fcar"><legend>ترومبێل</legend><div class="grid g3">
@@ -626,8 +639,8 @@ function formV(id,fromCar){
   ${F('car2.plate','ژمارا ترومبێلێ',{ltr:1})}${F('car2.make','جۆر',{dl:'make'})}${F('car2.year','مودێل',{im:'numeric',ltr:1})}${F('car2.vin','ژمارا شاسی',{ltr:1})}${F('car2.color','ڕەنگ',{dl:'color'})}</div></fieldset>
   <fieldset class="fs"><legend>وێنێن ترومبێلێ (هەتا ${MAXPH})</legend><div class="phs" id="phs"></div></fieldset>
   <fieldset class="fs"><legend>پارە و غەرامە</legend><div class="grid g3">
-  ${F('buy','ب چەندێ کڕی ($)',{im:'decimal',ltr:1})}${F('price','ب چەندێ فروت ($)',{im:'decimal',ltr:1})}<div class="fl"><span>فایدە</span><div class="box"><b id="profit">—</b></div></div>
-  <div class="fl">${F('paid','وەرگرتی ($)',{im:'decimal',ltr:1})}<button type="button" class="btn sm" id="allpaid" style="margin-top:6px">هەمی هاتە وەرگرتن</button></div><div class="fl"><span>مای</span><div class="box"><b id="rem">—</b></div></div>${F('due','پارێ مای هەتا مێژوویا',{type:'date'})}
+  ${F('buy','ب چەندێ کڕی ($)',{im:'decimal',ltr:1})}${F('price','ب چەندێ فروت ($)',{im:'decimal',ltr:1})}<div class="fl" id="flprofit"><span>فایدە</span><div class="box"><b id="profit">—</b></div></div>
+  <div class="fl">${F('paid','وەرگرتی ($)',{im:'decimal',ltr:1})}<button type="button" class="btn sm" id="allpaid" style="margin-top:6px">هەمی هاتە وەرگرتن</button></div><div class="fl"><span id="lrem">مای</span><div class="box"><b id="rem">—</b></div></div>${F('due','پارێ مای هەتا مێژوویا',{type:'date'})}
   ${F('fine','غەرامە (دینار)',{im:'numeric',ltr:1,ph:'170000'})}${F('fineSt','غەرامە: واصل یان غیر واصل',{sel:FINES})}</div></fieldset>
   <fieldset class="fs"><legend>تێبینی</legend><div class="grid">
   ${nt.map((t,i)=>`<div class="fl wide"><span>${'١٢٣٤٥'[i]}</span><div class="box note">${esc(t)}</div></div>`).join('')}
@@ -666,15 +679,19 @@ function collect(){
 }
 function fillForm(obj,onlyEmpty){
   $$('#cform [data-k]').forEach(el=>{const v=getK(obj,el.dataset.k);if(v==null||v==='')return;if(onlyEmpty&&el.value.trim())return;el.value=String(v)});
-  if(obj.type==='swap'||obj.type==='sale'){const r=$(`input[name=type][value=${obj.type}]`);if(r)r.checked=true}
+  if(TYPES[obj.type]){const r=$(`input[name=type][value=${obj.type}]`);if(r)r.checked=true}
   formSync();
 }
 function formSync(){
-  const t=(($('input[name=type]:checked')||{}).value)||'sale';$('#fcar2').hidden=t!=='swap';
+  const t=(($('input[name=type]:checked')||{}).value)||'sale',by=t==='buy';$('#fcar2').hidden=t!=='swap';
+  $('label[for=f-price]').hidden=by;$('#flprofit').hidden=by;
+  $('label[for=f-paid]>span').textContent=by?'پارێ هاتیە دان ($)':'وەرگرتی ($)';
+  $('#lrem').textContent=by?'مای بۆ فروشیاری':'مای';
+  $('#allpaid').textContent=by?'هەمی هاتە دان':'هەمی هاتە وەرگرتن';
   $('#dayname').textContent=dayOf($('#f-date').value)||'—';
-  const pr=num($('#f-price').value),pa=num($('#f-paid').value),bu=num($('#f-buy').value),r=Math.max(0,pr-pa),el=$('#rem');
-  el.textContent=pr?usd(r):'—';el.className=r?'owed':'paid';
-  const pf=bu&&pr?pr-bu:null,pe=$('#profit');pe.textContent=susd(pf);pe.className=pf<0?'owed':pf>0?'paid':'';
+  const pr=num($('#f-price').value),pa=num($('#f-paid').value),bu=num($('#f-buy').value),amt=by?bu:pr,r=Math.max(0,amt-pa),el=$('#rem');
+  el.textContent=amt?usd(r):'—';el.className=r?'owed':'paid';
+  const pf=!by&&bu&&pr?pr-bu:null,pe=$('#profit');pe.textContent=susd(pf);pe.className=pf<0?'owed':pf>0?'paid':'';
   for(const k of ['car-engineOk','car-vinOk']){const e=$('#f-'+k);e.classList.toggle('bad',e.value===OKS[1]);e.classList.toggle('good',e.value===OKS[0])}
   const fs=$('#f-fineSt');fs.classList.toggle('bad',fs.value===FINES[1]);fs.classList.toggle('good',fs.value===FINES[0]);
   plateHint();
@@ -684,7 +701,7 @@ function plateHint(){
   const car=(pk&&M.byKey[slug(pk)])||(vk&&M.byKey['v'+vk.toLowerCase()]);
   const other=car&&car.es.some(e=>e.c.id!==S.edit.id);
   $('#phint').innerHTML=(v?plate(v):'')+(other?`<div class="known"><span>ئەڤ ترومبێلە ${car.es.length} گرێبەست هەنە، خودانێ نوکە <b>${esc(car.owner.name||'—')}</b></span><button type="button" class="btn sm" id="fillcar">زانیاریێن وێ پڕبکە</button><a class="btn sm" href="#car-${esc(car.id)}">مێژوو</a></div>`:'');
-  const b=$('#fillcar');if(b)b.onclick=()=>{const x={...car.car};delete x.km;fillForm({car:x},true);if(!$('#f-s-name').value.trim())fillForm({s:car.owner},true);toast('زانیاری هاتنە پڕکرن')};
+  const b=$('#fillcar');if(b)b.onclick=()=>{const x={...car.car};delete x.km;fillForm({car:x},true);if(!$('#f-s-name').value.trim())fillForm({s:car.owner},true);if(isBuy(car.last.c)&&car.last.c.id!==S.edit.id&&!$('#f-buy').value.trim())fillForm({buy:car.last.c.buy},true);toast('زانیاری هاتنە پڕکرن')};
 }
 async function onSave(e){
   e.preventDefault();
@@ -695,6 +712,7 @@ async function onSave(e){
   if(S.phBusy){err.textContent='هیڤیە بسەکنە هەتا وێنە بار دبن.';return}
   const c={...D,...o,s:{...D.s,...o.s},b:{...D.b,...o.b},car:{...D.car,...o.car},car2:o.type==='swap'?{...D.car2,...o.car2}:{},photos:(D.photos||[]).slice(0,MAXPH),id:D.id,created:D.created||Date.now(),updated:Date.now()};
   delete c.feeS;delete c.feeB;delete c.penalty;delete c.terms;
+  if(c.type==='buy')c.price='';
   const old=(S.contracts.find(x=>x.id===c.id)||{}).photos||[];
   const btn=$('#save');btn.disabled=true;
   try{await saveContract(c);toast('گرێبەست هاتە پاشەکەفتکرن');phDrop([...old,...S.phNew].filter(p=>!c.photos.includes(p)));S.phNew=[];go('deal-'+c.id)}
@@ -768,7 +786,7 @@ const KEEP0=new Set(['no','s.phone','b.phone','car.ownerPhone']);
 function csvText(){
   const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=model().C.map(c=>XL.map(([k])=>{
-    let v=k==='type'?(c.type==='swap'?'گهورین':'فروتن'):k==='day'?dayOf(c.date):k==='rem'?(num(c.price)?owed(c):''):
+    let v=k==='type'?typeName(c):k==='day'?dayOf(c.date):k==='rem'?(amountOf(c)?left(c):''):
       k==='fine'?(fineOf(c)||''):k==='profit'?(profitOf(c)??''):getK(c,k);
     if(k==='car2.plate'&&c.type!=='swap')v='';
     v=v??'';
@@ -828,7 +846,8 @@ function bind(name){
   }
   if(name==='form'){
     const f=$('#cform');f.onsubmit=onSave;f.addEventListener('input',formSync);f.addEventListener('change',formSync);
-    $('#allpaid').onclick=()=>{$('#f-paid').value=$('#f-price').value;formSync()};
+    $('#allpaid').onclick=()=>{const by=(($('input[name=type]:checked')||{}).value)==='buy';$('#f-paid').value=$(by?'#f-buy':'#f-price').value;formSync()};
+    $$('input[name=type]').forEach(r=>r.addEventListener('change',()=>{if(r.checked&&r.value==='buy'&&!$('#f-b-name').value.trim()){$('#f-b-name').value=S.settings.name||DEF.name;if(S.settings.phone&&!$('#f-b-phone').value.trim())$('#f-b-phone').value=S.settings.phone;if(S.settings.addr&&!$('#f-b-addr').value.trim())$('#f-b-addr').value=S.settings.addr}}));
     paintPhotos();
     if(S.sample){$('#scan').hidden=false;$('#scanf').onchange=e=>doScan(e.target.files[0])}
     if(S.draft&&S.draft.id===S.edit.id){fillForm(S.draft,false);S.draft=null}
