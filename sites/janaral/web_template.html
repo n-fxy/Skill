@@ -278,6 +278,12 @@ a{color:inherit}
 .cdpair{display:flex;justify-content:center;gap:14px}
 .cdpair .cdbig{width:110px}
 .recent{flex-wrap:wrap;overflow:visible}
+.cd.hro::after{content:"";position:absolute;inset:-2px;border-radius:9px;box-shadow:0 0 0 3px #ffd84a,0 0 14px #ffb400;pointer-events:none}
+.chests{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.chests::-webkit-scrollbar{display:none}
+.chest{display:grid;justify-items:center;flex:none;width:76px;padding:6px 4px;border:3px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#4f93ea,#2f6dcc);box-shadow:0 3px 0 var(--line)}
+.chest img{width:56px;height:56px;object-fit:contain}
+.chest b{font:15px "Lilita One","Vazirmatn",sans-serif}
 dialog{width:min(92vw,380px);padding:20px;border:3px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink);box-shadow:0 6px 0 var(--line)}
 dialog::backdrop{background:rgba(6,16,42,.72)}
 .dlg{display:grid;justify-items:center;gap:12px;text-align:center}
@@ -340,8 +346,9 @@ function qrSvg(text){if(typeof qrcode!=='function')return '';const q=qrcode(0,'M
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),1800)}
 async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m||'لینکەکە کۆپی کرا')}catch(e){toast('کۆپی نەکرا')}}
 
-function card(id,evo,cls){const c=BYID[id];if(!c)return '<div class="cd"><span>?</span></div>';const u=evo&&c.ei||CARDS.img[c.k],fb=u!==CARDS.img[c.k]?' data-fb="'+esc(safeUrl(CARDS.img[c.k]))+'"':'';
- return '<div class="cd'+(evo?' evo':'')+(cls?' '+cls:'')+'" title="'+esc(c.n)+'">'+(u?'<img loading="lazy" alt="'+esc(c.n)+'" src="'+esc(safeUrl(u))+'"'+fb+'>':'<span>'+esc(c.n)+'</span>')+'<i>'+esc(c.e??'?')+'</i></div>'}
+const evArt=(ev,ei,hi)=>(ev&1&&ei)||(ev&2&&hi)||'',evCls=(ev,u)=>u?(ev&1?' evo':' hro'):'';
+function card(id,ev,cls){const c=BYID[id];if(!c)return '<div class="cd"><span>?</span></div>';const art=evArt(ev,c.ei,c.hi),evo=evCls(ev,art),u=art||CARDS.img[c.k],fb=u!==CARDS.img[c.k]?' data-fb="'+esc(safeUrl(CARDS.img[c.k]))+'"':'';
+ return '<div class="cd'+evo+(cls?' '+cls:'')+'" title="'+esc(c.n)+'">'+(u?'<img loading="lazy" alt="'+esc(c.n)+'" src="'+esc(safeUrl(u))+'"'+fb+'>':'<span>'+esc(c.n)+'</span>')+'<i>'+esc(c.e??'?')+'</i></div>'}
 function delBtn(kind,id){const k=kind+':'+id;return '<div class="del">'+(confirmDel===k?'<button class="btn r sm" data-act="delok" data-k="'+esc(k)+'">بیسڕەوە</button><button class="btn s sm" data-act="delno">نا</button>':'<button class="btn s sm" data-act="del" data-k="'+esc(k)+'">سڕینەوە</button>')+'</div>'}
 function deckHtml(d,big){const link=deckLink(d),qk=(big?'h:':'g:')+d.id;
  return '<article class="deck'+(big?' big':'')+'"'+(big?'':' id="d-'+esc(d.id)+'"')+'>'+
@@ -415,7 +422,7 @@ function vBuild(){return '<div class="wrap">'+vhead('build','دروستکردن�
  '<div class="bwrap"><div class="bside'+(B.length<8?' stick':'')+'" id="bpanel">'+bPanel()+'</div><div><input class="search" id="bq" type="search" dir="ltr" placeholder="Search… / گەڕان" aria-label="گەڕان بە ناوی کارت" value="'+esc(bq)+'">'+chips(TYPL,ct,'ctype')+'<div class="cgrid" id="pgrid">'+pickGrid()+'</div></div></div></div>'}
 function bUpdate(){const p=$('#bpanel');p.innerHTML=bPanel();p.classList.toggle('stick',B.length<8);$('#pgrid').innerHTML=pickGrid();history.replaceState(null,'',B.length?'#b-'+B.join('.'):'#build')}
 function openCard(id){const c=BYID[id];if(!c)return;const ds=S.decks.filter(d=>d.cards.includes(id)),nb=B.includes(id)?B:B.concat(id).slice(0,8);
- $('#dlg').innerHTML='<div class="dlg">'+(c.ei?'<div class="cdpair"><div class="cdbig">'+card(id)+'</div><div class="cdbig">'+card(id,true)+'</div></div>':'<div class="cdbig">'+card(id)+'</div>')+'<h3 class="lat" dir="ltr">'+esc(c.n)+'</h3><div class="ichips"><span class="ichip">ئیلیکسیر '+esc(c.e)+'</span><span class="ichip r'+esc(c.r)+'">'+esc(RAR[c.r]||'')+'</span><span class="ichip">'+esc(TYPE[c.t]||'')+'</span>'+(c.a!=null?'<span class="ichip">'+arena(c.a)+'</span>':'')+(c.api?'<span class="ichip rL">کارتی نوێ</span>':'')+(c.v?'<span class="ichip rE">ئیڤۆڵوشنی هەیە</span>':'')+'</div>'+
+ $('#dlg').innerHTML='<div class="dlg">'+(c.ei||c.hi?'<div class="cdpair"><div class="cdbig">'+card(id)+'</div>'+(c.ei?'<div class="cdbig">'+card(id,1)+'</div>':'')+(c.hi?'<div class="cdbig">'+card(id,2)+'</div>':'')+'</div>':'<div class="cdbig">'+card(id)+'</div>')+'<h3 class="lat" dir="ltr">'+esc(c.n)+'</h3><div class="ichips"><span class="ichip">ئیلیکسیر '+esc(c.e)+'</span><span class="ichip r'+esc(c.r)+'">'+esc(RAR[c.r]||'')+'</span><span class="ichip">'+esc(TYPE[c.t]||'')+'</span>'+(c.a!=null?'<span class="ichip">'+arena(c.a)+'</span>':'')+(c.api?'<span class="ichip rL">کارتی نوێ</span>':'')+(c.ei||c.v?'<span class="ichip rE">ئیڤۆڵوشنی هەیە</span>':'')+(c.hi?'<span class="ichip rH">هیرۆی هەیە</span>':'')+'</div>'+
  (ds.length?'<p style="margin:0">لە تەشکیلەکانی Janaral:</p><div class="dlinks">'+ds.map(d=>'<a href="#d-'+esc(d.id)+'" data-close>'+esc(d.name)+'</a>').join('')+'</div>':'')+
  '<div class="acts"><a class="btn g" href="#b-'+nb.join('.')+'" data-close>زیادکردن بۆ تەشکیل</a><button class="btn s" data-close>داخستن</button></div></div>';
  $('#dlg').showModal()}
@@ -437,7 +444,7 @@ async function api(path){let r;try{r=await fetch('/api/'+path,{headers:{accept:'
  if(!r.ok||!j)throw {code:(j&&j.error)||'net'};return j}
 function addApiCard(id,o){if(!id||!o)return;let c=BYID[id];
  if(!c){if(!o.n||!safeUrl(o.i))return;c={id,k:'x'+id,n:o.n,e:o.e,r:RMAP[String(o.r||'').toLowerCase()]||'C',t:typeOfId(id),api:1};CARDS.list.push(c);BYID[id]=c;CARDS.img[c.k]=o.i}
- if(o.ei&&!c.ei&&safeUrl(o.ei))c.ei=o.ei;if(o.mev||o.ei)c.v=1}
+ if(o.ei&&!c.ei&&safeUrl(o.ei))c.ei=o.ei;if(o.hi&&!c.hi&&safeUrl(o.hi))c.hi=o.hi;if(o.mev||o.ei)c.v=1}
 function apiCards(list){(list||[]).forEach(c=>addApiCard(c.id,c))}
 const nreal=()=>CARDS.list.filter(c=>!c.x).length;
 let apiCardsDone=false;
@@ -451,8 +458,8 @@ function ago(t){const m=String(t||'').match(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\
 const deckUrl=ids=>'https://link.clashroyale.com/en/?clashroyale://copyDeck?deck='+ids.join(';')+'&l=Royals';
 function qrBox(qk,link){return qrOpen[qk]?'<div class="qr">'+qrSvg(link)+'<p>بە کامێرای مۆبایلەکەت سکانی بکە، تەشکیلەکە لە کلاش ڕۆیاڵدا دەکرێتەوە.</p><button class="btn s sm" data-act="copy" data-v="'+esc(link)+'">کۆپی لینکی تەشکیل</button></div>':''}
 // a card from the API (player cards, battle decks): our picture when we have it, the official one otherwise
-function acard(c,mx,evo,mini){const b=BYID[c.id],n=safeUrl((b&&CARDS.img[b.k])||c.i),u=safeUrl(evo&&(c.ei||b&&b.ei))||n,e=c.e!=null?c.e:b&&b.e,lv=c.l!=null&&mx?c.l+(mx-c.m):null;
- return '<div class="cd'+(evo?' evo':'')+'" title="'+esc(c.n)+'">'+(u?'<img loading="lazy" alt="'+esc(c.n)+'" src="'+esc(u)+'"'+(u!==n&&n?' data-fb="'+esc(n)+'"':'')+'>':'<span>'+esc(c.n)+'</span>')+(!mini&&e!=null?'<i>'+esc(e)+'</i>':'')+(lv?'<span class="lv'+(lv>=mx?' max':'')+'">'+lv+'</span>':'')+'</div>'}
+function acard(c,mx,ev,mini){const b=BYID[c.id],n=safeUrl((b&&CARDS.img[b.k])||c.i),art=safeUrl(evArt(ev,c.ei||b&&b.ei,c.hi||b&&b.hi)),evo=evCls(ev,art),u=art||n,e=c.e!=null?c.e:b&&b.e,lv=c.l!=null&&mx?c.l+(mx-c.m):null;
+ return '<div class="cd'+evo+'" title="'+esc(c.n)+'">'+(u?'<img loading="lazy" alt="'+esc(c.n)+'" src="'+esc(u)+'"'+(u!==n&&n?' data-fb="'+esc(n)+'"':'')+'>':'<span>'+esc(c.n)+'</span>')+(!mini&&e!=null?'<i>'+esc(e)+'</i>':'')+(lv?'<span class="lv'+(lv>=mx?' max':'')+'">'+lv+'</span>':'')+'</div>'}
 
 // ---------- automatic decks: what the world's top players use right now ----------
 let META=null,metaErr='',deckSrc='',metaN=6;
@@ -461,7 +468,7 @@ function loadMeta(){if(META||metaErr||loadMeta.p)return;const hit=LS.get('meta',
 function useMeta(d){META=d;Object.entries(d.info||{}).forEach(([id,o])=>addApiCard(+id,o));if(view==='decks'||view==='home')render()}
 function mdeck(m,i){const p=m.players[0]||{},link=deckUrl(m.cards),qk='m:'+i,t=normTag(p.tag);
  return '<article class="deck"><div class="dhead"><h3 class="ol1"><bdi>'+esc(p.name)+'</bdi></h3><div class="chips"><span class="chip lat" dir="ltr">#'+esc(p.rank)+(p.elo?' · '+esc(p.elo):'')+'</span>'+(m.players.length>1?'<span class="chip pink">'+m.players.length+' یاریزان</span>':'')+'</div></div>'+
- '<div class="grid8">'+m.cards.map((id,j)=>card(id,j<2&&(m.evo||[]).includes(id))).join('')+'</div>'+
+ '<div class="grid8">'+m.cards.map((id,j)=>card(id,j>1?0:m.ev?m.ev[j]:(m.evo||[]).includes(id)?1:0)).join('')+'</div>'+
  '<div class="dfoot"><div class="avg">'+DROP+'<span>تێکڕای ئیلیکسیر</span><b class="ol1">'+avg(m.cards)+'</b></div>'+(p.clan?'<span class="date"><bdi>'+esc(p.clan)+'</bdi></span>':'')+'</div>'+
  '<div class="acts"><a class="btn y" href="'+esc(link)+'">کۆپی بکە بۆ ناو یاری</a><button class="btn b" data-act="qr" data-k="'+qk+'" aria-expanded="'+!!qrOpen[qk]+'">QR کۆد</button><a class="btn s" href="#b-'+m.cards.join('.')+'">گۆڕین</a>'+(t?'<a class="btn s" href="#a-'+t+'">ئەکاونت</a>':'')+'</div>'+qrBox(qk,link)+'</article>'}
 function vMeta(){if(metaErr)return '<div class="empty">'+esc(aerr(metaErr))+'</div>';if(!META)return '<div class="spin" role="status" aria-label="بار دەبێت"></div>';
@@ -494,6 +501,8 @@ function vFind(){const r=recent(),me=LS.get('me');
  '<section class="panel"><div class="dhead"><h3 class="ol1">کلان</h3></div><div class="abody"><form class="fform" id="fclan" role="search"><input class="search" id="ctagin" dir="auto" placeholder="تاگ یان ناوی کلان" autocomplete="off" spellcheck="false" aria-label="تاگ یان ناوی کلان"><button class="btn b" type="submit">گەڕان</button></form>'+
  '<p class="aerr" id="cerr" role="alert"></p><div id="clist"></div></div></section></div>'+
  (r.length?'<h2 class="ttl ol1">دوایین گەڕانەکان</h2><div class="frow recent">'+r.map(x=>'<a class="fchip" href="#'+(x.k==='c'?'c':'a')+'-'+esc(normTag(x.tag))+'">'+(x.k==='c'?'کلان: ':'')+'<bdi>'+esc(x.name)+'</bdi></a>').join('')+'</div>':'')+'</div>'}
+function chestImg(n){n=String(n).toLowerCase();const M=[['legendary king','kinglegendary'],['king','king'],['mega lightning','megalightning'],['lightning','lightning'],['super magic','supermagical'],['magic','magical'],['royal wild','royalwild'],['legendary','legendary'],['epic','epic'],['giant','giant'],['overflowing','crate_big'],['plentiful','crate'],['crate','crate_small'],['gold','gold'],['crown','crown'],['fortune','fortune'],['wood','wooden']];
+ for(const [k,v] of M)if(n.includes(k))return v;return 'silver'}
 function accTile(){const me=LS.get('me');return '<a class="tile" href="'+(me?'#a-'+esc(normTag(me.tag)):'#account')+'"><img alt="" src="'+UI.account+'"><span><b class="ol1">'+(me?'ئەکاونتەکەم':'ئەکاونتەکەت ببینە')+'</b><small>'+(me?'<bdi>'+esc(me.name)+'</bdi>: کارت، شەڕ و کلان':'تاگەکەت بنووسە: کارت، شەڕ، تەشکیل و کلان')+'</small></span></a>'}
 function vAccount(){if(!acc.k)return vFind();const head=vhead('account',acc.k==='a'?'ئەکاونت':'کلان','<bdi class="lat">#'+esc(acc.tag)+'</bdi> · <a href="#account">گەڕانی نوێ</a>');
  if(acc.busy)return '<div class="wrap">'+head+'<div class="spin" role="status" aria-label="بار دەبێت"></div></div>';
@@ -503,9 +512,9 @@ function vPlayer(d,head){const tag=normTag(d.tag),mx=Math.max(14,...d.cards.map(
  const pol=d.pol&&d.pol.leagueNumber?d.pol:null,ls=d.leagueStats||{};
  let h='<div class="wrap acc">'+head+'<section class="panel"><div class="prof"><div class="lvl" title="ئاستی کینگ">'+esc(d.exp)+'</div><div class="pname"><b><bdi>'+esc(d.name)+'</bdi></b>'+tagBtn(tag)+
   (d.clan?'<a class="chip" href="#c-'+esc(normTag(d.clan.tag))+'">کلان: <bdi>'+esc(d.clan.name)+'</bdi>'+(d.role?' · '+esc(ROLE[d.role]||d.role):'')+'</a>':'<span class="chip">بێ کلان</span>')+'</div>'+
-  (d.fav?'<div class="fav">'+acard(d.fav,0,false)+'<span>کارتی دڵخواز</span></div>':'')+'</div>'+
-  '<div class="stats">'+st(d.trophies,'تڕۆفی','gold')+st(d.best,'باشترین تڕۆفی','gold')+(pol?st(pol.trophies&&pol.leagueNumber>=10?pol.trophies:'لیگ '+pol.leagueNumber,'ڕێگای ئەفسانەکان'+(pol.rank?' · #'+pol.rank:''),'gold'):'')+
-  (d.polBest&&d.polBest.leagueNumber?st(d.polBest.trophies&&d.polBest.leagueNumber>=10?d.polBest.trophies:'لیگ '+d.polBest.leagueNumber,'باشترین ئەفسانە'+(d.polBest.rank?' · #'+d.polBest.rank:'')):'')+
+  (d.fav?'<div class="fav">'+acard(d.fav,0,0)+'<span>کارتی دڵخواز</span></div>':'')+'</div>'+
+  '<div class="stats">'+st(d.trophies,'تڕۆفی','gold')+st(d.best,'باشترین تڕۆفی','gold')+(pol?st(pol.trophies||'لیگ '+pol.leagueNumber,'ڕێگای ئەفسانەکان · لیگ '+pol.leagueNumber+(pol.rank?' · #'+pol.rank:''),'gold'):'')+
+  (d.polBest&&d.polBest.leagueNumber?st(d.polBest.trophies||'لیگ '+d.polBest.leagueNumber,'باشترین ئەفسانە · لیگ '+d.polBest.leagueNumber+(d.polBest.rank?' · #'+d.polBest.rank:'')):'')+
   (ls.bestSeason&&ls.bestSeason.trophies?st(ls.bestSeason.trophies,'باشترین وەرز'):'')+
   st(d.wins,'بردنەوە')+st(d.losses,'دۆڕاندن')+st(gm?Math.round(d.wins*100/gm)+'%':'','ڕێژەی بردنەوە')+st(d.three,'بردنەوەی سێ تاج')+st(d.battles,'هەموو شەڕەکان')+
   st(d.cards.length+'/'+nreal(),'کارتی دۆزراوە')+st(d.chalMax,'زۆرترین بردنەوەی چالێنج')+st(d.chalCards,'کارتی چالێنج')+st(d.totalDon,'کۆی بەخشین')+st(d.donations,'بەخشینی ئەم هەفتەیە')+
@@ -513,22 +522,22 @@ function vPlayer(d,head){const tag=normTag(d.tag),mx=Math.max(14,...d.cards.map(
   '<div class="acts" style="padding:0 14px 14px"><button class="btn '+(isMe?'s':'g')+' sm" data-act="me">'+(isMe?'ئەمە ئەکاونتی منە ✓':'ئەمە ئەکاونتی منە')+'</button><button class="btn s sm" data-act="copy" data-m="لینکەکە کۆپی کرا" data-v="'+esc(SITE+'#a-'+tag)+'">لینکی ئەم پەڕەیە</button></div></section>';
  if(d.deck.length===8){const ids=d.deck.map(c=>c.id),link=deckUrl(ids),qk='a:'+tag,tw=d.support&&d.support[0];
   h+='<h2 class="ttl ol1">تەشکیلی ئێستا</h2><article class="deck big"><div class="dhead"><h3 class="ol1">تەشکیلی <bdi>'+esc(d.name)+'</bdi></h3>'+(tw?'<div class="chips"><span class="chip">تاوەر: <bdi class="lat">'+esc(tw.n)+'</bdi></span></div>':'')+'</div>'+
-  '<div class="grid8">'+d.deck.map((c,i)=>acard(c,mx,i<2&&c.ev>0)).join('')+'</div><div class="dfoot"><div class="avg">'+DROP+'<span>تێکڕای ئیلیکسیر</span><b class="ol1">'+avg(ids)+'</b></div><span class="date">سووڕی ٤ کارت: '+cycle(ids)+'</span></div>'+
+  '<div class="grid8">'+d.deck.map((c,i)=>acard(c,mx,i<2?c.ev:0)).join('')+'</div><div class="dfoot"><div class="avg">'+DROP+'<span>تێکڕای ئیلیکسیر</span><b class="ol1">'+avg(ids)+'</b></div><span class="date">سووڕی ٤ کارت: '+cycle(ids)+'</span></div>'+
   '<div class="acts"><a class="btn y" href="'+esc(link)+'">کۆپی بکە بۆ ناو یاری</a><button class="btn b" data-act="qr" data-k="'+qk+'" aria-expanded="'+!!qrOpen[qk]+'">QR کۆد</button><a class="btn s" href="#b-'+ids.join('.')+'">گۆڕین</a></div>'+qrBox(qk,link)+'</article>'}
- if(d.chests&&d.chests.length)h+='<h2 class="ttl ol1">سندووقەکانی داهاتوو</h2><div class="frow">'+d.chests.map(c=>'<span class="fchip lat" dir="ltr">'+(c.i?'+'+(c.i+1):'Next')+' · '+esc(c.n)+'</span>').join('')+'</div>';
+ if(d.chests&&d.chests.length)h+='<h2 class="ttl ol1">سندووقەکانی داهاتوو</h2><div class="chests">'+d.chests.map(c=>'<div class="chest" title="'+esc(c.n)+'"><img loading="lazy" alt="'+esc(c.n)+'" src="img/chests/'+chestImg(c.n)+'.webp"><b class="ol1"'+(c.i?' dir="ltr"':'')+'>'+(c.i?'+'+(c.i+1):'دواتر')+'</b></div>').join('')+'</div>';
  if(d.log)h+='<h2 class="ttl ol1">دوایین شەڕەکان</h2>'+(d.log.length?'<div class="battles">'+d.log.slice(0,logN).map(b=>battle(b,mx)).join('')+'</div>'+(d.log.length>logN?'<div class="more"><button class="btn b" data-act="more">زیاتر</button></div>':''):'<div class="empty">هیچ شەڕێکی ئەم دواییە نییە.</div>');
  const have=new Set(d.cards.map(c=>c.id)),RO='CRELH',rk=c=>RMAP[String(c.r||'').toLowerCase()]||BYID[c.id]&&BYID[c.id].r||'C';
  const mine=d.cards.filter(c=>!ar||rk(c)===ar).map(c=>({c,lv:c.l+(mx-c.m)})).sort((a,b)=>b.lv-a.lv||RO.indexOf(rk(b.c))-RO.indexOf(rk(a.c))||(a.c.e||0)-(b.c.e||0));
  const miss=CARDS.list.filter(c=>!c.x&&!have.has(c.id)&&(!ar||c.r===ar));
  h+='<h2 class="ttl ol1">کارتەکان <span class="lat">'+d.cards.length+'/'+nreal()+'</span></h2>'+chips(RARL,ar,'arar')+'<div class="cgrid">'+
-  mine.map(x=>'<button class="pick" data-act="card" data-id="'+x.c.id+'">'+acard(x.c,mx,x.c.ev>0)+'<span class="pn">'+esc(x.c.n)+'</span></button>').join('')+
+  mine.map(x=>'<button class="pick" data-act="card" data-id="'+x.c.id+'">'+acard(x.c,mx,x.c.ev)+'<span class="pn">'+esc(x.c.n)+'</span></button>').join('')+
   miss.map(c=>'<button class="pick" data-act="card" data-id="'+c.id+'">'+card(c.id,false,'no')+'<span class="pn">نەدۆزراوە</span></button>').join('')+'</div>';
  const bs=(d.badges||[]).filter(b=>safeUrl(b.i)&&!/^Mastery/.test(b.n)),mast=(d.badges||[]).filter(b=>/^Mastery/.test(b.n)).length;
  if(bs.length)h+='<h2 class="ttl ol1">باجەکان</h2><section class="panel"><div class="bdgs">'+bs.map(b=>'<div class="bdg"><img loading="lazy" alt="" src="'+esc(safeUrl(b.i))+'"><b dir="ltr">'+esc(b.m>1&&b.l?b.l+'/'+b.m:fmt(b.p))+'</b><span class="lat" dir="ltr">'+esc(String(b.n).replace(/([a-z])([A-Z0-9])/g,'$1 $2'))+'</span></div>').join('')+'</div>'+(mast?'<p class="hint" style="padding:0 14px 14px">'+mast+' باجی ماستەری کارتیشی هەیە.</p>':'')+'</section>';
  return h+'</div>'}
 function battle(b,mx){const sum=ps=>ps.reduce((a,p)=>a+(p.crowns||0),0),tc=sum(b.team),oc=sum(b.opp),r=tc>oc?'w':tc<oc?'l':'d',me=b.team[0]||{},ch=me.tc;
  const side=ps=>'<div class="side">'+ps.map(p=>{const t=normTag(p.tag);return (t?'<a class="who" href="#a-'+t+'">':'<span class="who">')+'<bdi>'+esc(p.name)+'</bdi><small>'+(p.clan?'<bdi>'+esc(p.clan.name)+'</bdi>':'&nbsp;')+'</small>'+(t?'</a>':'</span>')+
-  '<div class="mini">'+p.cards.map((c,i)=>acard(c,mx,i<2&&c.ev>0,true)).join('')+'</div>'}).join('')+'</div>';
+  '<div class="mini">'+p.cards.map((c,i)=>acard(c,mx,i<2?c.ev:0,true)).join('')+'</div>'}).join('')+'</div>';
  return '<article class="bt"><div class="bh"><span class="rp '+r+'">'+{w:'بردنەوە',l:'دۆڕاندن',d:'یەکسان'}[r]+'</span><span>'+esc(BTYPE[b.type]||b.type||'')+'</span>'+(ch?'<span class="lat tch '+(ch>0?'up':'dn')+'" dir="ltr">'+(ch>0?'+':'')+esc(ch)+'</span>':'')+'<span class="ago">'+ago(b.time)+'</span></div>'+
  '<div class="bb">'+side(b.team)+'<div class="score">'+tc+' - '+oc+'</div>'+side(b.opp)+'</div></article>'}
 function vClan(d,head){const tag=normTag(d.tag),rv=d.river,fame={};(rv&&rv.me||[]).forEach(p=>fame[p.tag]=p);

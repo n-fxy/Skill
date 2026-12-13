@@ -207,7 +207,7 @@ async function meta(env) {
     if (!decks.has(key)) {
       decks.set(key, {
         cards: deck.map((c) => c.id),
-        evo: deck.filter((c) => c.evolutionLevel).map((c) => c.id),
+        ev: deck.map((c) => c.evolutionLevel || 0), // per slot: 1 evolution, 2 hero
         players: [],
       });
     }

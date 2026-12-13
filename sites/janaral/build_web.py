@@ -44,6 +44,19 @@ for sub_dir in ("cards", "emotes"):
 shutil.copytree(os.path.join(HERE, "functions"), os.path.join(WEB, "functions"), dirs_exist_ok=True)
 json.dump({"version": 1, "include": ["/api/*"], "exclude": []}, open(os.path.join(WEB, "_routes.json"), "w"))
 
+# chest pictures for the account page's upcoming chests
+CHESTS = {"silver": "chest_silver", "gold": "chest_gold", "giant": "chest_giant", "magical": "chest_magical", "epic": "chest_epic",
+          "legendary": "chest_legendary", "megalightning": "chest_megalightning", "lightning": "chest_lightning",
+          "supermagical": "chest_supermagical", "royalwild": "chest_royalwild", "crown": "chest_crown", "king": "chest_king",
+          "kinglegendary": "chest_kinglegendary", "fortune": "chest_fortune", "wooden": "chest_wooden",
+          "crate_small": "gold_crate_small", "crate": "gold_crate", "crate_big": "gold_crate_big"}
+os.makedirs(os.path.join(WEB, "img", "chests"), exist_ok=True)
+for name, src in CHESTS.items():
+    im = Image.open(os.path.join(CR, "cr", src + ".png")).convert("RGBA")
+    im = im.crop(im.getchannel("A").getbbox() or (0, 0) + im.size)
+    im.thumbnail((112, 112))
+    im.save(os.path.join(WEB, "img", "chests", name + ".webp"), "WEBP", quality=88, method=6)
+
 # game UI art: (output name, source, max size, crop box as fractions or None)
 UI = [("home", "cr/tower_king_blue.png", 128, None), ("decks", "cr/wild_legendary.png", 128, None),
       ("emotes", "cr/emote_king_laugh.png", 128, None), ("news", "cr/chest_crown.png", 128, None),
