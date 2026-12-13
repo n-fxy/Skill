@@ -30,7 +30,7 @@ crown = page.split("const CROWN='", 1)[1].split("';", 1)[0]
 open(os.path.join(WEB, "favicon.svg"), "w", encoding="utf-8").write(
     crown.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1).replace(' aria-hidden="true"', ""))
 
-for sub_dir in ("cards", "emotes"):
+for sub_dir in ("cards",):  # emotes were removed from the site; add "emotes" back here to bring them back
     dst = os.path.join(WEB, "img", sub_dir)
     os.makedirs(dst, exist_ok=True)
     for f in os.listdir(os.path.join(HERE, "assets", sub_dir)):
