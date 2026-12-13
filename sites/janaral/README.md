@@ -28,6 +28,8 @@ The other 10 are still pictures until a recording of their in-game animation is 
 
 Stickers: `make_stickers.py` makes a 512x512 sticker of every emote into `assets/stickers/` (copied to `web/img/stickers/`):
 `<name>.webp` for WhatsApp (transparent; animated ones stay animated within WhatsApp's 500 KB and 10 s, still ones within 100 KB)
-and `<name>.png` for an Instagram story. The emote dialog offers both, plus "send to WhatsApp" through the phone's share sheet.
+and `<name>.png`. The emote dialog offers both with the steps: the PNG goes into WhatsApp through its own "Create sticker" (+) in the sticker tray,
+and into an Instagram story as a photo sticker. A website cannot add a sticker to WhatsApp directly (a shared file arrives as a photo);
+animated stickers need a sticker-maker app.
 Sources are the largest copies in the royale-montage pack (`assets/cr_anim`, `assets/cr`); with `--sr RealESRGAN_x4plus.pth`
 sources under 240 px are enlarged with Real-ESRGAN instead of plain resizing.

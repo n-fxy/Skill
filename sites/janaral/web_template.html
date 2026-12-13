@@ -311,7 +311,8 @@ dialog::backdrop{background:rgba(5,8,16,.72);backdrop-filter:blur(3px)}
 .dlg p{color:var(--muted)}
 .dlg .acts{justify-content:center;padding:0}
 .dlg .acts.stk{display:grid;grid-template-columns:1fr;width:100%;max-width:320px}
-.dlg .hint{margin:0;max-width:320px;font-size:13px;line-height:1.7}
+.dlg .hint{margin:0;max-width:320px;font-size:13px;line-height:1.7;color:var(--muted)}
+.dlg ol.hint{padding-inline-start:20px;text-align:start;color:var(--text)}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;transform:translate(-50%,10px);opacity:0;pointer-events:none;padding:8px 18px;border-radius:999px;background:var(--text);color:var(--bg);font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .2s,transform .2s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -594,26 +595,22 @@ function render(){$('#app').innerHTML=top()+'<main>'+({home:vHome,decks:vDecks,c
 
 function share(id){const d=S.decks.find(x=>x.id===id);if(!d)return;const url=SITE+'#d-'+encodeURIComponent(id);
  if(navigator.share)navigator.share({title:d.name+' | Janaral',text:'تەشکیلی '+d.name,url}).catch(()=>{});else copy(url)}
-// every built-in emote also has a 512x512 sticker: img/stickers/<name>.webp (WhatsApp) and .png (Instagram)
-let stkFile=null;
+// every built-in emote also has a 512x512 sticker: img/stickers/<name>.png (WhatsApp "Create sticker", Instagram)
+// and .webp (animated, for sticker apps). A website cannot add a sticker to WhatsApp itself: a shared file arrives as a photo.
 function openEmote(id){const e=S.emotes.find(x=>x.id===id);if(!e)return;const u=safeUrl(e.url);
- const ext=(u.match(/^data:image\/(\w+)/)||u.match(/\.(\w+)$/)||[,'webp'])[1],sm=u.match(/^img\/emotes\/([\w-]+)\.webp$/),st=sm&&'img/stickers/'+sm[1];
+ const ext=(u.match(/^data:image\/(\w+)/)||u.match(/\.(\w+)$/)||[,'webp'])[1],sm=u.match(/^img\/emotes\/([\w-]+)\.webp$/),st=sm&&'img/stickers/'+sm[1],fn=sm&&'janaral-'+sm[1].replace(/^emote_/,'');
  $('#dlg').innerHTML='<div class="dlg"><img alt="'+esc(e.name)+'" src="'+esc(u)+'"><h3>'+esc(e.name)+'</h3>'+(st?
-  '<div class="acts stk"><button class="btn" data-stk="'+sm[1]+'" hidden>ناردن بۆ واتسئاپ</button>'+
-  '<a class="btn g" href="'+st+'.webp" download="janaral-'+sm[1].replace(/^emote_/,'')+'.webp">ستیکەری واتسئاپ</a>'+
-  '<a class="btn g" href="'+st+'.png" download="janaral-'+sm[1].replace(/^emote_/,'')+'.png">PNG بۆ ئینستاگرام</a></div>'+
-  '<p class="hint">واتسئاپ: ستیکەرەکە بنێرە بۆ چاتێک، پاشان دەستی لێ بدە و «زیادکردن بۆ دڵخوازەکان» هەڵبژێرە.<br>ئینستاگرام: وێنەی PNG لە ستۆری وەک ستیکەری وێنە دابنێ.</p>'+
+  '<div class="acts stk"><a class="btn" href="'+st+'.png" download="'+fn+'.png">داگرتن بۆ ستیکەر (PNG)</a>'+
+  '<a class="btn g" href="'+st+'.webp" download="'+fn+'.webp">ستیکەری لڤۆک (WebP)</a></div>'+
+  '<ol class="hint"><li>PNG دابگرە.</li><li>لە واتسئاپ چاتێک بکەرەوە ← 😊 ← ستیکەر ← <b>+</b> (Create).</li>'+
+  '<li>وێنەکە لە گەلەری هەڵبژێرە و بینێرە، دەچێتە ناو ستیکەرەکانت.</li></ol>'+
+  '<p class="hint">ستیکەری لڤۆک تەنها بە ئەپێکی دروستکردنی ستیکەر دەچێتە ناو واتسئاپ.<br>ئینستاگرام: لە ستۆری ← ستیکەر ← وێنە ← PNG هەڵبژێرە.</p>'+
   '<div class="acts"><button class="btn s" data-close>داخستن</button></div>'
   :'<div class="acts"><a class="btn" href="'+esc(u)+'" download="janaral-'+esc(e.id)+'.'+esc(ext)+'">داگرتن</a><button class="btn s" data-close>داخستن</button></div>')+'</div>';
- $('#dlg').showModal();stkFile=null;
- // the file is fetched now, so the tap on "send" can open the share sheet at once (browsers allow it only right after a tap)
- if(st&&navigator.canShare)fetch(st+'.webp').then(r=>r.ok?r.blob():null).then(b=>{if(!b)return;
-  const f=new File([b],'janaral-'+sm[1].replace(/^emote_/,'')+'.webp',{type:'image/webp'});
-  const x=$('#dlg [data-stk="'+sm[1]+'"]');if(x&&navigator.canShare({files:[f]})){stkFile=f;x.hidden=false}}).catch(()=>{})}
+ $('#dlg').showModal()}
 // an evolution picture that fails to load falls back to the normal card
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.fb){const f=t.dataset.fb;delete t.dataset.fb;t.src=f}},true);
-$('#dlg').addEventListener('click',e=>{const sb=e.target.closest('[data-stk]');if(sb){if(stkFile&&stkFile.name==='janaral-'+sb.dataset.stk.replace(/^emote_/,'')+'.webp')navigator.share({files:[stkFile]}).catch(()=>{});return}
- if(e.target===e.currentTarget||e.target.closest('[data-close]'))$('#dlg').close()});
+$('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget||e.target.closest('[data-close]'))$('#dlg').close()});
 
 const app=$('#app');
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
