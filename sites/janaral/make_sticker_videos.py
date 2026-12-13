@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make a key-colour MP4 of every animated emote sticker, for Instagram and TikTok.
+"""Make a key-colour MP4 and a transparent GIF of every animated emote sticker.
 
   python3 make_sticker_videos.py [--only emote_king_gg,...]
 
@@ -10,9 +10,14 @@ assets/stickers/<key>.mp4: 720x720 H.264, the emote on one flat colour, looped t
   TikTok / CapCut: add it as an overlay and remove the flat colour with Chroma key.
 The colour is green, or blue / magenta when the emote itself has a lot of green (a goblin),
 so the key does not cut into the emote. Still emotes need no video: their PNG works in both apps.
+It also writes assets/stickers/<key>.gif: 512x512, transparent, same frames and timing as the WebP.
+  WhatsApp: its own "Create sticker" (+) makes still stickers only; a sticker app such as Sticker.ly
+            (+ -> Animated) takes a GIF from the gallery (the iPhone's Photos cannot play an animated WebP)
+            and adds it to WhatsApp as an animated sticker.
 build_web.py copies the videos with the stickers and tells the page which emotes have one.
 """
 import argparse
+import io
 import json
 import math
 import os
@@ -24,6 +29,7 @@ from PIL import Image, ImageSequence
 HERE = os.path.dirname(os.path.abspath(__file__))
 STK = os.path.join(HERE, "assets", "stickers")
 SIZE, FPS, MIN_MS, MAX_MS = 720, 30, 4000, 10000
+MAX_GIF = 2_000_000
 KEYS = {"green": ((0, 255, 0), 120), "blue": ((0, 64, 255), 225), "magenta": ((255, 0, 255), 300)}
 
 
@@ -34,6 +40,32 @@ def frames_of(path):
         fr.append(f.convert("RGBA"))
         du.append(max(20, f.info.get("duration", 66) or 66))
     return fr, du
+
+
+def gif(frames, durs, out):
+    """transparent GIF: one palette per frame (255 colours + a transparent index), each frame replaces the last"""
+    pics = []
+    for f in frames:
+        a = np.asarray(f)
+        clear = a[..., 3] < 110
+        rgb = a[..., :3].copy()
+        rgb[clear] = rgb[~clear].mean(0).astype(np.uint8) if (~clear).any() else 0
+        p = Image.fromarray(rgb).quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+        idx = np.asarray(p).copy()
+        idx[clear] = 255
+        pal = (p.getpalette() or [])[:255 * 3]
+        q = Image.fromarray(idx, "P")
+        q.putpalette(pal + [0] * (768 - len(pal)))
+        q.info["transparency"] = 255
+        pics.append(q)
+    for step in (1, 2, 3, 4):     # keep every frame unless the file passes MAX_GIF; a sticker app shrinks it again anyway
+        du = [max(20, round(sum(durs[i:i + step]) / 10) * 10) for i in range(0, len(durs), step)]
+        b = io.BytesIO()
+        pics[0::step][0].save(b, "GIF", save_all=True, append_images=pics[step::step], duration=du, loop=0, disposal=2,
+                              transparency=255, optimize=False)
+        if b.tell() <= MAX_GIF:
+            break
+    open(out, "wb").write(b.getvalue())
 
 
 def key_colour(frames):
@@ -63,9 +95,11 @@ def main():
         src, out = os.path.join(STK, key + ".webp"), os.path.join(STK, key + ".mp4")
         frames, durs = frames_of(src)
         if len(frames) < 2:
-            if os.path.exists(out):
-                os.remove(out)
+            for x in (out, out[:-4] + ".gif"):
+                if os.path.exists(x):
+                    os.remove(x)
             continue
+        gif(frames, durs, out[:-4] + ".gif")
         name = key_colour(frames)
         bg = Image.new("RGBA", (SIZE, SIZE), KEYS[name][0] + (255,))
         flat = [Image.alpha_composite(bg, f.resize((SIZE, SIZE), Image.LANCZOS)).convert("RGB").tobytes() for f in frames]
@@ -85,7 +119,8 @@ def main():
         p.stdin.close()
         if p.wait():
             raise SystemExit("ffmpeg failed for " + key)
-        print(key, name, "frames", len(frames), "s", round(n / FPS, 1), "kb", os.path.getsize(out) // 1024, flush=True)
+        print(key, name, "frames", len(frames), "s", round(n / FPS, 1), "kb", os.path.getsize(out) // 1024,
+              "gif kb", os.path.getsize(out[:-4] + ".gif") // 1024, flush=True)
 
 
 if __name__ == "__main__":
