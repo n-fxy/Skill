@@ -1,26 +1,35 @@
 #!/usr/bin/env python3
-"""Make a WhatsApp / Instagram sticker of every emote on the site.
+"""Make the WhatsApp / Instagram / TikTok stickers of every emote on the site.
 
   python3 make_stickers.py [--sr RealESRGAN_x4plus.pth] [--only emote_king_gg,...]
 
 For each emote in emotes.json it writes, into assets/stickers/:
-  <key>.webp  512x512 WebP with a transparent background, as WhatsApp needs for a sticker:
-              animated emotes stay animated (at most 500 KB, at most 10 s), still ones at most 100 KB.
-  <key>.png   512x512 transparent PNG of the fullest frame, for an Instagram story sticker,
-              WhatsApp's "Create sticker" and the iPhone's "Add Sticker".
-build_web.py copies them to web/img/stickers/ and the emote dialog offers them.
+  <key>.webp  512x512 transparent WebP, as WhatsApp needs for a sticker pack: animated ones within 500 KB and 10 s
+              (frames thinned to fit), still ones within 100 KB.
+  <key>.png   512x512 transparent PNG of the fullest frame: WhatsApp's own "Create sticker" (+),
+              Instagram Stories/Reels -> sticker -> Cutouts, TikTok Stickers -> photo.
+and for every animated emote, with all of its frames at the source's own timing (no thinning, so no lag):
+  <key>.gif   512x512 transparent GIF. WhatsApp's own + keeps it animated but draws a white rectangle around it;
+              Sticker.ly (+ -> Animated) adds it as a pack without one. The iPhone's Photos plays a GIF, not an animated WebP.
+              Over 3 MB it is made smaller (448, 384, 320 px) rather than losing frames.
+  <key>.mp4   720x720 H.264, the emote on one flat key colour (green, or blue / magenta for a green emote), looped to
+              at least 4 s: Instagram Cutouts cuts it out as an animated sticker; CapCut removes the colour with Chroma key.
+build_web.py copies them to web/img/stickers/ and tells the page which emotes have a video.
 
 Sources come from the royale-montage skill pack, the largest copy of each emote:
 assets/cr_anim/<name>_anim.webp (animated) or assets/cr/<name>.png (still).
 A trailing "_g" on a site key (a newer file name for the browser cache) is dropped to find it.
 
 --sr: a Real-ESRGAN x4plus model file (RRDBNet, 23 blocks). Sources under 240 px are then
-enlarged with it instead of plain resizing, which keeps the outlines sharp. Without it they are resized.
+enlarged with it instead of plain resizing, which keeps the outlines sharp (a few seconds a frame on a CPU;
+the enlarged frames are kept in assets/sr_cache/ for the next run).
 """
 import argparse
 import io
 import json
+import math
 import os
+import subprocess
 
 import numpy as np
 from PIL import Image, ImageSequence
@@ -30,6 +39,9 @@ PACK = os.path.normpath(os.path.join(HERE, "..", "..", ".claude", "skills", "roy
 OUT = os.path.join(HERE, "assets", "stickers")
 SIZE, BOX = 512, 480          # canvas, and the largest the emote may be inside it (16 px margin)
 MAX_ANIM, MAX_STILL, MAX_MS = 500_000, 100_000, 9900
+MAX_GIF, GIF_SIZES = 3_000_000, (512, 448, 384, 320)
+VID, VID_BOX, FPS, VID_MIN_MS, VID_MAX_MS = 720, 675, 30, 4000, 10000
+KEYS = {"green": ((0, 255, 0), 120), "blue": ((0, 64, 255), 225), "magenta": ((255, 0, 255), 300)}
 
 
 def load(key):
@@ -37,8 +49,10 @@ def load(key):
     for path in (os.path.join(PACK, "cr_anim", base + "_anim.webp"), os.path.join(PACK, "cr", base + ".png")):
         if os.path.exists(path):
             im = Image.open(path)
-            frames = [f.convert("RGBA") for f in ImageSequence.Iterator(im)]
-            durs = [max(20, f.info.get("duration", im.info.get("duration", 66)) or 66) for f in ImageSequence.Iterator(im)]
+            frames, durs = [], []
+            for f in ImageSequence.Iterator(im):
+                frames.append(f.convert("RGBA"))                 # loading a frame is what sets its own duration
+                durs.append(max(20, f.info.get("duration") or 66))
             return path, frames, durs
     raise SystemExit("no source for " + key)
 
@@ -52,12 +66,12 @@ def trim(frames):
     return [f.crop(box) for f in frames]
 
 
-def place(f):
+def place(f, size=SIZE, box=BOX):
     w, h = f.size
-    s = BOX / max(w, h)
+    s = box / max(w, h)
     f = f.resize((max(1, round(w * s)), max(1, round(h * s))), Image.LANCZOS)
-    c = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-    c.alpha_composite(f, ((SIZE - f.width) // 2, (SIZE - f.height) // 2))
+    c = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    c.alpha_composite(f, ((size - f.width) // 2, (size - f.height) // 2))
     return c
 
 
@@ -99,6 +113,81 @@ def fit(frames, durs, steps=range(1, 9)):
                 hi = mid
         return step, best[0], best[1]
     raise SystemExit("cannot fit 500 KB")
+
+
+def gif(frames, durs, out):
+    """transparent GIF: one palette per frame (255 colours + a transparent index), each frame replaces the last.
+    Over MAX_GIF it first keeps every other frame while that still leaves 15 frames a second (the game's own rate
+    for most emotes), then gets smaller (448, 384, 320 px): fewer frames below that would look like lag."""
+    fps = 1000 * len(durs) / sum(durs)
+    tries = [(size, step) for size in GIF_SIZES for step in range(1, max(1, int(fps / 15)) + 1)]
+    for size, step in tries:
+        fr = frames[::step]
+        ends = np.round(np.cumsum(durs)[step - 1::step] / 10) * 10    # GIF counts in 1/100 s: round the running time,
+        if len(ends) < len(fr):                                        # not each frame, so the loop keeps its length
+            ends = np.append(ends, round(sum(durs) / 10) * 10)
+        du = [int(max(20, d)) for d in np.diff(np.concatenate([[0], ends]))]
+        pics = []
+        for f in fr:
+            a = np.asarray(f if size == SIZE else f.resize((size, size), Image.LANCZOS))
+            clear = a[..., 3] < 110
+            rgb = a[..., :3].copy()
+            rgb[clear] = rgb[~clear].mean(0).astype(np.uint8) if (~clear).any() else 0
+            p = Image.fromarray(rgb).quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+            idx = np.asarray(p).copy()
+            idx[clear] = 255
+            pal = (p.getpalette() or [])[:255 * 3]
+            q = Image.fromarray(idx, "P")
+            q.putpalette(pal + [0] * (768 - len(pal)))
+            q.info["transparency"] = 255
+            pics.append(q)
+        b = io.BytesIO()
+        pics[0].save(b, "GIF", save_all=True, append_images=pics[1:], duration=du, loop=0, disposal=2,
+                     transparency=255, optimize=False)
+        if b.tell() <= MAX_GIF:
+            break
+    open(out, "wb").write(b.getvalue())
+    return f"{size}px {len(fr)}f", b.tell()
+
+
+def key_colour(frames):
+    """the key colour whose hue the emote uses least (green unless the emote is green itself)"""
+    px = np.concatenate([np.asarray(f.resize((128, 128))).reshape(-1, 4) for f in frames[::max(1, len(frames) // 6)]])
+    px = px[px[:, 3] > 128, :3].astype(np.float32) / 255
+    mx, mn = px.max(1), px.min(1)
+    sat = (mx - mn) / np.maximum(mx, 1e-6)
+    hsv = np.asarray(Image.fromarray((px[None] * 255).astype(np.uint8), "RGB").convert("HSV"))[0]
+    hue = hsv[:, 0].astype(np.float32) * 360 / 255
+    vivid = (sat > 0.35) & (mx > 0.3)
+    share = {}
+    for name, (_, h) in KEYS.items():
+        d = np.abs((hue - h + 180) % 360 - 180)
+        share[name] = float(np.mean(vivid & (d < 40))) if len(px) else 0.0
+    return "green" if share["green"] < 0.01 else min(share, key=share.get)
+
+
+def mp4(frames, durs, out):
+    """the emote on one flat key colour, sampled at 30 fps from its own timing, looped to at least 4 s"""
+    name = key_colour(frames)
+    bg = Image.new("RGBA", (VID, VID), KEYS[name][0] + (255,))
+    flat = [Image.alpha_composite(bg, f).convert("RGB").tobytes() for f in frames]
+    loop = sum(durs)
+    loops = max(1, min(math.ceil(VID_MIN_MS / loop), VID_MAX_MS // loop or 1))
+    ends = np.cumsum(durs)
+    n = round(loop * loops * FPS / 1000)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{VID}x{VID}", "-r", str(FPS),
+           "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+           "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-profile:v", "high",
+           "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+           "-movflags", "+faststart", "-an", out]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    for i in range(n):
+        t = (i * 1000 / FPS) % loop
+        p.stdin.write(flat[min(int(np.searchsorted(ends, t, side="right")), len(flat) - 1)])
+    p.stdin.close()
+    if p.wait():
+        raise SystemExit("ffmpeg failed for " + out)
+    return name, round(n / FPS, 1)
 
 
 # ---- optional Real-ESRGAN x4plus (RRDBNet) for small sources ----
@@ -153,7 +242,9 @@ def sr_model(path):
     @torch.no_grad()
     def up(arr):
         t = torch.from_numpy(arr.astype(np.float32) / 255).permute(2, 0, 1)[None]
-        return (net(t).clamp(0, 1)[0].permute(1, 2, 0).numpy() * 255 + 0.5).astype(np.uint8)
+        with torch.autocast("cpu", dtype=torch.bfloat16):    # about 3x faster on a CPU with bf16 (AMX), looks the same
+            o = net(t)
+        return (o.float().clamp(0, 1)[0].permute(1, 2, 0).numpy() * 255 + 0.5).astype(np.uint8)
 
     def up_rgba(im):
         a = np.asarray(im).astype(np.float32) / 255
@@ -181,28 +272,40 @@ def main():
         src, frames, durs = load(key)
         frames = trim(frames)
         small = max(frames[0].size) < 240
-        anim = len(frames) > 1
-        if anim and small and a.sr:  # pick the frame step on quickly resized frames, then enlarge only the frames kept
-            step, q, data = fit([place(f) for f in frames], durs)
-            frames, durs = take(frames, durs, step)
-        if small and a.sr:
-            up = up or sr_model(a.sr)
-            frames = [up(f) for f in frames]
-        frames = [place(f) for f in frames]
-        if anim:
-            step, q, data = fit(frames, durs)
-            frames = frames[::step]
+        if small and a.sr:      # enlarged frames are kept in assets/sr_cache/<key>/ so a second run is quick
+            cache = os.path.join(HERE, "assets", "sr_cache", key)
+            os.makedirs(cache, exist_ok=True)
+            done = []
+            for i, f in enumerate(frames):
+                path = os.path.join(cache, "%03d.png" % i)
+                if not os.path.exists(path):
+                    up = up or sr_model(a.sr)
+                    up(f).save(path)
+                done.append(Image.open(path).convert("RGBA"))
+            frames = done
+        out = os.path.join(OUT, key)
+        stk = [place(f) for f in frames]
+        if len(frames) > 1:
+            step, q, data = fit(stk, durs)
+            kept = stk[::step]
+            gsize, gbytes = gif(stk, durs, out + ".gif")
+            colour, secs = mp4([place(f, VID, VID_BOX) for f in frames], durs, out + ".mp4")
+            extra = f"gif {gsize} {gbytes // 1024} KB, mp4 {colour} {secs} s {os.path.getsize(out + '.mp4') // 1024} KB"
         else:
+            kept = stk
             for q in (90, 80, 70, 60, 50):
-                data = webp(frames, durs, q)
+                data = webp(stk, durs, q)
                 if len(data) <= MAX_STILL - 2_000:
                     break
-        open(os.path.join(OUT, key + ".webp"), "wb").write(data)
-        best = max(frames, key=lambda f: np.asarray(f.getchannel("A"), dtype=np.uint32).sum())
-        best.save(os.path.join(OUT, key + ".png"), optimize=True)
-        print(key, os.path.relpath(src, PACK), "frames", len(frames), "q", q, "kb", len(data) // 1024,
-              "sr" if small and a.sr else "", flush=True)
-
+            for x in (out + ".gif", out + ".mp4"):
+                if os.path.exists(x):
+                    os.remove(x)
+            extra = ""
+        open(out + ".webp", "wb").write(data)
+        best = max(kept, key=lambda f: np.asarray(f.getchannel("A"), dtype=np.uint32).sum())
+        best.save(out + ".png", optimize=True)
+        print(key, os.path.relpath(src, PACK), "frames", len(frames), f"{sum(durs)} ms", "webp", len(kept), "q", q,
+              len(data) // 1024, "KB", "sr" if small and a.sr else "", extra, flush=True)
 
 if __name__ == "__main__":
     main()

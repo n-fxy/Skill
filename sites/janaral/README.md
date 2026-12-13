@@ -28,8 +28,9 @@ The other 10 are still pictures until a recording of their in-game animation is 
 
 Stickers: `make_stickers.py` makes a 512x512 sticker of every emote into `assets/stickers/` (copied to `web/img/stickers/`):
 `<name>.webp` for WhatsApp (transparent; animated ones stay animated within WhatsApp's 500 KB and 10 s, still ones within 100 KB)
-and `<name>.png`. Then `make_sticker_videos.py` makes `<name>.mp4` of each animated one: 720x720 H.264, the emote on one flat colour
-(green, or blue/magenta for a green emote), looped to at least 4 s, and `<name>.gif`: 512x512 transparent, at most 2 MB.
+and `<name>.png`; for each animated one also `<name>.gif` (512x512 transparent) and `<name>.mp4` (720x720 H.264, the emote on one
+flat colour: green, or blue/magenta for a green emote; looped to at least 4 s). The GIF and MP4 keep every frame at the emote's
+own speed (at least 15 frames a second, as in the game): a GIF over 3 MB is made smaller (448/384/320 px), not choppier.
 The emote dialog has a tab per app with its own files and steps (a website cannot add a sticker to an app itself; a shared file arrives as a photo):
 WhatsApp: the PNG through its own "Create sticker" (+). Its + also takes the GIF and keeps it animated, but draws a white
 rectangle around it; Sticker.ly (+ → Animated → the GIF → Add to WhatsApp; a pack needs at least 3 stickers) adds it without one.
