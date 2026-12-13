@@ -1,6 +1,11 @@
 # Janaral site
 
-Published as a Claude artifact: https://claude.ai/artifact/EQ2HoPvZfyDUSgivJWjaXR
+The public website lives in its own repo, n-fxy/janaral (GitHub Pages: https://n-fxy.github.io/janaral/).
+`python3 -I build_web.py` writes it to `web/` (gitignored); copy `web/` into that repo. Its `data.js` is the content
+Janaral edits, so pull it from n-fxy/janaral before rebuilding and never overwrite it with `--reset-data`.
+
+The first version was a Claude artifact:
+https://claude.ai/artifact/EQ2HoPvZfyDUSgivJWjaXR
 
 - `template.html`: the page source (Sorani, RTL). `__CARDS__` and `__STATE__` are filled in by `build.py`.
 - `build.py`: `python3 -I build.py urls.json` writes `index.html`.
