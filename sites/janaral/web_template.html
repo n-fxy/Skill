@@ -214,6 +214,70 @@ a{color:inherit}
 .dlg .cdbig{width:130px}.dlg .cdbig img{width:100%;height:100%}
 .dlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .dlinks a{padding:2px 12px;border-radius:999px;background:#dfe9ff;color:var(--ink);font-size:13px;font-weight:700;text-decoration:none}
+/* account (player + clan) and automatic top-player decks, filled from /api (Cloudflare Function -> Clash Royale API) */
+.acc{display:grid;gap:4px}
+.panel{overflow:hidden;border:3px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#5ea3f3,#3b7fdc 42%,#2f6dcc);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 5px 0 var(--line)}
+.abody{display:grid;gap:10px;padding:14px}
+.finds{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.fform{display:flex;gap:8px}
+.fform .search{flex:1;margin:0;direction:ltr;text-align:left}
+.hint{margin:0;color:#e6f0ff;font-size:14px}
+.aerr{margin:0;min-height:1.2em;color:#ffe0e0;font-size:14px;font-weight:800}
+.prof{display:flex;align-items:center;gap:14px;padding:14px}
+.lvl{display:grid;place-items:center;flex:none;width:58px;height:64px;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);background:linear-gradient(180deg,#9ad2ff,#2a78e6 55%,#1a4aa3);font:26px "Lilita One",sans-serif;color:#fff;text-shadow:0 2px 0 var(--line),1px 0 0 var(--line),-1px 0 0 var(--line)}
+.lvl svg{width:46px;height:46px}
+.pname{display:grid;justify-items:start;gap:4px;flex:1}
+.pname>b{font:26px/1.25 "Lilita One","Noto Kufi Arabic",sans-serif;overflow-wrap:anywhere}
+.atag{padding:0;border:0;background:none;color:#ffe46b;font:16px "Lilita One",sans-serif;cursor:pointer}
+.pname .chip{text-decoration:none}
+.fav{display:grid;justify-items:center;width:64px;flex:none;font-size:11px;color:var(--mute);text-align:center}
+.fav .cd{width:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,140px),1fr));gap:8px;padding:0 14px 14px}
+.st{display:grid;padding:6px 8px;border-radius:12px;background:rgba(5,15,40,.32);text-align:center}
+.st b{font:21px/1.35 "Lilita One",sans-serif;color:#fff}
+.st small{font-size:12px;line-height:1.4;color:var(--mute)}
+.st.gold b{color:#ffd84a}
+.cd .lv{position:absolute;bottom:-5px;inset-inline:10%;padding:0 3px;border-radius:6px;background:var(--line);color:#fff;font:12px/1.55 "Lilita One",sans-serif;text-align:center}
+.cd .lv.max{background:linear-gradient(90deg,#c99a00,#ffd84a);color:#3a2200}
+.cd.evo::after{content:"";position:absolute;inset:-2px;border-radius:9px;box-shadow:0 0 0 3px #c86bff,0 0 14px #c86bff;pointer-events:none}
+.cd.no img{filter:grayscale(1) brightness(.75);opacity:.45}
+.battles{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.bt{overflow:hidden;border:3px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#4f93ea,#2f6dcc);box-shadow:0 4px 0 var(--line)}
+.bh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 12px;background:#1a4aa3;border-bottom:3px solid var(--line);font-size:13px}
+.bh .lat{font-size:14px}
+.bh .ago{margin-inline-start:auto;color:var(--mute)}
+.rp{padding:0 10px;border-radius:999px;font-weight:900;line-height:1.9}
+.rp.w{background:#36b02b}.rp.l{background:#e23a3a}.rp.d{background:#6f7f9f}
+.tch.up{color:#a6f287}.tch.dn{color:#ffb0b0}
+.bb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:start;padding:10px;direction:ltr}
+.side{display:grid;gap:6px;align-content:start}
+.who{display:block;font:14px/1.3 "Lilita One","Noto Kufi Arabic",sans-serif;text-decoration:none;overflow-wrap:anywhere;text-align:center}
+.who small{display:block;color:var(--mute);font:11px/1.5 "Noto Kufi Arabic",sans-serif}
+.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 3px}
+.mini .cd .lv{font-size:10px;bottom:-4px}
+.score{align-self:center;font:26px/1 "Lilita One",sans-serif;white-space:nowrap}
+.lrows{display:grid;gap:6px;padding:10px}
+.lrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:rgba(5,15,40,.3);text-decoration:none}
+.lrow b{font:16px/1.4 "Lilita One","Noto Kufi Arabic",sans-serif;overflow-wrap:anywhere}
+.lrow small{display:block;color:var(--mute);font-size:12px;line-height:1.5}
+.lrow .n{font:17px "Lilita One",sans-serif;color:#ffe46b;text-align:center}
+.lrow .v{display:grid;justify-items:end;font:16px "Lilita One",sans-serif;white-space:nowrap}
+.lrow.me{box-shadow:inset 0 0 0 3px #ffe46b}
+@media(hover:hover){a.lrow:hover{background:rgba(5,15,40,.45)}}
+.ti{width:18px;height:18px;vertical-align:-3px;margin-inline-end:3px;object-fit:contain}
+.bdgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:12px 8px;padding:14px}
+.bdg{display:grid;justify-items:center;align-content:start;gap:2px;text-align:center;font-size:11px;line-height:1.3;color:var(--mute)}
+.bdg img{width:64px;height:64px;object-fit:contain}
+.bdg b{font:14px "Lilita One",sans-serif;color:#fff}
+.spin{width:46px;height:46px;margin:34px auto;border:5px solid rgba(255,255,255,.3);border-top-color:#ffe46b;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+.seg .fchip{min-height:46px;font-size:15px}
+.fchip{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.usage .pn{color:#ffe46b;font-size:14px}
+.cdpair{display:flex;justify-content:center;gap:14px}
+.cdpair .cdbig{width:110px}
+.recent{flex-wrap:wrap;overflow:visible}
 dialog{width:min(92vw,380px);padding:20px;border:3px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink);box-shadow:0 6px 0 var(--line)}
 dialog::backdrop{background:rgba(6,16,42,.72)}
 .dlg{display:grid;justify-items:center;gap:12px;text-align:center}
@@ -251,8 +315,8 @@ let view='home',edit=false,confirmDel=null,qrOpen={},msg='',deckTag='',postType=
 const isDirty=()=>JSON.stringify(S)!==ORIG;
 function changed(){store.set({from:DATA.updated||'',state:S});msg=''}
 
-const UI={cards:'img/ui/cards.webp',build:'img/ui/build.webp',home:'img/ui/home.webp',decks:'img/ui/decks.webp',emotes:'img/ui/emotes.webp',news:'img/ui/news.webp',chest:'img/ui/chest.webp',hero:'img/ui/hero.webp',queen:'img/ui/queen.webp'};
-const ALLV=[['home','سەرەکی'],['decks','تەشکیل'],['cards','کارت'],['emotes','ئیمۆجی'],['news','هەواڵ']];
+const UI={account:'img/ui/account.webp',meta:'img/ui/meta.webp',evo:'img/ui/evo.webp',cards:'img/ui/cards.webp',build:'img/ui/build.webp',home:'img/ui/home.webp',decks:'img/ui/decks.webp',emotes:'img/ui/emotes.webp',news:'img/ui/news.webp',chest:'img/ui/chest.webp',hero:'img/ui/hero.webp',queen:'img/ui/queen.webp'};
+const ALLV=[['home','سەرەکی'],['decks','تەشکیل'],['cards','کارت'],['account','ئەکاونت'],['emotes','ئیمۆجی'],['news','هەواڵ']];
 const RAR={C:'ئاسایی',R:'دەگمەن',E:'ئێپیک',L:'ئەفسانەیی',H:'چامپیۆن'},TYPE={T:'سەرباز',S:'سپێڵ',B:'بینا'};
 const RARL=Object.entries(RAR),TYPL=Object.entries(TYPE);
 const views=()=>ALLV.filter(v=>v[0]!=='emotes'||S.emotes.length||ADMIN);
@@ -274,15 +338,15 @@ const ytId=u=>{const m=String(u||'').match(/^https:\/\/(?:www\.|m\.)?(?:youtube\
 function parseDeck(s){let t=String(s||'');try{t=decodeURIComponent(t)}catch(e){}const m=t.match(/deck=([0-9;,]+)/);if(!m)return null;const ids=m[1].split(/[;,]/).filter(Boolean).map(Number).slice(0,8);return ids.length===8?ids:null}
 function qrSvg(text){if(typeof qrcode!=='function')return '';const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({scalable:true,margin:2})}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),1800)}
-async function copy(t){try{await navigator.clipboard.writeText(t);toast('لینکەکە کۆپی کرا')}catch(e){toast('کۆپی نەکرا')}}
+async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m||'لینکەکە کۆپی کرا')}catch(e){toast('کۆپی نەکرا')}}
 
-function card(id){const c=BYID[id];if(!c)return '<div class="cd"><span>?</span></div>';const u=CARDS.img[c.k];
- return '<div class="cd" title="'+esc(c.n)+'">'+(u?'<img loading="lazy" alt="'+esc(c.n)+'" src="'+esc(safeUrl(u))+'">':'<span>'+esc(c.n)+'</span>')+'<i>'+esc(c.e)+'</i></div>'}
+function card(id,evo,cls){const c=BYID[id];if(!c)return '<div class="cd"><span>?</span></div>';const u=evo&&c.ei||CARDS.img[c.k],fb=u!==CARDS.img[c.k]?' data-fb="'+esc(safeUrl(CARDS.img[c.k]))+'"':'';
+ return '<div class="cd'+(evo?' evo':'')+(cls?' '+cls:'')+'" title="'+esc(c.n)+'">'+(u?'<img loading="lazy" alt="'+esc(c.n)+'" src="'+esc(safeUrl(u))+'"'+fb+'>':'<span>'+esc(c.n)+'</span>')+'<i>'+esc(c.e??'?')+'</i></div>'}
 function delBtn(kind,id){const k=kind+':'+id;return '<div class="del">'+(confirmDel===k?'<button class="btn r sm" data-act="delok" data-k="'+esc(k)+'">بیسڕەوە</button><button class="btn s sm" data-act="delno">نا</button>':'<button class="btn s sm" data-act="del" data-k="'+esc(k)+'">سڕینەوە</button>')+'</div>'}
 function deckHtml(d,big){const link=deckLink(d),qk=(big?'h:':'g:')+d.id;
  return '<article class="deck'+(big?' big':'')+'"'+(big?'':' id="d-'+esc(d.id)+'"')+'>'+
  '<div class="dhead"><h3 class="ol1">'+esc(d.name)+'</h3><div class="chips">'+(d.tag?'<span class="chip">'+esc(d.tag)+'</span>':'')+(d.sample?'<span class="chip pink">نموونە</span>':'')+'</div></div>'+
- '<div class="grid8">'+d.cards.map(card).join('')+'</div>'+
+ '<div class="grid8">'+d.cards.map(id=>card(id)).join('')+'</div>'+
  '<div class="dfoot"><div class="avg">'+DROP+'<span>تێکڕای ئیلیکسیر</span><b class="ol1">'+avg(d.cards)+'</b></div>'+(d.at?'<span class="date lat">'+esc(d.at)+'</span>':'')+'</div>'+
  (d.note?'<p class="note">'+esc(d.note)+'</p>':'')+
  '<div class="acts"><a class="btn y" href="'+esc(link)+'">کۆپی بکە بۆ ناو یاری</a>'+
@@ -313,26 +377,28 @@ function vHome(){const decks=S.decks.slice().reverse(),posts=S.posts.slice().rev
  return '<section class="hero"><img class="hbg" alt="" src="'+UI.hero+'"><div class="wrap hin"><div class="htext"><div class="logo">'+CROWN+'<b class="lat">Janaral</b></div>'+
  '<h1 class="ol">تەشکیل، ئیمۆجی و گیڤئەوەیی کلاش ڕۆیاڵ</h1><p>تەشکیلێک هەڵبژێرە و بە یەک کلیک بیخەرە ناو یارییەکەت، یان QR کۆدەکەی سکان بکە.</p><div class="soc">'+socs()+'</div></div>'+
  '<img class="queen" alt="" src="'+UI.queen+'"></div></section>'+
- '<div class="wrap"><div class="tiles"><a class="tile" href="#build"><img alt="" src="'+UI.build+'"><span><b class="ol1">دروستکردنی تەشکیل</b><small>٨ کارت هەڵبژێرە، لینک و QR وەربگرە</small></span></a><a class="tile" href="#cards"><img alt="" src="'+UI.cards+'"><span><b class="ol1">هەموو کارتەکان</b><small>'+NREAL+' کارت بە ئیلیکسیر، دەگمەنی و جۆر</small></span></a></div>'+
+ '<div class="wrap"><div class="tiles"><a class="tile" href="#build"><img alt="" src="'+UI.build+'"><span><b class="ol1">دروستکردنی تەشکیل</b><small>٨ کارت هەڵبژێرە، لینک و QR وەربگرە</small></span></a><a class="tile" href="#cards"><img alt="" src="'+UI.cards+'"><span><b class="ol1">هەموو کارتەکان</b><small>'+nreal()+' کارت بە ئیلیکسیر، دەگمەنی و جۆر</small></span></a>'+accTile()+'</div>'+
  '<div class="cols"><div><h2 class="ttl ol1">نوێترین تەشکیل</h2>'+(f?deckHtml(f,true):'<div class="empty">تەشکیلی نوێ بەم زووانە.</div>')+(S.decks.length>1?'<div class="more"><a class="btn b" href="#decks">هەموو تەشکیلەکان ('+S.decks.length+')</a></div>':'')+'</div>'+
  '<div><h2 class="ttl ol1">گیڤئەوەی</h2>'+(give?postHtml(give,true):'<div class="empty">گیڤئەوەیی نوێ بەم زووانە دێت. لە ئینستاگرام فۆڵۆی Janaral بکە بۆ ئەوەی لەدەستت نەچێت.<div class="more"><a class="btn y sm" href="'+SOC[0][2]+'" target="_blank" rel="noopener">فۆڵۆ بکە</a></div></div>')+'</div></div>'+
+ (META&&META.decks.length?'<h2 class="ttl ol1">تەشکیلی باشترین یاریزانان</h2><div class="decks">'+META.decks.slice(0,2).map(mdeck).join('')+'</div><div class="more"><a class="btn b" href="#meta">هەموو تەشکیلە ئۆتۆماتیکییەکان</a></div>':'')+
  (S.emotes.length?'<h2 class="ttl ol1">ئیمۆجی</h2><div class="emos strip">'+S.emotes.slice(0,10).map(e=>emoHtml(e,true)).join('')+'</div><div class="more"><a class="btn b" href="#emotes">هەموو ئیمۆجییەکان ('+S.emotes.length+')</a></div>':'')+
  (news.length?'<h2 class="ttl ol1">نوێترین هەواڵ</h2><div class="posts">'+news.map(p=>postHtml(p,true)).join('')+'</div><div class="more"><a class="btn b" href="#news">هەموو هەواڵەکان</a></div>':'')+'</div>'}
 function vDecks(){const tags=TAGS.filter(t=>S.decks.some(d=>d.tag===t)).map(t=>[t,t]);const list=S.decks.slice().reverse().filter(d=>!deckTag||d.tag===deckTag);
- return '<div class="wrap">'+vhead('decks','تەشکیلەکان','هەموو تەشکیلەکانی Janaral، نوێترین لە سەرەوە.')+'<p><a class="btn g" href="#build">دروستکردنی تەشکیلی خۆت</a></p>'+(tags.length>1?chips(tags,deckTag,'tag'):'')+forms('deck')+
+ const seg='<div class="seg"><button class="fchip" data-act="dsrc" data-v="" aria-pressed="'+!deckSrc+'">تەشکیلەکانی Janaral</button><button class="fchip" data-act="dsrc" data-v="meta" aria-pressed="'+(deckSrc==='meta')+'">باشترین یاریزانان · ئۆتۆماتیکی</button></div>';
+ if(deckSrc==='meta')return '<div class="wrap">'+vhead('meta','تەشکیلی باشترینەکان','ئەو تەشکیلانەی باشترین یاریزانانی جیهان ئێستا یارییان پێ دەکەن.')+seg+vMeta()+'</div>';
+ return '<div class="wrap">'+vhead('decks','تەشکیلەکان','هەموو تەشکیلەکانی Janaral، نوێترین لە سەرەوە.')+seg+'<p><a class="btn g" href="#build">دروستکردنی تەشکیلی خۆت</a></p>'+(tags.length>1?chips(tags,deckTag,'tag'):'')+forms('deck')+
  (list.length?'<div class="decks">'+list.map(d=>deckHtml(d,false)).join('')+'</div>':'<div class="empty">هێشتا تەشکیل نییە.</div>')+'</div>'}
 function vEmotes(){return '<div class="wrap">'+vhead('emotes','ئیمۆجی','دەستی لێ بدە بۆ گەورەکردن و داگرتن.')+forms('emote')+
  (S.emotes.length?'<div class="emos">'+S.emotes.map(e=>emoHtml(e,false)).join('')+'</div>':'<div class="empty">هێشتا ئیمۆجی نییە.</div>')+'</div>'}
 function vNews(){const types=Object.keys(TYPES).filter(t=>S.posts.some(p=>p.type===t)).map(t=>[t,TYPES[t]]);const list=S.posts.slice().reverse().filter(p=>!postType||p.type===postType);
  return '<div class="wrap">'+vhead('news','هەواڵ و گیڤئەوەی','نوێترین هەواڵ، گیڤئەوەی و ڤیدیۆکانی Janaral.')+(types.length>1?chips(types,postType,'ptype'):'')+forms('post')+
  (list.length?'<div class="posts">'+list.map(p=>postHtml(p,false)).join('')+'</div>':'<div class="empty">هێشتا پۆست نییە.</div>')+'</div>'}
-const NREAL=CARDS.list.filter(c=>!c.x).length;
 const arena=a=>a?'ئارێنا '+a:'کەمپی ڕاهێنان';
-function filterCards(q,r,t){q=String(q).trim().toLowerCase();return CARDS.list.filter(c=>!c.x&&(!q||c.n.toLowerCase().includes(q)||c.k.includes(q))&&(!r||c.r===r)&&(!t||c.t===t)).sort((a,b)=>a.e-b.e||a.n.localeCompare(b.n))}
+function filterCards(q,r,t){q=String(q).trim().toLowerCase();return CARDS.list.filter(c=>!c.x&&(!q||c.n.toLowerCase().includes(q)||c.k.includes(q))&&(!r||c.r===r)&&(!t||c.t===t)).sort((a,b)=>(a.e??99)-(b.e??99)||a.n.localeCompare(b.n))}
 function cardBtn(c,act,on){return '<button class="pick'+(on?' on':'')+'" data-act="'+act+'" data-id="'+c.id+'"'+(act==='pick'?' aria-pressed="'+!!on+'"':'')+'>'+card(c.id)+'<span class="pn">'+esc(c.n)+'</span></button>'}
 function cardsGrid(){const l=filterCards(cq,cr,ct);return l.length?l.map(c=>cardBtn(c,'card')).join(''):'<div class="empty" style="grid-column:1/-1">هیچ کارتێک نەدۆزرایەوە.</div>'}
 function pickGrid(){const l=filterCards(bq,cr,ct);return l.length?l.map(c=>cardBtn(c,'pick',B.includes(c.id))).join(''):'<div class="empty" style="grid-column:1/-1">هیچ کارتێک نەدۆزرایەوە.</div>'}
-function vCards(){return '<div class="wrap">'+vhead('cards','کارتەکان','هەموو '+NREAL+' کارتی کلاش ڕۆیاڵ. دەستی لێ بدە بۆ زانیاری.')+
+function vCards(){return '<div class="wrap">'+vhead('cards','کارتەکان','هەموو <span id="ncount">'+nreal()+'</span> کارتی کلاش ڕۆیاڵ. دەستی لێ بدە بۆ زانیاری.')+
  '<input class="search" id="cq" type="search" dir="ltr" placeholder="Search… / گەڕان" aria-label="گەڕان بە ناوی کارت" value="'+esc(cq)+'">'+chips(RARL,cr,'rar')+chips(TYPL,ct,'ctype')+'<div class="cgrid" id="cgrid">'+cardsGrid()+'</div></div>'}
 const bLink=()=>'https://link.clashroyale.com/en/?clashroyale://copyDeck?deck='+B.join(';')+'&l=Royals';
 const cycle=ids=>{const v=ids.map(i=>BYID[i]?.e).filter(x=>x!=null).sort((a,b)=>a-b);return v.length>=4?v.slice(0,4).reduce((a,b)=>a+b,0):'–'};
@@ -349,16 +415,137 @@ function vBuild(){return '<div class="wrap">'+vhead('build','دروستکردن�
  '<div class="bwrap"><div class="bside'+(B.length<8?' stick':'')+'" id="bpanel">'+bPanel()+'</div><div><input class="search" id="bq" type="search" dir="ltr" placeholder="Search… / گەڕان" aria-label="گەڕان بە ناوی کارت" value="'+esc(bq)+'">'+chips(TYPL,ct,'ctype')+'<div class="cgrid" id="pgrid">'+pickGrid()+'</div></div></div></div>'}
 function bUpdate(){const p=$('#bpanel');p.innerHTML=bPanel();p.classList.toggle('stick',B.length<8);$('#pgrid').innerHTML=pickGrid();history.replaceState(null,'',B.length?'#b-'+B.join('.'):'#build')}
 function openCard(id){const c=BYID[id];if(!c)return;const ds=S.decks.filter(d=>d.cards.includes(id)),nb=B.includes(id)?B:B.concat(id).slice(0,8);
- $('#dlg').innerHTML='<div class="dlg"><div class="cdbig">'+card(id)+'</div><h3 class="lat" dir="ltr">'+esc(c.n)+'</h3><div class="ichips"><span class="ichip">ئیلیکسیر '+esc(c.e)+'</span><span class="ichip r'+esc(c.r)+'">'+esc(RAR[c.r]||'')+'</span><span class="ichip">'+esc(TYPE[c.t]||'')+'</span><span class="ichip">'+arena(c.a)+'</span>'+(c.v?'<span class="ichip rE">ئیڤۆڵوشنی هەیە</span>':'')+'</div>'+
+ $('#dlg').innerHTML='<div class="dlg">'+(c.ei?'<div class="cdpair"><div class="cdbig">'+card(id)+'</div><div class="cdbig">'+card(id,true)+'</div></div>':'<div class="cdbig">'+card(id)+'</div>')+'<h3 class="lat" dir="ltr">'+esc(c.n)+'</h3><div class="ichips"><span class="ichip">ئیلیکسیر '+esc(c.e)+'</span><span class="ichip r'+esc(c.r)+'">'+esc(RAR[c.r]||'')+'</span><span class="ichip">'+esc(TYPE[c.t]||'')+'</span>'+(c.a!=null?'<span class="ichip">'+arena(c.a)+'</span>':'')+(c.api?'<span class="ichip rL">کارتی نوێ</span>':'')+(c.v?'<span class="ichip rE">ئیڤۆڵوشنی هەیە</span>':'')+'</div>'+
  (ds.length?'<p style="margin:0">لە تەشکیلەکانی Janaral:</p><div class="dlinks">'+ds.map(d=>'<a href="#d-'+esc(d.id)+'" data-close>'+esc(d.name)+'</a>').join('')+'</div>':'')+
  '<div class="acts"><a class="btn g" href="#b-'+nb.join('.')+'" data-close>زیادکردن بۆ تەشکیل</a><button class="btn s" data-close>داخستن</button></div></div>';
  $('#dlg').showModal()}
+// ---------- live Clash Royale data from /api (Cloudflare Function; the API key stays on the server) ----------
+const RMAP={common:'C',rare:'R',epic:'E',legendary:'L',champion:'H'};
+const typeOfId=id=>({26:'T',27:'B',28:'S'})[Math.floor(id/1e6)]||'';
+const fmt=n=>n==null||n===''?'–':Number(n).toLocaleString('en-US');
+const normTag=s=>{s=String(s||'').trim().toUpperCase().replace(/^#/,'').replace(/\s/g,'').replace(/O/g,'0');return /^[0289PYLQGRJCUV]{3,12}$/.test(s)?s:''};
+const LS={get(k,ttl){try{const v=JSON.parse(localStorage.getItem('janaral-'+k)||'null');return v&&(!ttl||Date.now()-v.t<ttl)?v.d:null}catch(e){return null}},
+ set(k,d){try{localStorage.setItem('janaral-'+k,JSON.stringify({t:Date.now(),d}))}catch(e){}},del(k){try{localStorage.removeItem('janaral-'+k)}catch(e){}}};
+const AERR={no_key:'ئەم بەشە بەم زووانە کار دەکات (کلیلی API ی کلاش ڕۆیاڵ هێشتا دانەنراوە).',noapi:'ئەم بەشە تەنها لەسەر janaral.pages.dev کار دەکات.',
+ not_found:'ئەم تاگە نەدۆزرایەوە، دڵنیابەرەوە لە تاگەکە.',bad_tag:'تاگەکە دروست نییە. تاگ تەنها ئەمانەی تێدایە: 0 2 8 9 P Y L Q G R J C U V',
+ short:'لانیکەم ٣ پیت بنووسە.',key:'کێشەیەک لە کلیلی API هەیە.',busy:'سێرڤەر قەرەباڵغە، چەند چرکەیەکی تر هەوڵ بدەرەوە.',
+ maintenance:'کلاش ڕۆیاڵ لە چاکسازیدایە، دواتر هەوڵ بدەرەوە.',net:'پەیوەندی نییە، دووبارە هەوڵ بدەرەوە.'};
+const aerr=c=>AERR[c]||'هەڵەیەک ڕوویدا، دووبارە هەوڵ بدەرەوە.';
+async function api(path){let r;try{r=await fetch('/api/'+path,{headers:{accept:'application/json'}})}catch(e){throw {code:'net'}}
+ if(!/json/.test(r.headers.get('content-type')||''))throw {code:'noapi'};
+ let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok||!j)throw {code:(j&&j.error)||'net'};return j}
+function addApiCard(id,o){if(!id||!o)return;let c=BYID[id];
+ if(!c){if(!o.n||!safeUrl(o.i))return;c={id,k:'x'+id,n:o.n,e:o.e,r:RMAP[String(o.r||'').toLowerCase()]||'C',t:typeOfId(id),api:1};CARDS.list.push(c);BYID[id]=c;CARDS.img[c.k]=o.i}
+ if(o.ei&&!c.ei&&safeUrl(o.ei))c.ei=o.ei;if(o.mev||o.ei)c.v=1}
+function apiCards(list){(list||[]).forEach(c=>addApiCard(c.id,c))}
+const nreal=()=>CARDS.list.filter(c=>!c.x).length;
+let apiCardsDone=false;
+async function loadCards(){let d=LS.get('cards',864e5);
+ if(!d){try{d=await api('cards');if(d.items&&d.items.length)LS.set('cards',d)}catch(e){return}}
+ apiCards(d.items);apiCardsDone=true;
+ if(view==='cards'&&$('#cgrid')){$('#cgrid').innerHTML=cardsGrid();const n=$('#ncount');if(n)n.textContent=nreal()}
+ else if(view==='build'&&$('#pgrid'))$('#pgrid').innerHTML=pickGrid()}
+function ago(t){const m=String(t||'').match(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)/);const d=m?Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]):Date.parse(t);if(!d)return '';
+ const s=(Date.now()-d)/1000;if(s<90)return 'ئێستا';if(s<3600)return Math.round(s/60)+' خولەک لەمەوبەر';if(s<86400)return Math.round(s/3600)+' کاتژمێر لەمەوبەر';return Math.round(s/86400)+' ڕۆژ لەمەوبەر'}
+const deckUrl=ids=>'https://link.clashroyale.com/en/?clashroyale://copyDeck?deck='+ids.join(';')+'&l=Royals';
+function qrBox(qk,link){return qrOpen[qk]?'<div class="qr">'+qrSvg(link)+'<p>بە کامێرای مۆبایلەکەت سکانی بکە، تەشکیلەکە لە کلاش ڕۆیاڵدا دەکرێتەوە.</p><button class="btn s sm" data-act="copy" data-v="'+esc(link)+'">کۆپی لینکی تەشکیل</button></div>':''}
+// a card from the API (player cards, battle decks): our picture when we have it, the official one otherwise
+function acard(c,mx,evo,mini){const b=BYID[c.id],n=safeUrl((b&&CARDS.img[b.k])||c.i),u=safeUrl(evo&&(c.ei||b&&b.ei))||n,e=c.e!=null?c.e:b&&b.e,lv=c.l!=null&&mx?c.l+(mx-c.m):null;
+ return '<div class="cd'+(evo?' evo':'')+'" title="'+esc(c.n)+'">'+(u?'<img loading="lazy" alt="'+esc(c.n)+'" src="'+esc(u)+'"'+(u!==n&&n?' data-fb="'+esc(n)+'"':'')+'>':'<span>'+esc(c.n)+'</span>')+(!mini&&e!=null?'<i>'+esc(e)+'</i>':'')+(lv?'<span class="lv'+(lv>=mx?' max':'')+'">'+lv+'</span>':'')+'</div>'}
+
+// ---------- automatic decks: what the world's top players use right now ----------
+let META=null,metaErr='',deckSrc='',metaN=6;
+function loadMeta(){if(META||metaErr||loadMeta.p)return;const hit=LS.get('meta',36e5);if(hit){useMeta(hit);return}
+ loadMeta.p=api('meta').then(d=>{if(d.decks&&d.decks.length)LS.set('meta',d);useMeta(d)}).catch(e=>{metaErr=e.code||'net';loadMeta.p=null;if(view==='decks'||view==='home')render()})}
+function useMeta(d){META=d;Object.entries(d.info||{}).forEach(([id,o])=>addApiCard(+id,o));if(view==='decks'||view==='home')render()}
+function mdeck(m,i){const p=m.players[0]||{},link=deckUrl(m.cards),qk='m:'+i,t=normTag(p.tag);
+ return '<article class="deck"><div class="dhead"><h3 class="ol1"><bdi>'+esc(p.name)+'</bdi></h3><div class="chips"><span class="chip lat" dir="ltr">#'+esc(p.rank)+(p.elo?' · '+esc(p.elo):'')+'</span>'+(m.players.length>1?'<span class="chip pink">'+m.players.length+' یاریزان</span>':'')+'</div></div>'+
+ '<div class="grid8">'+m.cards.map((id,j)=>card(id,j<2&&(m.evo||[]).includes(id))).join('')+'</div>'+
+ '<div class="dfoot"><div class="avg">'+DROP+'<span>تێکڕای ئیلیکسیر</span><b class="ol1">'+avg(m.cards)+'</b></div>'+(p.clan?'<span class="date"><bdi>'+esc(p.clan)+'</bdi></span>':'')+'</div>'+
+ '<div class="acts"><a class="btn y" href="'+esc(link)+'">کۆپی بکە بۆ ناو یاری</a><button class="btn b" data-act="qr" data-k="'+qk+'" aria-expanded="'+!!qrOpen[qk]+'">QR کۆد</button><a class="btn s" href="#b-'+m.cards.join('.')+'">گۆڕین</a>'+(t?'<a class="btn s" href="#a-'+t+'">ئەکاونت</a>':'')+'</div>'+qrBox(qk,link)+'</article>'}
+function vMeta(){if(metaErr)return '<div class="empty">'+esc(aerr(metaErr))+'</div>';if(!META)return '<div class="spin" role="status" aria-label="بار دەبێت"></div>';
+ if(!META.decks.length)return '<div class="empty">هێشتا هیچ تەشکیلێک نییە، دواتر سەیر بکەرەوە.</div>';const P=META.players||1;
+ return '<p class="hint">تەشکیلی ئێستای '+META.players+' باشترین یاریزانی '+(META.src==='pol'?'ڕێگای ئەفسانەکان':'جیهان')+'. ئۆتۆماتیکی نوێ دەبێتەوە · دوایین جار: '+ago(META.at)+'</p><br>'+
+ '<div class="decks">'+META.decks.slice(0,metaN).map(mdeck).join('')+'</div>'+(META.decks.length>metaN?'<div class="more"><button class="btn b" data-act="mmore">زیاتر</button></div>':'')+
+ (META.usage&&META.usage.length?'<h2 class="ttl ol1">بەکارهاتووترین کارتەکان</h2><div class="cgrid usage">'+META.usage.filter(u=>BYID[u.id]).map(u=>'<button class="pick" data-act="card" data-id="'+u.id+'">'+card(u.id)+'<span class="pn">'+Math.round(u.n*100/P)+'%</span></button>').join('')+'</div>':'')}
+
+// ---------- account: player and clan pages ----------
+const ROLE={leader:'سەرۆک',coLeader:'جێگری سەرۆک',elder:'ئێلدەر',member:'ئەندام'};
+const CTYPE={open:'کراوە',inviteOnly:'بە بانگهێشت',closed:'داخراو'};
+const BTYPE={PvP:'یاری تڕۆفی',pathOfLegend:'ڕێگای ئەفسانەکان',riverRacePvP:'شەڕی ڕووبار',riverRaceDuel:'دوێلی ڕووبار',riverRaceDuelColosseum:'دوێلی کۆلۆسیۆم',boatBattle:'شەڕی کەشتی',
+ clanMate:'یاری لەگەڵ هاوکلان',friendly:'یاری هاوڕێیانە',challenge:'چالێنج',grandChallenge:'گراند چالێنج',tournament:'تۆرنامێنت',casual1v1:'یاری ئاسایی',casual2v2:'٢ بە ٢',twoVTwo:'٢ بە ٢',trail:'ئیڤێنت',seasonalBattle:'شەڕی وەرزی'};
+let acc={k:'',tag:'',d:null,err:'',busy:false},AC={},ar='',logN=10;
+const recent=()=>LS.get('recent')||[];
+function addRecent(k,tag,name){const l=recent().filter(x=>!(x.k===k&&x.tag===tag));l.unshift({k,tag,name});LS.set('recent',l.slice(0,8))}
+function openAcc(k,tag){const key=k+tag;ar='';logN=10;acc={k,tag,d:AC[key]||null,err:'',busy:!AC[key]}}
+async function fetchAcc(){const {k,tag}=acc,key=k+tag;if(!acc.busy)return;
+ try{const d=await api((k==='a'?'player/':'clan/')+tag);AC[key]=d;
+  if(k==='a'){apiCards(d.cards);apiCards(d.deck);(d.log||[]).forEach(b=>b.team.concat(b.opp).forEach(p=>apiCards(p.cards)))}
+  if(d.name)addRecent(k,tag,d.name);if(acc.k===k&&acc.tag===tag){acc.d=d;acc.busy=false;if(view==='account')render()}}
+ catch(e){if(acc.k===k&&acc.tag===tag){acc.err=e.code||'net';acc.busy=false;if(view==='account')render()}}}
+const st=(v,l,c)=>v==null||v===''?'':'<div class="st'+(c?' '+c:'')+'"><b class="ol1" dir="ltr">'+esc(typeof v==='number'?fmt(v):v)+'</b><small>'+l+'</small></div>';
+const tagBtn=t=>'<button class="atag" data-act="copy" data-m="تاگەکە کۆپی کرا" data-v="#'+esc(t)+'" dir="ltr" aria-label="کۆپیکردنی تاگ">#'+esc(t)+'</button>';
+function vFind(){const r=recent(),me=LS.get('me');
+ return '<div class="wrap">'+vhead('account','ئەکاونتی کلاش ڕۆیاڵ','تاگەکەت بنووسە: کارت، تەشکیل، شەڕەکان و کلانەکەت ببینە.')+
+ (me?'<p><a class="btn g" href="#a-'+esc(me.tag)+'">ئەکاونتەکەم: <bdi>'+esc(me.name)+'</bdi></a></p>':'')+
+ '<div class="finds"><section class="panel"><div class="dhead"><h3 class="ol1">یاریزان</h3></div><div class="abody"><form class="fform" id="fplayer" role="search"><input class="search" id="ptagin" placeholder="#2PP" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="تاگی یاریزان"><button class="btn y" type="submit">بینین</button></form>'+
+ '<p class="aerr" id="aerr" role="alert"></p><p class="hint">تاگەکەت لە کوێیە؟ لە یاری دەست لە ناوەکەت بدە لە سەرەوەی شاشە؛ تاگەکە بە # دەست پێدەکات و لەژێر ناوەکەتە.</p></div></section>'+
+ '<section class="panel"><div class="dhead"><h3 class="ol1">کلان</h3></div><div class="abody"><form class="fform" id="fclan" role="search"><input class="search" id="ctagin" dir="auto" placeholder="تاگ یان ناوی کلان" autocomplete="off" spellcheck="false" aria-label="تاگ یان ناوی کلان"><button class="btn b" type="submit">گەڕان</button></form>'+
+ '<p class="aerr" id="cerr" role="alert"></p><div id="clist"></div></div></section></div>'+
+ (r.length?'<h2 class="ttl ol1">دوایین گەڕانەکان</h2><div class="frow recent">'+r.map(x=>'<a class="fchip" href="#'+(x.k==='c'?'c':'a')+'-'+esc(normTag(x.tag))+'">'+(x.k==='c'?'کلان: ':'')+'<bdi>'+esc(x.name)+'</bdi></a>').join('')+'</div>':'')+'</div>'}
+function accTile(){const me=LS.get('me');return '<a class="tile" href="'+(me?'#a-'+esc(normTag(me.tag)):'#account')+'"><img alt="" src="'+UI.account+'"><span><b class="ol1">'+(me?'ئەکاونتەکەم':'ئەکاونتەکەت ببینە')+'</b><small>'+(me?'<bdi>'+esc(me.name)+'</bdi>: کارت، شەڕ و کلان':'تاگەکەت بنووسە: کارت، شەڕ، تەشکیل و کلان')+'</small></span></a>'}
+function vAccount(){if(!acc.k)return vFind();const head=vhead('account',acc.k==='a'?'ئەکاونت':'کلان','<bdi class="lat">#'+esc(acc.tag)+'</bdi> · <a href="#account">گەڕانی نوێ</a>');
+ if(acc.busy)return '<div class="wrap">'+head+'<div class="spin" role="status" aria-label="بار دەبێت"></div></div>';
+ if(acc.err)return '<div class="wrap">'+head+'<div class="empty">'+esc(aerr(acc.err))+'<div class="more"><a class="btn b" href="#account">گەڕانی نوێ</a> <button class="btn s" data-act="aretry">دووبارە</button></div></div></div>';
+ return acc.k==='a'?vPlayer(acc.d,head):vClan(acc.d,head)}
+function vPlayer(d,head){const tag=normTag(d.tag),mx=Math.max(14,...d.cards.map(c=>c.m||0)),gm=d.wins+d.losses,me=LS.get('me'),isMe=me&&me.tag===tag;
+ const pol=d.pol&&d.pol.leagueNumber?d.pol:null,ls=d.leagueStats||{};
+ let h='<div class="wrap acc">'+head+'<section class="panel"><div class="prof"><div class="lvl" title="ئاستی کینگ">'+esc(d.exp)+'</div><div class="pname"><b><bdi>'+esc(d.name)+'</bdi></b>'+tagBtn(tag)+
+  (d.clan?'<a class="chip" href="#c-'+esc(normTag(d.clan.tag))+'">کلان: <bdi>'+esc(d.clan.name)+'</bdi>'+(d.role?' · '+esc(ROLE[d.role]||d.role):'')+'</a>':'<span class="chip">بێ کلان</span>')+'</div>'+
+  (d.fav?'<div class="fav">'+acard(d.fav,0,false)+'<span>کارتی دڵخواز</span></div>':'')+'</div>'+
+  '<div class="stats">'+st(d.trophies,'تڕۆفی','gold')+st(d.best,'باشترین تڕۆفی','gold')+(pol?st(pol.trophies&&pol.leagueNumber>=10?pol.trophies:'لیگ '+pol.leagueNumber,'ڕێگای ئەفسانەکان'+(pol.rank?' · #'+pol.rank:''),'gold'):'')+
+  (d.polBest&&d.polBest.leagueNumber?st(d.polBest.trophies&&d.polBest.leagueNumber>=10?d.polBest.trophies:'لیگ '+d.polBest.leagueNumber,'باشترین ئەفسانە'+(d.polBest.rank?' · #'+d.polBest.rank:'')):'')+
+  (ls.bestSeason&&ls.bestSeason.trophies?st(ls.bestSeason.trophies,'باشترین وەرز'):'')+
+  st(d.wins,'بردنەوە')+st(d.losses,'دۆڕاندن')+st(gm?Math.round(d.wins*100/gm)+'%':'','ڕێژەی بردنەوە')+st(d.three,'بردنەوەی سێ تاج')+st(d.battles,'هەموو شەڕەکان')+
+  st(d.cards.length+'/'+nreal(),'کارتی دۆزراوە')+st(d.chalMax,'زۆرترین بردنەوەی چالێنج')+st(d.chalCards,'کارتی چالێنج')+st(d.totalDon,'کۆی بەخشین')+st(d.donations,'بەخشینی ئەم هەفتەیە')+
+  st(d.warWins,'بردنەوەی شەڕی کلان')+st(d.clanCards,'کارتی کلان')+st(d.starPts,'ستار پۆینت')+st(d.tourBattles,'شەڕی تۆرنامێنت')+st(d.arena,'ئارێنا')+'</div>'+
+  '<div class="acts" style="padding:0 14px 14px"><button class="btn '+(isMe?'s':'g')+' sm" data-act="me">'+(isMe?'ئەمە ئەکاونتی منە ✓':'ئەمە ئەکاونتی منە')+'</button><button class="btn s sm" data-act="copy" data-m="لینکەکە کۆپی کرا" data-v="'+esc(SITE+'#a-'+tag)+'">لینکی ئەم پەڕەیە</button></div></section>';
+ if(d.deck.length===8){const ids=d.deck.map(c=>c.id),link=deckUrl(ids),qk='a:'+tag,tw=d.support&&d.support[0];
+  h+='<h2 class="ttl ol1">تەشکیلی ئێستا</h2><article class="deck big"><div class="dhead"><h3 class="ol1">تەشکیلی <bdi>'+esc(d.name)+'</bdi></h3>'+(tw?'<div class="chips"><span class="chip">تاوەر: <bdi class="lat">'+esc(tw.n)+'</bdi></span></div>':'')+'</div>'+
+  '<div class="grid8">'+d.deck.map((c,i)=>acard(c,mx,i<2&&c.ev>0)).join('')+'</div><div class="dfoot"><div class="avg">'+DROP+'<span>تێکڕای ئیلیکسیر</span><b class="ol1">'+avg(ids)+'</b></div><span class="date">سووڕی ٤ کارت: '+cycle(ids)+'</span></div>'+
+  '<div class="acts"><a class="btn y" href="'+esc(link)+'">کۆپی بکە بۆ ناو یاری</a><button class="btn b" data-act="qr" data-k="'+qk+'" aria-expanded="'+!!qrOpen[qk]+'">QR کۆد</button><a class="btn s" href="#b-'+ids.join('.')+'">گۆڕین</a></div>'+qrBox(qk,link)+'</article>'}
+ if(d.chests&&d.chests.length)h+='<h2 class="ttl ol1">سندووقەکانی داهاتوو</h2><div class="frow">'+d.chests.map(c=>'<span class="fchip lat" dir="ltr">'+(c.i?'+'+(c.i+1):'Next')+' · '+esc(c.n)+'</span>').join('')+'</div>';
+ if(d.log)h+='<h2 class="ttl ol1">دوایین شەڕەکان</h2>'+(d.log.length?'<div class="battles">'+d.log.slice(0,logN).map(b=>battle(b,mx)).join('')+'</div>'+(d.log.length>logN?'<div class="more"><button class="btn b" data-act="more">زیاتر</button></div>':''):'<div class="empty">هیچ شەڕێکی ئەم دواییە نییە.</div>');
+ const have=new Set(d.cards.map(c=>c.id)),RO='CRELH',rk=c=>RMAP[String(c.r||'').toLowerCase()]||BYID[c.id]&&BYID[c.id].r||'C';
+ const mine=d.cards.filter(c=>!ar||rk(c)===ar).map(c=>({c,lv:c.l+(mx-c.m)})).sort((a,b)=>b.lv-a.lv||RO.indexOf(rk(b.c))-RO.indexOf(rk(a.c))||(a.c.e||0)-(b.c.e||0));
+ const miss=CARDS.list.filter(c=>!c.x&&!have.has(c.id)&&(!ar||c.r===ar));
+ h+='<h2 class="ttl ol1">کارتەکان <span class="lat">'+d.cards.length+'/'+nreal()+'</span></h2>'+chips(RARL,ar,'arar')+'<div class="cgrid">'+
+  mine.map(x=>'<button class="pick" data-act="card" data-id="'+x.c.id+'">'+acard(x.c,mx,x.c.ev>0)+'<span class="pn">'+esc(x.c.n)+'</span></button>').join('')+
+  miss.map(c=>'<button class="pick" data-act="card" data-id="'+c.id+'">'+card(c.id,false,'no')+'<span class="pn">نەدۆزراوە</span></button>').join('')+'</div>';
+ const bs=(d.badges||[]).filter(b=>safeUrl(b.i)&&!/^Mastery/.test(b.n)),mast=(d.badges||[]).filter(b=>/^Mastery/.test(b.n)).length;
+ if(bs.length)h+='<h2 class="ttl ol1">باجەکان</h2><section class="panel"><div class="bdgs">'+bs.map(b=>'<div class="bdg"><img loading="lazy" alt="" src="'+esc(safeUrl(b.i))+'"><b dir="ltr">'+esc(b.m>1&&b.l?b.l+'/'+b.m:fmt(b.p))+'</b><span class="lat" dir="ltr">'+esc(String(b.n).replace(/([a-z])([A-Z0-9])/g,'$1 $2'))+'</span></div>').join('')+'</div>'+(mast?'<p class="hint" style="padding:0 14px 14px">'+mast+' باجی ماستەری کارتیشی هەیە.</p>':'')+'</section>';
+ return h+'</div>'}
+function battle(b,mx){const sum=ps=>ps.reduce((a,p)=>a+(p.crowns||0),0),tc=sum(b.team),oc=sum(b.opp),r=tc>oc?'w':tc<oc?'l':'d',me=b.team[0]||{},ch=me.tc;
+ const side=ps=>'<div class="side">'+ps.map(p=>{const t=normTag(p.tag);return (t?'<a class="who" href="#a-'+t+'">':'<span class="who">')+'<bdi>'+esc(p.name)+'</bdi><small>'+(p.clan?'<bdi>'+esc(p.clan.name)+'</bdi>':'&nbsp;')+'</small>'+(t?'</a>':'</span>')+
+  '<div class="mini">'+p.cards.map((c,i)=>acard(c,mx,i<2&&c.ev>0,true)).join('')+'</div>'}).join('')+'</div>';
+ return '<article class="bt"><div class="bh"><span class="rp '+r+'">'+{w:'بردنەوە',l:'دۆڕاندن',d:'یەکسان'}[r]+'</span><span>'+esc(BTYPE[b.type]||b.type||'')+'</span>'+(ch?'<span class="lat tch '+(ch>0?'up':'dn')+'" dir="ltr">'+(ch>0?'+':'')+esc(ch)+'</span>':'')+'<span class="ago">'+ago(b.time)+'</span></div>'+
+ '<div class="bb">'+side(b.team)+'<div class="score">'+tc+' - '+oc+'</div>'+side(b.opp)+'</div></article>'}
+function vClan(d,head){const tag=normTag(d.tag),rv=d.river,fame={};(rv&&rv.me||[]).forEach(p=>fame[p.tag]=p);
+ let h='<div class="wrap acc">'+head+'<section class="panel"><div class="prof"><div class="lvl">'+CROWN+'</div><div class="pname"><b><bdi>'+esc(d.name)+'</bdi></b>'+tagBtn(tag)+'<span class="chip">'+esc(CTYPE[d.type]||d.type||'')+(d.loc?' · '+esc(d.loc):'')+'</span></div></div>'+
+  (d.desc?'<p class="hint" dir="auto" style="padding:0 14px 12px;white-space:pre-line">'+esc(d.desc)+'</p>':'')+
+  '<div class="stats">'+st(d.score,'خاڵی کلان','gold')+st(d.war,'تڕۆفی شەڕ','gold')+st(d.count+'/50','ئەندام')+st(d.req,'تڕۆفی پێویست')+st(d.donations,'بەخشینی هەفتانە')+'</div></section>';
+ if(rv&&rv.clans&&rv.clans.length)h+='<h2 class="ttl ol1">شەڕی ڕووبار</h2><section class="panel"><div class="lrows">'+rv.clans.map((c,i)=>{const t=normTag(c.tag);return '<a class="lrow'+(t===tag?' me':'')+'" href="#c-'+t+'"><span class="n">'+(i+1)+'</span><span><b><bdi>'+esc(c.name)+'</bdi></b>'+(c.done?'<small>تەواوی کرد</small>':'')+'</span><span class="v">'+fmt(c.fame)+'<small>فەیم</small></span></a>'}).join('')+'</div></section>';
+ h+='<h2 class="ttl ol1">ئەندامەکان <span class="lat">'+d.members.length+'</span></h2><section class="panel"><div class="lrows">'+d.members.map(m=>{const t=normTag(m.tag),f=fame[m.tag];
+  return '<a class="lrow" href="#a-'+t+'"><span class="n">'+esc(m.rank)+'</span><span><b><bdi>'+esc(m.name)+'</bdi></b><small>'+esc(ROLE[m.role]||m.role||'')+' · ئاست '+esc(m.exp)+(m.seen?' · '+ago(m.seen):'')+(f?' · فەیم '+fmt(f.fame):'')+'</small></span><span class="v"><span><img class="ti" alt="" src="'+UI.account+'">'+fmt(m.trophies)+'</span><small>بەخشین '+fmt(m.don)+'</small></span></a>'}).join('')+'</div></section>';
+ return h+'</div>'}
+
 function foot(){return '<footer class="foot"><div class="wrap"><div class="bar"><a class="me" href="#home">'+CROWN+'<span><b class="ol1">Janaral</b><small>ماڵپەڕی هەوادارانی کلاش ڕۆیاڵ، بە کوردی</small></span></a><div class="soc">'+socs(true)+'</div></div>'+
  '<p dir="ltr">This content is not affiliated with, endorsed, sponsored, or specifically approved by Supercell and Supercell is not responsible for it. For more information see <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell’s Fan Content Policy</a>.</p></div></footer>'}
 function dock(){return '<nav class="dock" aria-label="بەشەکان"><div class="dk">'+views().map(v=>'<a href="#'+v[0]+'" class="'+(view===v[0]||(view==='build'&&v[0]==='decks')?'on':'')+'"'+(view===v[0]?' aria-current="page"':'')+'><img alt="" src="'+UI[v[0]]+'"><span>'+v[1]+'</span></a>').join('')+'</div></nav>'}
 function adm(){if(!ADMIN)return '';return '<div class="adm"><div><b>'+esc(msg||(isDirty()?'گۆڕانکاری هەیە کە هێشتا بڵاو نەکراوەتەوە.':edit?'تەشکیل، ئیمۆجی یان پۆست زیاد بکە.':'دۆخی بەڕێوەبەر'))+'</b>'+
  '<button class="btn p sm" data-act="edit">'+(edit?'تەواو':'دەستکاریکردن')+'</button>'+(isDirty()?'<button class="btn g sm" data-act="save">داگرتنی data.js</button><button class="btn s sm" data-act="undo">هەڵوەشاندنەوە</button>':'')+'</div></div>'}
-function render(){$('#app').innerHTML=top()+'<main>'+({home:vHome,decks:vDecks,cards:vCards,build:vBuild,emotes:vEmotes,news:vNews}[view])()+foot()+'</main>'+dock()+adm()}
+function render(){$('#app').innerHTML=top()+'<main>'+({home:vHome,decks:vDecks,cards:vCards,build:vBuild,account:vAccount,emotes:vEmotes,news:vNews}[view])()+foot()+'</main>'+dock()+adm()}
 
 function share(id){const d=S.decks.find(x=>x.id===id);if(!d)return;const url=SITE+'#d-'+encodeURIComponent(id);
  if(navigator.share)navigator.share({title:d.name+' | Janaral',text:'تەشکیلی '+d.name,url}).catch(()=>{});else copy(url)}
@@ -366,12 +553,14 @@ function openEmote(id){const e=S.emotes.find(x=>x.id===id);if(!e)return;const u=
  const ext=(u.match(/^data:image\/(\w+)/)||u.match(/\.(\w+)$/)||[,'webp'])[1];
  $('#dlg').innerHTML='<div class="dlg"><img alt="'+esc(e.name)+'" src="'+esc(u)+'"><h3>'+esc(e.name)+'</h3><div class="acts"><a class="btn y" href="'+esc(u)+'" download="janaral-'+esc(e.id)+'.'+esc(ext)+'">داگرتن</a><button class="btn s" data-close>داخستن</button></div></div>';
  $('#dlg').showModal()}
+// an evolution picture that fails to load falls back to the normal card
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.fb){const f=t.dataset.fb;delete t.dataset.fb;t.src=f}},true);
 $('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget||e.target.closest('[data-close]'))$('#dlg').close()});
 
 const app=$('#app');
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='qr'){qrOpen[b.dataset.k]=!qrOpen[b.dataset.k];if(view==='build')bUpdate();else render()}
- else if(a==='copy')copy(b.dataset.v);
+ else if(a==='copy')copy(b.dataset.v,b.dataset.m);
  else if(a==='share')share(b.dataset.id);
  else if(a==='emo')openEmote(b.dataset.id);
  else if(a==='card')openCard(+b.dataset.id);
@@ -380,6 +569,12 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)re
  else if(a==='bclear'){B=[];qrOpen['b:']=false;bUpdate()}
  else if(a==='bshare'){const url=SITE+'#b-'+B.join('.');if(navigator.share)navigator.share({title:'تەشکیل | Janaral',url}).catch(()=>{});else copy(url)}
  else if(a==='rar'){cr=b.dataset.v;render()}
+ else if(a==='arar'){ar=b.dataset.v;render()}
+ else if(a==='more'){logN+=10;render()}
+ else if(a==='mmore'){metaN+=6;render()}
+ else if(a==='dsrc'){deckSrc=b.dataset.v;history.replaceState(null,'',deckSrc?'#meta':'#decks');if(deckSrc)loadMeta();render()}
+ else if(a==='aretry'){delete AC[acc.k+acc.tag];openAcc(acc.k,acc.tag);render();fetchAcc()}
+ else if(a==='me'){const d=acc.d,t=normTag(d&&d.tag),m=LS.get('me');if(!t)return;if(m&&m.tag===t){LS.del('me');toast('لابرا')}else{LS.set('me',{tag:t,name:d.name});toast('پاشەکەوت کرا: لە پەڕەی سەرەکی دەیبینیت')}render()}
  else if(a==='ctype'){ct=b.dataset.v;render()}
  else if(a==='tag'){deckTag=b.dataset.v;render()}
  else if(a==='ptype'){postType=b.dataset.v;render()}
@@ -389,8 +584,13 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)re
  else if(a==='delok'){const [k,id]=b.dataset.k.split(':');const key={deck:'decks',emote:'emotes',post:'posts'}[k];S[key]=S[key].filter(x=>x.id!==id);confirmDel=null;changed();render()}
  else if(a==='save')save();
  else if(a==='undo'){S=JSON.parse(ORIG);store.del();msg='';render()}});
-app.addEventListener('input',e=>{if(e.target.id==='cq'){cq=e.target.value;$('#cgrid').innerHTML=cardsGrid();return}if(e.target.id==='bq'){bq=e.target.value;$('#pgrid').innerHTML=pickGrid();return}if(e.target.id==='dlink'){const ids=parseDeck(e.target.value);$('#dprev').innerHTML=ids?'<div class="grid8">'+ids.map(card).join('')+'</div>':''}});
+app.addEventListener('input',e=>{if(e.target.id==='cq'){cq=e.target.value;$('#cgrid').innerHTML=cardsGrid();return}if(e.target.id==='bq'){bq=e.target.value;$('#pgrid').innerHTML=pickGrid();return}if(e.target.id==='dlink'){const ids=parseDeck(e.target.value);$('#dprev').innerHTML=ids?'<div class="grid8">'+ids.map(id=>card(id)).join('')+'</div>':''}});
 app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
+ if(f.id==='fplayer'){const t=normTag($('#ptagin').value);if(!t){$('#aerr').textContent=aerr('bad_tag');return}location.hash='#a-'+t;return}
+ if(f.id==='fclan'){const v=$('#ctagin').value.trim(),t=normTag(v);if(t&&(/^#/.test(v)||/\d/.test(v))){location.hash='#c-'+t;return}
+  if(v.length<3){$('#cerr').textContent=aerr('short');return}$('#cerr').textContent='';$('#clist').innerHTML='<div class="spin" role="status" aria-label="بار دەبێت"></div>';
+  try{const d=await api('clans?name='+encodeURIComponent(v));$('#clist').innerHTML=d.items.length?'<div class="lrows" style="padding:0">'+d.items.map(c=>'<a class="lrow" href="#c-'+esc(normTag(c.tag))+'"><span class="n">'+esc(c.count)+'</span><span><b><bdi>'+esc(c.name)+'</bdi></b><small class="lat" dir="ltr">'+esc(c.tag)+(c.loc?' · '+esc(c.loc):'')+'</small></span><span class="v"><span><img class="ti" alt="" src="'+UI.account+'">'+fmt(c.score)+'</span></span></a>').join('')+'</div>':'<p class="hint">هیچ کلانێک نەدۆزرایەوە.</p>'}
+  catch(x){$('#clist').innerHTML='';$('#cerr').textContent=aerr(x.code)}return}
  if(f.id==='fbsave'){S.decks.push({id:uid(),name:$('#bname').value.trim(),tag:$('#btag').value,note:$('#bnote').value.trim(),cards:B.slice(),link:'',at:today()});changed();toast('تەشکیلەکە زیاد کرا');location.hash='#decks';return}
  if(f.id==='fdeck'){const ids=parseDeck($('#dlink').value);if(!ids){$('#derr').textContent='لینکەکە دروست نییە: لە یاری تەشکیلەکە بکەرەوە، Share و پاشان Copy Link.';return}
   const raw=$('#dlink').value.trim().match(/https:\/\/link\.clashroyale\.com\S+/i);
@@ -417,12 +617,14 @@ function save(){S.updated=new Date().toISOString();
  msg='data.js داگیرا. لە GitHub بیخە شوێنی data.js ی کۆن (Add file ← Upload files)؛ دوای خولەکێک ماڵپەڕەکە نوێ دەبێتەوە.';render()}
 
 function route(){const h=decodeURIComponent(location.hash.slice(1));let target='';
- if(/^d-/.test(h)){view='decks';deckTag='';target=h}else if(/^p-/.test(h)){view='news';postType='';target=h}else if(/^b-/.test(h)){view='build';B=[...new Set(h.slice(2).split(/[.,;]/).map(Number).filter(i=>BYID[i]))].slice(0,8)}else if(h==='build')view='build';else view=views().some(v=>v[0]===h)?h:'home';
- confirmDel=null;render();
+ if(/^d-/.test(h)){view='decks';deckTag='';target=h}else if(/^p-/.test(h)){view='news';postType='';target=h}else if(/^b-/.test(h)){view='build';B=[...new Set(h.slice(2).split(/[.,;]/).map(Number).filter(i=>BYID[i]))].slice(0,8)}else if(h==='build')view='build';else if(/^[ac]-/.test(h)&&normTag(h.slice(2))){view='account';openAcc(h[0],normTag(h.slice(2)))}else if(h==='meta'){view='decks';deckSrc='meta'}
+ else{view=views().some(v=>v[0]===h)?h:'home';if(view==='account')acc={k:'',tag:'',d:null,err:'',busy:false};if(view==='decks')deckSrc=''}
+ if(/^d-/.test(h))deckSrc='';
+ confirmDel=null;render();if(view==='account')fetchAcc();if(view==='home'||view==='decks')loadMeta();
  const el=target&&document.getElementById(target);
  if(el){el.scrollIntoView({block:'center'});el.classList.add('flash')}else window.scrollTo(0,0)}
 addEventListener('hashchange',route);
-route();
+route();loadCards();
 }
 </script>
 </body>

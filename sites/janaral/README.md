@@ -14,3 +14,11 @@ https://claude.ai/artifact/EQ2HoPvZfyDUSgivJWjaXR
 
 Editors open the page and use the edit button to add decks, emotes and posts. The page saves itself, so after edits made on the page,
 read the live artifact first and rebuild from it instead of republishing `index.html` from here.
+
+## Live Clash Royale data (account page, automatic decks)
+
+`functions/api/[[path]].js` is a Cloudflare Pages Function served at `/api/*` (`_routes.json` keeps every other path static):
+`/api/player/<tag>`, `/api/clan/<tag>`, `/api/clans?name=`, `/api/cards`, `/api/meta` (the current decks of the top Path of Legends players, cached about 6 h).
+It calls the official API through the RoyaleAPI proxy (`proxy.royaleapi.dev`) with the key from the Cloudflare secret `CR_API_KEY`;
+the key is created at developer.clashroyale.com with the allowed IP `45.79.218.79`. Without the secret every endpoint answers `503 {"error":"no_key"}`
+and the page shows a "coming soon" note. `animate_emotes.py` turns the still emote PNGs into animated WebPs (`*_a.webp`).

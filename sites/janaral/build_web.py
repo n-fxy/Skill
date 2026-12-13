@@ -2,6 +2,7 @@
 
 web/index.html   from web_template.html, with the 120 cards embedded
 web/data.js      the content Janaral edits: decks, posts, emotes (kept unless --reset-data)
+web/functions/   Cloudflare Pages Functions for /api/* (needs the CR_API_KEY secret in Cloudflare)
 web/img/         card pictures, emotes, and the game UI art (img/ui) from the royale-montage skill assets
 Open index.html?admin to edit; "داگرتنی data.js" downloads the new data.js to upload in place of the old one.
 web/ is copied into the n-fxy/janaral repo (served by Cloudflare Pages at https://janaral.pages.dev). Take data.js from that repo before rebuilding.
@@ -37,10 +38,18 @@ for sub_dir in ("cards", "emotes"):
         if f != "cr_logo.webp":
             shutil.copy2(os.path.join(HERE, "assets", sub_dir, f), os.path.join(dst, f))
 
+# Cloudflare Pages Functions (/api/*: account lookup, clans, cards, automatic meta decks).
+# They read the Clash Royale API key from the Cloudflare secret CR_API_KEY; _routes.json keeps
+# every other path static so it never spends a Function call.
+shutil.copytree(os.path.join(HERE, "functions"), os.path.join(WEB, "functions"), dirs_exist_ok=True)
+json.dump({"version": 1, "include": ["/api/*"], "exclude": []}, open(os.path.join(WEB, "_routes.json"), "w"))
+
 # game UI art: (output name, source, max size, crop box as fractions or None)
 UI = [("home", "cr/tower_king_blue.png", 128, None), ("decks", "cr/wild_legendary.png", 128, None),
       ("emotes", "cr/emote_king_laugh.png", 128, None), ("news", "cr/chest_crown.png", 128, None),
       ("cards", "cr/book_of_books.png", 128, None), ("build", "cr/golden_elixir.png", 128, None),
+      ("account", "cr/trophy.png", 128, None), ("evo", "cr/evo_shard.png", 64, None),
+      ("meta", "cr/wild_champion.png", 128, None),
       ("chest", "cr/chest_magical.png", 320, None), ("queen", "cr/chr_archer_queen.png", 420, None),
       ("hero", "cr_bg/royales_9th_birthday.jpg", 1080, (0, 0.06, 1, 0.62))]
 os.makedirs(os.path.join(WEB, "img", "ui"), exist_ok=True)
