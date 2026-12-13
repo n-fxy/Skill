@@ -2,10 +2,15 @@ package com.showroom.zakho;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.webkit.JavascriptInterface;
@@ -39,6 +44,7 @@ public class MainActivity extends Activity {
     WebView web;
     WebView printView;
     ValueCallback<Uri[]> fileCallback;
+    Uri cameraUri;   // where the camera writes a new car photo (Pictures/Showroom)
     String pendingText;
 
     @Override
@@ -69,7 +75,25 @@ public class MainActivity extends Activity {
         super.onActivityResult(req, res, data);
         Uri uri = (res == RESULT_OK && data != null) ? data.getData() : null;
         if (req == REQ_OPEN) {
-            if (fileCallback != null) fileCallback.onReceiveValue(uri == null ? null : new Uri[]{uri});
+            Uri[] picked = null;
+            ClipData clip = (res == RESULT_OK && data != null) ? data.getClipData() : null;
+            if (clip != null && clip.getItemCount() > 0) {
+                picked = new Uri[clip.getItemCount()];
+                for (int i = 0; i < picked.length; i++) picked[i] = clip.getItemAt(i).getUri();
+            } else if (uri != null) {
+                picked = new Uri[]{uri};
+            } else if (res == RESULT_OK && cameraUri != null) {
+                picked = new Uri[]{cameraUri};          // the camera wrote to our file
+            }
+            if (cameraUri != null && !contains(picked, cameraUri)) {
+                try {
+                    getContentResolver().delete(cameraUri, null, null);   // no photo taken: drop the empty file
+                } catch (Exception e) {
+                    // nothing to clean up
+                }
+            }
+            cameraUri = null;
+            if (fileCallback != null) fileCallback.onReceiveValue(picked);
             fileCallback = null;
         } else if (req == REQ_SAVE) {
             String text = pendingText;
@@ -83,6 +107,33 @@ public class MainActivity extends Activity {
                 toast("پاشەکەفتکرنا فایلێ سەرنەکەفت");
             }
         }
+    }
+
+    static boolean contains(Uri[] list, Uri u) {
+        if (list == null) return false;
+        for (Uri x : list) if (u.equals(x)) return true;
+        return false;
+    }
+
+    /** A camera intent that saves a full-size photo into Pictures/Showroom (Android 10+), or null. */
+    Intent cameraIntent() {
+        if (Build.VERSION.SDK_INT < 29) return null;
+        Intent cam = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+        if (cam.resolveActivity(getPackageManager()) == null) return null;
+        try {
+            ContentValues v = new ContentValues();
+            v.put(MediaStore.Images.Media.DISPLAY_NAME, "car_" + System.currentTimeMillis() + ".jpg");
+            v.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+            v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Showroom");
+            cameraUri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+        } catch (Exception e) {
+            cameraUri = null;
+        }
+        if (cameraUri == null) return null;
+        cam.putExtra(MediaStore.EXTRA_OUTPUT, cameraUri);
+        cam.setClipData(ClipData.newRawUri("", cameraUri));
+        cam.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        return cam;
     }
 
     void toast(String m) {
@@ -144,13 +195,24 @@ public class MainActivity extends Activity {
         public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {
             if (fileCallback != null) fileCallback.onReceiveValue(null);
             fileCallback = cb;
-            Intent i = new Intent(Intent.ACTION_GET_CONTENT);
-            i.addCategory(Intent.CATEGORY_OPENABLE);
-            i.setType("*/*");
+            boolean images = false;
+            for (String t : p.getAcceptTypes()) if (t != null && t.startsWith("image")) images = true;
+            Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
+            pick.addCategory(Intent.CATEGORY_OPENABLE);
+            pick.setType(images ? "image/*" : "*/*");
+            if (p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+            Intent start = pick;
+            cameraUri = null;
+            Intent cam = images ? cameraIntent() : null;
+            if (cam != null) {                      // gallery or camera, the person chooses
+                start = Intent.createChooser(pick, "وێنێ ترومبێلێ");
+                start.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{cam});
+            }
             try {
-                startActivityForResult(i, REQ_OPEN);
+                startActivityForResult(start, REQ_OPEN);
             } catch (ActivityNotFoundException e) {
                 fileCallback = null;
+                cameraUri = null;
                 cb.onReceiveValue(null);
                 toast("هیچ ئەپەک بۆ هەلبژارتنا فایلێ نینە");
             }

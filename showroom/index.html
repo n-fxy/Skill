@@ -181,9 +181,30 @@ input.ltrin{direction:ltr;text-align:right}
 .load{color:var(--mut)}
 #toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:#14213a;color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;max-width:calc(100vw - 32px)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+.phs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ph{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:light-dark(#fff,#0b1322);border:1px solid #8ea9db;margin:0}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.add{display:grid;place-items:center;align-content:center;gap:2px;border:2px dashed #2f5597;cursor:pointer;color:light-dark(#1f3864,#ffc000);font-weight:700;text-align:center}
+.ph.add b{font-size:34px;line-height:1}.ph.add small{font-size:14px}
+.ph.add:focus-within,.ph.add:hover{background:light-dark(#fffbe8,#1c2a44)}
+.ph.busy{display:grid;place-items:center;color:var(--mut);font-size:14px}
+.phx{position:absolute;top:6px;inset-inline-end:6px;min-width:36px;height:36px;border-radius:18px;border:0;background:rgba(20,33,58,.85);color:#fff;font:700 14px 'Noto Sans Arabic',sans-serif;padding:0 10px;cursor:pointer}
+.phx:focus-visible{outline:2px solid #ffc000}
+.gal{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:8px;margin:0 0 16px;max-width:760px}
+.gal .gi{padding:0;border:0;border-radius:10px;overflow:hidden;cursor:zoom-in;background:var(--card);aspect-ratio:4/3;min-height:0}
+.gal .gi:first-child{grid-row:span 2;aspect-ratio:auto}
+.gal.n1{grid-template-columns:1fr;grid-template-rows:auto}.gal.n1 .gi:first-child{grid-row:auto;aspect-ratio:4/3}
+.gal.n2{grid-template-columns:1fr 1fr;grid-template-rows:auto}.gal.n2 .gi:first-child{grid-row:auto;aspect-ratio:4/3}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.carhead .gal{margin:18px 0 0}
+.cimg{margin:-16px -16px 6px;aspect-ratio:16/10;overflow:hidden;border-radius:12px 12px 0 0;background:var(--line)}
+.cimg img{width:100%;height:100%;object-fit:cover;display:block}
+.lb{position:fixed;inset:0;z-index:30;background:rgba(5,10,20,.92);display:grid;place-items:center;padding:16px;cursor:zoom-out}
+.lb img{max-width:100%;max-height:calc(100vh - 32px);object-fit:contain;border-radius:8px}
+.lb button{position:fixed;top:12px;inset-inline-start:12px;min-width:44px;height:44px;border-radius:22px;border:0;background:#fff;color:#14213a;font:700 16px 'Noto Sans Arabic',sans-serif;padding:0 14px;cursor:pointer}
 .sheetwrap{background:var(--card);border-radius:14px;padding:clamp(8px,2vw,20px)}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.g3{grid-template-columns:minmax(0,1fr)}.span2{grid-column:auto}}
+@media(max-width:640px){.g3{grid-template-columns:minmax(0,1fr)}.span2{grid-column:auto}.phs{gap:8px}.ph.add small{font-size:12px}.phx .t{display:none}.phx{min-width:34px;height:34px;padding:0;top:4px;inset-inline-end:4px}}
 @media(max-width:600px){
 .nav{width:100%}.nav a{padding:6px 10px;font-size:14px}
 .sbtn{flex:1 1 100%;min-height:52px}
@@ -268,8 +289,66 @@ const DEF={name:'مەعرەزا ترومبێلان',addr:'زاخۆ',phone:'',wri
 const MAKES=['MG5','MG ZS','MG RX5','Toyota Land Cruiser','Toyota Camry','Toyota Corolla','Toyota Hilux','Hyundai Elantra','Hyundai Sonata','Hyundai Tucson','Hyundai Santa Fe','Kia Sportage','Kia K5','Kia Cerato','Nissan Patrol','Nissan Sunny','Chevrolet Malibu','Chevrolet Tahoe','GMC Yukon','Ford Taurus','Changan CS35','Geely Coolray','Haval H6','BMW','Mercedes'];
 const DL={make:MAKES,color:['سپی','ڕەش','زیڤی','خۆلەمێشی','سۆر','شین','کەسک','قاوەیی','بێژ','زەر']};
 
-const S={mode:'boot',db:null,dl:null,sample:null,contracts:[],settings:{...DEF},ver:0,view:'',q:'',edit:null,loaded:false};
+const S={mode:'boot',db:null,dl:null,sample:null,assets:null,contracts:[],settings:{...DEF},ver:0,view:'',q:'',edit:null,loaded:false};
 let MC=null,MV=-1;
+/* ---------- car photos: Claude assets online, IndexedDB on this device ---------- */
+const MAXPH=3,PHURL={};let IDB=null;
+const idb=()=>IDB??=new Promise((res,rej)=>{const r=indexedDB.open('showroom-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function idbDo(mode,fn){const d=await idb();return new Promise((res,rej)=>{const tx=d.transaction('p',mode),rq=fn(tx.objectStore('p'));tx.oncomplete=()=>res(rq.result);tx.onerror=tx.onabort=()=>rej(tx.error)})}
+const isLocalPh=id=>/^L/.test(id);
+const phSrc=id=>isLocalPh(id)?PHURL[id]:'/_blob/'+encodeURIComponent(id);
+async function phLoad(id){
+  if(!isLocalPh(id)||PHURL[id])return phSrc(id);
+  try{const b=await idbDo('readonly',st=>st.get(id));if(b)PHURL[id]=URL.createObjectURL(b)}catch(e){}
+  return PHURL[id];
+}
+async function phPut(blob){
+  if(S.mode==='db'){if(!S.assets)throw new Error('no-assets');const r=await S.assets.upload(blob);return r.id}
+  const id='L'+newId();await idbDo('readwrite',st=>st.put(blob,id));PHURL[id]=URL.createObjectURL(blob);return id;
+}
+async function phBlob(id){
+  if(isLocalPh(id))return idbDo('readonly',st=>st.get(id));
+  const r=await fetch(phSrc(id));if(!r.ok)throw new Error('fetch');return r.blob();
+}
+/* forget photos no saved contract uses any more */
+async function phDrop(ids){
+  const used=new Set(S.contracts.flatMap(c=>c.photos||[]));
+  for(const id of ids||[]){if(!id||used.has(id))continue;
+    try{if(isLocalPh(id)){await idbDo('readwrite',st=>st.delete(id));if(PHURL[id]){URL.revokeObjectURL(PHURL[id]);delete PHURL[id]}}else if(S.assets)await S.assets.delete(id)}catch(e){}}
+}
+/* any photo: turned upright, longest side 1280px, JPEG */
+async function shrink(file){
+  if(!/^image\//.test(file.type||'')&&!/\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(file.name||''))throw new Error('type');
+  let img;
+  try{img=await createImageBitmap(file,{imageOrientation:'from-image'})}
+  catch(e){img=await new Promise((res,rej)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>rej(new Error('type'));i.src=u})}
+  const w=img.width,h=img.height,k=Math.min(1,1280/Math.max(w,h)),cv=document.createElement('canvas');
+  cv.width=Math.max(1,Math.round(w*k));cv.height=Math.max(1,Math.round(h*k));
+  cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+  const out=await new Promise(r=>cv.toBlob(r,'image/jpeg',.8));
+  if(out)return out;if(file.size<4e6)return file;throw new Error('type');
+}
+const b2d=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(b)});
+const d2b=async u=>(await fetch(u)).blob();
+function hydrate(root){
+  for(const im of (root||document).querySelectorAll('img[data-ph]:not([src])')){
+    const id=im.dataset.ph;im.setAttribute('src','data:,');
+    Promise.resolve(phLoad(id)).then(u=>{if(u)im.src=u;else im.closest('.ph,.gi,.cimg')?.classList.add('miss')});
+  }
+}
+new MutationObserver(()=>hydrate()).observe(document.documentElement,{childList:true,subtree:true});
+const phImg=(id,alt)=>`<img data-ph="${esc(id)}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
+function gallery(ids,label){
+  ids=(ids||[]).filter(Boolean).slice(0,MAXPH);if(!ids.length)return '';
+  return `<div class="gal n${ids.length}">${ids.map((p,i)=>`<button type="button" class="gi" data-lb="${esc(p)}" aria-label="${esc(label)} ${i+1}، مەزن بکە">${phImg(p,label+' '+(i+1))}</button>`).join('')}</div>`;
+}
+function lightbox(id){
+  const d=document.createElement('div');d.className='lb';d.setAttribute('role','dialog');d.setAttribute('aria-label','وێنێ ترومبێلێ');
+  d.innerHTML=`<button type="button">داخستن ✕</button>${phImg(id,'وێنێ ترومبێلێ')}`;
+  const close=()=>{d.remove();document.removeEventListener('keydown',k)},k=e=>{if(e.key==='Escape')close()};
+  d.onclick=close;document.addEventListener('keydown',k);document.body.append(d);d.querySelector('button').focus();
+}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-lb]');if(g){e.preventDefault();lightbox(g.dataset.lb)}});
 function model(){
   if(MV===S.ver&&MC)return MC;
   const C=S.contracts.slice().sort((a,b)=>((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||'')));
@@ -292,7 +371,8 @@ function model(){
     const vk=list.map(e=>vinKey(e.car.vin)).find(Boolean)||'';
     const plates=[...new Set(list.map(e=>e.car.plate).filter(Boolean))];
     const id=plateKey(car.plate)?slug(plateKey(car.plate)):vk?'v'+vk.toLowerCase():'c'+list[0].c.id+(list[0].swap?'b':'');
-    return {id,es:list,car,last,owner:last.to||{},keys,vk,plates};
+    const withPh=list.slice().reverse().find(e=>!e.swap&&(e.c.photos||[]).length);
+    return {id,es:list,car,last,owner:last.to||{},keys,vk,plates,photos:withPh?withPh.c.photos.slice(0,MAXPH):[]};
   });
   cars.sort((a,b)=>((b.last.c.date||'')+(b.last.c.time||'')).localeCompare((a.last.c.date||'')+(a.last.c.time||'')));
   const byKey={};
@@ -371,6 +451,7 @@ function paintHome(){
 function carCard(car){
   const c=car.last.c;
   return `<article class="car" tabindex="0" data-go="car-${esc(car.id)}">
+  ${car.photos.length?`<div class="cimg">${phImg(car.photos[0],'وێنێ '+carTitle(car.car))}</div>`:''}
   <div>${plate(car.car.plate)}</div>
   <h3>${esc(carTitle(car.car))}</h3>
   <p>${sw(car.car.color)}${esc(car.car.color||'')}${car.car.color?' · ':''}${car.es.length} گرێبەست</p>
@@ -403,7 +484,8 @@ function carV(id){
   <a class="back" href="#home">→ زڤڕین بۆ هەمی ترومبێلان</a>
   <div class="row">${plate(x.plate,'lg')}
   <div class="meta"><h1>${esc(carTitle(x))}</h1><p>${sw(x.color)}${esc(x.color||'')}${x.vin?` · شاسی <span class="ltr">${esc(x.vin)}</span>`:''}</p>${car.plates.length>1?`<p>ژمارێن وێ: ${car.plates.map(p=>plate(p)).join(' ')}</p>`:''}</div>
-  <a class="btn pri" href="#new-from-${esc(car.id)}">+ گرێبەستەکا نوی بۆ ئەڤێ ترومبێلێ</a></div></div></section>
+  <a class="btn pri" href="#new-from-${esc(car.id)}">+ گرێبەستەکا نوی بۆ ئەڤێ ترومبێلێ</a></div>
+  ${gallery(car.photos,'وێنێ ترومبێلێ')}</div></section>
   <section class="band chainband"><div class="wrap"><h2>زنجیرا خودانان</h2><div class="chain">${chain}</div>${delta}</div></section>
   <section class="band"><div class="wrap two">
   <div><h2>وەسفێن ترومبێلێ</h2><dl class="specs">${specs||'<dd class="empty">چ وەسف نەهاتینە نڤیسین.</dd>'}</dl></div>
@@ -500,6 +582,7 @@ function dealV(id){
   <div class="dealbar">${car?`<a class="btn pri" href="#car-${esc(car.id)}">مێژوویا ترومبێلێ ${plate((c.car||{}).plate)}</a>`:''}${car2?`<a class="btn" href="#car-${esc(car2.id)}">مێژوویا ترومبێلا دوویێ</a>`:''}
   <a class="btn" href="#edit-${esc(c.id)}">دەستکاری</a><button class="btn" id="pr">چاپکرن / داگرتن</button><button class="btn warn" id="del">ژێبرن</button></div>
   <div id="cf"></div>
+  ${gallery(c.photos,'وێنێ ترومبێلێ')}
   <div class="sheetwrap">${sheetHTML(c)}</div></div></section>`;
 }
 
@@ -517,11 +600,11 @@ function formV(id,fromCar){
   if(id){const c=S.contracts.find(x=>x.id===id);if(!c)return nf('ئەڤ گرێبەستە نەهاتە دیتن.');S.edit=JSON.parse(JSON.stringify(c))}
   else{
     const nos=S.contracts.map(c=>parseInt(digits(c.no),10)).filter(n=>n>0);
-    S.edit={id:newId(),no:String(nos.length?Math.max(...nos)+1:1),type:'sale',date:today(),time:nowTime(),s:{},b:{},car:{},car2:{},writer:S.settings.writer||''};
+    S.edit={id:newId(),no:String(nos.length?Math.max(...nos)+1:1),type:'sale',date:today(),time:nowTime(),s:{},b:{},car:{},car2:{},photos:[],writer:S.settings.writer||''};
     const car=fromCar&&M.byKey[fromCar];
     if(car){const x={...car.car};delete x.km;S.edit.car=x;S.edit.s={...car.owner}}
   }
-  const D=S.edit;
+  const D=S.edit;S.phBusy=0;S.phNew=[];D.photos=(Array.isArray(D.photos)?D.photos:[]).filter(p=>typeof p==='string').slice(0,MAXPH);
   if(!D.fine&&(num(D.feeS)||num(D.feeB)))D.fine=num(D.feeS)+num(D.feeB);
   const nt=notesOf();
   return `<section class="band"><div class="wrap form xf">
@@ -541,6 +624,7 @@ function formV(id,fromCar){
   <div class="phint" id="phint"></div></fieldset>
   <fieldset class="fs" id="fcar2"${D.type!=='swap'?' hidden':''}><legend>ترومبێلا گهورینێ (یا بکر ددەت)</legend><div class="grid g3">
   ${F('car2.plate','ژمارا ترومبێلێ',{ltr:1})}${F('car2.make','جۆر',{dl:'make'})}${F('car2.year','مودێل',{im:'numeric',ltr:1})}${F('car2.vin','ژمارا شاسی',{ltr:1})}${F('car2.color','ڕەنگ',{dl:'color'})}</div></fieldset>
+  <fieldset class="fs"><legend>وێنێن ترومبێلێ (هەتا ${MAXPH})</legend><div class="phs" id="phs"></div></fieldset>
   <fieldset class="fs"><legend>پارە و غەرامە</legend><div class="grid g3">
   ${F('buy','ب چەندێ کڕی ($)',{im:'decimal',ltr:1})}${F('price','ب چەندێ فروت ($)',{im:'decimal',ltr:1})}<div class="fl"><span>فایدە</span><div class="box"><b id="profit">—</b></div></div>
   <div class="fl">${F('paid','وەرگرتی ($)',{im:'decimal',ltr:1})}<button type="button" class="btn sm" id="allpaid" style="margin-top:6px">هەمی هاتە وەرگرتن</button></div><div class="fl"><span>مای</span><div class="box"><b id="rem">—</b></div></div>${F('due','پارێ مای هەتا مێژوویا',{type:'date'})}
@@ -553,6 +637,26 @@ function formV(id,fromCar){
   </form>
   ${Object.entries(DL).map(([k,a])=>`<datalist id="dl-${k}">${a.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`).join('')}
   </div></section>`;
+}
+function paintPhotos(){
+  const el=$('#phs');if(!el)return;const ph=S.edit.photos||[],busy=S.phBusy||0;
+  if(S.mode==='db'&&!S.assets){el.innerHTML=`<p class="empty">${S.assetsReady?'ل ڤێرە نەشێی وێنان زێدە بکەی.':'…'}</p>`;return}
+  let h=ph.map((p,i)=>`<figure class="ph">${phImg(p,'وێنێ ترومبێلێ '+(i+1))}<button type="button" class="phx" data-rm="${i}" aria-label="وێنێ ${i+1} ژێببە">✕<span class="t"> ژێبرن</span></button></figure>`).join('');
+  for(let i=0;i<Math.min(busy,MAXPH-ph.length);i++)h+='<div class="ph busy">وێنە دهێتە بارکرن…</div>';
+  if(ph.length+busy<MAXPH)h+=`<label class="ph add" for="phf"><b>+</b><small>وێنە زێدەکە</small><small>(${ph.length+busy}/${MAXPH})</small></label><input type="file" id="phf" accept="image/*" multiple hidden>`;
+  el.innerHTML=h;
+  const f=$('#phf');if(f)f.onchange=e=>addPhotos([...e.target.files]);
+  $$('#phs [data-rm]').forEach(b=>b.onclick=()=>{S.edit.photos.splice(+b.dataset.rm,1);paintPhotos()});
+}
+async function addPhotos(files){
+  const D=S.edit;D.photos=D.photos||[];
+  files=files.slice(0,MAXPH-D.photos.length-(S.phBusy||0));if(!files.length)return;
+  S.phBusy=(S.phBusy||0)+files.length;paintPhotos();
+  for(const f of files){
+    try{const id=await phPut(await shrink(f));S.phNew.push(id);if(S.edit===D&&D.photos.length<MAXPH)D.photos.push(id)}
+    catch(e){toast(e&&e.message==='type'?'ئەڤ فایلە وێنە نینە.':'وێنە نەهاتە پاشەکەفتکرن، دیسا بکە.')}
+    finally{S.phBusy--;if(S.edit===D)paintPhotos()}
+  }
 }
 function collect(){
   const o={s:{},b:{},car:{},car2:{}};
@@ -588,10 +692,12 @@ async function onSave(e){
   if(!o.car.plate&&!o.car.vin){err.textContent='ژمارا ترومبێلێ یان ژمارا شاسی پێدڤییە.';$('#f-car-plate').focus();return}
   if(!o.date){err.textContent='مێژوو پێدڤییە.';return}
   err.textContent='';
-  const c={...D,...o,s:{...D.s,...o.s},b:{...D.b,...o.b},car:{...D.car,...o.car},car2:o.type==='swap'?{...D.car2,...o.car2}:{},id:D.id,created:D.created||Date.now(),updated:Date.now()};
+  if(S.phBusy){err.textContent='هیڤیە بسەکنە هەتا وێنە بار دبن.';return}
+  const c={...D,...o,s:{...D.s,...o.s},b:{...D.b,...o.b},car:{...D.car,...o.car},car2:o.type==='swap'?{...D.car2,...o.car2}:{},photos:(D.photos||[]).slice(0,MAXPH),id:D.id,created:D.created||Date.now(),updated:Date.now()};
   delete c.feeS;delete c.feeB;delete c.penalty;delete c.terms;
+  const old=(S.contracts.find(x=>x.id===c.id)||{}).photos||[];
   const btn=$('#save');btn.disabled=true;
-  try{await saveContract(c);toast('گرێبەست هاتە پاشەکەفتکرن');go('deal-'+c.id)}
+  try{await saveContract(c);toast('گرێبەست هاتە پاشەکەفتکرن');phDrop([...old,...S.phNew].filter(p=>!c.photos.includes(p)));S.phNew=[];go('deal-'+c.id)}
   catch(er){err.textContent=errMsg(er)}
   finally{btn.disabled=false}
 }
@@ -718,11 +824,12 @@ function bind(name){
     $('#pr').onclick=()=>{if(window.Android&&Android.print){Android.print(sheetDoc(c),'گرێبەست '+(c.no||''));return}if(!window.claude){window.print();return}saveFile(`گرێبەست-${(c.no||c.id)}.html`.replace(/[\\/:*?"<>|]/g,'-'),sheetDoc(c))};
     $('#del').onclick=()=>{$('#cf').innerHTML=`<div class="confirm"><span>ئەرێ تو پشتڕاستی دێ ڤێ گرێبەستێ ژێبەی؟ ئەڤ کارە ناهێتە ڤەگەڕاندن.</span><button class="btn warn" id="dy">بەلێ، ژێببە</button><button class="btn" id="dn">نەخێر</button></div>`;
       $('#dn').onclick=()=>$('#cf').innerHTML='';
-      $('#dy').onclick=async()=>{try{await deleteContract(id);toast('گرێبەست هاتە ژێبرن');go('deals')}catch(e){toast(errMsg(e))}}};
+      $('#dy').onclick=async()=>{try{const ph=c.photos||[];await deleteContract(id);phDrop(ph);toast('گرێبەست هاتە ژێبرن');go('deals')}catch(e){toast(errMsg(e))}}};
   }
   if(name==='form'){
     const f=$('#cform');f.onsubmit=onSave;f.addEventListener('input',formSync);f.addEventListener('change',formSync);
     $('#allpaid').onclick=()=>{$('#f-paid').value=$('#f-price').value;formSync()};
+    paintPhotos();
     if(S.sample){$('#scan').hidden=false;$('#scanf').onchange=e=>doScan(e.target.files[0])}
     if(S.draft&&S.draft.id===S.edit.id){fillForm(S.draft,false);S.draft=null}
     formSync();
@@ -730,10 +837,21 @@ function bind(name){
   if(name==='setup'){
     $('#st-save').onclick=async()=>{const st={name:$('#st-name').value.trim()||DEF.name,addr:$('#st-addr').value.trim(),phone:$('#st-phone').value.trim(),writer:$('#st-writer').value.trim(),notes:[$('#st-n1').value.trim(),$('#st-n2').value.trim()]};try{await saveSettings(st);toast('ڕێکخستن هاتە پاشەکەفتکرن')}catch(e){toast(errMsg(e))}};
     $('#xls').onclick=exportCSV;
-    $('#exp').onclick=()=>saveFile(`showroom-backup-${today()}.json`,JSON.stringify({app:'showroom',version:1,exported:today(),settings:S.settings,contracts:S.contracts},null,1));
+    $('#exp').onclick=async()=>{
+      const st=$('#impst'),ids=[...new Set(S.contracts.flatMap(c=>c.photos||[]))],photos={};
+      let n=0;for(const id of ids){st.textContent=`وێنە ${++n}/${ids.length}…`;try{const b=await phBlob(id);if(b)photos[id]=await b2d(b)}catch(e){}}
+      st.textContent='';
+      saveFile(`showroom-backup-${today()}.json`,JSON.stringify({app:'showroom',version:2,exported:today(),settings:S.settings,contracts:S.contracts,photos},null,1));
+    };
     $('#imp').onchange=async e=>{const file=e.target.files[0];if(!file)return;const st=$('#impst');
       try{const j=JSON.parse(await file.text());const arr=(Array.isArray(j)?j:j.contracts||[]).map(cleanContract).filter(Boolean);
-        let n=0;for(const c of arr){st.textContent=`${n}/${arr.length}…`;await saveContract(c);n++}
+        const pm=j.photos&&typeof j.photos==='object'?j.photos:{},moved={};
+        let n=0;for(const c of arr){st.textContent=`${n}/${arr.length}…`;
+          c.photos=Array.isArray(c.photos)?c.photos.filter(p=>typeof p==='string').slice(0,MAXPH):[];
+          for(let i=0;i<c.photos.length;i++){const p=c.photos[i],d=pm[p];
+            if(typeof d==='string'&&d.startsWith('data:image/')){try{c.photos[i]=moved[p]??=await phPut(await d2b(d))}catch(e){}}}
+          c.photos=c.photos.filter(p=>S.mode==='db'?!isLocalPh(p):isLocalPh(p));
+          await saveContract(c);n++}
         if(j.settings&&typeof j.settings==='object'&&!Array.isArray(j.settings))await saveSettings({...DEF,...JSON.parse(JSON.stringify(j.settings))});
         st.textContent=`${n} گرێبەست هاتنە ڤەگەڕاندن.`;S.ver++;foot()}
       catch(er){st.textContent=er&&er.code?errMsg(er):'فایل نە یێ دروستە.'}};
@@ -770,6 +888,7 @@ function start(hot){
     db.doc('meta/settings').onSnapshot(d=>{if(d.exists){S.settings={...DEF,...d.data()};brand();if(S.loaded&&S.view==='deal')route(true)}},()=>{});
   },()=>{clearTimeout(slow);useLocal()});
   cl.use('downloads').then(d=>{S.dl=d},()=>{});
+  cl.use('assets').then(a=>a,()=>null).then(a=>{S.assets=a;S.assetsReady=true;if(S.view==='form')paintPhotos()});
   cl.use('sample').then(async s=>{if(!s)return;try{const l=await s.limits();if(l&&l.images){S.sample=s;const b=$('#scan');if(b&&S.view==='form'){b.hidden=false;$('#scanf').onchange=e=>doScan(e.target.files[0])}}}catch(e){}},()=>{});
 }
 $('#sheetcss').textContent=SHEET_CSS;
