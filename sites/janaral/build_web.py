@@ -30,7 +30,7 @@ crown = page.split("const CROWN='", 1)[1].split("';", 1)[0]
 open(os.path.join(WEB, "favicon.svg"), "w", encoding="utf-8").write(
     crown.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1).replace(' aria-hidden="true"', ""))
 
-for sub_dir in ("cards",):  # emotes were removed from the site; add "emotes" back here to bring them back
+for sub_dir in ("cards", "emotes"):
     dst = os.path.join(WEB, "img", sub_dir)
     os.makedirs(dst, exist_ok=True)
     for f in os.listdir(os.path.join(HERE, "assets", sub_dir)):
@@ -40,6 +40,7 @@ for sub_dir in ("cards",):  # emotes were removed from the site; add "emotes" ba
 # game UI art: (output name, source, max size, crop box as fractions or None)
 UI = [("home", "cr/tower_king_blue.png", 128, None), ("decks", "cr/wild_legendary.png", 128, None),
       ("emotes", "cr/emote_king_laugh.png", 128, None), ("news", "cr/chest_crown.png", 128, None),
+      ("cards", "cr/book_of_books.png", 128, None), ("build", "cr/golden_elixir.png", 128, None),
       ("chest", "cr/chest_magical.png", 320, None), ("queen", "cr/chr_archer_queen.png", 420, None),
       ("hero", "cr_bg/royales_9th_birthday.jpg", 1080, (0, 0.06, 1, 0.62))]
 os.makedirs(os.path.join(WEB, "img", "ui"), exist_ok=True)
@@ -57,7 +58,8 @@ if "--reset-data" in sys.argv or not os.path.exists(data_path):
     sys.argv = [sys.argv[0]]
     # reuse build.py's sample deck, sample post and Sorani emote names (the part before it writes index.html)
     exec(open(os.path.join(HERE, "build.py"), encoding="utf-8").read().split("j = lambda")[0])
-    emotes = [{"id": "e%02d" % i, "name": n, "url": "img/emotes/" + k + ".webp"} for i, (k, n) in enumerate(NAMES.items())]
+    names = json.load(open(os.path.join(HERE, "emotes.json"), encoding="utf-8"))  # [{k, n}] in display order
+    emotes = [{"id": "e%02d" % i, "name": e["n"], "url": "img/emotes/" + e["k"] + ".webp"} for i, e in enumerate(names)]
     data = {"v": 1, "updated": "", "decks": state["decks"], "posts": state["posts"], "emotes": emotes}
     open(data_path, "w", encoding="utf-8").write("window.JANARAL=" + json.dumps(data, ensure_ascii=False, indent=1) + ";\n")
 print("web/index.html", len(page) // 1024, "KB")

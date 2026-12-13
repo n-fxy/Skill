@@ -184,6 +184,36 @@ a{color:inherit}
 .dk a.on{background:linear-gradient(180deg,#6aaef6,#2f6dcc);color:#fff;text-shadow:0 2px 0 var(--line),1px 0 0 var(--line),-1px 0 0 var(--line)}
 .dk a.on img{transform:translateY(-12px) scale(1.3)}
 
+/* cards + deck builder */
+.search{width:100%;min-height:48px;margin:0 0 12px;padding:8px 16px;border:3px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:600 16px "Lilita One","Noto Kufi Arabic",sans-serif;box-shadow:0 3px 0 var(--line)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:12px 8px;direction:ltr}
+.pick{display:grid;justify-items:center;gap:4px;padding:6px 4px;border:0;border-radius:12px;background:none;color:#fff;font:inherit;cursor:pointer}
+.pick .cd{width:100%}
+.pn{font:12px/1.2 "Lilita One",sans-serif;text-align:center;color:var(--mute)}
+.pick.on{background:rgba(255,228,107,.2);box-shadow:inset 0 0 0 3px #ffe46b}
+.pick.on .cd img{opacity:.5}
+@media(hover:hover){.pick:hover{background:rgba(255,255,255,.1)}}
+.pick:focus-visible,.slot:focus-visible,.tile:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-top:26px}
+.tile{display:flex;align-items:center;gap:14px;padding:12px 16px;border:3px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#5ea3f3,#2f6dcc);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 5px 0 var(--line);text-decoration:none}
+.tile img{width:60px;height:60px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
+.tile b{display:block;font-weight:900;font-size:18px;line-height:1.4}
+.tile small{display:block;color:#e6f0ff;font-size:13px}
+.bwrap{display:grid;gap:20px}
+.slot{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer}
+.eslot{display:grid;place-items:center;aspect-ratio:5/6;border:2.5px dashed rgba(255,255,255,.55);border-radius:10px;color:rgba(255,255,255,.75);font:24px "Lilita One",sans-serif}
+.bstats{display:flex;flex-wrap:wrap;gap:8px;padding:4px 14px 0}
+@media(min-width:900px){.bwrap{grid-template-columns:400px minmax(0,1fr);align-items:start}.bside{position:sticky;top:84px}}
+@media(max-width:899px){.bside.stick{position:sticky;top:calc(68px + env(safe-area-inset-top,0px));z-index:12}
+ .bdeck .grid8{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:10px 8px 4px}
+ .bdeck .cd i{top:-5px;left:-4px;width:18px;height:22px;padding-top:5px;font-size:11px}
+ .bdeck .eslot{font-size:16px;border-radius:7px}.bdeck .dhead{padding:6px 12px}.bdeck .dhead h3{font-size:16px}}
+.ichips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.ichip{padding:0 12px;border-radius:999px;background:#2259c0;color:#fff;font-size:13px;font-weight:800;line-height:2}
+.ichip.rC{background:#6f7f9f}.ichip.rR{background:#d9770a}.ichip.rE{background:#8e36d6}.ichip.rL{background:linear-gradient(90deg,#e0459f,#c99a00,#1aa6b8,#7a3df0)}.ichip.rH{background:#b88a00}
+.dlg .cdbig{width:130px}.dlg .cdbig img{width:100%;height:100%}
+.dlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.dlinks a{padding:2px 12px;border-radius:999px;background:#dfe9ff;color:var(--ink);font-size:13px;font-weight:700;text-decoration:none}
 dialog{width:min(92vw,380px);padding:20px;border:3px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink);box-shadow:0 6px 0 var(--line)}
 dialog::backdrop{background:rgba(6,16,42,.72)}
 .dlg{display:grid;justify-items:center;gap:12px;text-align:center}
@@ -217,12 +247,14 @@ const DKEY='janaral-draft';
 const store={get(){try{return JSON.parse(localStorage.getItem(DKEY)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(DKEY,JSON.stringify(v))}catch(e){}},del(){try{localStorage.removeItem(DKEY)}catch(e){}}};
 let S=JSON.parse(ORIG);
 if(ADMIN){const d=store.get();if(d&&d.state&&d.state.updated&&d.state.updated===DATA.updated)store.del();else if(d&&d.state&&d.from===(DATA.updated||''))S=d.state;else store.del()}
-let view='home',edit=false,confirmDel=null,qrOpen={},msg='',deckTag='',postType='';
+let view='home',edit=false,confirmDel=null,qrOpen={},msg='',deckTag='',postType='',B=[],cq='',cr='',ct='',bq='';
 const isDirty=()=>JSON.stringify(S)!==ORIG;
 function changed(){store.set({from:DATA.updated||'',state:S});msg=''}
 
-const UI={home:'img/ui/home.webp',decks:'img/ui/decks.webp',emotes:'img/ui/emotes.webp',news:'img/ui/news.webp',chest:'img/ui/chest.webp',hero:'img/ui/hero.webp',queen:'img/ui/queen.webp'};
-const ALLV=[['home','سەرەکی'],['decks','تەشکیل'],['emotes','ئیمۆجی'],['news','هەواڵ']];
+const UI={cards:'img/ui/cards.webp',build:'img/ui/build.webp',home:'img/ui/home.webp',decks:'img/ui/decks.webp',emotes:'img/ui/emotes.webp',news:'img/ui/news.webp',chest:'img/ui/chest.webp',hero:'img/ui/hero.webp',queen:'img/ui/queen.webp'};
+const ALLV=[['home','سەرەکی'],['decks','تەشکیل'],['cards','کارت'],['emotes','ئیمۆجی'],['news','هەواڵ']];
+const RAR={C:'ئاسایی',R:'دەگمەن',E:'ئێپیک',L:'ئەفسانەیی',H:'چامپیۆن'},TYPE={T:'سەرباز',S:'سپێڵ',B:'بینا'};
+const RARL=Object.entries(RAR),TYPL=Object.entries(TYPE);
 const views=()=>ALLV.filter(v=>v[0]!=='emotes'||S.emotes.length||ADMIN);
 const TAGS=['هێرش','بەرگری','خێرا','ئیڤێنت','تاوەر'];
 const TYPES={news:'هەواڵ',give:'گیڤئەوەی',video:'ڤیدیۆ'};
@@ -255,7 +287,7 @@ function deckHtml(d,big){const link=deckLink(d),qk=(big?'h:':'g:')+d.id;
  (d.note?'<p class="note">'+esc(d.note)+'</p>':'')+
  '<div class="acts"><a class="btn y" href="'+esc(link)+'">کۆپی بکە بۆ ناو یاری</a>'+
  '<button class="btn b" data-act="qr" data-k="'+esc(qk)+'" aria-expanded="'+(!!qrOpen[qk])+'">QR کۆد</button>'+
- '<button class="btn g" data-act="share" data-id="'+esc(d.id)+'">هاوبەشکردن</button></div>'+
+ '<button class="btn g" data-act="share" data-id="'+esc(d.id)+'">هاوبەشکردن</button><a class="btn s" href="#b-'+d.cards.join('.')+'">گۆڕین</a></div>'+
  (qrOpen[qk]?'<div class="qr">'+qrSvg(link)+'<p>بە کامێرای مۆبایلەکەت سکانی بکە، تەشکیلەکە لە کلاش ڕۆیاڵدا دەکرێتەوە.</p><button class="btn s sm" data-act="copy" data-v="'+esc(link)+'">کۆپی لینکی تەشکیل</button></div>':'')+
  (edit&&!big?delBtn('deck',d.id):'')+'</article>'}
 function postHtml(p,home){const t=TYPES[p.type]?p.type:'news',yt=ytId(p.link),img=safeUrl(p.img)||(yt?'https://i.ytimg.com/vi/'+yt+'/hqdefault.jpg':''),link=safeUrl(p.link);
@@ -281,24 +313,52 @@ function vHome(){const decks=S.decks.slice().reverse(),posts=S.posts.slice().rev
  return '<section class="hero"><img class="hbg" alt="" src="'+UI.hero+'"><div class="wrap hin"><div class="htext"><div class="logo">'+CROWN+'<b class="lat">Janaral</b></div>'+
  '<h1 class="ol">تەشکیل، ئیمۆجی و گیڤئەوەیی کلاش ڕۆیاڵ</h1><p>تەشکیلێک هەڵبژێرە و بە یەک کلیک بیخەرە ناو یارییەکەت، یان QR کۆدەکەی سکان بکە.</p><div class="soc">'+socs()+'</div></div>'+
  '<img class="queen" alt="" src="'+UI.queen+'"></div></section>'+
- '<div class="wrap"><div class="cols"><div><h2 class="ttl ol1">نوێترین تەشکیل</h2>'+(f?deckHtml(f,true):'<div class="empty">تەشکیلی نوێ بەم زووانە.</div>')+(S.decks.length>1?'<div class="more"><a class="btn b" href="#decks">هەموو تەشکیلەکان ('+S.decks.length+')</a></div>':'')+'</div>'+
+ '<div class="wrap"><div class="tiles"><a class="tile" href="#build"><img alt="" src="'+UI.build+'"><span><b class="ol1">دروستکردنی تەشکیل</b><small>٨ کارت هەڵبژێرە، لینک و QR وەربگرە</small></span></a><a class="tile" href="#cards"><img alt="" src="'+UI.cards+'"><span><b class="ol1">هەموو کارتەکان</b><small>'+NREAL+' کارت بە ئیلیکسیر، دەگمەنی و جۆر</small></span></a></div>'+
+ '<div class="cols"><div><h2 class="ttl ol1">نوێترین تەشکیل</h2>'+(f?deckHtml(f,true):'<div class="empty">تەشکیلی نوێ بەم زووانە.</div>')+(S.decks.length>1?'<div class="more"><a class="btn b" href="#decks">هەموو تەشکیلەکان ('+S.decks.length+')</a></div>':'')+'</div>'+
  '<div><h2 class="ttl ol1">گیڤئەوەی</h2>'+(give?postHtml(give,true):'<div class="empty">گیڤئەوەیی نوێ بەم زووانە دێت. لە ئینستاگرام فۆڵۆی Janaral بکە بۆ ئەوەی لەدەستت نەچێت.<div class="more"><a class="btn y sm" href="'+SOC[0][2]+'" target="_blank" rel="noopener">فۆڵۆ بکە</a></div></div>')+'</div></div>'+
  (S.emotes.length?'<h2 class="ttl ol1">ئیمۆجی</h2><div class="emos strip">'+S.emotes.slice(0,10).map(e=>emoHtml(e,true)).join('')+'</div><div class="more"><a class="btn b" href="#emotes">هەموو ئیمۆجییەکان ('+S.emotes.length+')</a></div>':'')+
  (news.length?'<h2 class="ttl ol1">نوێترین هەواڵ</h2><div class="posts">'+news.map(p=>postHtml(p,true)).join('')+'</div><div class="more"><a class="btn b" href="#news">هەموو هەواڵەکان</a></div>':'')+'</div>'}
 function vDecks(){const tags=TAGS.filter(t=>S.decks.some(d=>d.tag===t)).map(t=>[t,t]);const list=S.decks.slice().reverse().filter(d=>!deckTag||d.tag===deckTag);
- return '<div class="wrap">'+vhead('decks','تەشکیلەکان','هەموو تەشکیلەکانی Janaral، نوێترین لە سەرەوە.')+(tags.length>1?chips(tags,deckTag,'tag'):'')+forms('deck')+
+ return '<div class="wrap">'+vhead('decks','تەشکیلەکان','هەموو تەشکیلەکانی Janaral، نوێترین لە سەرەوە.')+'<p><a class="btn g" href="#build">دروستکردنی تەشکیلی خۆت</a></p>'+(tags.length>1?chips(tags,deckTag,'tag'):'')+forms('deck')+
  (list.length?'<div class="decks">'+list.map(d=>deckHtml(d,false)).join('')+'</div>':'<div class="empty">هێشتا تەشکیل نییە.</div>')+'</div>'}
 function vEmotes(){return '<div class="wrap">'+vhead('emotes','ئیمۆجی','دەستی لێ بدە بۆ گەورەکردن و داگرتن.')+forms('emote')+
  (S.emotes.length?'<div class="emos">'+S.emotes.map(e=>emoHtml(e,false)).join('')+'</div>':'<div class="empty">هێشتا ئیمۆجی نییە.</div>')+'</div>'}
 function vNews(){const types=Object.keys(TYPES).filter(t=>S.posts.some(p=>p.type===t)).map(t=>[t,TYPES[t]]);const list=S.posts.slice().reverse().filter(p=>!postType||p.type===postType);
  return '<div class="wrap">'+vhead('news','هەواڵ و گیڤئەوەی','نوێترین هەواڵ، گیڤئەوەی و ڤیدیۆکانی Janaral.')+(types.length>1?chips(types,postType,'ptype'):'')+forms('post')+
  (list.length?'<div class="posts">'+list.map(p=>postHtml(p,false)).join('')+'</div>':'<div class="empty">هێشتا پۆست نییە.</div>')+'</div>'}
+const NREAL=CARDS.list.filter(c=>!c.x).length;
+const arena=a=>a?'ئارێنا '+a:'کەمپی ڕاهێنان';
+function filterCards(q,r,t){q=String(q).trim().toLowerCase();return CARDS.list.filter(c=>!c.x&&(!q||c.n.toLowerCase().includes(q)||c.k.includes(q))&&(!r||c.r===r)&&(!t||c.t===t)).sort((a,b)=>a.e-b.e||a.n.localeCompare(b.n))}
+function cardBtn(c,act,on){return '<button class="pick'+(on?' on':'')+'" data-act="'+act+'" data-id="'+c.id+'"'+(act==='pick'?' aria-pressed="'+!!on+'"':'')+'>'+card(c.id)+'<span class="pn">'+esc(c.n)+'</span></button>'}
+function cardsGrid(){const l=filterCards(cq,cr,ct);return l.length?l.map(c=>cardBtn(c,'card')).join(''):'<div class="empty" style="grid-column:1/-1">هیچ کارتێک نەدۆزرایەوە.</div>'}
+function pickGrid(){const l=filterCards(bq,cr,ct);return l.length?l.map(c=>cardBtn(c,'pick',B.includes(c.id))).join(''):'<div class="empty" style="grid-column:1/-1">هیچ کارتێک نەدۆزرایەوە.</div>'}
+function vCards(){return '<div class="wrap">'+vhead('cards','کارتەکان','هەموو '+NREAL+' کارتی کلاش ڕۆیاڵ. دەستی لێ بدە بۆ زانیاری.')+
+ '<input class="search" id="cq" type="search" dir="ltr" placeholder="Search… / گەڕان" aria-label="گەڕان بە ناوی کارت" value="'+esc(cq)+'">'+chips(RARL,cr,'rar')+chips(TYPL,ct,'ctype')+'<div class="cgrid" id="cgrid">'+cardsGrid()+'</div></div>'}
+const bLink=()=>'https://link.clashroyale.com/en/?clashroyale://copyDeck?deck='+B.join(';')+'&l=Royals';
+const cycle=ids=>{const v=ids.map(i=>BYID[i]?.e).filter(x=>x!=null).sort((a,b)=>a-b);return v.length>=4?v.slice(0,4).reduce((a,b)=>a+b,0):'–'};
+function bPanel(){const n=B.length,link=bLink(),cnt={T:0,S:0,B:0};B.forEach(i=>{const c=BYID[i];if(c)cnt[c.t]++});let sl='';
+ for(let i=0;i<8;i++)sl+=B[i]?'<button class="slot" data-act="bdel" data-id="'+B[i]+'" aria-label="لابردنی '+esc(BYID[B[i]]?.n)+'">'+card(B[i])+'</button>':'<div class="eslot" aria-hidden="true">+</div>';
+ return '<div class="deck bdeck"><div class="dhead"><h3 class="ol1">تەشکیلی تۆ</h3><span class="chip lat" dir="ltr">'+n+' / 8</span></div><div class="grid8">'+sl+'</div>'+
+ '<div class="bstats"><div class="avg">'+DROP+'<span>تێکڕا</span><b class="ol1">'+(n?avg(B):'0.0')+'</b></div><div class="avg"><span>خولی ٤ کارت</span><b class="ol1">'+cycle(B)+'</b></div></div>'+
+ '<p class="note">'+TYPE.T+' '+cnt.T+' · '+TYPE.S+' '+cnt.S+' · '+TYPE.B+' '+cnt.B+(n<8?' — '+(n?'هێشتا '+(8-n)+' کارتی تر هەڵبژێرە.':'لە خوارەوە کارت هەڵبژێرە.'):'')+'</p>'+
+ (n===8?'<div class="acts"><a class="btn y" href="'+esc(link)+'">کۆپی بکە بۆ ناو یاری</a><button class="btn b" data-act="qr" data-k="b:" aria-expanded="'+!!qrOpen['b:']+'">QR کۆد</button><button class="btn g" data-act="bshare">هاوبەشکردن</button></div>'+
+  (qrOpen['b:']?'<div class="qr">'+qrSvg(link)+'<p>بە کامێرای مۆبایلەکەت سکانی بکە، تەشکیلەکە لە کلاش ڕۆیاڵدا دەکرێتەوە.</p></div>':''):'')+
+ (n?'<div class="acts"><button class="btn s sm" data-act="bclear">پاککردنەوە</button></div>':'')+
+ (ADMIN&&edit&&n===8?'<form class="ed" id="fbsave" style="margin:14px 14px 0"><h3>زیادکردن بۆ تەشکیلەکانی ماڵپەڕ</h3><div class="row"><label>ناو<input id="bname" required maxlength="60"></label><label>جۆر<select id="btag">'+TAGS.map(t=>'<option>'+t+'</option>').join('')+'</select></label></div><label>تێبینی<textarea id="bnote" maxlength="500"></textarea></label><button class="btn g" type="submit">زیادکردن</button></form>':'')+'</div>'}
+function vBuild(){return '<div class="wrap">'+vhead('build','دروستکردنی تەشکیل','٨ کارت هەڵبژێرە؛ تێکڕای ئیلیکسیر، لینک و QR بە خۆی دروست دەبن.')+
+ '<div class="bwrap"><div class="bside'+(B.length<8?' stick':'')+'" id="bpanel">'+bPanel()+'</div><div><input class="search" id="bq" type="search" dir="ltr" placeholder="Search… / گەڕان" aria-label="گەڕان بە ناوی کارت" value="'+esc(bq)+'">'+chips(TYPL,ct,'ctype')+'<div class="cgrid" id="pgrid">'+pickGrid()+'</div></div></div></div>'}
+function bUpdate(){const p=$('#bpanel');p.innerHTML=bPanel();p.classList.toggle('stick',B.length<8);$('#pgrid').innerHTML=pickGrid();history.replaceState(null,'',B.length?'#b-'+B.join('.'):'#build')}
+function openCard(id){const c=BYID[id];if(!c)return;const ds=S.decks.filter(d=>d.cards.includes(id)),nb=B.includes(id)?B:B.concat(id).slice(0,8);
+ $('#dlg').innerHTML='<div class="dlg"><div class="cdbig">'+card(id)+'</div><h3 class="lat" dir="ltr">'+esc(c.n)+'</h3><div class="ichips"><span class="ichip">ئیلیکسیر '+esc(c.e)+'</span><span class="ichip r'+esc(c.r)+'">'+esc(RAR[c.r]||'')+'</span><span class="ichip">'+esc(TYPE[c.t]||'')+'</span><span class="ichip">'+arena(c.a)+'</span>'+(c.v?'<span class="ichip rE">ئیڤۆڵوشنی هەیە</span>':'')+'</div>'+
+ (ds.length?'<p style="margin:0">لە تەشکیلەکانی Janaral:</p><div class="dlinks">'+ds.map(d=>'<a href="#d-'+esc(d.id)+'" data-close>'+esc(d.name)+'</a>').join('')+'</div>':'')+
+ '<div class="acts"><a class="btn g" href="#b-'+nb.join('.')+'" data-close>زیادکردن بۆ تەشکیل</a><button class="btn s" data-close>داخستن</button></div></div>';
+ $('#dlg').showModal()}
 function foot(){return '<footer class="foot"><div class="wrap"><div class="bar"><a class="me" href="#home">'+CROWN+'<span><b class="ol1">Janaral</b><small>ماڵپەڕی هەوادارانی کلاش ڕۆیاڵ، بە کوردی</small></span></a><div class="soc">'+socs(true)+'</div></div>'+
  '<p dir="ltr">This content is not affiliated with, endorsed, sponsored, or specifically approved by Supercell and Supercell is not responsible for it. For more information see <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell’s Fan Content Policy</a>.</p></div></footer>'}
-function dock(){return '<nav class="dock" aria-label="بەشەکان"><div class="dk">'+views().map(v=>'<a href="#'+v[0]+'" class="'+(view===v[0]?'on':'')+'"'+(view===v[0]?' aria-current="page"':'')+'><img alt="" src="'+UI[v[0]]+'"><span>'+v[1]+'</span></a>').join('')+'</div></nav>'}
+function dock(){return '<nav class="dock" aria-label="بەشەکان"><div class="dk">'+views().map(v=>'<a href="#'+v[0]+'" class="'+(view===v[0]||(view==='build'&&v[0]==='decks')?'on':'')+'"'+(view===v[0]?' aria-current="page"':'')+'><img alt="" src="'+UI[v[0]]+'"><span>'+v[1]+'</span></a>').join('')+'</div></nav>'}
 function adm(){if(!ADMIN)return '';return '<div class="adm"><div><b>'+esc(msg||(isDirty()?'گۆڕانکاری هەیە کە هێشتا بڵاو نەکراوەتەوە.':edit?'تەشکیل، ئیمۆجی یان پۆست زیاد بکە.':'دۆخی بەڕێوەبەر'))+'</b>'+
  '<button class="btn p sm" data-act="edit">'+(edit?'تەواو':'دەستکاریکردن')+'</button>'+(isDirty()?'<button class="btn g sm" data-act="save">داگرتنی data.js</button><button class="btn s sm" data-act="undo">هەڵوەشاندنەوە</button>':'')+'</div></div>'}
-function render(){$('#app').innerHTML=top()+'<main>'+({home:vHome,decks:vDecks,emotes:vEmotes,news:vNews}[view])()+foot()+'</main>'+dock()+adm()}
+function render(){$('#app').innerHTML=top()+'<main>'+({home:vHome,decks:vDecks,cards:vCards,build:vBuild,emotes:vEmotes,news:vNews}[view])()+foot()+'</main>'+dock()+adm()}
 
 function share(id){const d=S.decks.find(x=>x.id===id);if(!d)return;const url=SITE+'#d-'+encodeURIComponent(id);
  if(navigator.share)navigator.share({title:d.name+' | Janaral',text:'تەشکیلی '+d.name,url}).catch(()=>{});else copy(url)}
@@ -310,10 +370,17 @@ $('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget||e.target.c
 
 const app=$('#app');
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
- if(a==='qr'){qrOpen[b.dataset.k]=!qrOpen[b.dataset.k];render()}
+ if(a==='qr'){qrOpen[b.dataset.k]=!qrOpen[b.dataset.k];if(view==='build')bUpdate();else render()}
  else if(a==='copy')copy(b.dataset.v);
  else if(a==='share')share(b.dataset.id);
  else if(a==='emo')openEmote(b.dataset.id);
+ else if(a==='card')openCard(+b.dataset.id);
+ else if(a==='pick'){const id=+b.dataset.id;if(B.includes(id))B=B.filter(x=>x!==id);else if(B.length<8)B.push(id);else{toast('تەشکیل پڕە: سەرەتا کارتێک لاببە.');return}bUpdate()}
+ else if(a==='bdel'){B=B.filter(x=>x!==+b.dataset.id);bUpdate()}
+ else if(a==='bclear'){B=[];qrOpen['b:']=false;bUpdate()}
+ else if(a==='bshare'){const url=SITE+'#b-'+B.join('.');if(navigator.share)navigator.share({title:'تەشکیل | Janaral',url}).catch(()=>{});else copy(url)}
+ else if(a==='rar'){cr=b.dataset.v;render()}
+ else if(a==='ctype'){ct=b.dataset.v;render()}
  else if(a==='tag'){deckTag=b.dataset.v;render()}
  else if(a==='ptype'){postType=b.dataset.v;render()}
  else if(a==='edit'){edit=!edit;msg='';render()}
@@ -322,8 +389,9 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)re
  else if(a==='delok'){const [k,id]=b.dataset.k.split(':');const key={deck:'decks',emote:'emotes',post:'posts'}[k];S[key]=S[key].filter(x=>x.id!==id);confirmDel=null;changed();render()}
  else if(a==='save')save();
  else if(a==='undo'){S=JSON.parse(ORIG);store.del();msg='';render()}});
-app.addEventListener('input',e=>{if(e.target.id==='dlink'){const ids=parseDeck(e.target.value);$('#dprev').innerHTML=ids?'<div class="grid8">'+ids.map(card).join('')+'</div>':''}});
+app.addEventListener('input',e=>{if(e.target.id==='cq'){cq=e.target.value;$('#cgrid').innerHTML=cardsGrid();return}if(e.target.id==='bq'){bq=e.target.value;$('#pgrid').innerHTML=pickGrid();return}if(e.target.id==='dlink'){const ids=parseDeck(e.target.value);$('#dprev').innerHTML=ids?'<div class="grid8">'+ids.map(card).join('')+'</div>':''}});
 app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
+ if(f.id==='fbsave'){S.decks.push({id:uid(),name:$('#bname').value.trim(),tag:$('#btag').value,note:$('#bnote').value.trim(),cards:B.slice(),link:'',at:today()});changed();toast('تەشکیلەکە زیاد کرا');location.hash='#decks';return}
  if(f.id==='fdeck'){const ids=parseDeck($('#dlink').value);if(!ids){$('#derr').textContent='لینکەکە دروست نییە: لە یاری تەشکیلەکە بکەرەوە، Share و پاشان Copy Link.';return}
   const raw=$('#dlink').value.trim().match(/https:\/\/link\.clashroyale\.com\S+/i);
   S.decks.push({id:uid(),name:$('#dname').value.trim(),tag:$('#dtag').value,note:$('#dnote').value.trim(),cards:ids,link:raw?raw[0]:'',at:today()});changed();render()}
@@ -349,7 +417,7 @@ function save(){S.updated=new Date().toISOString();
  msg='data.js داگیرا. لە GitHub بیخە شوێنی data.js ی کۆن (Add file ← Upload files)؛ دوای خولەکێک ماڵپەڕەکە نوێ دەبێتەوە.';render()}
 
 function route(){const h=decodeURIComponent(location.hash.slice(1));let target='';
- if(/^d-/.test(h)){view='decks';deckTag='';target=h}else if(/^p-/.test(h)){view='news';postType='';target=h}else view=views().some(v=>v[0]===h)?h:'home';
+ if(/^d-/.test(h)){view='decks';deckTag='';target=h}else if(/^p-/.test(h)){view='news';postType='';target=h}else if(/^b-/.test(h)){view='build';B=[...new Set(h.slice(2).split(/[.,;]/).map(Number).filter(i=>BYID[i]))].slice(0,8)}else if(h==='build')view='build';else view=views().some(v=>v[0]===h)?h:'home';
  confirmDel=null;render();
  const el=target&&document.getElementById(target);
  if(el){el.scrollIntoView({block:'center'});el.classList.add('flash')}else window.scrollTo(0,0)}
