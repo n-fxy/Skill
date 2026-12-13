@@ -15,7 +15,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Noto+Kufi+Arabic:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* Janaral, inside the game: the Clash Royale menu screen as a website.
    menu-blue ground with faint diagonal stripes, dark-navy outlines on everything,
@@ -27,15 +27,15 @@
  --gold:#ffc92e;--goldd:#7a4600;--purpled:#3a1580;--pink:#e04cf0}
 *{box-sizing:border-box;min-width:0}
 html{background:#163d8c}
-body{margin:0;color:#fff;font:16px/1.65 "Noto Kufi Arabic","Lilita One",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+body{margin:0;color:#fff;font:16px/1.65 "Vazirmatn","Lilita One",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
  background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 16px,transparent 16px 32px),linear-gradient(180deg,var(--sky) 0,var(--sky2) 70%,#163d8c)}
 img{max-width:100%}
 [hidden]{display:none!important}
 a{color:inherit}
-.lat{font-family:"Lilita One","Noto Kufi Arabic",sans-serif;letter-spacing:.01em}
+.lat{font-family:"Lilita One","Vazirmatn",sans-serif;letter-spacing:.01em}
 .wrap{max-width:1180px;margin-inline:auto;padding-inline:max(16px,4vw,env(safe-area-inset-left,0px))}
-.ol{text-shadow:0 3px 0 var(--line),2px 0 0 var(--line),-2px 0 0 var(--line),0 -2px 0 var(--line),2px 2px 0 var(--line),-2px 2px 0 var(--line)}
-.ol1{text-shadow:0 2px 0 var(--line),1px 0 0 var(--line),-1px 0 0 var(--line),0 -1px 0 var(--line)}
+.ol{text-shadow:0 3px 0 rgba(12,37,87,.6),0 6px 14px rgba(0,0,0,.2)}
+.ol1{text-shadow:0 2px 0 rgba(12,37,87,.6)}
 
 /* top bar: player badge + resource pills, like the game's home screen */
 .top{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#1a4aa3,var(--deep));border-bottom:3px solid var(--line);box-shadow:0 3px 0 rgba(0,0,0,.18);padding-top:env(safe-area-inset-top,0px)}
@@ -57,7 +57,7 @@ a{color:inherit}
 .htext{max-width:620px}
 .logo{display:flex;align-items:center;gap:12px}
 .logo svg{width:clamp(54px,7vw,76px);height:auto;flex:none;filter:drop-shadow(0 4px 0 var(--line))}
-.logo b{font:clamp(48px,8vw,84px)/1 "Lilita One",sans-serif;text-shadow:0 5px 0 var(--line),3px 0 0 var(--line),-3px 0 0 var(--line),0 -3px 0 var(--line),3px 3px 0 var(--line),-3px 3px 0 var(--line),0 10px 18px rgba(0,0,0,.45)}
+.logo b{font:clamp(48px,8vw,84px)/1 "Lilita One",sans-serif;text-shadow:0 5px 0 var(--line),0 10px 18px rgba(0,0,0,.4)}
 .hero h1{margin:14px 0 4px;font-weight:900;font-size:clamp(21px,3vw,32px);line-height:1.35;color:var(--gold)}
 .hero p{margin:0 0 16px;max-width:32em;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .soc{display:flex;flex-wrap:wrap;gap:8px}
@@ -79,7 +79,7 @@ a{color:inherit}
 /* buttons: the game's chunky 3D buttons */
 .btn{--c1:#ffe46b;--c2:#ffc21a;--c3:#f29d00;--d:#7a4600;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:6px 18px;border:2.5px solid var(--d);border-radius:12px;
  background:linear-gradient(180deg,var(--c1),var(--c2) 48%,var(--c3) 52%);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.14),0 4px 0 var(--d);
- color:#fff;font:800 15px/1.2 "Noto Kufi Arabic","Lilita One",sans-serif;text-decoration:none;cursor:pointer;text-shadow:0 2px 0 var(--d),1px 0 0 var(--d),-1px 0 0 var(--d),0 -1px 0 var(--d);transition:transform .08s,box-shadow .08s}
+ color:#fff;font:800 15px/1.2 "Vazirmatn","Lilita One",sans-serif;text-decoration:none;cursor:pointer;text-shadow:0 2px 0 var(--d);transition:transform .08s,box-shadow .08s}
 .btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 1px 0 var(--d)}
 .btn:focus-visible,.fchip:focus-visible,.bub:focus-visible,.dk a:focus-visible,.res a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .btn.b{--c1:#a9d8ff;--c2:#55a6ff;--c3:#2a78e6;--d:#0f3c8c}
@@ -92,7 +92,7 @@ a{color:inherit}
 /* filter chips */
 .frow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:none}
 .frow::-webkit-scrollbar{display:none}
-.fchip{flex:none;min-height:40px;padding:2px 16px;border-radius:999px;border:2.5px solid var(--line);background:#1a4aa3;color:#fff;font:800 14px "Noto Kufi Arabic",sans-serif;cursor:pointer}
+.fchip{flex:none;min-height:40px;padding:2px 16px;border-radius:999px;border:2.5px solid var(--line);background:#1a4aa3;color:#fff;font:800 14px "Vazirmatn",sans-serif;cursor:pointer}
 .fchip[aria-pressed="true"]{background:linear-gradient(180deg,#ffe46b,#ffc21a);color:var(--goldd);border-color:var(--goldd)}
 .chip{display:inline-block;padding:0 10px;border-radius:999px;background:rgba(0,0,0,.3);color:#ffe46b;font-size:12px;font-weight:800;line-height:1.9}
 .chip.pink{background:var(--pink);color:#fff}
@@ -152,7 +152,7 @@ a{color:inherit}
 .pimg.chest{display:grid;place-items:center;background:radial-gradient(circle at 50% 62%,#ffe680 0,#ffb400 18%,rgba(255,180,0,0) 46%),linear-gradient(180deg,#5b24c2,#3a1580)}
 .pimg.chest img{width:auto;height:78%;object-fit:contain;filter:drop-shadow(0 6px 0 rgba(0,0,0,.3))}
 @media(prefers-reduced-motion:no-preference){.pimg.chest img{animation:idle 2.6s ease-in-out infinite}}
-.ribbon{position:absolute;top:12px;inset-inline-start:10px;z-index:1;padding:0 14px;border:2.5px solid var(--goldd);border-radius:10px;background:linear-gradient(180deg,#ffe46b,#f29d00);font-weight:900;font-size:14px;line-height:1.9;text-shadow:0 2px 0 var(--goldd),1px 0 0 var(--goldd),-1px 0 0 var(--goldd)}
+.ribbon{position:absolute;top:12px;inset-inline-start:10px;z-index:1;padding:0 14px;border:2.5px solid var(--goldd);border-radius:10px;background:linear-gradient(180deg,#ffe46b,#f29d00);font-weight:900;font-size:14px;line-height:1.9;text-shadow:0 2px 0 var(--goldd)}
 
 .empty{padding:22px;border:3px dashed rgba(255,255,255,.45);border-radius:16px;text-align:center;color:var(--mute)}
 .flash{animation:flash 1.8s ease-out}
@@ -162,7 +162,7 @@ a{color:inherit}
 .ed{display:grid;gap:10px;margin:0 0 22px;padding:16px;border:3px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 4px 0 var(--line)}
 .ed h3{margin:0;font-weight:900;font-size:18px}
 .ed label{display:grid;gap:4px;font-size:14px;font-weight:800}
-.ed input,.ed select,.ed textarea{min-height:46px;padding:9px 12px;border:2px solid #9fb4dc;border-radius:10px;background:#fff;color:var(--ink);font:400 15px "Noto Kufi Arabic",sans-serif}
+.ed input,.ed select,.ed textarea{min-height:46px;padding:9px 12px;border:2px solid #9fb4dc;border-radius:10px;background:#fff;color:var(--ink);font:400 15px "Vazirmatn",sans-serif}
 .ed textarea{min-height:84px;resize:vertical}
 .ed .grid8{background:linear-gradient(180deg,#5ea3f3,#2f6dcc);border-radius:12px}
 .row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
@@ -181,11 +181,11 @@ a{color:inherit}
 .dk a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:68px;padding:4px 2px 6px;border-inline-start:2px solid rgba(0,0,0,.3);text-decoration:none;color:#c8dbff;font-size:12px;font-weight:800;line-height:1.3}
 .dk a:first-child{border-inline-start:0}
 .dk img{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35));transition:transform .15s}
-.dk a.on{background:linear-gradient(180deg,#6aaef6,#2f6dcc);color:#fff;text-shadow:0 2px 0 var(--line),1px 0 0 var(--line),-1px 0 0 var(--line)}
+.dk a.on{background:linear-gradient(180deg,#6aaef6,#2f6dcc);color:#fff;text-shadow:0 2px 0 var(--line)}
 .dk a.on img{transform:translateY(-12px) scale(1.3)}
 
 /* cards + deck builder */
-.search{width:100%;min-height:48px;margin:0 0 12px;padding:8px 16px;border:3px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:600 16px "Lilita One","Noto Kufi Arabic",sans-serif;box-shadow:0 3px 0 var(--line)}
+.search{width:100%;min-height:48px;margin:0 0 12px;padding:8px 16px;border:3px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:600 16px "Lilita One","Vazirmatn",sans-serif;box-shadow:0 3px 0 var(--line)}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:12px 8px;direction:ltr}
 .pick{display:grid;justify-items:center;gap:4px;padding:6px 4px;border:0;border-radius:12px;background:none;color:#fff;font:inherit;cursor:pointer}
 .pick .cd{width:100%}
@@ -224,10 +224,10 @@ a{color:inherit}
 .hint{margin:0;color:#e6f0ff;font-size:14px}
 .aerr{margin:0;min-height:1.2em;color:#ffe0e0;font-size:14px;font-weight:800}
 .prof{display:flex;align-items:center;gap:14px;padding:14px}
-.lvl{display:grid;place-items:center;flex:none;width:58px;height:64px;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);background:linear-gradient(180deg,#9ad2ff,#2a78e6 55%,#1a4aa3);font:26px "Lilita One",sans-serif;color:#fff;text-shadow:0 2px 0 var(--line),1px 0 0 var(--line),-1px 0 0 var(--line)}
+.lvl{display:grid;place-items:center;flex:none;width:58px;height:64px;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);background:linear-gradient(180deg,#9ad2ff,#2a78e6 55%,#1a4aa3);font:26px "Lilita One",sans-serif;color:#fff;text-shadow:0 2px 0 var(--line)}
 .lvl svg{width:46px;height:46px}
 .pname{display:grid;justify-items:start;gap:4px;flex:1}
-.pname>b{font:26px/1.25 "Lilita One","Noto Kufi Arabic",sans-serif;overflow-wrap:anywhere}
+.pname>b{font:26px/1.25 "Lilita One","Vazirmatn",sans-serif;overflow-wrap:anywhere}
 .atag{padding:0;border:0;background:none;color:#ffe46b;font:16px "Lilita One",sans-serif;cursor:pointer}
 .pname .chip{text-decoration:none}
 .fav{display:grid;justify-items:center;width:64px;flex:none;font-size:11px;color:var(--mute);text-align:center}
@@ -251,14 +251,14 @@ a{color:inherit}
 .tch.up{color:#a6f287}.tch.dn{color:#ffb0b0}
 .bb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:start;padding:10px;direction:ltr}
 .side{display:grid;gap:6px;align-content:start}
-.who{display:block;font:14px/1.3 "Lilita One","Noto Kufi Arabic",sans-serif;text-decoration:none;overflow-wrap:anywhere;text-align:center}
-.who small{display:block;color:var(--mute);font:11px/1.5 "Noto Kufi Arabic",sans-serif}
+.who{display:block;font:14px/1.3 "Lilita One","Vazirmatn",sans-serif;text-decoration:none;overflow-wrap:anywhere;text-align:center}
+.who small{display:block;color:var(--mute);font:11px/1.5 "Vazirmatn",sans-serif}
 .mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 3px}
 .mini .cd .lv{font-size:10px;bottom:-4px}
 .score{align-self:center;font:26px/1 "Lilita One",sans-serif;white-space:nowrap}
 .lrows{display:grid;gap:6px;padding:10px}
 .lrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:rgba(5,15,40,.3);text-decoration:none}
-.lrow b{font:16px/1.4 "Lilita One","Noto Kufi Arabic",sans-serif;overflow-wrap:anywhere}
+.lrow b{font:16px/1.4 "Lilita One","Vazirmatn",sans-serif;overflow-wrap:anywhere}
 .lrow small{display:block;color:var(--mute);font-size:12px;line-height:1.5}
 .lrow .n{font:17px "Lilita One",sans-serif;color:#ffe46b;text-align:center}
 .lrow .v{display:grid;justify-items:end;font:16px "Lilita One",sans-serif;white-space:nowrap}
