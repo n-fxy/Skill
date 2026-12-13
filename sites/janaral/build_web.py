@@ -21,7 +21,9 @@ cards_json = json.dumps({"list": cards, "img": {c["k"]: "img/cards/" + c["k"] + 
                         ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 page = open(os.path.join(HERE, "web_template.html"), encoding="utf-8").read()
 page = (page.replace("__CARDS__", '<script type="application/json" id="cards">' + cards_json + "</script>")
-            .replace("__SITE__", SITE).replace("__DESC__", DESC))
+            .replace("__SITE__", SITE).replace("__DESC__", DESC)
+            # emotes that have a key-colour video for Instagram/TikTok (make_sticker_videos.py)
+            .replace("__STKV__", json.dumps(sorted(f[:-4] for f in os.listdir(os.path.join(HERE, "assets", "stickers")) if f.endswith(".mp4")))))
 assert "__" not in page.replace("__proto__", ""), "unfilled placeholder"
 os.makedirs(WEB, exist_ok=True)
 open(os.path.join(WEB, "index.html"), "w", encoding="utf-8").write(page)
@@ -31,7 +33,7 @@ crown = page.split("const CROWN='", 1)[1].split("';", 1)[0]
 open(os.path.join(WEB, "favicon.svg"), "w", encoding="utf-8").write(
     crown.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1).replace(' aria-hidden="true"', ""))
 
-# stickers: 512x512 WhatsApp WebP + Instagram PNG of every emote, made by make_stickers.py
+# stickers: 512x512 WhatsApp WebP + PNG of every emote (make_stickers.py), MP4 of the animated ones (make_sticker_videos.py)
 for sub_dir in ("cards", "emotes", "stickers"):
     dst = os.path.join(WEB, "img", sub_dir)
     os.makedirs(dst, exist_ok=True)
