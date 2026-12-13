@@ -7,7 +7,7 @@ web/img/         card pictures, emotes, emote stickers (img/stickers), and the g
 Open index.html?admin to edit; "داگرتنی data.js" downloads the new data.js to upload in place of the old one.
 web/ is copied into the n-fxy/janaral repo (served by Cloudflare Pages at https://janaral.pages.dev). Take data.js from that repo before rebuilding.
 """
-import json, os, shutil, sys
+import hashlib, json, os, shutil, sys
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -19,11 +19,22 @@ DESC = "تەشکیل، ئیمۆجی، هەواڵ و گیڤئەوەییەکانی
 cards = json.load(open(os.path.join(HERE, "cards_slim.json")))
 cards_json = json.dumps({"list": cards, "img": {c["k"]: "img/cards/" + c["k"] + ".webp" for c in cards}},
                         ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+def sticker_hash():
+    """8 hex digits that change whenever a sticker file changes: the download links carry it (?v=) past the 7-day cache"""
+    h = hashlib.sha1()
+    d = os.path.join(HERE, "assets", "stickers")
+    for f in sorted(os.listdir(d)):
+        h.update(f.encode())
+        h.update(open(os.path.join(d, f), "rb").read())
+    return h.hexdigest()[:8]
+
+
 page = open(os.path.join(HERE, "web_template.html"), encoding="utf-8").read()
 page = (page.replace("__CARDS__", '<script type="application/json" id="cards">' + cards_json + "</script>")
             .replace("__SITE__", SITE).replace("__DESC__", DESC)
             # emotes that have a GIF and a key-colour video for Instagram/TikTok (make_stickers.py)
-            .replace("__STKV__", json.dumps(sorted(f[:-4] for f in os.listdir(os.path.join(HERE, "assets", "stickers")) if f.endswith(".mp4")))))
+            .replace("__STKV__", json.dumps(sorted(f[:-4] for f in os.listdir(os.path.join(HERE, "assets", "stickers")) if f.endswith(".mp4"))))
+            .replace("__STKH__", sticker_hash()))
 assert "__" not in page.replace("__proto__", ""), "unfilled placeholder"
 os.makedirs(WEB, exist_ok=True)
 open(os.path.join(WEB, "index.html"), "w", encoding="utf-8").write(page)

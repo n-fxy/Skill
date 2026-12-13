@@ -602,13 +602,13 @@ function share(id){const d=S.decks.find(x=>x.id===id);if(!d)return;const url=SIT
 // every built-in emote also has a 512x512 sticker in img/stickers/<name>: .png (WhatsApp "Create sticker", Instagram, TikTok),
 // .webp, and for the animated ones (STKV) a transparent .gif (WhatsApp: Sticker.ly, or its own + with a white frame) and an .mp4 on one flat colour (Instagram Cutouts, CapCut Chroma key).
 // A website cannot add a sticker to an app itself (a shared file arrives as a photo), so the dialog gives each app's own steps.
-const STKV=new Set(__STKV__);
+const STKV=new Set(__STKV__),STKH='__STKH__';   // STKH: a hash of the sticker files, so a new build is not served from a 7-day cache
 const APPS=[['wa','واتسئاپ'],['ig','ئینستاگرام'],['tt','تیکتۆک']];
 let emoApp='wa';try{const a=localStorage.getItem('emoApp');if(APPS.some(x=>x[0]===a))emoApp=a}catch(_){}
 // a right-to-left mark on each side keeps an arrow between two English words (Overlay ← Chroma key) pointing the Sorani way
 const rl=t=>t.replace(/←/g,'\u200f←\u200f');
 function stkPanel(app,st,fn,vid){const ol=a=>'<ol class="hint">'+a.map(x=>'<li>'+rl(x)+'</li>').join('')+'</ol>',
-  dl=(ext,label,c)=>'<a class="btn'+(c?' '+c:'')+'" href="'+st+'.'+ext+'" download="'+fn+'.'+ext+'">'+label+'</a>';
+  dl=(ext,label,c)=>'<a class="btn'+(c?' '+c:'')+'" href="'+st+'.'+ext+'?v='+STKH+'" download="'+fn+'.'+ext+'">'+label+'</a>';
  // WhatsApp's own + (Create) takes a GIF and keeps it animated, but draws a white rectangle around it;
  // a sticker app (Sticker.ly) adds it as a pack, without that frame
  if(app==='wa')return '<div class="acts stk">'+dl('png','داگرتنی PNG')+(vid?dl('gif','داگرتنی GIF (لڤۆک)','g'):'')+'</div>'+
