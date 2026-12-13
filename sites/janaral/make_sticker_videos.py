@@ -11,9 +11,9 @@ assets/stickers/<key>.mp4: 720x720 H.264, the emote on one flat colour, looped t
 The colour is green, or blue / magenta when the emote itself has a lot of green (a goblin),
 so the key does not cut into the emote. Still emotes need no video: their PNG works in both apps.
 It also writes assets/stickers/<key>.gif: 512x512, transparent, same frames and timing as the WebP.
-  WhatsApp: its own "Create sticker" (+) makes still stickers only; a sticker app such as Sticker.ly
-            (+ -> Animated) takes a GIF from the gallery (the iPhone's Photos cannot play an animated WebP)
-            and adds it to WhatsApp as an animated sticker.
+  WhatsApp: its own "Create sticker" (+) takes the GIF and keeps it animated, but draws a white rectangle
+            around the whole picture (seen on Android); a sticker app such as Sticker.ly (+ -> Animated)
+            adds it as a pack without that frame. The iPhone's Photos cannot play an animated WebP, a GIF it can.
 build_web.py copies the videos with the stickers and tells the page which emotes have one.
 """
 import argparse

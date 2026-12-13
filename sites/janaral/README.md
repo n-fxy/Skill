@@ -31,8 +31,8 @@ Stickers: `make_stickers.py` makes a 512x512 sticker of every emote into `assets
 and `<name>.png`. Then `make_sticker_videos.py` makes `<name>.mp4` of each animated one: 720x720 H.264, the emote on one flat colour
 (green, or blue/magenta for a green emote), looped to at least 4 s, and `<name>.gif`: 512x512 transparent, at most 2 MB.
 The emote dialog has a tab per app with its own files and steps (a website cannot add a sticker to an app itself; a shared file arrives as a photo):
-WhatsApp: the PNG through its own "Create sticker" (+), which makes still stickers only; an animated one goes in
-through Sticker.ly (+ → Animated → the GIF → Add to WhatsApp; a pack needs at least 3 stickers).
+WhatsApp: the PNG through its own "Create sticker" (+). Its + also takes the GIF and keeps it animated, but draws a white
+rectangle around it; Sticker.ly (+ → Animated → the GIF → Add to WhatsApp; a pack needs at least 3 stickers) adds it without one.
 Instagram: Stories/Reels → sticker → Cutouts with the PNG, or the MP4 for an animated sticker.
 TikTok: Stickers → photo icon with the PNG; the MP4 as a CapCut overlay with Chroma key for an animated one.
 Sources are the largest copies in the royale-montage pack (`assets/cr_anim`, `assets/cr`); with `--sr RealESRGAN_x4plus.pth`

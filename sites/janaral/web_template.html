@@ -600,7 +600,7 @@ function render(){$('#app').innerHTML=top()+'<main>'+({home:vHome,decks:vDecks,c
 function share(id){const d=S.decks.find(x=>x.id===id);if(!d)return;const url=SITE+'#d-'+encodeURIComponent(id);
  if(navigator.share)navigator.share({title:d.name+' | Janaral',text:'تەشکیلی '+d.name,url}).catch(()=>{});else copy(url)}
 // every built-in emote also has a 512x512 sticker in img/stickers/<name>: .png (WhatsApp "Create sticker", Instagram, TikTok),
-// .webp, and for the animated ones (STKV) a transparent .gif (WhatsApp through Sticker.ly) and an .mp4 on one flat colour (Instagram Cutouts, CapCut Chroma key).
+// .webp, and for the animated ones (STKV) a transparent .gif (WhatsApp: Sticker.ly, or its own + with a white frame) and an .mp4 on one flat colour (Instagram Cutouts, CapCut Chroma key).
 // A website cannot add a sticker to an app itself (a shared file arrives as a photo), so the dialog gives each app's own steps.
 const STKV=new Set(__STKV__);
 const APPS=[['wa','واتسئاپ'],['ig','ئینستاگرام'],['tt','تیکتۆک']];
@@ -609,13 +609,14 @@ let emoApp='wa';try{const a=localStorage.getItem('emoApp');if(APPS.some(x=>x[0]=
 const rl=t=>t.replace(/←/g,'\u200f←\u200f');
 function stkPanel(app,st,fn,vid){const ol=a=>'<ol class="hint">'+a.map(x=>'<li>'+rl(x)+'</li>').join('')+'</ol>',
   dl=(ext,label,c)=>'<a class="btn'+(c?' '+c:'')+'" href="'+st+'.'+ext+'" download="'+fn+'.'+ext+'">'+label+'</a>';
- // WhatsApp's own + (Create) makes still stickers only; an animated one goes in through a sticker app (Sticker.ly takes a GIF)
- if(app==='wa')return '<div class="acts stk">'+dl('png','داگرتنی PNG')+(vid?dl('gif','داگرتنی GIF (لڤۆک، بۆ Sticker.ly)','g'):'')+'</div>'+
+ // WhatsApp's own + (Create) takes a GIF and keeps it animated, but draws a white rectangle around it;
+ // a sticker app (Sticker.ly) adds it as a pack, without that frame
+ if(app==='wa')return '<div class="acts stk">'+dl('png','داگرتنی PNG')+(vid?dl('gif','داگرتنی GIF (لڤۆک)','g'):'')+'</div>'+
   (vid?'<p class="sub">ستیکەری نەلڤۆک</p>':'')+
   ol(['PNG دابگرە.','لە واتسئاپ چاتێک بکەرەوە ← 😊 ← ستیکەر ← <b>+</b> (Create).','وێنەکە لە گەلەری هەڵبژێرە و بینێرە، دەچێتە ناو ستیکەرەکانت.'])+
-  (vid?'<p class="sub">ستیکەری لڤۆک</p>'+
+  (vid?'<p class="sub">ستیکەری لڤۆک بێ چوارچێوە</p>'+
    ol(['GIF دابگرە، لانیکەم ٣ ئیمۆجی (پاکێجی واتسئاپ لانیکەم ٣ ستیکەری دەوێت).','ئەپی <b>Sticker.ly</b> دابەزێنە ← + ← Animated ← فایلی GIF هەڵبژێرە ← Done.','Save ← New pack ← <b>Add to WhatsApp</b>.'])+
-   '<p class="hint">دوگمەی + ی ناو واتسئاپ خۆی تەنها ستیکەری نەلڤۆک دروست دەکات، بۆیە ستیکەری لڤۆک بە Sticker.ly دەچێتە ناوی.</p>':'');
+   '<p class="hint">ئەگەر GIF بە + ی خودی واتسئاپ بکەیتە ستیکەر، لڤۆک دەبێت بەڵام واتسئاپ چوارچێوەیەکی سپی چوارگۆشە دەخاتە دەوری. Sticker.ly ئەو چوارچێوەیە دانانێت.</p>':'');
  if(app==='ig')return vid?'<div class="acts stk">'+dl('mp4','ڤیدیۆی لڤۆک (MP4)')+dl('png','داگرتنی PNG','g')+'</div>'+
    ol(['بۆ ستیکەری لڤۆک ڤیدیۆکە (MP4) دابگرە.','ستۆری یان ڕیلز بکەرەوە ← ئایکۆنی ستیکەر ← <b>✂ Cutouts</b>.',
     'ڤیدیۆکە هەڵبژێرە (نەک PNG) ← Create sticker. ئینستاگرام ئیمۆجییەکە دەبڕێت و دەیکاتە ستیکەرێکی لڤۆک.'])+
