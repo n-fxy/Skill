@@ -56,6 +56,9 @@ Skill root: the folder containing this file (call it `$SK`). Scripts are in `$SK
    add reusable items to the pack. Prefer a clean wiki version of the same item if it exists.
 10. Deliver MP4 (GIF only when asked). Remind once about the Supercell fan-content line and,
     when the AI voice is used, crediting the voice model.
+11. Title logos (`make_logo.py`) stand alone: no tower or castle icon under them; centre the
+    logo (`logo_y` ≈ 0.43) and leave out `icon`. In the user's Badini «قەسر» / «تەوەر» means a
+    tower (castle), not text. Keep the dark subtitle pills.
 
 ## What to collect before editing (ask once, briefly, in the user's language)
 
