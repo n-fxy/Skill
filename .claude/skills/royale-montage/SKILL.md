@@ -159,7 +159,7 @@ correct. Send the video to the user.
   "audio": "voice.wav",
   "words": "words.json",
   "keywords": ["زێڕ"],
-  "subtitles": {"enabled": true, "mode": "chunk", "max_words": 4, "size": 56, "y": 0.80},
+  "subtitles": {"enabled": true, "mode": "chunk", "max_words": 4, "size": 56, "y": 0.80, "box": true},
   "particles": 1.0,
   "scenes": [
     {"type": "hype", "start": 0.0, "bg": "cr:treasures_of_the_old_king", "icon": "pass_royale", "lines": ["15 پاس", "ڕۆیاڵ"]},
@@ -362,7 +362,7 @@ logo or handle.
 | items | real Clash Royale images (assets/cr) with a warm glow, popping in with a wobble, then bobbing |
 | particles | falling, spinning game gold coins plus floating cards and emotes in three depth layers (big blurred ones only at the edges); bursts of gold and gems |
 | cards | navy panel, gold rim, gold title, white sub-labels, icons in a grid (right-to-left for Kurdish/Arabic), footer box with a green outline |
-| subtitles | the whole phrase (≤ 4 words) in white Kufi in a dark rounded pill at 80 % height, the spoken word gold, in every scene (outro excepted) |
+| subtitles | the whole phrase (≤ 4 words) in white Kufi in a dark rounded pill at 80 % height, the spoken word gold, in every scene (outro excepted); `"box": false` drops the pill (thick dark outline + soft shadow instead), as Janaral asked for the Naughty or Nice video |
 | sound | voice + the game's own UI sounds (assets/cr_audio: click pops, card fly-in, swipe, gold, chest land, count, achievement) with synthesized fallbacks; game music or the user's music, ducked under speech; −14 LUFS |
 
 ## Troubleshooting
