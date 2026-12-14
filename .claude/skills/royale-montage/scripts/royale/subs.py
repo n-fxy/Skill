@@ -1,6 +1,6 @@
 """Bottom subtitles: the spoken word in a dark rounded pill (word mode), or short
 chunks whose words appear as they are spoken with the current word in gold (chunk mode)."""
-from PIL import Image, ImageFilter
+from PIL import Image
 
 from .style import C, is_rtl
 from .text import plain
@@ -17,8 +17,6 @@ class Subtitles:
         self.size = int(cfg.get("size", 56 if self.mode == "chunk" else 62) * u)
         self.y = cfg.get("y", 0.80 if self.mode == "chunk" else 0.75)
         self.max_words = cfg.get("max_words", 4)
-        self.box = cfg.get("box", True)             # False: no dark pill, outlined text with a soft shadow
-        self.stroke = max(2, int(self.size * 0.06)) if self.box else max(3, int(self.size * 0.11))
         kws = set(k.strip() for k in (keywords or []))
         self.words = []
         for w in words:
@@ -55,23 +53,12 @@ class Subtitles:
         return cur
 
     def pill(self, w, h):
-        if not self.box:
-            return Image.new("RGBA", (w, h), (0, 0, 0, 0))
         key = (w, h)
         if key not in self._pill:
             p = Image.new("RGBA", (w, h), C["pill"] + (0,))
             p.putalpha(rrect_mask(w, h, h // 2).point(lambda v: int(v * 0.80)))
             self._pill[key] = p
         return self._pill[key]
-
-    def shadow(self, canvas):
-        if self.box:
-            return canvas
-        a = canvas.getchannel("A").filter(ImageFilter.GaussianBlur(self.size * 0.10))
-        out = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-        out.putalpha(a.point(lambda v: min(255, int(v * 0.9))))
-        out.alpha_composite(canvas)
-        return out
 
     def draw(self, img, t, alpha=1.0):
         if self.mode == "chunk":
@@ -82,13 +69,12 @@ class Subtitles:
         i, w = cw
         txt = w["w"].strip(STRIP) or w["w"]
         col = C["gold"] if w["k"] else (255, 255, 255)
-        spr = plain(txt, self.size, col, stroke=self.stroke)
+        spr = plain(txt, self.size, col, stroke=max(2, int(self.size * 0.06)))
         pw, ph = int(spr.width + self.size * 1.0), int(self.size * 1.62)
         p = ease_back(clamp01((t - w["s"]) / 0.14), 2.0)
         sc = 0.78 + 0.22 * p
         canvas = self.pill(pw, ph).copy()
         canvas.alpha_composite(spr, ((pw - spr.width) // 2, (ph - spr.height) // 2 - int(self.size * 0.04)))
-        canvas = self.shadow(canvas)
         if abs(sc - 1) > 0.01:
             canvas = canvas.resize((max(1, int(pw * sc)), max(1, int(ph * sc))), Image.BILINEAR)
         cx, cy = self.W / 2, self.y * self.H
@@ -110,7 +96,7 @@ class Subtitles:
         sprs = []
         for w in ch:
             col = C["gold"] if w is cur else (255, 255, 255)
-            sprs.append(plain(w["w"].strip(STRIP) or w["w"], self.size, col, stroke=self.stroke))
+            sprs.append(plain(w["w"].strip(STRIP) or w["w"], self.size, col, stroke=max(2, int(self.size * 0.06))))
         gap = int(self.size * 0.32)
         total = sum(s.width for s in sprs) + gap * (len(sprs) - 1)
         pw, ph = int(total + self.size * 1.1), int(self.size * 1.62)
@@ -127,7 +113,6 @@ class Subtitles:
             canvas.alpha_composite(sp, (int(pos), (ph - sp.height) // 2 - int(self.size * 0.04)))
         q = ease_back(clamp01((t - ch[0]["s"] + 0.05) / 0.16), 1.8)
         sc = 0.85 + 0.15 * q
-        canvas = self.shadow(canvas)
         if abs(sc - 1) > 0.01:
             canvas = canvas.resize((max(1, int(pw * sc)), max(1, int(ph * sc))), Image.BILINEAR)
         cx, cy = self.W / 2, self.y * self.H
