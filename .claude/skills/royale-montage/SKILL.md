@@ -54,6 +54,8 @@ Skill root: the folder containing this file (call it `$SK`). Scripts are in `$SK
    script from the public facts, official art, Janaral branding) — the user accepted this.
 9. User pictures of items: cut out the background (`cutout.py`, `--rect` for busy pictures),
    add reusable items to the pack. Prefer a clean wiki version of the same item if it exists.
+   In-game screenshots of an event screen: crop the parts that match the narration (tokens
+   per day, gifts, community star …) and show each as a `panel` `image` at that line.
 10. Deliver MP4 (GIF only when asked). Remind once about the Supercell fan-content line and,
     when the AI voice is used, crediting the voice model.
 11. Title logos (`make_logo.py`) stand alone: no tower or castle icon under them; centre the

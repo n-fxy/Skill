@@ -112,7 +112,7 @@ class Subtitles:
                 x += sp.width + gap
             canvas.alpha_composite(sp, (int(pos), (ph - sp.height) // 2 - int(self.size * 0.04)))
         q = ease_back(clamp01((t - ch[0]["s"] + 0.05) / 0.16), 1.8)
-        sc = 0.85 + 0.15 * q
+        sc = (0.85 + 0.15 * q) * min(1.0, 0.94 * self.W / pw)    # long phrases shrink to stay inside the frame
         if abs(sc - 1) > 0.01:
             canvas = canvas.resize((max(1, int(pw * sc)), max(1, int(ph * sc))), Image.BILINEAR)
         cx, cy = self.W / 2, self.y * self.H
