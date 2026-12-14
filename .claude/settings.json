@@ -1,0 +1,27 @@
+{
+  "enabledPlugins": {
+    "unslop-anything@unslop-anything": true,
+    "ponytail@ponytail": true,
+    "claude-code-setup@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {
+    "unslop-anything": {
+      "source": {
+        "source": "github",
+        "repo": "erkamyaman/unslop-anything"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    },
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    }
+  }
+}
