@@ -1,0 +1,11 @@
+/download/*.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="pawan.apk"
+  Cache-Control: no-cache
+
+/app/sw.js
+  Cache-Control: no-cache
+
+/app/tafsir/*
+  Content-Type: audio/mp4
+  Cache-Control: public, max-age=86400

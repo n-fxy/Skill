@@ -23,3 +23,10 @@ Upload `.claude/skills/mishkat-montage` as a zip in claude.ai → Settings → S
 
 Fonts (Amiri, Amiri Quran, Aref Ruqaa, Noto Naskh Arabic, Reem Kufi) are under
 the SIL Open Font License.
+
+## Website — سایتێ پاوان
+
+The `docs/` folder is a Kurdish (Badini) website for religious clips and PDF
+books. All content lives in `docs/content.js`; see `docs/README.md` for the
+Kurdish guide on adding clips/books and publishing with GitHub Pages
+(Settings → Pages → this branch or `main`, folder `/docs`).
