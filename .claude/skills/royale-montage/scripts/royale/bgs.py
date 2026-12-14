@@ -79,8 +79,32 @@ def make_bg(kind, W, H, u, seed=5):
         img = vgrad(w, h, [(24, 18, 40), (34, 26, 60), (14, 10, 26)]).convert("RGBA")
         _bokeh(img, rnd, 40, 6 * u, 30 * u, [(255, 214, 90), (160, 120, 255)], 10 * u, (30, 90))
         _vignette(img, 0.8)
+    elif kind == "tiles":                   # warm brown quilted diamond tiles, light in the middle
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        cw, ch = 118 * u, 78 * u
+        a_, b_ = xx / cw + yy / ch, xx / cw - yy / ch
+        fa, fb = a_ - np.floor(a_), b_ - np.floor(b_)
+        edge = np.minimum(np.minimum(fa, 1 - fa), np.minimum(fb, 1 - fb))
+        shade = 0.5 + 0.5 * ((1 - fa) - fb) * 0.5                  # light from the top of each tile
+        line = np.clip(1 - edge / 0.035, 0, 1)
+        d = np.sqrt(((xx - w / 2) / (w * 0.55)) ** 2 + ((yy - h * 0.42) / (h * 0.5)) ** 2)
+        glow = np.clip(1.15 - d, 0, 1) ** 1.3
+        base = np.array([86, 50, 18], np.float32) + np.array([110, 72, 30], np.float32) * glow[..., None]
+        col = base * (0.86 + 0.22 * shade[..., None]) * (1 - 0.38 * line[..., None])
+        hi = np.clip(1 - np.abs(edge - 0.05) / 0.02, 0, 1) * (fa < 0.5) * (fb > 0.5)   # bevel catchlight
+        col += np.array([60, 44, 18], np.float32) * (hi * glow)[..., None]
+        img = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+        img.alpha_composite(radial(int(w * 1.1), int(h * 0.7), (255, 200, 110), 1.8, 70).resize((w, int(h * 0.7))),
+                            (0, int(h * 0.08)))
+        dots = Image.new("RGBA", (w, h), (0, 0, 0, 0))          # a few soft light diamonds
+        dd = ImageDraw.Draw(dots)
+        for _ in range(26):
+            x, y, r = rnd.uniform(0, w), rnd.uniform(0, h), rnd.uniform(8, 18) * u
+            dd.polygon([(x, y - r), (x + r * 0.7, y), (x, y + r), (x - r * 0.7, y)], fill=(255, 226, 160, 40))
+        img.alpha_composite(dots.filter(ImageFilter.GaussianBlur(2 * u)))
+        _vignette(img, 0.9)
     else:
-        raise ValueError(f"unknown background '{kind}' (vault, arena, purple, dark, rays, footage)")
+        raise ValueError(f"unknown background '{kind}' (vault, arena, purple, dark, tiles, rays, footage)")
     return img.convert("RGB")
 
 
@@ -90,8 +114,10 @@ class ProcBG:
         os.makedirs(cache_dir, exist_ok=True)
         base = "vault" if kind == "rays" else kind
         p = os.path.join(cache_dir, f"bg_{base}_{W}x{H}_{seed}.png")
-        if not os.path.exists(p):
-            make_bg(base, W, H, u, seed).save(p)
+        if not os.path.exists(p):                   # write then rename: parallel workers never read half a file
+            tmp = f"{p}.{os.getpid()}.png"
+            make_bg(base, W, H, u, seed).save(tmp)
+            os.replace(tmp, p)
         self.img = Image.open(p).convert("RGB")
         self.rays = None
         if kind == "rays":

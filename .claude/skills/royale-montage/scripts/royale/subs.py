@@ -1,6 +1,6 @@
 """Bottom subtitles: the spoken word in a dark rounded pill (word mode), or short
 chunks whose words appear as they are spoken with the current word in gold (chunk mode)."""
-from PIL import Image
+from PIL import Image, ImageChops
 
 from .style import C, is_rtl
 from .text import plain
@@ -17,6 +17,7 @@ class Subtitles:
         self.size = int(cfg.get("size", 56 if self.mode == "chunk" else 62) * u)
         self.y = cfg.get("y", 0.80 if self.mode == "chunk" else 0.75)
         self.max_words = cfg.get("max_words", 4)
+        self.frame = cfg.get("frame", False)       # box with a thin gold border instead of the round pill
         kws = set(k.strip() for k in (keywords or []))
         self.words = []
         for w in words:
@@ -55,8 +56,20 @@ class Subtitles:
     def pill(self, w, h):
         key = (w, h)
         if key not in self._pill:
-            p = Image.new("RGBA", (w, h), C["pill"] + (0,))
-            p.putalpha(rrect_mask(w, h, h // 2).point(lambda v: int(v * 0.80)))
+            if self.frame:
+                o = max(2, int(self.size * 0.07))
+                r = int(h * 0.24)
+                inner = Image.new("L", (w, h), 0)
+                inner.paste(rrect_mask(w - 2 * o, h - 2 * o, max(1, r - o)), (o, o))
+                rim = ImageChops.subtract(rrect_mask(w, h, r), inner)
+                p = Image.new("RGBA", (w, h), (40, 24, 10, 0))
+                p.putalpha(inner.point(lambda v: int(v * 0.92)))
+                g = Image.new("RGBA", (w, h), (255, 200, 70, 0))
+                g.putalpha(rim)
+                p.alpha_composite(g)
+            else:
+                p = Image.new("RGBA", (w, h), C["pill"] + (0,))
+                p.putalpha(rrect_mask(w, h, h // 2).point(lambda v: int(v * 0.80)))
             self._pill[key] = p
         return self._pill[key]
 

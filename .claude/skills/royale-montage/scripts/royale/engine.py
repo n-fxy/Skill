@@ -177,7 +177,7 @@ def render(plan_path, out_path, res=None, fps=None, workers=None, sfx_on=True, s
     tmpdir = os.path.join(os.path.dirname(os.path.abspath(out_path)), ".royale_tmp")
     os.makedirs(tmpdir, exist_ok=True)
     for s in tl.scenes:     # warm the procedural background cache once
-        if s.bg in ("vault", "arena", "purple", "dark", "rays"):
+        if s.bg in ("vault", "arena", "purple", "dark", "rays", "tiles"):
             tl.ctx.proc_bg(s.bg)
     print(f"[royale] {tl.W}x{tl.H}@{tl.fps}  {tl.total:.1f}s  {len(tl.scenes)} scenes  "
           f"frames {f_start}-{f_end}  workers={workers}", flush=True)

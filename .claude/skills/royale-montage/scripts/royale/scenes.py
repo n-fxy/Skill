@@ -763,9 +763,136 @@ class OutroScene(Scene):
         return ev
 
 
+TAG_COL = {"green": ((86, 196, 72), (30, 120, 36)), "red": ((236, 70, 70), (160, 24, 36)),
+           "blue": ((80, 150, 240), (30, 70, 170)), "gold": ((255, 204, 60), (200, 120, 0)),
+           "purple": ((160, 90, 235), (84, 34, 150))}
+
+
+def tag_sprite(text, pal, h, u):
+    """small coloured banner (e.g. Nice / Naughty) with white text"""
+    top, bot = TAG_COL.get(pal, TAG_COL["green"])
+    t = plain(text, int(h * 0.62), (255, 255, 255), stroke=max(2, int(h * 0.06)))
+    w = int(t.width + h * 0.9)
+    o = max(2, int(h * 0.07))
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(im).rounded_rectangle((0, 0, w - 1, h - 1), int(h * 0.18), fill=C["ink"] + (255,))
+    g = vgrad(w - 2 * o, h - 2 * o, [top, bot]).convert("RGBA")
+    g.putalpha(rrect_mask(w - 2 * o, h - 2 * o, int(h * 0.14)))
+    im.alpha_composite(g, (o, o))
+    im.alpha_composite(t, ((w - t.width) // 2, (h - t.height) // 2 - int(h * 0.03)))
+    return im
+
+
+def cross_sprite(size, col=(232, 48, 56)):
+    """big red X (nothing / no tokens)"""
+    S = 3
+    D = int(size * S)
+    im = Image.new("RGBA", (D, D), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    m = D * 0.16
+    for wdt, c in ((int(D * 0.30), C["ink"] + (255,)), (int(D * 0.19), col + (255,))):
+        d.line([(m, m), (D - m, D - m)], fill=c, width=wdt)
+        d.line([(D - m, m), (m, D - m)], fill=c, width=wdt)
+        for x, y in ((m, m), (D - m, D - m), (D - m, m), (m, D - m)):
+            d.ellipse((x - wdt / 2, y - wdt / 2, x + wdt / 2, y + wdt / 2), fill=c)
+    return im.resize((int(size), int(size)), Image.LANCZOS)
+
+
+class BoardScene(Scene):
+    """Simple board: gold title on top, a row (or rows) of items that pop in one by one, each an
+    icon, a big number/word or a red X, with an optional coloured tag above and a label under it."""
+    default_blur = 0.0
+    default_dim = 0.0
+    default_subs = True
+
+    def prepare(self):
+        sp = self.spec
+        self.header = self.header_sprite(sp["header"], int(sp.get("header_size", 92))) if sp.get("header") else None
+        self.header2 = sprite(sp["header2"], int(sp.get("header2_size", 60) * self.u), sp.get("header2_pal", "white")) \
+            if sp.get("header2") else None
+        self.hy = float(sp.get("header_y", 0.155))
+        self.y = float(sp.get("y", 0.46))
+        rtl = sp.get("rtl", True)
+        self.items = []
+        rows = {}
+        for i, it in enumerate(sp.get("items", [])):
+            rows.setdefault(int(it.get("row", 0)), []).append((i, it))
+        gap = float(sp.get("gap", 0.04)) * self.W
+        row_h = []
+        built = []
+        for r in sorted(rows):
+            row = []
+            for i, it in rows[r]:
+                sz = float(it.get("size", 0.30)) * self.W
+                if it.get("text") is not None:
+                    spr, box = sprite(str(it["text"]), int(sz * 0.62), it.get("pal", "gold"))
+                    im = spr.crop((box[0] - int(sz * 0.08), box[1] - int(sz * 0.08),
+                                   box[2] + int(sz * 0.10), box[3] + int(sz * 0.12)))
+                elif it.get("draw") == "x":
+                    im = cross_sprite(sz * 0.8)
+                elif it.get("image"):
+                    im = Image.open(self.ctx.path(it["image"])).convert("RGBA")
+                    k = sz / im.width
+                    im = frame_image(im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS), self.u)
+                else:
+                    im = icon(it["icon"], int(sz), self.ctx.base_dir)
+                tag = tag_sprite(it["tag"]["text"], it["tag"].get("pal", "green"), int(62 * self.u), self.u) \
+                    if it.get("tag") else None
+                lab = None
+                if it.get("label"):
+                    lab = sprite(it["label"], int(it.get("label_size", 50) * self.u), it.get("label_pal", "white"))
+                at = float(it.get("at", 0.12 + 0.22 * i))
+                row.append(dict(im=im, tag=tag, lab=lab, at=at))
+            w = sum(max(c["im"].width, c["tag"].width if c["tag"] else 0) for c in row) + gap * (len(row) - 1)
+            k = min(1.0, 0.94 * self.W / max(1, w))
+            if k < 1:
+                for c in row:
+                    c["im"] = c["im"].resize((int(c["im"].width * k), int(c["im"].height * k)), Image.LANCZOS)
+            h = max(c["im"].height for c in row) + (int(70 * self.u) if any(c["tag"] for c in row) else 0) \
+                + (int(70 * self.u) if any(c["lab"] for c in row) else 0)
+            row_h.append(h)
+            built.append((row, w * k, k))
+        total = sum(row_h) + gap * (len(row_h) - 1)
+        y = self.y * self.H - total / 2
+        for (row, w, k), h in zip(built, row_h):
+            x = self.W / 2 + w / 2 if rtl else self.W / 2 - w / 2
+            has_tag = any(c["tag"] for c in row)
+            ih = max(c["im"].height for c in row)
+            cy = y + (int(70 * self.u) if has_tag else 0) + ih / 2
+            for c in row:
+                cw = max(c["im"].width, c["tag"].width if c["tag"] else 0)
+                cx = x - cw / 2 if rtl else x + cw / 2
+                c.update(cx=cx, cy=cy, ih=ih)
+                self.items.append(c)
+                x = x - cw - gap * k if rtl else x + cw + gap * k
+            y += h + gap
+
+    def draw(self, img, tl):
+        if self.header:
+            self.draw_header(img, tl, self.header, y=self.hy)
+        if self.header2:
+            self.draw_header(img, tl, self.header2, y=self.hy + 0.058, at=0.12)
+        for c in self.items:
+            dt = tl - c["at"]
+            if dt < 0:
+                continue
+            p = ease_back(clamp01(dt / 0.32), 2.0)
+            a = clamp01(dt / 0.06)
+            bob = math.sin((tl + c["cx"] * 0.01) * 2.2) * 6 * self.u
+            place(img, c["im"], c["cx"], c["cy"] + bob, 0.3 + 0.7 * p, a)
+            if c["tag"] is not None:
+                place(img, c["tag"], c["cx"], c["cy"] - c["ih"] / 2 - 40 * self.u + bob, 0.5 + 0.5 * p, a)
+            if c["lab"] is not None:
+                place_text(img, c["lab"], c["cx"], c["cy"] + c["ih"] / 2 + 42 * self.u + bob, 0.5 + 0.5 * p, a)
+
+    def sfx(self):
+        ev = [(0.0, "pop", 0.6)] if self.header else []
+        return ev + [(c["at"], "pop", 0.85) for c in self.items]
+
+
 TYPES = {"hype": HypeScene, "prize": HypeScene, "clip": ClipScene, "footage": ClipScene,
          "panel": PanelScene, "card": PanelScene, "count": CountScene, "number": CountScene,
-         "outro": OutroScene}
+         "board": BoardScene, "outro": OutroScene}
 
 
 def make_scene(spec, ctx):

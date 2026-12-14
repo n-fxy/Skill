@@ -61,6 +61,13 @@ Skill root: the folder containing this file (call it `$SK`). Scripts are in `$SK
 11. Title logos (`make_logo.py`) stand alone: no tower or castle icon under them; centre the
     logo (`logo_y` ≈ 0.43) and leave out `icon`. In the user's Badini «قەسر» / «تەوەر» means a
     tower (castle), not text. Keep the dark subtitle pills.
+12. Event explainers (rules, outcomes, "you vs opponent"): the user likes the plain **board
+    look** best: `bg: "tiles"` on every scene, `board` scenes (gold title on top, items popping in
+    as they are spoken), no particles (`"particles": 0`), one spoken word at a time in a
+    gold-framed box (`"subtitles": {"mode": "word", "size": 66, "y": 0.80, "frame": true}`),
+    outro on `tiles` too. Cover every rule with its numbers (tokens per day, what each choice
+    gives, coal/shine, time-out) in the user's own words; when they send another creator's clip
+    as the model, match the look and the points covered, never the creator's script or branding.
 
 ## What to collect before editing (ask once, briefly, in the user's language)
 
@@ -165,6 +172,7 @@ correct. Send the video to the user.
   "words": "words.json",
   "keywords": ["زێڕ"],
   "subtitles": {"enabled": true, "mode": "chunk", "max_words": 4, "size": 56, "y": 0.80},
+  # board look: {"mode": "word", "size": 66, "y": 0.80, "frame": true}  (gold-framed word box)
   "particles": 1.0,
   "scenes": [
     {"type": "hype", "start": 0.0, "bg": "cr:treasures_of_the_old_king", "icon": "pass_royale", "lines": ["15 پاس", "ڕۆیاڵ"]},
@@ -211,6 +219,7 @@ appended automatically after the voice when `meta.account` is set.
 | `panel` (`card`) | "how to enter", rules, tasks, reward tables, screenshots | `header`, and either `image` (user screenshot/poster, framed) or `card` (built info card: `title`, `subtitle`, `items` [`icon`, `top`, `label`, `at`, `pal`], `footer` {`title`, `text`}, `accent` green/gold/blue/red); subtitles on |
 | `count` (`number`) | big numbers (gold, trophies, winners) | `value`, `from`, `count` (s), `prefix`, `suffix`, `decimals`, `icon` (default gold crate), `lines` |
 | `clip` (`footage`) | the user's gameplay at full screen | `header`, `lines`; subtitles on unless `lines` given |
+| `board` | rules and outcomes, "you vs opponent", tokens, percentages (the plain look) | `header` (gold, `header_y` 0.155), `header2` (second line, `header2_pal`), `y` (items centre, 0.46), `rtl` (default true: first item on the right), `gap`, `items` [each one of `icon` (pack name or PNG), `text` (big number/word, `pal`), `draw: "x"` (red X), `image` (framed screenshot); plus `size` (W fraction), `row`, `at` (s into the scene), `tag` {`text`, `pal` green/red/blue/gold/purple} above, `label` (+`label_pal`, `label_size`) under]; defaults: no blur, no dim, subtitles on |
 | `outro` | closing | from `meta`: `account`, `handle`, `socials`, `logo`, `tagline`, `cta` (default «فۆڵۆو بکە!» in Sorani); `avatar_icon` when there is no logo (default `draw:crown`, same as the tag); default bg `cr:royales_9th_birthday` dimmed; give it `"end"` = start + 5 |
 
 **Clash Royale scene art backgrounds (preferred — the user wants the videos to look like
@@ -229,7 +238,7 @@ Never use another creator's video as the background; the user's own recordings a
 download with `curl -L "https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t"`.
 
 Common fields: `bg` (`cr:<scene art>` · `vault` warm gold treasury · `arena` royal blue ·
-`purple` magic · `dark` · `rays` turning sunburst · `footage` · or an image path), `video` (per-scene
+`purple` magic · `dark` · `tiles` brown quilted diamonds (board look) · `rays` turning sunburst · `footage` · or an image path), `video` (per-scene
 footage file), `src_start` (time in the footage; default = synced to the timeline),
 `speed` (0.6 = slow motion for a key moment), `crop` ([x0, y0, x1, y1] fractions of the
 source: zoom into the action and cut off the game UI — for a 1080x2340 phone recording of a
