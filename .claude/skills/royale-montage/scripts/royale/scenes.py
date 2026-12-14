@@ -5,6 +5,8 @@ import os
 import re
 import unicodedata
 
+import numpy as np
+
 from PIL import Image, ImageDraw, ImageFilter
 
 from .bgs import ProcBG, VideoReader, soft_bg, vivid
@@ -293,6 +295,28 @@ class HypeScene(Captioned):
             if (self.ic is not None and sp.get("burst", True)) else None
         self.build_lines(sp.get("lines", []), 0.60 if self.ic is not None else 0.50)
         self.header = self.header_sprite(sp["header"]) if sp.get("header") else None
+        self.logo = None                     # title art from make_logo.py, popped in above the icon
+        if sp.get("logo"):
+            im = Image.open(self.ctx.path(sp["logo"])).convert("RGBA")
+            s = min(float(sp.get("logo_size", 0.9)) * self.W / im.width, float(sp.get("logo_h", 0.34)) * self.H / im.height)
+            self.logo = im.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.LANCZOS)
+            self.logo_y = float(sp.get("logo_y", 0.27))
+            self.logo_at = float(sp.get("logo_at", 0.0))
+            self._logo_rgb = np.asarray(self.logo, np.float32)
+            h, w = self._logo_rgb.shape[:2]
+            self._logo_diag = np.arange(w, dtype=np.float32)[None, :] + np.arange(h, dtype=np.float32)[:, None] * 0.45
+
+    def logo_frame(self, dt):
+        """the logo with a light sweep across it: once after the pop, then every 3 s"""
+        ph = (dt - 0.45) % 3.0 / 0.75
+        if dt < 0.45 or ph > 1:
+            return self.logo
+        arr = self._logo_rgb.copy()
+        h, w = arr.shape[:2]
+        pos = -0.15 * w + ph * (1.3 * w + 0.45 * h)
+        band = np.clip(1 - np.abs(self._logo_diag - pos) / (0.06 * w), 0, 1) * (arr[..., 3] / 255) * 0.6
+        arr[..., :3] += (255 - arr[..., :3]) * band[..., None]
+        return Image.fromarray(arr.astype(np.uint8), "RGBA")
 
     def draw(self, img, tl):
         if self.ic is not None:
@@ -313,12 +337,21 @@ class HypeScene(Captioned):
                     place(img, self.ic, cx, cy, 0.2 + 0.8 * p, clamp01(dt / 0.06), rot=rot)
                 if self.burst:
                     self.burst.draw(img, dt - 0.05)
+        if self.logo is not None and tl >= self.logo_at:
+            dt = tl - self.logo_at
+            p = ease_back(clamp01(dt / 0.42), 2.0)
+            bob = math.sin(tl * 1.9) * 7 * self.u
+            rot = (1 - p) * 8 + math.sin(tl * 1.3) * 0.8
+            place(img, self.logo_frame(dt), self.W / 2, self.logo_y * self.H + bob, 0.25 + 0.75 * p,
+                  clamp01(dt / 0.08), rot=rot)
         if self.header:
             self.draw_header(img, tl, self.header)
         self.draw_caption(img, tl)
 
     def sfx(self):
         ev = []
+        if self.logo is not None:
+            ev += [(self.logo_at, "pop", 1.0), (self.logo_at + 0.45, "sparkle", 0.45)]
         if self.ic is not None:
             ev.append((self.icon_at, "chest" if "chest" in str(self.icon_name) else "coin", 1.0))
         for at in self.word_events:

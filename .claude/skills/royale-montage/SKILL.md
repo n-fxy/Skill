@@ -128,6 +128,21 @@ python3 $SK/scripts/cutout.py pic.jpg -o $W/item.png --add-to-pack tower_lion_pa
 ```
 Look at the result on a coloured background before using it.
 
+Title logos (the user wants key titles such as the event name or its dates to look like a
+logo, not plain lines): `make_logo.py` builds a transparent PNG in the engine's own lettering,
+then the hype scene pops it in with a light sweep (`"logo"`, `"lines": []`; the spoken words
+stay in the subtitles):
+
+```bash
+python3 $SK/scripts/make_logo.py title --lines "ئێڤێنتێکی|نوێ!" --badge --ribbon "Naughty or Nice" --snow -o $W/logo_event.png
+python3 $SK/scripts/make_logo.py title --lines "Naughty:red|or:gold@0.5|Nice?:green@1" --snow -o $W/logo_non.png
+python3 $SK/scripts/make_logo.py calendar --month "دیسەمبەر" --days 14,25 --snow -o $W/logo_dates.png
+#   a line is text[:palette][@scale] · --badge: the last line on a starburst (--badge-at side|corner)
+#   --ribbon-colour red|green|blue|purple|gold · --cr-logo adds the Clash Royale logo on top (skip it
+#   when the scene's icon already shows one) · --snow only for winter/Christmas videos
+```
+Look at it on the scene's background art before rendering.
+
 Then sample 6–10 frames of the final video (ffmpeg -ss) and check: Kurdish shaped and
 in the right order, nothing cut at the edges, captions not hidden by panels, account name
 correct. Send the video to the user.
@@ -187,7 +202,7 @@ appended automatically after the voice when `meta.account` is set.
 
 | type | use for | fields |
 |---|---|---|
-| `hype` (`prize`) | prize lists, hooks, announcements, punch lines | `icon`, `lines` (1–3), `header`, `icon_y` (0.29), `icon_size` (0.44 W), `icon_at`, `burst` (coin burst, default on), `y` (caption centre) |
+| `hype` (`prize`) | prize lists, hooks, announcements, punch lines | `icon`, `lines` (1–3), `header`, `icon_y` (0.29), `icon_size` (0.44 W), `icon_at`, `burst` (coin burst, default on), `y` (caption centre), `logo` (PNG from `make_logo.py`, with `logo_y` 0.27, `logo_size` 0.9 W, `logo_h` 0.34 H, `logo_at`; move the icon down to `icon_y` ≈ 0.6) |
 | `panel` (`card`) | "how to enter", rules, tasks, reward tables, screenshots | `header`, and either `image` (user screenshot/poster, framed) or `card` (built info card: `title`, `subtitle`, `items` [`icon`, `top`, `label`, `at`, `pal`], `footer` {`title`, `text`}, `accent` green/gold/blue/red); subtitles on |
 | `count` (`number`) | big numbers (gold, trophies, winners) | `value`, `from`, `count` (s), `prefix`, `suffix`, `decimals`, `icon` (default gold crate), `lines` |
 | `clip` (`footage`) | the user's gameplay at full screen | `header`, `lines`; subtitles on unless `lines` given |
