@@ -68,6 +68,8 @@ Skill root: the folder containing this file (call it `$SK`). Scripts are in `$SK
     outro on `tiles` too. Cover every rule with its numbers (tokens per day, what each choice
     gives, coal/shine, time-out) in the user's own words; when they send another creator's clip
     as the model, match the look and the points covered, never the creator's script or branding.
+    Naughty or Nice wording: the player *chooses* («خراپ هەڵدەبژێریت» / «باش هەڵدەبژێریت»),
+    never «خراپ بیت» (be naughty).
 
 ## What to collect before editing (ask once, briefly, in the user's language)
 
