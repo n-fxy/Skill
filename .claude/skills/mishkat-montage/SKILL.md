@@ -96,7 +96,17 @@ python3 $SK/scripts/cover.py $W/cover.json -o $W/cover.jpg   # also writes cover
 
 Then sample 6–10 frames of the final video (ffmpeg -ss) and check: text inside
 the frame, nothing overlapping the subtitles (y ≈ 0.70–0.82 H), Kurdish/Arabic
-shaped correctly, account name correct. Send the video to the user.
+shaped correctly, account name correct.
+
+**7. Fresh-eyes review (every clip, before sending; owner's request).** Start the
+`clip-reviewer` subagent (Agent tool, `subagent_type: "clip-reviewer"`) and give it only
+the absolute paths of `final.mp4`, `caption.txt` and `cover.jpg`. Do not pass plan.json,
+words.json, the narration or what you intended: it must see the clip as a stranger does.
+If the agent type is not available, run `scripts/review_prep.py final.mp4 -o $W/review`
+and do the review yourself from `.claude/agents/clip-reviewer.md`, judging only the images.
+Fix every `fix first` item the house rules allow (re-render only what changed); where a
+finding conflicts with a house rule, the house rule wins. Then send the video, cover and
+caption, with one short Badini line on what the review caught and what you fixed.
 
 ## House rules (from the channel owner; they override the defaults below)
 
