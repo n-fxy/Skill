@@ -522,7 +522,9 @@ class ArchiveQuote(S.Scene):
             place(img, self.src.img, cx, top + self.tb.h + 30 * u + self.src.h / 2, 1, ease_out(prog(t, self.r1 - 0.2, self.r1 + 0.3)))
         ps = prog(t, self.r1 + 0.1, self.r1 + 0.35)
         if ps > 0:
-            x, y = cx + self.lw * 0.36, cy + self.lh * 0.42
+            # on the letter's bottom edge, below the text: inside the card it covered the
+            # last line once a card stayed up longer than its reveal (clip 1215 review)
+            x, y = cx + self.lw * 0.40, cy + self.lh / 2 - 6 * u
             place(img, S.shadow_sprite(self.seal, 8 * u, 0.5), x + 5 * u, y + 8 * u, 1, ease_out(ps))
             place(img, self.seal, x, y, 1.35 - 0.35 * ease_out(ps), ease_out(ps), 10)
 
