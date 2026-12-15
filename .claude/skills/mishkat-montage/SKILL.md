@@ -274,6 +274,15 @@ caption, with one short Badini line on what the review caught and what you fixed
      The best days are Tuesday and Wednesday, 6–9 PM. When delivering a clip, suggest posting
      early in that window (about 6:30–7:30 PM) so the first hours fall in the peak, and the
      strongest clips on Tuesday or Wednesday evening.
+   - **Instagram and TikTok are connected (Dec 2026).** The owner linked two claude.ai
+     connectors: **Metricool** (Instagram @groupepawan, TikTok @pawan_group; brand timezone
+     Asia/Baghdad; YouTube not linked yet) and **Windsor.ai** (Instagram, TikTok Organic).
+     The owner said «نە نوکە، دەمێ کلیپەکێ دەم تە پاشی» (not now; when I give you a clip,
+     then). So use them only as part of a clip. When you deliver a clip, check the recent
+     reels' numbers and Metricool's best time to post, and offer one line: schedule it at
+     that time on Instagram and TikTok. Schedule or post only after the owner says yes.
+     Never post on your own. When the connectors are missing in a session, work as before
+     with the owner's screenshots.
 17. **"Show the teacher" (سەیدا د کلیپێ دا) and "very clean" (گەلەک ساڤی).** When the owner
    asks for the speaker on screen, alternate `footage` scenes of him with icon cards, one
    after the other (footage, icon, footage, icon…), and open the hook on his footage
