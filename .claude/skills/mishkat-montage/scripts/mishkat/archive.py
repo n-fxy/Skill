@@ -376,7 +376,8 @@ class ArchivePair(S.Scene):
 
     def draw(self, img, t):
         W, H = self.W, self.H
-        _draw_heading(self, img, self.head, t)
+        ha = self.spec.get("heading_at")
+        _draw_heading(self, img, self.head, t, 0.0 if ha is None else max(0.0, float(ha) - self.start))
         at = self.spec.get("item_at")
         for k, (card, it) in enumerate(self.cards):
             t0 = (float(at[k]) - self.start) if at else 0.3 + 0.5 * k

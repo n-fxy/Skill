@@ -1452,7 +1452,80 @@ def icon_camel(s, u):
     return orn.premul_resize(img, (int(s), int(s)))
 
 
-ICONS = {"kaaba": icon_kaaba, "camel": icon_camel, "spear": icon_spear, "arrows": icon_arrows, "shield_arrows": icon_shield_arrows, "thorn": icon_thorn,
+def icon_cushion(s, u):
+    """A majlis floor cushion with a bolster and corner tassels: reclining (پالڤەدان)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    w = max(1, int(3 * u * SS))
+    red, red_d, edge = (150, 36, 32, 255), (112, 24, 22, 255), (70, 16, 14, 255)
+    # rug under it
+    d.rounded_rectangle([n * 0.04, n * 0.78, n * 0.96, n * 0.90], radius=n * 0.02, fill=(40, 58, 96, 255), outline=C["gold_dark"] + (255,), width=w)
+    for k in range(9):
+        x = n * (0.10 + k * 0.10)
+        d.polygon(orn.star_pts(x, n * 0.84, n * 0.022, n * 0.011, 4), fill=C["gold"] + (255,))
+    # seat cushion
+    d.rounded_rectangle([n * 0.08, n * 0.58, n * 0.92, n * 0.80], radius=n * 0.06, fill=red, outline=edge, width=w)
+    d.rounded_rectangle([n * 0.12, n * 0.61, n * 0.88, n * 0.66], radius=n * 0.02, fill=red_d)
+    for k in range(7):
+        x = n * (0.17 + k * 0.11)
+        d.polygon([(x, n * 0.68), (x + n * 0.035, n * 0.72), (x, n * 0.76), (x - n * 0.035, n * 0.72)], fill=C["gold"] + (255,))
+    # back cushion leaning on the wall
+    d.rounded_rectangle([n * 0.14, n * 0.26, n * 0.86, n * 0.62], radius=n * 0.08, fill=(176, 50, 42, 255), outline=edge, width=w)
+    d.rounded_rectangle([n * 0.20, n * 0.32, n * 0.80, n * 0.56], radius=n * 0.05, outline=C["gold"] + (255,), width=w * 2)
+    d.polygon(orn.star_pts(n * 0.5, n * 0.44, n * 0.10, n * 0.075, 8, rot=math.pi / 8), fill=C["gold"] + (255,))
+    d.polygon(orn.star_pts(n * 0.5, n * 0.44, n * 0.05, n * 0.035, 8, rot=math.pi / 8), fill=red_d)
+    # bolster
+    d.rounded_rectangle([n * 0.06, n * 0.48, n * 0.30, n * 0.64], radius=n * 0.08, fill=(196, 150, 70, 255), outline=(110, 74, 30, 255), width=w)
+    for x in (0.12, 0.18, 0.24):
+        d.line([(n * x, n * 0.49), (n * x, n * 0.63)], fill=(150, 104, 40, 255), width=w)
+    # tassels
+    for (x, y) in ((0.14, 0.26), (0.86, 0.26), (0.08, 0.79), (0.92, 0.79)):
+        d.line([(n * x, n * y), (n * x, n * (y + 0.06))], fill=C["gold_dark"] + (255,), width=w)
+        d.ellipse([n * (x - 0.02), n * (y + 0.05), n * (x + 0.02), n * (y + 0.09)], fill=C["gold"] + (255,))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_cloak(s, u):
+    """An Arab cloak (bisht) with gold-trimmed edges: putting one's clothes in order (خوە تەرتیب کرن)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    w = max(1, int(3 * u * SS))
+    m = Image.new("L", (n, n), 0)
+    dm = ImageDraw.Draw(m)
+    body = [(n * 0.36, n * 0.12), (n * 0.64, n * 0.12), (n * 0.94, n * 0.40), (n * 0.86, n * 0.48),
+            (n * 0.80, n * 0.44), (n * 0.84, n * 0.92), (n * 0.16, n * 0.92), (n * 0.20, n * 0.44),
+            (n * 0.14, n * 0.48), (n * 0.06, n * 0.40)]
+    dm.polygon(body, fill=255)
+    tex = orn.gradient_img(n, n, [(0, (150, 112, 70)), (0.6, (120, 86, 50)), (1, (92, 64, 36))], "v")
+    img.alpha_composite(orn.fill_mask(m, tex))
+    _mask_outline(img, m, (58, 38, 18), 3 * u * SS)
+    d = ImageDraw.Draw(img)
+    # white thawb seen in the open front
+    d.polygon([(n * 0.44, n * 0.16), (n * 0.56, n * 0.16), (n * 0.60, n * 0.92), (n * 0.40, n * 0.92)], fill=(244, 238, 224, 255),
+              outline=(150, 136, 110, 255))
+    d.polygon([(n * 0.45, n * 0.16), (n * 0.50, n * 0.26), (n * 0.55, n * 0.16)], fill=(216, 206, 186, 255))
+    # gold trim along both front edges and the collar
+    for side in (-1, 1):
+        pts = [(n * (0.5 + side * 0.07), n * 0.14), (n * (0.5 + side * 0.11), n * 0.92)]
+        d.line(pts, fill=C["gold"] + (255,), width=w * 4)
+        d.line(pts, fill=C["gold_light"] + (255,), width=max(1, w))
+        for k in range(6):
+            f = (k + 0.5) / 6
+            x = n * (0.5 + side * (0.07 + 0.04 * f))
+            y = n * (0.14 + 0.78 * f)
+            d.ellipse([x - n * 0.012, y - n * 0.012, x + n * 0.012, y + n * 0.012], fill=C["gold_dark"] + (255,))
+    d.line([(n * 0.36, n * 0.12), (n * 0.64, n * 0.12)], fill=C["gold"] + (255,), width=w * 3)
+    # sleeve hems
+    for (x0, y0, x1, y1) in ((0.06, 0.40, 0.14, 0.48), (0.94, 0.40, 0.86, 0.48)):
+        d.line([(n * x0, n * y0), (n * x1, n * y1)], fill=C["gold"] + (255,), width=w * 3)
+    # folds
+    for x in (0.28, 0.72):
+        d.line([(n * x, n * 0.50), (n * (x + (0.03 if x > 0.5 else -0.03)), n * 0.90)], fill=(84, 58, 32, 255), width=w)
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+ICONS = {"cushion": icon_cushion, "cloak": icon_cloak, "kaaba": icon_kaaba, "camel": icon_camel, "spear": icon_spear, "arrows": icon_arrows, "shield_arrows": icon_shield_arrows, "thorn": icon_thorn,
          "red_line": icon_red_line, "purse": icon_purse, "kisra": icon_kisra, "rome": icon_rome, "worshipper": icon_worshipper, "worshippers": icon_worshippers, "medal": icon_medal, "mosque": icon_mosque,
          "door_closed": icon_door_closed, "door_open": icon_door_open, "arm": icon_arm, "scale": icon_scale, "prayer_rug": icon_prayer_rug, "crown": icon_crown, "helmet": icon_helmet, "armor": icon_armor, "flag": icon_flag, "swords": icon_swords, "tasbih": icon_tasbih, "heart": icon_heart, "quran": icon_quran, "sun": icon_sun, "moon": icon_moon,
          "shield": icon_shield, "bolt": icon_bolt, "storm": icon_storm, "lantern": icon_lantern,
