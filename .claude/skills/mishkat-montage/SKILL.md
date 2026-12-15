@@ -260,6 +260,13 @@ caption, with one short Badini line on what the review caught and what you fixed
      the first concrete point.
    - **35–45 s is the main version.** Choose the strongest passage. When a clip is longer,
      deliver the short cut as the main video and offer the full one.
+   - **…but the owner's words decide the length.** Clip 1215: the owner said «دەسپێکێ ئەد
+     بێشم زێدەیە» (the beginning is extra). I cut the beginning and also stopped after the
+     story at 42 s. The owner answered «هەمی تشتا بکە تێدا کا ج تێدا نە هەمی داخل بکە»
+     (put everything in that clip into it). So when the owner names a part to cut, cut only
+     that part and keep the rest. When the owner asks for everything, keep every complete
+     sentence. Drop only the phone/player screen and a half sentence cut off at the very
+     start or end (rule 10). Still open with the cold-open hook.
    - **End on the most shareable line** (a short, quotable verdict such as «پێغەمبەر ﷺ و
      سەحابی خەتا سۆرن»), so the last thing people hear is worth sending on.
    - **When to post.** The owner's Instagram audience data (Dec 2026, GMT+3, Duhok time) shows
