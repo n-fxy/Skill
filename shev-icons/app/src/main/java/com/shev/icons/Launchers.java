@@ -5,10 +5,8 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
-import android.app.role.RoleManager;
 import android.net.Uri;
 import android.os.Build;
-import android.provider.Settings;
 import android.widget.Toast;
 
 import java.util.ArrayList;
@@ -19,7 +17,11 @@ import java.util.Map;
 /** Finds installed home-screen apps and asks them to use this icon pack. */
 final class Launchers {
     private static final int NOVA = 1, LAWNCHAIR = 2, LAWNCHAIR_LEGACY = 3, NIAGARA = 4, SMART = 5,
-            ACTION = 6, ADW = 7, APEX = 8, MANUAL = 9, UNSUPPORTED = 10;
+            ACTION = 6, ADW = 7, APEX = 8, MANUAL = 9, UNSUPPORTED = 10, SAMSUNG = 11;
+
+    static final String SAMSUNG_HOME = "com.sec.android.app.launcher";
+    private static final String THEME_PARK = "com.samsung.android.themedesigner";
+    private static final String GOOD_LOCK = "com.samsung.android.goodlock";
 
     private static final Map<String, Integer> KNOWN = new LinkedHashMap<>();
 
@@ -52,8 +54,10 @@ final class Launchers {
         KNOWN.put("com.oneplus.launcher", MANUAL);
         KNOWN.put("net.oneplus.launcher", MANUAL);
         KNOWN.put("rocks.tbog.tblauncher", MANUAL);
+        // Samsung One UI Home: icon packs go through Samsung's Theme Park app
+        KNOWN.put(SAMSUNG_HOME, SAMSUNG);
         // stock launchers without icon-pack support
-        KNOWN.put("com.sec.android.app.launcher", UNSUPPORTED);
+        KNOWN.put("com.samsung.android.app.easylauncher", UNSUPPORTED);
         KNOWN.put("com.google.android.apps.nexuslauncher", UNSUPPORTED);
         KNOWN.put("com.miui.home", UNSUPPORTED);
         KNOWN.put("com.android.launcher3", UNSUPPORTED);
@@ -74,7 +78,7 @@ final class Launchers {
         }
     }
 
-    static void showApplyDialog(Activity a) {
+    private static List<Home> homes(Activity a) {
         PackageManager pm = a.getPackageManager();
         Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
         ResolveInfo def = pm.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY);
@@ -92,90 +96,98 @@ final class Launchers {
             h.current = pkg.equals(defPkg);
             if (h.current) homes.add(0, h); else homes.add(h);
         }
+        return homes;
+    }
 
+    /** True on a Samsung phone whose home screen is One UI Home (the user's own launcher is kept). */
+    static boolean isSamsungHome(Activity a) {
+        List<Home> hs = homes(a);
+        if (!hs.isEmpty() && hs.get(0).current) return hs.get(0).type == SAMSUNG;
+        for (Home h : hs) if (h.type == SAMSUNG) return true;
+        return "samsung".equalsIgnoreCase(Build.MANUFACTURER);
+    }
+
+    static void showApplyDialog(Activity a) {
+        List<Home> homes = homes(a);
+        // Samsung One UI Home as the current home screen: icons go through Theme Park, the launcher is not changed
+        if (!homes.isEmpty() && homes.get(0).current && homes.get(0).type == SAMSUNG) {
+            showSamsung(a);
+            return;
+        }
         boolean anySupported = false;
         for (Home h : homes) anySupported |= h.type != UNSUPPORTED;
         if (!anySupported) {
-            // e.g. Samsung One UI Home only: the simplest way is Shev Home itself
-            new AlertDialog.Builder(a)
-                    .setMessage(R.string.apply_use_shev_home)
-                    .setPositiveButton(R.string.home_name, (d, w) -> makeShevHome(a))
-                    .setNeutralButton(R.string.get_lawnchair, (d, w) -> openStore(a, "app.lawnchair.play"))
-                    .setNegativeButton(R.string.close, null)
-                    .show();
+            showUnsupported(a, null);
             return;
         }
+        showList(a, homes);
+    }
 
-        String[] names = new String[homes.size() + 1];
-        names[0] = a.getString(R.string.home_name) + "  " + a.getString(R.string.this_app)
-                + (HomeActivity.isDefaultHome(a) ? "  " + a.getString(R.string.default_tag) : "");
+    private static void showList(Activity a, List<Home> homes) {
+        String[] names = new String[homes.size()];
         for (int i = 0; i < homes.size(); i++) {
             Home h = homes.get(i);
-            names[i + 1] = h.label + (h.current ? "  " + a.getString(R.string.default_tag) : "");
+            names[i] = h.label + (h.current ? "  " + a.getString(R.string.default_tag) : "");
         }
         new AlertDialog.Builder(a)
                 .setTitle(R.string.apply_title)
-                .setItems(names, (d, which) -> {
-                    if (which == 0) makeShevHome(a);
-                    else apply(a, homes.get(which - 1));
-                })
+                .setItems(names, (d, which) -> apply(a, homes.get(which)))
                 .setNegativeButton(R.string.close, null)
                 .setNeutralButton(R.string.get_lawnchair, (d, w) -> openStore(a, "app.lawnchair.play"))
                 .show();
     }
 
-    static final int REQ_HOME = 7;
+    private static void showUnsupported(Activity a, String label) {
+        String msg = a.getString(R.string.apply_other);
+        if (label != null) msg = a.getString(R.string.apply_unsupported, label) + "\n\n" + msg;
+        new AlertDialog.Builder(a)
+                .setMessage(msg)
+                .setPositiveButton(R.string.get_lawnchair, (d, w) -> openStore(a, "app.lawnchair.play"))
+                .setNegativeButton(R.string.close, null)
+                .show();
+    }
 
-    /** Make Shev Home the default home app: one system dialog on Android 10+, the Home settings page before. */
-    static void makeShevHome(Activity a) {
-        if (HomeActivity.isDefaultHome(a)) {
-            goHome(a);
-            return;
-        }
-        if (Build.VERSION.SDK_INT >= 29) {
+    /** Samsung: step-by-step Theme Park guide. Nothing about the home screen is changed. */
+    static void showSamsung(Activity a) {
+        String name = a.getString(R.string.app_name);
+        new AlertDialog.Builder(a)
+                .setTitle(R.string.samsung_title)
+                .setMessage(a.getString(R.string.samsung_steps, name))
+                .setPositiveButton(R.string.samsung_open, (d, w) -> openThemePark(a))
+                .setNeutralButton(R.string.samsung_other, (d, w) -> {
+                    List<Home> others = new ArrayList<>();
+                    for (Home h : homes(a)) if (h.type != SAMSUNG && h.type != UNSUPPORTED) others.add(h);
+                    if (others.isEmpty()) openStore(a, "app.lawnchair.play");
+                    else showList(a, others);
+                })
+                .setNegativeButton(R.string.close, null)
+                .show();
+    }
+
+    /** Opens Theme Park (or Good Lock, which hosts it); if neither is installed, the Galaxy Store page. */
+    static void openThemePark(Activity a) {
+        PackageManager pm = a.getPackageManager();
+        for (String pkg : new String[]{THEME_PARK, GOOD_LOCK}) {
+            Intent i = pm.getLaunchIntentForPackage(pkg);
+            if (i == null) continue;
             try {
-                RoleManager rm = a.getSystemService(RoleManager.class);
-                if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_HOME)) {
-                    a.startActivityForResult(rm.createRequestRoleIntent(RoleManager.ROLE_HOME), REQ_HOME);
-                    return;
-                }
+                a.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                Toast.makeText(a, a.getString(R.string.samsung_toast, a.getString(R.string.app_name)),
+                        Toast.LENGTH_LONG).show();
+                return;
             } catch (Exception ignored) {
             }
         }
-        openHomeSettings(a);
-    }
-
-    /** Called with the result of the role dialog. */
-    static void onHomeResult(Activity a) {
-        if (HomeActivity.isDefaultHome(a)) goHome(a);
-        else openHomeSettings(a);
-    }
-
-    private static void openHomeSettings(Activity a) {
-        Toast.makeText(a, R.string.home_set_hint, Toast.LENGTH_LONG).show();
+        Toast.makeText(a, R.string.samsung_store, Toast.LENGTH_LONG).show();
         try {
-            a.startActivity(new Intent(Settings.ACTION_HOME_SETTINGS));
-            return;
-        } catch (Exception ignored) {
-        }
-        try {
-            if (Build.VERSION.SDK_INT >= 24) {
-                a.startActivity(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));
-                return;
+            a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("samsungapps://ProductDetail/" + THEME_PARK))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            try {
+                a.startActivity(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://galaxystore.samsung.com/detail/" + THEME_PARK)));
+            } catch (Exception ignored) {
             }
-        } catch (Exception ignored) {
-        }
-        try {
-            a.startActivity(new Intent(Settings.ACTION_SETTINGS));
-        } catch (Exception ignored) {
-        }
-    }
-
-    static void goHome(Activity a) {
-        try {
-            a.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-                    .setPackage(a.getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        } catch (Exception ignored) {
         }
     }
 
@@ -212,14 +224,11 @@ final class Launchers {
                         .putExtra("com.anddoes.launcher.THEME_PACKAGE_NAME", me)
                         .putExtra("com.anddoes.launcher.THEME_TYPE", "ICON");
                 break;
+            case SAMSUNG:
+                showSamsung(a);
+                return;
             case UNSUPPORTED:
-                new AlertDialog.Builder(a)
-                        .setMessage(a.getString(R.string.apply_unsupported, h.label) + "\n\n"
-                                + a.getString(R.string.apply_use_shev_home))
-                        .setPositiveButton(R.string.home_name, (d, w) -> makeShevHome(a))
-                        .setNeutralButton(R.string.get_lawnchair, (d, w) -> openStore(a, "app.lawnchair.play"))
-                        .setNegativeButton(R.string.close, null)
-                        .show();
+                showUnsupported(a, h.label);
                 return;
             default:
                 break;
@@ -246,7 +255,8 @@ final class Launchers {
             a.startActivity(launch);
         } catch (Exception ignored) {
         }
-        Toast.makeText(a, a.getString(R.string.apply_manual, h.label), Toast.LENGTH_LONG).show();
+        Toast.makeText(a, a.getString(R.string.apply_manual, h.label, a.getString(R.string.app_name)),
+                Toast.LENGTH_LONG).show();
     }
 
     static void openStore(Activity a, String pkg) {

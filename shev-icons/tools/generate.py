@@ -1,6 +1,8 @@
 """Turn the icon map + rendered PNGs into Android resources for the Shev Icons app.
 
-Usage: python3 generate.py <data_dir> <icons.json> <png_dir> <app_src_main_dir>
+Usage: python3 generate.py <data_dir> <icons.json> <png_root> <app_src_main_dir>
+<png_root> holds one folder of rendered PNGs per style (see render.js). The "dark" style goes to src/main;
+every other style goes to src/<style>/res, where the product flavour of the same name overrides the same-named icons.
 """
 import json, os, sys, re, math, random, shutil
 from multiprocessing import Pool
@@ -19,19 +21,29 @@ def mk(*p):
     d = os.path.join(*p); os.makedirs(d, exist_ok=True); return d
 
 
-# ---------------------------------------------------------------- icons -> webp
+# ---------------------------------------------------------------- icons -> webp, one set per style
+STYLES = ['dark', 'color', 'glass', 'glassColor', 'blue']
+
+
+def style_res(style):
+    return RES if style == 'dark' else os.path.join(MAIN, '..', style, 'res')
+
+
+def to_webp(job):
+    src, dst = job
+    Image.open(src).convert('RGBA').save(dst, 'WEBP', quality=92, method=4, alpha_quality=100)
+
+
+jobs = []
+for style in STYLES:
+    nodpi = mk(style_res(style), 'drawable-nodpi')
+    for f in os.listdir(nodpi):
+        if f.endswith('.webp') or (f.endswith('.png') and style != 'dark'): os.remove(os.path.join(nodpi, f))
+    for name in [g['res'] for g in glyphs] + ['iconback']:
+        jobs.append((os.path.join(PNG, style, name + '.png'), os.path.join(nodpi, name + '.webp')))
 NODPI = mk(RES, 'drawable-nodpi')
-for f in os.listdir(NODPI):
-    if f.endswith('.webp') or f.endswith('.png'): os.remove(os.path.join(NODPI, f))
-
-
-def to_webp(name):
-    im = Image.open(os.path.join(PNG, name + '.png')).convert('RGBA')
-    im.save(os.path.join(NODPI, name + '.webp'), 'WEBP', quality=92, method=4, alpha_quality=100)
-
-
 with Pool() as pool:
-    pool.map(to_webp, [g['res'] for g in glyphs] + ['iconback'])
+    pool.map(to_webp, jobs, chunksize=64)
 
 # ---------------------------------------------------------------- appfilter / drawable / list
 def appfilter_xml():
@@ -69,10 +81,22 @@ with open(os.path.join(mk(RES, 'values'), 'pack_stats.xml'), 'w', encoding='utf-
             '    <integer name="icon_count">%d</integer>\n    <integer name="app_count">%d</integer>\n</resources>\n'
             % (len(glyphs), len(items)))
 
-# ---------------------------------------------------------------- launcher icons
-for dpi in ('mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi'):
-    shutil.copy(os.path.join(PNG, '_launcher_%s.png' % dpi), os.path.join(mk(RES, 'mipmap-' + dpi), 'ic_launcher.png'))
-shutil.copy(os.path.join(PNG, '_launcher_fg.png'), os.path.join(mk(RES, 'mipmap-xxxhdpi'), 'ic_launcher_fg.png'))
+# ---------------------------------------------------------------- launcher icons, per style
+for style in STYLES:
+    res = style_res(style)
+    for dpi in ('mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi'):
+        shutil.copy(os.path.join(PNG, style, '_launcher_%s.png' % dpi), os.path.join(mk(res, 'mipmap-' + dpi), 'ic_launcher.png'))
+    shutil.copy(os.path.join(PNG, style, '_launcher_fg.png'), os.path.join(mk(res, 'mipmap-xxxhdpi'), 'ic_launcher_fg.png'))
+    # adaptive-icon background: the plate gradient, flattened onto black
+    stops = json.load(open(os.path.join(PNG, style, '_plate.json')))['stops']
+
+    def flat(c, a):
+        return '#FF%02X%02X%02X' % tuple(round(int(c[i:i + 2], 16) * a) for i in (1, 3, 5))
+    cols = [flat(c, a) for _, c, a in stops]
+    open(os.path.join(mk(res, 'drawable'), 'ic_launcher_bg.xml'), 'w').write(
+        '<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android">\n'
+        '    <gradient android:angle="270" android:startColor="%s" android:centerColor="%s" android:endColor="%s" />\n'
+        '</shape>\n' % tuple(cols))
 
 # ---------------------------------------------------------------- UI vector icons (Material Symbols, Apache-2.0)
 UI = {'ic_info': 'info', 'ic_apply': 'format_paint', 'ic_icons': 'apps', 'ic_request': 'add_comment',

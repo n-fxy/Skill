@@ -10,8 +10,43 @@ android {
         applicationId 'com.shev.icons'
         minSdk 21
         targetSdk 35
-        versionCode 2
-        versionName '1.1'
+        versionCode 3
+        versionName '1.2'
+    }
+
+    // One icon pack per style. Each is its own app, so they can be installed side by side and picked in Theme Park.
+    // "dark" uses the icons in src/main; the other styles override them with same-named icons in src/<style>/res.
+    flavorDimensions 'style'
+    productFlavors {
+        dark {
+            dimension 'style'
+            resValue 'string', 'app_name', 'Shev Dark'
+            resValue 'string', 'count_title', 'ئایکۆنێن ڕەش'
+        }
+        color {
+            dimension 'style'
+            applicationIdSuffix '.color'
+            resValue 'string', 'app_name', 'Shev Color'
+            resValue 'string', 'count_title', 'ئایکۆنێن ڕەنگین'
+        }
+        glass {
+            dimension 'style'
+            applicationIdSuffix '.glass'
+            resValue 'string', 'app_name', 'Shev Glass'
+            resValue 'string', 'count_title', 'ئایکۆنێن شیشەیی'
+        }
+        glassColor {
+            dimension 'style'
+            applicationIdSuffix '.glasscolor'
+            resValue 'string', 'app_name', 'Shev Glass Color'
+            resValue 'string', 'count_title', 'شیشەیی و ڕەنگین'
+        }
+        blue {
+            dimension 'style'
+            applicationIdSuffix '.blue'
+            resValue 'string', 'app_name', 'Shev Blue'
+            resValue 'string', 'count_title', 'ئایکۆنێن شین'
+        }
     }
 
     signingConfigs {
@@ -49,7 +84,7 @@ android {
     testOptions {
         unitTests {
             includeAndroidResources = true
-            all { systemProperty 'screens.dir', "${rootDir}/build/screens" }
+            all { t -> t.systemProperty "screens.dir", "${rootDir}/build/screens/${t.name}" }
         }
     }
 

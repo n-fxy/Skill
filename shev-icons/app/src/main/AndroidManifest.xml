@@ -2,13 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
-    <!-- Shev Home: swipe down for notifications, uninstall from the long-press menu, open the alarms from the clock -->
-    <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
-    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
-    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
 
-    <!-- see launchers (to apply) and launchable apps (to find apps without an icon) on Android 11+ -->
+    <!-- see launchers (to apply), launchable apps (to find apps without an icon) and Samsung Theme Park on Android 11+ -->
     <queries>
+        <package android:name="com.samsung.android.themedesigner" />
+        <package android:name="com.samsung.android.goodlock" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
@@ -76,28 +74,6 @@
             <intent-filter>
                 <action android:name="com.novalauncher.THEME" />
                 <category android:name="com.novalauncher.category.CUSTOM_ICON_PICKER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
-
-        <!-- Shev Home: a home screen whose icons are always dark (for phones whose launcher cannot use icon packs) -->
-        <activity
-            android:name=".HomeActivity"
-            android:label="@string/home_name"
-            android:exported="true"
-            android:launchMode="singleTask"
-            android:clearTaskOnLaunch="true"
-            android:stateNotNeeded="true"
-            android:excludeFromRecents="true"
-            android:taskAffinity=""
-            android:resizeableActivity="true"
-            android:screenOrientation="unspecified"
-            android:windowSoftInputMode="adjustNothing|stateAlwaysHidden"
-            android:configChanges="keyboard|keyboardHidden|mcc|mnc|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density"
-            android:theme="@style/Theme.Shev.Home">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>

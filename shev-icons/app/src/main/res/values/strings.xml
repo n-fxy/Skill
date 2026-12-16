@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Shev Icons</string>
-    <string name="header">Shev Icons</string>
-
-    <string name="count_title">ئایکۆنێن ڕەش</string>
     <string name="count_sub">بۆ زێدەتر ژ %1$s بەرناما</string>
     <string name="count_sub_en">%1$s+ apps supported</string>
 
@@ -18,33 +14,21 @@
 
     <string name="apply_title">لانچەرەکێ هەلبژێرە · Choose a launcher</string>
     <string name="apply_unsupported">%1$s پشتەڤانیا ئایکۆن پاکان ناکەت.\n%1$s does not support icon packs.</string>
-    <string name="apply_manual">%1$s ڤەبوو: بچە ڕێکخستن ← Icon pack ← Shev Icons هەلبژێرە.\n%1$s opened: go to its settings → Icon pack → Shev Icons.</string>
+    <string name="apply_manual">%1$s ڤەبوو: بچە ڕێکخستن، پاشان Icon pack، پاشان «%2$s» هەلبژێرە.\n%1$s opened: go to its settings → Icon pack → %2$s.</string>
     <string name="applied">✓ هاتە جێبەجێکرن · Applied</string>
     <string name="default_tag">(ئێستا · current)</string>
-    <string name="get_nova">Nova Launcher</string>
     <string name="get_lawnchair">Lawnchair</string>
     <string name="close">داخستن · Close</string>
 
-    <string name="home_name">Shev Home</string>
-    <string name="this_app">(ئەڤ ئەپە · this app)</string>
-    <string name="apply_use_shev_home">لانچەرێ تە پشتەڤانیا ئایکۆن پاکان ناکەت. «Shev Home» بکە شاشا سەرەکی و هەمی ئایکۆن ب خۆ ڕەش دبن، بێ چ ئەپەکێ دی.
-
-Your home screen app cannot use icon packs. Make Shev Home your home screen and every icon turns dark automatically, with no other app needed.</string>
-    <string name="home_set_hint">Home app ← Shev Home هەلبژێرە
-Choose Shev Home as your Home app</string>
-    <string name="home_tile">شاشا سەرەکی یا ڕەش</string>
-    <string name="home_tile_en">Shev Home: every icon turns dark automatically</string>
-    <string name="home_tile_on">✓ چالاکە · Active</string>
-    <string name="home_tile_off">ب ئێک تاپ چالاک بکە · Tap to turn on</string>
-    <string name="all_apps">هەمی بەرنامە · All apps</string>
-    <string name="menu_add_home">زێدەکرن بۆ شاشێ · Add to home</string>
-    <string name="menu_add_dock">زێدەکرن بۆ خوارێ · Add to dock</string>
-    <string name="menu_front">بۆ دەستپێکێ · Move to front</string>
-    <string name="menu_remove">لابرن ژ شاشێ · Remove</string>
-    <string name="menu_info">زانیاری · App info</string>
-    <string name="menu_uninstall">ژێبرن · Uninstall</string>
-    <string name="menu_settings">ڕێکخستنێن مۆبایلێ · Phone settings</string>
-    <string name="home_full">شاشە تژی یە · Home screen is full</string>
+    <string name="samsung_title">Samsung · Theme Park</string>
+    <string name="samsung_steps">شاشا Samsung یا تە وەک خۆ دمینیت. تنێ ئایکۆن دگوهۆڕن، ب ڕێکا Theme Park (ئەپا فەرمی یا Samsung):\n\n\u200F1. Theme Park ڤەکە.\n\u200F2. بچە «Icon».\n\u200F3. «Create new» بکە.\n\u200F4. «Iconpack» هەلبژێرە، پاشان «%1$s».\n\u200F5. «Save» بکە، پاشان «Apply».\n\n\u200Fبۆ زڤڕاندنێ: Settings → Themes → My stuff → Icons → Default\n\u200Fئەگەر «%1$s» د لیستێ دا نەبوو، یان Theme Park ل وەلاتێ تە نەبوو، Lawnchair ب کار بینە.\n\nYour Samsung home screen stays as it is. Only the icons change, through Samsung\'s own Theme Park app:\n1. Open Theme Park → Icon → Create new.\n2. Iconpack → %1$s.\n3. Save → Apply.\nTo undo: Settings → Themes → My stuff → Icons → Default.</string>
+    <string name="samsung_open">Theme Park ڤەکە · Open</string>
+    <string name="samsung_other">لانچەرێن دی · Other</string>
+    <string name="samsung_toast">Icon → Create new → Iconpack → %1$s → Save → Apply</string>
+    <string name="samsung_store">Theme Park نەهاتە دیتن: د Galaxy Store دا دابەزینە.\nTheme Park is not installed: get it from Galaxy Store.</string>
+    <string name="samsung_card">ل سەر Samsung دانان</string>
+    <string name="samsung_card_en">With Theme Park. Your home screen stays the same.</string>
+    <string name="apply_other">لانچەرێ تە پشتەڤانیا ئایکۆن پاکان ناکەت. لانچەرەکێ وەک Lawnchair ب کار بینە.\nYour launcher cannot use icon packs. Use a launcher such as Lawnchair.</string>
 
     <string name="icons_title">ئایکۆن · Icons</string>
     <string name="search_hint">لێگەڕیان · Search</string>
@@ -64,6 +48,6 @@ Choose Shev Home as your Home app</string>
     <string name="wall_done">✓ هاتە دانان · Wallpaper set</string>
     <string name="wall_failed">نەشیا · Could not set wallpaper</string>
 
-    <string name="about_body">چەوا بکاربینی · How to use\n\n• «شاشا سەرەکی یا ڕەش» بکە: Shev Home دبیتە شاشا سەرەکی و هەمی ئایکۆن ب خۆ ڕەش دبن (بۆ Samsung ئەڤە یا باشترە).\n• یان لانچەرەکێ وەک Lawnchair یان Nova ب کار بینە و «جێبەجێکرن» بکە.\n• ل Shev Home: بۆ هەمی بەرناما تبلا خۆ بەرەڤ ژوور ببە؛ بۆ زێدەکرنا بەرنامەکێ بۆ شاشێ، تبلا خۆ ل سەر ڕاگرە.\n\n• Tap «Dark home screen»: Shev Home becomes your home screen and every icon turns dark automatically (best for Samsung).\n• Or use a launcher that supports icon packs (Lawnchair, Nova, Niagara…) and tap Apply.\n• In Shev Home: swipe up for all apps, long-press an app to add it to the home screen or the dock, long-press empty space for wallpapers and settings, swipe down for notifications.\n• Use Request to share the list of apps that still have no icon.\n\nCredits\n• Brand glyphs: Simple Icons (CC0). Brand names and logos are trademarks of their owners.\n• System glyphs: Material Symbols (Apache 2.0).\n• App component list: Arcticons (GPL-3.0).\n• Shev Icons is GPL-3.0. «شەڤ» means night.</string>
+    <string name="about_body">چەوا بکاربینی · How to use\n\n• Samsung: «جێبەجێکرن» بکە و ڕێنماییێن Theme Park ب کار بینە. شاشا تە وەک خۆ دمینیت، تنێ ئایکۆن دگوهۆڕن.\n• لانچەرێن وەک Lawnchair، Nova و Niagara: «جێبەجێکرن» بکە و لانچەرێ خۆ هەلبژێرە.\n• پێنج ڕەنگ هەنە، هەر ئێک ئەپەکا جودایە: Shev Dark، Shev Color، Shev Glass، Shev Glass Color، Shev Blue.\n\n• Samsung: tap Apply and follow the Theme Park steps. Your home screen stays the same; only the icons change.\n• Launchers with icon-pack support (Lawnchair, Nova, Niagara…): tap Apply and choose your launcher.\n• Five styles, each a separate app: Shev Dark, Shev Color, Shev Glass, Shev Glass Color, Shev Blue.\n• Use Request to share the list of apps that still have no icon.\n\nCredits\n• Brand glyphs: Simple Icons (CC0). Brand names and logos are trademarks of their owners.\n• System glyphs: Material Symbols (Apache 2.0).\n• App component list: Arcticons (GPL-3.0).\n• Shev Icons is GPL-3.0. «شەڤ» means night.</string>
     <string name="version">v%1$s</string>
 </resources>

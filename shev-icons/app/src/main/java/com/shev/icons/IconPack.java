@@ -10,9 +10,8 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 /** Reads the icon list (assets/icons.tsv) and the themed components (res/xml/appfilter.xml). */
@@ -65,20 +64,9 @@ final class IconPack {
         return components;
     }
 
-    /** Drawable name for "package/activity", falling back to any icon drawn for the same package. */
-    static synchronized String drawableFor(Context c, String pkg, String activity) {
-        load(c);
-        String d = byComponent.get(pkg + "/" + activity);
-        return d != null ? d : byPackage.get(pkg);
-    }
-
-    private static Map<String, String> byComponent;
-    private static Map<String, String> byPackage;
-
     private static void load(Context c) {
-        if (byComponent != null) return;
-        Map<String, String> comp = new HashMap<>(32768);
-        Map<String, String> pkg = new HashMap<>(16384);
+        if (components != null) return;
+        Set<String> comp = new HashSet<>(32768);
         try (XmlResourceParser p = c.getResources().getXml(R.xml.appfilter)) {
             int ev;
             while ((ev = p.next()) != XmlPullParser.END_DOCUMENT) {
@@ -86,15 +74,10 @@ final class IconPack {
                 String cn = p.getAttributeValue(null, "component");
                 String dr = p.getAttributeValue(null, "drawable");
                 if (cn == null || dr == null || !cn.startsWith("ComponentInfo{") || !cn.endsWith("}")) continue;
-                String key = cn.substring(14, cn.length() - 1);
-                comp.put(key, dr);
-                int slash = key.indexOf('/');
-                if (slash > 0 && !pkg.containsKey(key.substring(0, slash))) pkg.put(key.substring(0, slash), dr);
+                comp.add(cn.substring(14, cn.length() - 1));
             }
         } catch (Exception ignored) {
         }
-        byComponent = comp;
-        byPackage = pkg;
-        components = Collections.unmodifiableSet(comp.keySet());
+        components = Collections.unmodifiableSet(comp);
     }
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild every generated resource (icons, appfilter, wallpapers) from upstream data.
+# Rebuild every generated resource (icons in all five styles, appfilter, wallpapers) from upstream data.
 # Needs: python3 with numpy + Pillow, node 18+, curl.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -14,5 +14,11 @@ SI_VERSION="${SI_VERSION:-16.41.0}"; MS_VERSION="${MS_VERSION:-0.51.0}"
 cd "$HERE"
 [ -d node_modules/@resvg ] || npm install --silent
 python3 build_map.py "$DATA" "$WORK/icons.json"
-rm -rf "$WORK/png"; node render.js "$WORK/icons.json" "$DATA" "$WORK/png" 192
+rm -rf "$WORK/png"
+# one icon set per style (dark, color, glass, glassColor, blue), rendered in parallel
+pids=()
+for style in dark color glass glassColor blue; do
+  node render.js "$WORK/icons.json" "$DATA" "$WORK/png/$style" 192 "$style" & pids+=($!)
+done
+for p in "${pids[@]}"; do wait "$p"; done
 python3 generate.py "$DATA" "$WORK/icons.json" "$WORK/png" "$MAIN"

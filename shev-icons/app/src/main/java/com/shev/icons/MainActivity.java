@@ -42,7 +42,7 @@ public class MainActivity extends Activity {
         col.addView(header());
         col.addView(hero(), block(212));
         col.addView(counter(), block(ViewGroup.LayoutParams.WRAP_CONTENT));
-        col.addView(homeCard(), block(ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (Launchers.isSamsungHome(this)) col.addView(samsungCard(), block(ViewGroup.LayoutParams.WRAP_CONTENT));
         col.addView(tileRow(
                 tile(R.drawable.ic_apply, R.string.tile_apply, R.string.tile_apply_en, v -> Launchers.showApplyDialog(this)),
                 tile(R.drawable.ic_icons, R.string.tile_icons, R.string.tile_icons_en,
@@ -53,7 +53,7 @@ public class MainActivity extends Activity {
                 tile(R.drawable.ic_wallpaper, R.string.tile_wallpapers, R.string.tile_wallpapers_en,
                         v -> startActivity(new Intent(this, WallpapersActivity.class)))));
 
-        TextView foot = Ui.text(this, "شەڤ · Shev Icons " + versionName(), 12, Ui.DIM, false);
+        TextView foot = Ui.text(this, "شەڤ · " + getString(R.string.app_name) + " " + versionName(), 12, Ui.DIM, false);
         foot.setGravity(Gravity.CENTER);
         foot.setPadding(0, Ui.dp(this, 20), 0, 0);
         col.addView(foot);
@@ -74,7 +74,7 @@ public class MainActivity extends Activity {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         row.setPadding(Ui.dp(this, 4), Ui.dp(this, 12), 0, 0);
-        TextView title = Ui.text(this, getString(R.string.header), 28, Ui.TEXT, false);
+        TextView title = Ui.text(this, getString(R.string.app_name), 28, Ui.TEXT, false);
         row.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         ImageView info = new ImageView(this);
         info.setImageResource(R.drawable.ic_info);
@@ -145,10 +145,8 @@ public class MainActivity extends Activity {
         return c;
     }
 
-    private TextView homeStatus;
-
-    /** The big "make my home screen dark" card: Shev Home works on Samsung without another launcher. */
-    private View homeCard() {
+    /** Samsung phones: how to put the icons on One UI Home with Theme Park, without changing the home screen. */
+    private View samsungCard() {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.HORIZONTAL);
         c.setGravity(Gravity.CENTER_VERTICAL);
@@ -158,34 +156,17 @@ public class MainActivity extends Activity {
         int p = Ui.dp(this, 18);
         c.setPadding(p, p, p, p);
         c.setClickable(true);
-        c.setOnClickListener(v -> Launchers.makeShevHome(this));
+        c.setOnClickListener(v -> Launchers.showSamsung(this));
         ImageView moon = new ImageView(this);
         moon.setImageResource(R.mipmap.ic_launcher);
         c.addView(moon, new LinearLayout.LayoutParams(Ui.dp(this, 52), Ui.dp(this, 52)));
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 4), 0);
-        texts.addView(Ui.text(this, getString(R.string.home_tile), 19, Ui.TEXT, true));
-        texts.addView(Ui.text(this, getString(R.string.home_tile_en), 12, Ui.DIM, false));
-        homeStatus = Ui.text(this, "", 13, Ui.ACCENT, true);
-        homeStatus.setPadding(0, Ui.dp(this, 6), 0, 0);
-        texts.addView(homeStatus);
+        texts.addView(Ui.text(this, getString(R.string.samsung_card), 19, Ui.TEXT, true));
+        texts.addView(Ui.text(this, getString(R.string.samsung_card_en), 12, Ui.DIM, false));
         c.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         return c;
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        if (homeStatus != null) {
-            homeStatus.setText(HomeActivity.isDefaultHome(this) ? R.string.home_tile_on : R.string.home_tile_off);
-        }
-    }
-
-    @Override
-    protected void onActivityResult(int request, int result, Intent data) {
-        super.onActivityResult(request, result, data);
-        if (request == Launchers.REQ_HOME) Launchers.onHomeResult(this);
     }
 
     private View tileRow(View a, View b) {

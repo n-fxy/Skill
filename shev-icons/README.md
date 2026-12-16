@@ -1,40 +1,49 @@
 # Shev Icons — شەڤ
 
-A dark icon pack for Android: white glyphs on glossy black squircles, for
-826 icons that cover 22,000+ app entries. («شەڤ» means night.)
+Icon packs for Android in five styles. Each pack has 826 icons that cover 22,000+ app entries.
+(«شەڤ» means night.)
 
-**Download:** [`release/ShevIcons-v1.1.apk`](release/ShevIcons-v1.1.apk)
+| Style | App name | Look | Download |
+|---|---|---|---|
+| ڕەش · Dark | Shev Dark | white glyphs on glossy black squircles | [`ShevDark-v1.2.apk`](release/ShevDark-v1.2.apk) |
+| ڕەنگین · Color | Shev Color | brand-coloured glyphs on black | [`ShevColor-v1.2.apk`](release/ShevColor-v1.2.apk) |
+| شیشە · Glass | Shev Glass | white glyphs on frosted, see-through glass | [`ShevGlass-v1.2.apk`](release/ShevGlass-v1.2.apk) |
+| شیشەیا ڕەنگین · Glass Color | Shev Glass Color | brand-coloured glyphs on frosted glass | [`ShevGlassColor-v1.2.apk`](release/ShevGlassColor-v1.2.apk) |
+| شین · Blue | Shev Blue | white glyphs on a navy-to-blue gradient | [`ShevBlue-v1.2.apk`](release/ShevBlue-v1.2.apk) |
+
+Each style is its own app, so you can install one or several. None of them changes your home screen app.
 
 ## Install and apply
 
 1. Open the APK on your phone. Android asks you to allow installs from that app
    ("Install unknown apps") the first time.
-2. Open **Shev Icons** and choose one of these:
-   - **Shev Home** (best for Samsung, Pixel and Xiaomi): tap **شاشا سەرەکی یا ڕەش · Dark home screen**
-     and confirm. Shev Home becomes your home screen, and every app icon is dark automatically,
-     including apps you install later. You don't need another app.
-   - **Another launcher**: in Nova Launcher, Lawnchair, Niagara or Smart Launcher, tap
-     **جێبەجێکرن · Apply** and pick the launcher.
+2. Open the app (for example **Shev Dark**) and tap **جێبەجێکرن · Apply**.
 
-Apps that have no icon in the pack get a dark version made automatically. Shev Home uses the app's
-monochrome "themed icon" (Android 13+) or its logo, drawn white on a black plate. If neither works,
-the original icon is drawn small on the plate. Tap **داخوازکرن · Request icons** to share the list of
-apps that have no real icon yet (with ready-made `appfilter.xml` lines) and get icons added in the next version.
+**Samsung (One UI Home).** Samsung's home screen can't use icon packs directly. You apply them with
+Samsung's own **Theme Park** app, and your home screen stays as it is:
 
-### Shev Home
+1. Install Theme Park from Galaxy Store (or open it from Good Lock).
+2. In Theme Park: **Icon** → **Create new** → **Iconpack** → pick **Shev Dark** (or another Shev style).
+3. **Save**, then **Apply**.
 
-- Clock and date (tap the clock to open your alarms), up to 20 favourite apps, and a dock of 4.
-- Swipe up, or tap **All apps**, to open the app drawer, which has search. Swipe down to open notifications.
-- Long-press an app to add it to the home screen or the dock, move it to the front, remove it, open its app info,
-  or uninstall it. Long-press an empty spot to open wallpapers, Shev Icons, or phone settings.
-- Shev Home has no widgets or folders. To go back, choose **One UI Home** in Settings → Apps → Default apps → Home app.
+To undo, go to Settings → Themes → My stuff → Icons → Default. The **Apply** button and the Samsung card in the app
+show these steps and open Theme Park, or its Galaxy Store page if it isn't installed.
+
+Theme Park isn't offered in every country, and it hasn't been tested with these packs on a real phone. If the pack
+doesn't show in its list, use a launcher such as Lawnchair instead.
+
+**Launchers with icon-pack support.** In Nova Launcher, Lawnchair, Niagara or Smart Launcher, tap **Apply** and pick
+the launcher. Other launchers open on their own settings page, where you choose the pack.
+
+Apps that have no icon in the pack are drawn small on the style's plate (`iconback`), by launchers that support it.
+Tap **داخوازکرن · Request icons** to share the list of apps that have no icon yet, with ready-made `appfilter.xml`
+lines, so they can be added in the next version.
 
 ## What's inside
 
 | Screen | |
 |---|---|
-| Dark home screen | Makes Shev Home the default home app, with one system dialog. |
-| Apply | Detects installed launchers. It applies the pack directly to Nova, Lawnchair, Niagara, Smart, Action, ADW and Apex. For other launchers it opens the launcher's own settings. |
+| Apply | On Samsung it shows the Theme Park steps. Otherwise it detects installed launchers, applies the pack directly to Nova, Lawnchair, Niagara, Smart, Action, ADW and Apex, and opens the settings of other launchers. |
 | Icons | Browse and search all icons. It also works as the icon picker for Nova, ADW and OnePlus launchers, so you can change a single icon. |
 | Request | Lists your apps that don't have an icon yet and shares the list. |
 | Wallpapers | Five dark wallpapers, for the home screen, lock screen or both. |
@@ -42,11 +51,12 @@ apps that have no real icon yet (with ready-made `appfilter.xml` lines) and get 
 ## Build
 
 ```bash
-# regenerate icons, appfilter.xml and wallpapers (needs python3 + numpy + Pillow, node 18+)
+# regenerate icons in all five styles, appfilter.xml and wallpapers (needs python3 + numpy + Pillow, node 18+)
 tools/regenerate.sh
 # build (needs JDK 17+ and the Android SDK, platform 35)
-./gradlew assembleRelease          # signed with the debug key unless SHEV_KEYSTORE is set
-./gradlew testReleaseUnitTest      # opens every screen in Robolectric, screenshots in build/screens
+./gradlew assembleRelease              # all five packs; signed with the debug key unless SHEV_KEYSTORE is set
+./gradlew assembleDarkRelease          # one pack: Dark, Color, Glass, GlassColor or Blue
+./gradlew testDarkReleaseUnitTest      # opens every screen in Robolectric, screenshots in build/screens
 ```
 
 To sign with your own key, set `SHEV_KEYSTORE`, `SHEV_KEYSTORE_PASSWORD`, `SHEV_KEY_ALIAS` and `SHEV_KEY_PASSWORD`.
@@ -54,8 +64,8 @@ To sign with your own key, set `SHEV_KEYSTORE`, `SHEV_KEYSTORE_PASSWORD`, `SHEV_
 How the icons are made (`tools/`):
 
 - `build_map.py` reads the Arcticons `appfilter.xml` (which apps exist, and their launcher activities). It matches each app to a brand glyph from Simple Icons, using both the app title and the drawable name. Common system apps (phone, camera, gallery and so on) get Material Symbols glyphs, and a few popular apps without a free logo get a typographic monogram.
-- `render.js` draws each glyph in white on a black superellipse with a soft rim and shadow (resvg, 192 px).
-- `generate.py` writes the WebP drawables, `res/xml/appfilter.xml` and `drawable.xml` (also copied to `assets/`), the wallpapers and the launcher icon.
+- `render.js` draws each glyph on a superellipse plate with a soft rim and shadow (resvg, 192 px), once per style. The colour styles use each brand's colour from Simple Icons, made lighter where it would be too dark to see on the plate.
+- `generate.py` writes the WebP drawables, `res/xml/appfilter.xml` and `drawable.xml` (also copied to `assets/`), the wallpapers and the launcher icons. The Dark style goes to `app/src/main`. Each other style goes to `app/src/<style>/res`, where its Gradle product flavour overrides the icons of the same name.
 
 To add an app, put its `<item component=… drawable=…/>` mapping in `build_map.py`. Use the `SI`, `MS` or `MONO` table, depending on whether the glyph comes from Simple Icons, Material Symbols or a monogram.
 

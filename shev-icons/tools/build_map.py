@@ -134,6 +134,45 @@ AUTO_BLOCK = {'fawry','nvm','pi','rocket','bit','boost','chai','fizz','leaflet',
  'markdown','crayon','geode','ghost','harbor','hermes','honey','lighthouse','literal','monica','napster','co_op','coop',
  'cora','cts','ccc','dmm','fi','fox','hevy','iconify','kimi','linphone','mta','odido','smugmug','wyze','source_engine'}
 
+# colours for the "Color" styles: system glyphs by meaning, monograms by brand
+MS_COLORS = {
+ 'call':'#34C759','voicemail':'#34C759','sms':'#1E9BFF','chat':'#1E9BFF','smart_toy':'#19C37D',
+ 'photo_camera':'#F2F2F2','photo_library':'#FF3D8B','image':'#FF3D8B','wallpaper':'#FF3D8B',
+ 'schedule':'#9B8CFF','alarm':'#9B8CFF','hourglass':'#FFB020','calculate':'#2ED17A','calendar_month':'#FF5A5F',
+ 'folder':'#FFB020','contacts':'#FF8A3D','sticky_note_2':'#FFB300','book_2':'#FFB300','settings':'#B4BAC4',
+ 'public':'#4C8DFF','language':'#4C8DFF','search':'#4C8DFF','music_note':'#FF4F7B','equalizer':'#FF4F7B',
+ 'podcasts':'#B05CFF','partly_cloudy_day':'#FFC83D','radio':'#FF7A45','mic':'#FF4D4D','screen_record':'#FF4D4D',
+ 'download':'#3DDC84','translate':'#4C8DFF','mail':'#4C8DFF','explore':'#FF6B5B','wifi':'#4C8DFF',
+ 'bluetooth':'#4C8DFF','qr_code_scanner':'#F2F2F2','keyboard':'#B4BAC4','play_circle':'#FF4D4D','tv':'#FF4D4D',
+ 'movie':'#FF4D4D','account_balance_wallet':'#2ED17A','account_balance':'#2ED17A','lock':'#3DC2FF',
+ 'shield':'#3DC2FF','key':'#FFC83D','fingerprint':'#3DC2FF','vpn_key':'#3DC2FF','cleaning_services':'#3DDC84',
+ 'sim_card':'#FFB020','description':'#4C8DFF','picture_as_pdf':'#FF5A5F','document_scanner':'#FF5A5F',
+ 'menu_book':'#3DDC84','auto_stories':'#2ED1A0','mosque':'#2ED1A0','sports_esports':'#B05CFF','chess':'#F2F2F2',
+ 'grid_on':'#F2F2F2','playing_cards':'#FF5A5F','watch':'#B4BAC4','local_taxi':'#FFC83D','directions_bus':'#4C8DFF',
+ 'train':'#4C8DFF','map':'#3DDC84','location_on':'#FF4D4D','coffee':'#C68A5A','local_pizza':'#FF7A45',
+ 'android':'#3DDC84','home':'#4C8DFF','widgets':'#4C8DFF','apps':'#4C8DFF','add_reaction':'#FFC83D',
+ 'favorite':'#FF4D6D','monitor_heart':'#FF4D6D','brush':'#FF8A3D','palette':'#FF8A3D','match_case':'#F2F2F2',
+ 'school':'#4C8DFF','shopping_bag':'#FF8A3D','storefront':'#FF8A3D','cloud':'#6FB6FF','terminal':'#3DDC84',
+ 'battery_full':'#3DDC84','notifications':'#FFC83D','task_alt':'#3DDC84','sync':'#4C8DFF','volume_up':'#F2F2F2',
+ 'flashlight_on':'#FFE14D','local_shipping':'#FF8A3D','pedal_bike':'#FF8A3D','sports_basketball':'#FF8A3D',
+ 'sports_soccer':'#F2F2F2','sports_golf':'#3DDC84','piano':'#F2F2F2','currency_bitcoin':'#F7931A',
+ 'delete':'#FF5A5F','straighten':'#FFB020','rocket_launch':'#FF6B5B','feedback':'#4C8DFF','help':'#4C8DFF',
+ 'view_in_ar':'#B05CFF','directions_car':'#4C8DFF','local_parking':'#4C8DFF','extension':'#3DDC84',
+ 'family_restroom':'#4C8DFF','newspaper':'#F2F2F2','flight':'#4C8DFF','dark_mode':'#F2F2F2',
+}
+MONO_COLORS = {
+ 'ChatGPT':'#19C37D','Xbox':'#2CC92C','LinkedIn':'#2D8CFF','Amazon':'#FF9900','Edge':'#2FA8F0','Edge Beta':'#2FA8F0',
+ 'Edge Dev':'#2FA8F0','Edge Canary':'#FFB020','Outlook':'#2F8FE8','Teams':'#7B83EB','Word':'#4A8CF0',
+ 'Excel':'#2EB86B','PowerPoint':'#F0663C','OneNote':'#B36BE0','Copilot':'#5AB4FF','Phone Link':'#4C8DFF',
+ 'Skype':'#00AFF0','imo':'#2A9DFF','CapCut':'#F2F2F2','Canva':'#00C4CC','Minecraft':'#62B43A',
+ 'Clash of Clans':'#FFC83D','Free Fire':'#FF8A3D','Free Fire MAX':'#FF8A3D','Mobile Legends':'#4C8DFF',
+ 'Call of Duty':'#F2F2F2','Snapseed':'#3DDC84','Lightroom':'#31A8FF','Photoshop':'#31A8FF','Photoshop Fix':'#31A8FF',
+ 'Photoshop Mix':'#31A8FF','Adobe Express':'#FF4D6D','SHEIN':'#F2F2F2','Temu':'#FB7701','Careem':'#3DDC84',
+ 'Bolt':'#34D186','GTA San Andreas':'#FFC83D','GTA Vice City':'#FF4F9A','2048':'#EDC22E','Brawl Stars':'#FFC83D',
+ '8 Ball Pool':'#F2F2F2','Genshin Impact':'#B9A6FF','Geometry Dash':'#FFC83D','Angry Birds':'#FF4D4D',
+ 'Nova Launcher':'#FF6B5B','Lawnchair':'#4C8DFF','Magisk':'#3DDC84','µTorrent':'#3DDC84','Microsoft 365':'#FF8A3D',
+}
+
 ms_dir = D + '/ms/package/rounded/'
 def ms_ok(n): return os.path.exists(ms_dir + n + '-fill.svg') or os.path.exists(ms_dir + n + '.svg')
 
@@ -165,7 +204,10 @@ for d, e in entries.items():
     key = g[0] + ':' + g[1]
     if g[0] == 'mono': key = 'mono:' + g[2]
     if key not in glyphs:
-        glyphs[key] = {'kind': g[0], 'ref': g[1], 'title': g[2], 'drawables': []}
+        if g[0] == 'si': color = '#' + by_slug[g[1]].get('hex', 'F2F2F2')
+        elif g[0] == 'ms': color = MS_COLORS.get(g[1], '#F2F2F2')
+        else: color = MONO_COLORS.get(g[2], '#F2F2F2')
+        glyphs[key] = {'kind': g[0], 'ref': g[1], 'title': g[2], 'drawables': [], 'color': color}
     glyphs[key]['drawables'].append(d)
     src[g[0]] += 1
     auto = g[0] == 'si' and d not in SI
@@ -198,6 +240,28 @@ for key, g in glyphs.items():
     n = base; k = 2
     while n in used: n = '%s_%d' % (base, k); k += 1
     used.add(n); g['res'] = n
+
+def lum(rgb):
+    def ch(c):
+        c /= 255.0
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g_, b = rgb
+    return 0.2126 * ch(r) + 0.7152 * ch(g_) + 0.0722 * ch(b)
+
+
+def on_dark(hexcol):
+    """Brand colour made readable on a dark plate: near-black brands turn white, dark ones are lifted."""
+    h = hexcol.lstrip('#')
+    if len(h) != 6: return '#F2F2F2'
+    rgb = [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+    if lum(rgb) < 0.045: return '#F2F2F2'
+    for _ in range(8):
+        if lum(rgb) >= 0.16: break
+        rgb = [round(c + (255 - c) * 0.15) for c in rgb]
+    return '#%02X%02X%02X' % tuple(rgb)
+
+
+for g in glyphs.values(): g['tint'] = on_dark(g['color'])
 
 items = [{'component': c, 'res': glyphs[k]['res']} for c, k in comp_map.items() if k in glyphs]
 usedkeys = {k for k in comp_map.values()}
