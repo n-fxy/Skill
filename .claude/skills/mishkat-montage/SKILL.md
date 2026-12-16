@@ -274,6 +274,20 @@ caption, with one short Badini line on what the review caught and what you fixed
      The best days are Tuesday and Wednesday, 6–9 PM. When delivering a clip, suggest posting
      early in that window (about 6:30–7:30 PM) so the first hours fall in the peak, and the
      strongest clips on Tuesday or Wednesday evening.
+   - **Followers vs strangers (data of 16 Dec 2026, account ~1,019 followers).** Each reel
+     reaches about 100–150 followers. A reel grows only when Instagram also shows it to
+     non-followers.
+     - The two Umar reels were pushed to strangers:
+       - 5 Dec: reach 1,216, of which 918 non-followers.
+       - 12 Dec: reach 1,286, of which 1,048 non-followers.
+     - Uthman (15 Dec, reach 132, 49 non-followers), Talha and the Qur'an reel were not.
+     - The people who did see the Uthman reel watched longer than the Umar reel's viewers
+       (11.6 s vs 3.1 s on average) and skipped less (71 % vs 85 %). So a low reach is not a
+       sign of a bad edit. A high skip rate partly comes from strangers in the audience.
+     - Things common to the pushed reels: the topic was Umar, both were posted on Saturday
+       evening, and saves and shares were few. Check this guess with more clips.
+     - Ways to reach strangers: Instagram **Trial Reels** (shown to non-followers first;
+       Metricool can schedule `TRIAL_REEL`), and judging a reel only after 2–3 days.
    - **Instagram and TikTok are connected (Dec 2026).** The owner linked two claude.ai
      connectors: **Metricool** (Instagram @groupepawan, TikTok @pawan_group; brand timezone
      Asia/Baghdad; YouTube not linked yet) and **Windsor.ai** (Instagram, TikTok Organic).
