@@ -42,6 +42,7 @@ public class MainActivity extends Activity {
         col.addView(header());
         col.addView(hero(), block(212));
         col.addView(counter(), block(ViewGroup.LayoutParams.WRAP_CONTENT));
+        col.addView(homeCard(), block(ViewGroup.LayoutParams.WRAP_CONTENT));
         col.addView(tileRow(
                 tile(R.drawable.ic_apply, R.string.tile_apply, R.string.tile_apply_en, v -> Launchers.showApplyDialog(this)),
                 tile(R.drawable.ic_icons, R.string.tile_icons, R.string.tile_icons_en,
@@ -142,6 +143,49 @@ public class MainActivity extends Activity {
         subEn.setGravity(Gravity.CENTER);
         c.addView(subEn);
         return c;
+    }
+
+    private TextView homeStatus;
+
+    /** The big "make my home screen dark" card: Shev Home works on Samsung without another launcher. */
+    private View homeCard() {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.HORIZONTAL);
+        c.setGravity(Gravity.CENTER_VERTICAL);
+        android.graphics.drawable.GradientDrawable bg = Ui.card(this, 28);
+        bg.setStroke(Ui.dp(this, 1.5f), Ui.ACCENT);
+        c.setBackground(Ui.pressable(this, bg, 28));
+        int p = Ui.dp(this, 18);
+        c.setPadding(p, p, p, p);
+        c.setClickable(true);
+        c.setOnClickListener(v -> Launchers.makeShevHome(this));
+        ImageView moon = new ImageView(this);
+        moon.setImageResource(R.mipmap.ic_launcher);
+        c.addView(moon, new LinearLayout.LayoutParams(Ui.dp(this, 52), Ui.dp(this, 52)));
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 4), 0);
+        texts.addView(Ui.text(this, getString(R.string.home_tile), 19, Ui.TEXT, true));
+        texts.addView(Ui.text(this, getString(R.string.home_tile_en), 12, Ui.DIM, false));
+        homeStatus = Ui.text(this, "", 13, Ui.ACCENT, true);
+        homeStatus.setPadding(0, Ui.dp(this, 6), 0, 0);
+        texts.addView(homeStatus);
+        c.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        return c;
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (homeStatus != null) {
+            homeStatus.setText(HomeActivity.isDefaultHome(this) ? R.string.home_tile_on : R.string.home_tile_off);
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request == Launchers.REQ_HOME) Launchers.onHomeResult(this);
     }
 
     private View tileRow(View a, View b) {

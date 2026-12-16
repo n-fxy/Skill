@@ -10,8 +10,9 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /** Reads the icon list (assets/icons.tsv) and the themed components (res/xml/appfilter.xml). */
@@ -60,19 +61,40 @@ final class IconPack {
 
     /** "package/activity" strings of every app the pack has an icon for. Slow: call off the UI thread. */
     static synchronized Set<String> components(Context c) {
-        if (components != null) return components;
-        Set<String> out = new HashSet<>(32768);
+        load(c);
+        return components;
+    }
+
+    /** Drawable name for "package/activity", falling back to any icon drawn for the same package. */
+    static synchronized String drawableFor(Context c, String pkg, String activity) {
+        load(c);
+        String d = byComponent.get(pkg + "/" + activity);
+        return d != null ? d : byPackage.get(pkg);
+    }
+
+    private static Map<String, String> byComponent;
+    private static Map<String, String> byPackage;
+
+    private static void load(Context c) {
+        if (byComponent != null) return;
+        Map<String, String> comp = new HashMap<>(32768);
+        Map<String, String> pkg = new HashMap<>(16384);
         try (XmlResourceParser p = c.getResources().getXml(R.xml.appfilter)) {
             int ev;
             while ((ev = p.next()) != XmlPullParser.END_DOCUMENT) {
                 if (ev != XmlPullParser.START_TAG || !"item".equals(p.getName())) continue;
-                String comp = p.getAttributeValue(null, "component");
-                if (comp == null || !comp.startsWith("ComponentInfo{") || !comp.endsWith("}")) continue;
-                out.add(comp.substring(14, comp.length() - 1));
+                String cn = p.getAttributeValue(null, "component");
+                String dr = p.getAttributeValue(null, "drawable");
+                if (cn == null || dr == null || !cn.startsWith("ComponentInfo{") || !cn.endsWith("}")) continue;
+                String key = cn.substring(14, cn.length() - 1);
+                comp.put(key, dr);
+                int slash = key.indexOf('/');
+                if (slash > 0 && !pkg.containsKey(key.substring(0, slash))) pkg.put(key.substring(0, slash), dr);
             }
         } catch (Exception ignored) {
         }
-        components = out;
-        return components;
+        byComponent = comp;
+        byPackage = pkg;
+        components = Collections.unmodifiableSet(comp.keySet());
     }
 }

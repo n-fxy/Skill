@@ -5,7 +5,10 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.app.role.RoleManager;
 import android.net.Uri;
+import android.os.Build;
+import android.provider.Settings;
 import android.widget.Toast;
 
 import java.util.ArrayList;
@@ -93,30 +96,87 @@ final class Launchers {
         boolean anySupported = false;
         for (Home h : homes) anySupported |= h.type != UNSUPPORTED;
         if (!anySupported) {
-            showGetLauncher(a, a.getString(R.string.apply_none));
+            // e.g. Samsung One UI Home only: the simplest way is Shev Home itself
+            new AlertDialog.Builder(a)
+                    .setMessage(R.string.apply_use_shev_home)
+                    .setPositiveButton(R.string.home_name, (d, w) -> makeShevHome(a))
+                    .setNeutralButton(R.string.get_lawnchair, (d, w) -> openStore(a, "app.lawnchair.play"))
+                    .setNegativeButton(R.string.close, null)
+                    .show();
             return;
         }
 
-        String[] names = new String[homes.size()];
+        String[] names = new String[homes.size() + 1];
+        names[0] = a.getString(R.string.home_name) + "  " + a.getString(R.string.this_app)
+                + (HomeActivity.isDefaultHome(a) ? "  " + a.getString(R.string.default_tag) : "");
         for (int i = 0; i < homes.size(); i++) {
             Home h = homes.get(i);
-            names[i] = h.label + (h.current ? "  " + a.getString(R.string.default_tag) : "");
+            names[i + 1] = h.label + (h.current ? "  " + a.getString(R.string.default_tag) : "");
         }
         new AlertDialog.Builder(a)
                 .setTitle(R.string.apply_title)
-                .setItems(names, (d, which) -> apply(a, homes.get(which)))
+                .setItems(names, (d, which) -> {
+                    if (which == 0) makeShevHome(a);
+                    else apply(a, homes.get(which - 1));
+                })
                 .setNegativeButton(R.string.close, null)
                 .setNeutralButton(R.string.get_lawnchair, (d, w) -> openStore(a, "app.lawnchair.play"))
                 .show();
     }
 
-    private static void showGetLauncher(Activity a, String message) {
-        new AlertDialog.Builder(a)
-                .setMessage(message)
-                .setPositiveButton(R.string.get_nova, (d, w) -> openStore(a, "com.teslacoilsw.launcher"))
-                .setNeutralButton(R.string.get_lawnchair, (d, w) -> openStore(a, "app.lawnchair.play"))
-                .setNegativeButton(R.string.close, null)
-                .show();
+    static final int REQ_HOME = 7;
+
+    /** Make Shev Home the default home app: one system dialog on Android 10+, the Home settings page before. */
+    static void makeShevHome(Activity a) {
+        if (HomeActivity.isDefaultHome(a)) {
+            goHome(a);
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 29) {
+            try {
+                RoleManager rm = a.getSystemService(RoleManager.class);
+                if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_HOME)) {
+                    a.startActivityForResult(rm.createRequestRoleIntent(RoleManager.ROLE_HOME), REQ_HOME);
+                    return;
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        openHomeSettings(a);
+    }
+
+    /** Called with the result of the role dialog. */
+    static void onHomeResult(Activity a) {
+        if (HomeActivity.isDefaultHome(a)) goHome(a);
+        else openHomeSettings(a);
+    }
+
+    private static void openHomeSettings(Activity a) {
+        Toast.makeText(a, R.string.home_set_hint, Toast.LENGTH_LONG).show();
+        try {
+            a.startActivity(new Intent(Settings.ACTION_HOME_SETTINGS));
+            return;
+        } catch (Exception ignored) {
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= 24) {
+                a.startActivity(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));
+                return;
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            a.startActivity(new Intent(Settings.ACTION_SETTINGS));
+        } catch (Exception ignored) {
+        }
+    }
+
+    static void goHome(Activity a) {
+        try {
+            a.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                    .setPackage(a.getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception ignored) {
+        }
     }
 
     private static void apply(Activity a, Home h) {
@@ -153,7 +213,13 @@ final class Launchers {
                         .putExtra("com.anddoes.launcher.THEME_TYPE", "ICON");
                 break;
             case UNSUPPORTED:
-                showGetLauncher(a, a.getString(R.string.apply_unsupported, h.label) + "\n\n" + a.getString(R.string.apply_none));
+                new AlertDialog.Builder(a)
+                        .setMessage(a.getString(R.string.apply_unsupported, h.label) + "\n\n"
+                                + a.getString(R.string.apply_use_shev_home))
+                        .setPositiveButton(R.string.home_name, (d, w) -> makeShevHome(a))
+                        .setNeutralButton(R.string.get_lawnchair, (d, w) -> openStore(a, "app.lawnchair.play"))
+                        .setNegativeButton(R.string.close, null)
+                        .show();
                 return;
             default:
                 break;

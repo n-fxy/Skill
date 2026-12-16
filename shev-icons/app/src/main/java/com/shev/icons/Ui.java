@@ -112,7 +112,12 @@ final class Ui {
             w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                     | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         }
-        root.setOnApplyWindowInsetsListener((v, insets) -> {
+        padInsets(root);
+    }
+
+    /** Pads {@code view} by the system bar / cutout / keyboard insets it receives. */
+    static void padInsets(View view) {
+        view.setOnApplyWindowInsetsListener((v, insets) -> {
             int l, t, r, b;
             if (Build.VERSION.SDK_INT >= 30) {
                 Insets s = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());

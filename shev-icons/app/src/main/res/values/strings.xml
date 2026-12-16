@@ -17,7 +17,6 @@
     <string name="tile_wallpapers_en">Wallpapers</string>
 
     <string name="apply_title">لانچەرەکێ هەلبژێرە · Choose a launcher</string>
-    <string name="apply_none">لانچەرێ تە پشتەڤانیا ئایکۆن پاکان ناکەت. Nova Launcher یان Lawnchair دابەزینە (بێ بەرامبەرن)، پاشان دیسان «جێبەجێکرن» بکە.\n\nYour launcher cannot use icon packs (Samsung One UI Home, Pixel Launcher and MIUI/HyperOS do not). Install Nova Launcher or Lawnchair (both free), set it as your home app, then tap Apply again.</string>
     <string name="apply_unsupported">%1$s پشتەڤانیا ئایکۆن پاکان ناکەت.\n%1$s does not support icon packs.</string>
     <string name="apply_manual">%1$s ڤەبوو: بچە ڕێکخستن ← Icon pack ← Shev Icons هەلبژێرە.\n%1$s opened: go to its settings → Icon pack → Shev Icons.</string>
     <string name="applied">✓ هاتە جێبەجێکرن · Applied</string>
@@ -25,6 +24,27 @@
     <string name="get_nova">Nova Launcher</string>
     <string name="get_lawnchair">Lawnchair</string>
     <string name="close">داخستن · Close</string>
+
+    <string name="home_name">Shev Home</string>
+    <string name="this_app">(ئەڤ ئەپە · this app)</string>
+    <string name="apply_use_shev_home">لانچەرێ تە پشتەڤانیا ئایکۆن پاکان ناکەت. «Shev Home» بکە شاشا سەرەکی و هەمی ئایکۆن ب خۆ ڕەش دبن، بێ چ ئەپەکێ دی.
+
+Your home screen app cannot use icon packs. Make Shev Home your home screen and every icon turns dark automatically, with no other app needed.</string>
+    <string name="home_set_hint">Home app ← Shev Home هەلبژێرە
+Choose Shev Home as your Home app</string>
+    <string name="home_tile">شاشا سەرەکی یا ڕەش</string>
+    <string name="home_tile_en">Shev Home: every icon turns dark automatically</string>
+    <string name="home_tile_on">✓ چالاکە · Active</string>
+    <string name="home_tile_off">ب ئێک تاپ چالاک بکە · Tap to turn on</string>
+    <string name="all_apps">هەمی بەرنامە · All apps</string>
+    <string name="menu_add_home">زێدەکرن بۆ شاشێ · Add to home</string>
+    <string name="menu_add_dock">زێدەکرن بۆ خوارێ · Add to dock</string>
+    <string name="menu_front">بۆ دەستپێکێ · Move to front</string>
+    <string name="menu_remove">لابرن ژ شاشێ · Remove</string>
+    <string name="menu_info">زانیاری · App info</string>
+    <string name="menu_uninstall">ژێبرن · Uninstall</string>
+    <string name="menu_settings">ڕێکخستنێن مۆبایلێ · Phone settings</string>
+    <string name="home_full">شاشە تژی یە · Home screen is full</string>
 
     <string name="icons_title">ئایکۆن · Icons</string>
     <string name="search_hint">لێگەڕیان · Search</string>
@@ -44,6 +64,6 @@
     <string name="wall_done">✓ هاتە دانان · Wallpaper set</string>
     <string name="wall_failed">نەشیا · Could not set wallpaper</string>
 
-    <string name="about_body">چەوا بکاربینی · How to use\n\n1. لانچەرەکێ وەک Nova Launcher یان Lawnchair دابەزینە و بکە لانچەرێ سەرەکی.\n2. «جێبەجێکرن» بکە و لانچەرێ خۆ هەلبژێرە.\n3. بەرنامێن ئایکۆن نینن ل سەر پلێتەکا ڕەش دهێنە نیشاندان؛ ب «داخوازکرن» لیستا وان بهنێرە.\n\n1. Install a launcher that supports icon packs (Nova Launcher, Lawnchair, Niagara, Smart Launcher…) and make it your home app.\n2. Tap Apply and pick your launcher.\n3. Apps without an icon are shown small on a black plate. Use Request to share the list of missing apps.\n\nCredits\n• Brand glyphs: Simple Icons (CC0). Brand names and logos are trademarks of their owners.\n• System glyphs: Material Symbols (Apache 2.0).\n• App component list: Arcticons (GPL-3.0).\n• Shev Icons is GPL-3.0. «شەڤ» means night.</string>
+    <string name="about_body">چەوا بکاربینی · How to use\n\n• «شاشا سەرەکی یا ڕەش» بکە: Shev Home دبیتە شاشا سەرەکی و هەمی ئایکۆن ب خۆ ڕەش دبن (بۆ Samsung ئەڤە یا باشترە).\n• یان لانچەرەکێ وەک Lawnchair یان Nova ب کار بینە و «جێبەجێکرن» بکە.\n• ل Shev Home: بۆ هەمی بەرناما تبلا خۆ بەرەڤ ژوور ببە؛ بۆ زێدەکرنا بەرنامەکێ بۆ شاشێ، تبلا خۆ ل سەر ڕاگرە.\n\n• Tap «Dark home screen»: Shev Home becomes your home screen and every icon turns dark automatically (best for Samsung).\n• Or use a launcher that supports icon packs (Lawnchair, Nova, Niagara…) and tap Apply.\n• In Shev Home: swipe up for all apps, long-press an app to add it to the home screen or the dock, long-press empty space for wallpapers and settings, swipe down for notifications.\n• Use Request to share the list of apps that still have no icon.\n\nCredits\n• Brand glyphs: Simple Icons (CC0). Brand names and logos are trademarks of their owners.\n• System glyphs: Material Symbols (Apache 2.0).\n• App component list: Arcticons (GPL-3.0).\n• Shev Icons is GPL-3.0. «شەڤ» means night.</string>
     <string name="version">v%1$s</string>
 </resources>
