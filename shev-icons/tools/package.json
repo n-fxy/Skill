@@ -1,0 +1,8 @@
+{
+  "name": "shev-icons-tools",
+  "private": true,
+  "description": "Generators for the Shev Icons dark icon pack",
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

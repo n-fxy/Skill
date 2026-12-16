@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Shev Icons</string>
+    <string name="header">Shev Icons</string>
+
+    <string name="count_title">ئایکۆنێن ڕەش</string>
+    <string name="count_sub">بۆ زێدەتر ژ %1$s بەرناما</string>
+    <string name="count_sub_en">%1$s+ apps supported</string>
+
+    <string name="tile_apply">جێبەجێکرن</string>
+    <string name="tile_apply_en">Apply</string>
+    <string name="tile_icons">ئایکۆن</string>
+    <string name="tile_icons_en">Icons</string>
+    <string name="tile_request">داخوازکرن</string>
+    <string name="tile_request_en">Request icons</string>
+    <string name="tile_wallpapers">وێنێن شاشێ</string>
+    <string name="tile_wallpapers_en">Wallpapers</string>
+
+    <string name="apply_title">لانچەرەکێ هەلبژێرە · Choose a launcher</string>
+    <string name="apply_none">لانچەرێ تە پشتەڤانیا ئایکۆن پاکان ناکەت. Nova Launcher یان Lawnchair دابەزینە (بێ بەرامبەرن)، پاشان دیسان «جێبەجێکرن» بکە.\n\nYour launcher cannot use icon packs (Samsung One UI Home, Pixel Launcher and MIUI/HyperOS do not). Install Nova Launcher or Lawnchair (both free), set it as your home app, then tap Apply again.</string>
+    <string name="apply_unsupported">%1$s پشتەڤانیا ئایکۆن پاکان ناکەت.\n%1$s does not support icon packs.</string>
+    <string name="apply_manual">%1$s ڤەبوو: بچە ڕێکخستن ← Icon pack ← Shev Icons هەلبژێرە.\n%1$s opened: go to its settings → Icon pack → Shev Icons.</string>
+    <string name="applied">✓ هاتە جێبەجێکرن · Applied</string>
+    <string name="default_tag">(ئێستا · current)</string>
+    <string name="get_nova">Nova Launcher</string>
+    <string name="get_lawnchair">Lawnchair</string>
+    <string name="close">داخستن · Close</string>
+
+    <string name="icons_title">ئایکۆن · Icons</string>
+    <string name="search_hint">لێگەڕیان · Search</string>
+    <string name="pick_title">ئایکۆنەکێ هەلبژێرە · Pick an icon</string>
+
+    <string name="request_title">داخوازکرن · Request icons</string>
+    <string name="request_loading">…چاڤەڕێ بە · Checking your apps…</string>
+    <string name="request_summary">%1$d بەرنامە ئایکۆنێن وان هەنە · %2$d بێ ئایکۆنن\n%1$d themed · %2$d without an icon</string>
+    <string name="request_hint">لیستێ بهنێرە دا ئایکۆن بۆ وان بهێنە زێدەکرن.\nShare this list (for example with Claude) to get icons made for these apps.</string>
+    <string name="request_share">هنارتن · Share list</string>
+    <string name="request_empty">هەمی بەرنامێن تە ئایکۆن هەنە ✓\nAll your apps are themed.</string>
+
+    <string name="wall_title">وێنێن شاشێ · Wallpapers</string>
+    <string name="wall_home">شاشا سەرەکی · Home screen</string>
+    <string name="wall_lock">شاشا قفلێ · Lock screen</string>
+    <string name="wall_both">هەردوو · Both</string>
+    <string name="wall_done">✓ هاتە دانان · Wallpaper set</string>
+    <string name="wall_failed">نەشیا · Could not set wallpaper</string>
+
+    <string name="about_body">چەوا بکاربینی · How to use\n\n1. لانچەرەکێ وەک Nova Launcher یان Lawnchair دابەزینە و بکە لانچەرێ سەرەکی.\n2. «جێبەجێکرن» بکە و لانچەرێ خۆ هەلبژێرە.\n3. بەرنامێن ئایکۆن نینن ل سەر پلێتەکا ڕەش دهێنە نیشاندان؛ ب «داخوازکرن» لیستا وان بهنێرە.\n\n1. Install a launcher that supports icon packs (Nova Launcher, Lawnchair, Niagara, Smart Launcher…) and make it your home app.\n2. Tap Apply and pick your launcher.\n3. Apps without an icon are shown small on a black plate. Use Request to share the list of missing apps.\n\nCredits\n• Brand glyphs: Simple Icons (CC0). Brand names and logos are trademarks of their owners.\n• System glyphs: Material Symbols (Apache 2.0).\n• App component list: Arcticons (GPL-3.0).\n• Shev Icons is GPL-3.0. «شەڤ» means night.</string>
+    <string name="version">v%1$s</string>
+</resources>

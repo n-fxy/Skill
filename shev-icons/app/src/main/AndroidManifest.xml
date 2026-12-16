@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+
+    <!-- see launchers (to apply) and launchable apps (to find apps without an icon) on Android 11+ -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Shev">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- lets launchers discover this app as an icon pack -->
+            <intent-filter>
+                <action android:name="org.adw.launcher.THEMES" />
+                <action android:name="com.gau.go.launcherex.theme" />
+                <action android:name="com.novalauncher.THEME" />
+                <action android:name="com.teslacoilsw.launcher.THEME" />
+                <action android:name="com.anddoes.launcher.THEME" />
+                <action android:name="com.fede.launcher.THEME_ICONPACK" />
+                <action android:name="ch.deletescape.lawnchair.ICONPACK" />
+                <action android:name="com.dlto.atom.launcher.THEME" />
+                <action android:name="ginlemon.smartlauncher.THEMES" />
+                <action android:name="com.lge.launcher2.THEME" />
+                <action android:name="com.gridappsinc.launcher.theme.apk_action" />
+                <action android:name="com.vivid.launcher.theme" />
+                <action android:name="com.mobint.hololauncher.THEME" />
+                <action android:name="home.solo.launcher.free.THEMES" />
+                <action android:name="com.tsf.shell.themes" />
+                <action android:name="com.zeroteam.zerolauncher.theme" />
+                <action android:name="com.rogro.GDE.THEMES" />
+                <action android:name="com.phonemetra.turbo.launcher.icons.ACTION_PICK_ICON" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="com.anddoes.launcher.THEME" />
+                <category android:name="com.fede.launcher.THEME_ICONPACK" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- icon picker used by Nova, ADW, OnePlus and other launchers to change a single icon -->
+        <activity
+            android:name=".IconsActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="org.adw.launcher.icons.ACTION_PICK_ICON" />
+                <action android:name="net.oneplus.launcher.icons.ACTION_PICK_ICON" />
+                <action android:name="com.android.launcher3.action.PICK_ICON" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.novalauncher.THEME" />
+                <category android:name="com.novalauncher.category.CUSTOM_ICON_PICKER" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".RequestActivity"
+            android:exported="false" />
+        <activity
+            android:name=".WallpapersActivity"
+            android:exported="false" />
+    </application>
+</manifest>

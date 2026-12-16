@@ -1,0 +1,66 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.shev.icons'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.shev.icons'
+        minSdk 21
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        release {
+            // Set SHEV_KEYSTORE / SHEV_KEYSTORE_PASSWORD / SHEV_KEY_ALIAS / SHEV_KEY_PASSWORD to sign with your own key.
+            def ks = System.getenv('SHEV_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('SHEV_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('SHEV_KEY_ALIAS')
+                keyPassword System.getenv('SHEV_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // Icons are looked up by name from appfilter.xml, so resources must never be shrunk.
+            minifyEnabled false
+            shrinkResources false
+            signingConfig System.getenv('SHEV_KEYSTORE') ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    androidResources {
+        // keep the generated webp icons exactly as rendered
+        noCompress 'webp', 'jpg'
+    }
+
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            all { systemProperty 'screens.dir', "${rootDir}/build/screens" }
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    // smoke test: opens every screen in Robolectric and saves screenshots to build/screens
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.18.1'
+}

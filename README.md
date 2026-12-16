@@ -23,3 +23,12 @@ Upload `.claude/skills/mishkat-montage` as a zip in claude.ai → Settings → S
 
 Fonts (Amiri, Amiri Quran, Aref Ruqaa, Noto Naskh Arabic, Reem Kufi) are under
 the SIL Open Font License.
+
+---
+
+# Shev Icons — شەڤ (Android dark icon pack)
+
+The `shev-icons/` folder holds a dark icon pack app for Android: 826 white-on-black icons that cover 22,000+
+app entries, plus wallpapers and an icon-request screen. Download the APK from
+[`shev-icons/release/ShevIcons-v1.0.apk`](shev-icons/release/ShevIcons-v1.0.apk) and see
+[`shev-icons/README.md`](shev-icons/README.md).

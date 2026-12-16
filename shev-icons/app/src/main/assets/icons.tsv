@@ -1,0 +1,826 @@
+i_1password	1Password	app
+txt_2048	2048	app
+txt_8ballpool	8 Ball Pool	app
+i_9gag	9GAG	app
+academia	Academia	app
+accuweather	AccuWeather	app
+acode	Acode	app
+adaway	AdAway	app
+adblockplus	Adblock Plus	app
+adguard	AdGuard	app
+txt_adobeexpress	Adobe Express	app
+affine	AFFiNE	app
+afterpay	Afterpay	app
+aftership	AfterShip	app
+aidungeon	AI Dungeon	app
+aiqfome	Aiqfome	app
+aircanada	Air Canada	app
+airfrance	Air France	app
+airindia	Air India	app
+airbnb	Airbnb	app
+airtable	Airtable	app
+airtel	Airtel	app
+albertheijn	Albert Heijn	app
+aldinord	Aldi Nord	app
+aldisud	Aldi Süd	app
+aliexpress	AliExpress	app
+alipay	Alipay	app
+alist	AList	app
+alltrails	AllTrails	app
+txt_amazon	Amazon	app
+americanairlines	American Airlines	app
+ana	ANA	app
+androidauto	Android Auto	app
+txt_angrybirds	Angry Birds	app
+antennapod	AntennaPod	app
+anycubic	Anycubic	app
+anydesk	AnyDesk	app
+anytype	Anytype	app
+applemusic	Apple Music	app
+appletv	Apple TV	app
+argos	Argos	app
+arlo	Arlo	app
+artstation	ArtStation	app
+asana	Asana	app
+asda	ASDA	app
+auchan	Auchan	app
+audible	Audible	app
+audiobookshelf	Audiobookshelf	app
+audiomack	Audiomack	app
+autocad	AutoCAD	app
+babelio	Babelio	app
+badoo	Badoo	app
+baidu	Baidu	app
+bandcamp	Bandcamp	app
+bandlab	BandLab	app
+bandsintown	Bandsintown	app
+barclays	Barclays	app
+basecamp	Basecamp	app
+beats	Beats	app
+behance	Behance	app
+bigbasket	bigbasket	app
+bilibili	Bilibili	app
+bim	BIM	app
+binance	Binance	app
+bittorrent	BitTorrent	app
+bitwarden	Bitwarden	app
+blogger	Blogger	app
+bluesky	Bluesky	app
+boardgamegeek	BoardGameGeek	app
+txt_bolt	Bolt	app
+bookmyshow	BookMyShow	app
+boosty	Boosty	app
+boots	Boots	app
+boulanger	boulanger	app
+boxysvg	Boxy SVG	app
+txt_brawlstars	Brawl Stars	app
+britishairways	British Airways	app
+buffer	Buffer	app
+bukalapak	Bukalapak	app
+bunq	bunq	app
+burgerking	Burger King	app
+buymeacoffee	Buy Me A Coffee	app
+buzzfeed	BuzzFeed	app
+calendly	Calendly	app
+txt_callofduty	Call of Duty	app
+txt_canva	Canva	app
+txt_capcut	CapCut	app
+txt_careem	Careem	app
+carrefour	Carrefour	app
+castbox	Castbox	app
+castro	Castro	app
+cbs	CBS	app
+ccleaner	CCleaner	app
+changedetection	Change Detection	app
+chase	Chase	app
+txt_chatgpt	ChatGPT	app
+chinarailway	China Railway	app
+txt_clashofclans	Clash of Clans	app
+claude	Claude	app
+clickup	ClickUp	app
+clockify	Clockify	app
+clubhouse	Clubhouse	app
+cnet	CNET	app
+cnn	CNN	app
+cocacola	Coca-Cola	app
+coda	Coda	app
+coinbase	Coinbase	app
+coinmarketcap	CoinMarketCap	app
+confluence	Confluence	app
+txt_copilot	Copilot	app
+coppel	Coppel	app
+coursera	Coursera	app
+credly	Credly	app
+crowdsource	Crowdsource	app
+crunchyroll	Crunchyroll	app
+cryptomator	Cryptomator	app
+dailymotion	Dailymotion	app
+darty	Darty	app
+daserste	Das Erste	app
+dashlane	Dashlane	app
+datacamp	DataCamp	app
+dazn	DAZN	app
+deepl	DeepL	app
+deepseek	DeepSeek	app
+deezer	Deezer	app
+deliveroo	Deliveroo	app
+deluge	Deluge	app
+derspiegel	Der Spiegel	app
+deutschebank	Deutsche Bank	app
+deviantart	DeviantArt	app
+devrant	devRant	app
+diaspora	Diaspora	app
+discogs	Discogs	app
+discord	Discord	app
+disroot	Disroot	app
+distrokid	Distrokid	app
+doordash	DoorDash	app
+douban	Douban	app
+downdetector	Downdetector	app
+dpd	DPD	app
+dropbox	Dropbox	app
+duckduckgo	DuckDuckGo	app
+dunzo	Dunzo	app
+duolingo	Duolingo	app
+easyjet	easyJet	app
+ebay	eBay	app
+ecosia	Ecosia	app
+ecovacs	Ecovacs	app
+edeka	EDEKA	app
+txt_edge	Edge	app
+txt_edgebeta	Edge Beta	app
+txt_edgecanary	Edge Canary	app
+txt_edgedev	Edge Dev	app
+edx	edX	app
+element	Element	app
+elevenlabs	ElevenLabs	app
+emby	Emby	app
+emirates	Emirates	app
+enpass	Enpass	app
+epicgames	Epic Games	app
+etsy	Etsy	app
+evernote	Evernote	app
+txt_excel	Excel	app
+expedia	Expedia	app
+expensify	Expensify	app
+expressvpn	ExpressVPN	app
+fdroid	F-Droid	app
+facebook	Facebook	app
+faceit	FACEIT	app
+fampay	FamPay	app
+fandango	Fandango	app
+fandom	Fandom	app
+fedex	FedEx	app
+figma	Figma	app
+filen	Filen	app
+fing	Fing	app
+firefish	Firefish	app
+firefox	Firefox	app
+firewalla	Firewalla	app
+fitbit	Fitbit	app
+fiverr	Fiverr	app
+flickr	Flickr	app
+flightaware	Flightaware	app
+flipboard	Flipboard	app
+floatplane	Floatplane	app
+fnac	Fnac	app
+foobar2000	foobar2000	app
+foodpanda	foodpanda	app
+fortnite	Fortnite	app
+foursquare	Foursquare	app
+txt_freefire	Free Fire	app
+txt_freefiremax	Free Fire MAX	app
+freecodecamp	freeCodeCamp	app
+freelancer	Freelancer	app
+freetube	FreeTube	app
+freshrss	FreshRSS	app
+g2a	G2A	app
+galaxus	Galaxus	app
+gamejolt	Game Jolt	app
+geeksforgeeks	GeeksforGeeks	app
+genius	Genius	app
+txt_genshinimpact	Genshin Impact	app
+geocaching	Geocaching	app
+txt_geometrydash	Geometry Dash	app
+ghostery	Ghostery	app
+giphy	GIPHY	app
+github	GitHub	app
+gitlab	GitLab	app
+gitter	Gitter	app
+glassdoor	Glassdoor	app
+gmail	Gmail	app
+gofundme	GoFundMe	app
+gojek	Gojek	app
+google	Google	app
+googleads	Google Ads	app
+googleanalytics	Google Analytics	app
+googleassistant	Google Assistant	app
+googleauthenticator	Google Authenticator	app
+googlecalendar	Google Calendar	app
+googlecardboard	Google Cardboard	app
+googlechat	Google Chat	app
+googlechrome	Google Chrome	app
+googlecloud	Google Cloud	app
+googledocs	Google Docs	app
+googledrive	Google Drive	app
+googleearth	Google Earth	app
+googlegemini	Google Gemini	app
+googlehome	Google Home	app
+googlekeep	Google Keep	app
+googlelens	Google Lens	app
+googlemaps	Google Maps	app
+googlemeet	Google Meet	app
+googlemessages	Google Messages	app
+googlenews	Google News	app
+googlepay	Google Pay	app
+googlephotos	Google Photos	app
+googleplay	Google Play	app
+googlesheets	Google Sheets	app
+googleslides	Google Slides	app
+googletasks	Google Tasks	app
+googletranslate	Google Translate	app
+googletv	Google TV	app
+grab	Grab	app
+grammarly	Grammarly	app
+grocy	Grocy	app
+groupme	GroupMe	app
+groupon	Groupon	app
+txt_gtasanandreas	GTA San Andreas	app
+txt_gtavicecity	GTA Vice City	app
+guilded	Guilded	app
+gumroad	Gumroad	app
+gumtree	Gumtree	app
+happycow	HappyCow	app
+hatenabookmark	Hatena Bookmark	app
+hbomax	HBO Max	app
+hdfcbank	HDFC Bank	app
+headspace	Headspace	app
+hellofresh	HelloFresh	app
+homeassistant	Home Assistant	app
+honeygain	Honeygain	app
+houzz	Houzz	app
+hsbc	HSBC	app
+hubspot	HubSpot	app
+iberia	Iberia	app
+ifood	iFood	app
+ifttt	IFTTT	app
+ign	IGN	app
+iheartradio	iHeartRadio	app
+ikea	IKEA	app
+imdb	IMDb	app
+imgur	Imgur	app
+immich	Immich	app
+txt_imo	imo	app
+indeed	Indeed	app
+indigo	IndiGo	app
+ingress	Ingress	app
+inoreader	Inoreader	app
+insta360	Insta360	app
+instacart	Instacart	app
+instagram	Instagram	app
+instapaper	Instapaper	app
+intermarche	Intermarche	app
+invoiceninja	Invoice Ninja	app
+irobot	iRobot	app
+itvx	ITVx	app
+japanairlines	Japan Airlines	app
+jeep	Jeep	app
+jellyfin	Jellyfin	app
+jetblue	JetBlue	app
+jira	Jira	app
+joplin	Joplin	app
+kahoot	Kahoot!	app
+kakaotalk	KakaoTalk	app
+karakeep	Karakeep	app
+kaufland	Kaufland	app
+keybase	Keybase	app
+kfc	KFC	app
+khanacademy	Khan Academy	app
+kick	Kick	app
+kickstarter	Kickstarter	app
+kik	Kik	app
+kinopoisk	Kinopoisk	app
+kitsu	Kitsu	app
+kiwix	Kiwix	app
+klarna	Klarna	app
+kleinanzeigen	Kleinanzeigen	app
+klm	KLM	app
+klook	Klook	app
+kodi	Kodi	app
+komoot	Komoot	app
+koreader	KOReader	app
+krita	Krita	app
+kucoin	KuCoin	app
+lequipe	L'Équipe	app
+lastpass	LastPass	app
+txt_lawnchair	Lawnchair	app
+lbry	LBRY	app
+leetcode	LeetCode	app
+leroymerlin	Leroy Merlin	app
+txt_lettera	Letter a	app
+txt_lettera_2	Letter A	app
+txt_letterb	Letter B	app
+txt_letterb_2	Letter b	app
+txt_letterc	Letter C	app
+txt_letterc_2	Letter c	app
+txt_letterd	Letter d	app
+txt_letterd_2	Letter D	app
+txt_lettere	Letter E	app
+txt_lettere_2	Letter e	app
+txt_letterf	Letter F	app
+txt_letterf_2	Letter f	app
+txt_letterg	Letter G	app
+txt_letterg_2	Letter g	app
+txt_letterh	Letter H	app
+txt_letterj	Letter J	app
+txt_letterk	Letter K	app
+txt_letterk_2	Letter k	app
+txt_letterl	Letter L	app
+txt_letterl_2	Letter l	app
+txt_letterm	Letter m	app
+txt_letterm_2	Letter M	app
+txt_lettern	Letter N	app
+txt_lettern_2	Letter n	app
+txt_lettero	Letter O	app
+txt_letterp	Letter P	app
+txt_letterp_2	Letter p	app
+txt_letterq	Letter Q	app
+txt_letterr	Letter R	app
+txt_letterr_2	Letter r	app
+txt_letters	Letter S	app
+txt_letters_2	Letter s	app
+txt_lettert	Letter T	app
+txt_lettert_2	Letter t	app
+txt_letteru	Letter U	app
+txt_letterv	Letter V	app
+txt_letterv_2	Letter v	app
+txt_letterw	Letter W	app
+txt_letterx	Letter X	app
+txt_letterx_2	Letter x	app
+txt_lettery	Letter Y	app
+txt_letterz	Letter Z	app
+letterboxd	Letterboxd	app
+lichess	Lichess	app
+lidl	Lidl	app
+lifx	LIFX	app
+txt_lightroom	Lightroom	app
+line	LINE	app
+txt_linkedin	LinkedIn	app
+linksys	Linksys	app
+linktree	Linktree	app
+localsend	LocalSend	app
+logseq	Logseq	app
+lufthansa	Lufthansa	app
+lydia	Lydia	app
+lyft	Lyft	app
+txt_magisk	Magisk	app
+mailchimp	MailChimp	app
+malwarebytes	Malwarebytes	app
+mapillary	Mapillary	app
+marvelapp	MarvelApp	app
+mastercard	MasterCard	app
+mastodon	Mastodon	app
+mattermost	Mattermost	app
+mazda	Mazda	app
+mcdonalds	McDonald's	app
+mclaren	McLaren	app
+mediafire	MediaFire	app
+mediamarkt	MediaMarkt	app
+medibangpaint	MediBang Paint	app
+medium	Medium	app
+meetup	Meetup	app
+mega	MEGA	app
+meituan	Meituan	app
+mercadopago	Mercado Pago	app
+messenger	Messenger	app
+mewe	MeWe	app
+microbit	micro:bit	app
+txt_microsoft365	Microsoft 365	app
+mihon	Mihon	app
+mikrotik	MikroTik	app
+milanote	Milanote	app
+minds	Minds	app
+txt_minecraft	Minecraft	app
+miro	Miro	app
+misskey	Misskey	app
+mixcloud	Mixcloud	app
+txt_mobilelegends	Mobile Legends	app
+monero	Monero	app
+moneygram	MoneyGram	app
+monzo	Monzo	app
+moodle	Moodle	app
+mubi	MUBI	app
+musicbrainz	MusicBrainz	app
+myanimelist	MyAnimeList	app
+n26	N26	app
+namecheap	Namecheap	app
+nasa	NASA	app
+nationalrail	National Rail	app
+nba	NBA	app
+nebula	Nebula	app
+neteasecloudmusic	NetEase Cloud Music	app
+netflix	Netflix	app
+netto	Netto	app
+newegg	Newegg	app
+newpipe	NewPipe	app
+nextbike	nextbike	app
+nextcloud	Nextcloud	app
+nextdns	NextDNS	app
+nextdoor	Nextdoor	app
+nhl	NHL	app
+nicehash	NiceHash	app
+nike	Nike	app
+nissan	Nissan	app
+nordvpn	NordVPN	app
+norwegian	Norwegian	app
+notesnook	Notesnook	app
+notion	Notion	app
+txt_novalauncher	Nova Launcher	app
+ntfy	ntfy	app
+nubank	Nubank	app
+oreilly	O'Reilly	app
+obsidian	Obsidian	app
+obtainium	Obtainium	app
+oculus	Oculus	app
+odysee	Odysee	app
+okcupid	okcupid	app
+okx	OKX	app
+ollama	Ollama	app
+txt_onenote	OneNote	app
+onlyoffice	ONLYOFFICE	app
+opencode	OpenCode	app
+openhab	openHAB	app
+openvpn	OpenVPN	app
+opera	Opera	app
+operagx	Opera GX	app
+organicmaps	Organic Maps	app
+osmand	OsmAnd	app
+osu	osu!	app
+otto	Otto	app
+outline	Outline	app
+txt_outlook	Outlook	app
+owncloud	ownCloud	app
+oyo	OYO	app
+padlet	Padlet	app
+pagerduty	PagerDuty	app
+pandora	Pandora	app
+paramountplus	Paramount+	app
+passbolt	Passbolt	app
+passport	Passport	app
+pastebin	Pastebin	app
+patreon	Patreon	app
+payback	PAYBACK	app
+paypal	PayPal	app
+paytm	Paytm	app
+peertube	PeerTube	app
+penny	Penny	app
+perplexity	Perplexity	app
+personio	Personio	app
+petsathome	Pets at Home	app
+pexels	Pexels	app
+txt_phonelink	Phone Link	app
+phonepe	PhonePe	app
+txt_photoshop	Photoshop	app
+txt_photoshopfix	Photoshop Fix	app
+txt_photoshopmix	Photoshop Mix	app
+picnic	Picnic	app
+picpay	PicPay	app
+picrew	Picrew	app
+picsart	Picsart	app
+pinterest	Pinterest	app
+pix	Pix	app
+pixiv	pixiv	app
+pixlr	Pixlr	app
+playstation	PlayStation	app
+pleroma	Pleroma	app
+plex	Plex	app
+pluralsight	Pluralsight	app
+plurk	Plurk	app
+podcastaddict	Podcast Addict	app
+polestar	Polestar	app
+txt_powerpoint	PowerPoint	app
+premierleague	Premier League	app
+presto	Presto	app
+prisma	Prisma	app
+producthunt	Product Hunt	app
+protoncalendar	Proton Calendar	app
+protondrive	Proton Drive	app
+protonmail	Proton Mail	app
+protonvpn	Proton VPN	app
+pubg	PUBG	app
+puma	Puma	app
+pushbullet	Pushbullet	app
+python	Python	app
+qantas	Qantas	app
+qatarairways	Qatar Airways	app
+qbittorrent	qbittorrent	app
+qiwi	QIWI	app
+qq	QQ	app
+quizlet	Quizlet	app
+quora	Quora	app
+qwant	Qwant	app
+qwen	QWen	app
+radiofrance	Radio France	app
+rakuten	Rakuten	app
+rakutenkobo	Rakuten Kobo	app
+react	React	app
+redbubble	Redbubble	app
+reddit	Reddit	app
+replit	Replit	app
+researchgate	ResearchGate	app
+retroarch	RetroArch	app
+revolut	Revolut	app
+rider	Rider	app
+ring	Ring	app
+ripple	Ripple	app
+riseup	Riseup	app
+robinhood	Robinhood	app
+roblox	Roblox	app
+roku	Roku	app
+roll20	Roll20	app
+rossmann	Rossmann	app
+rtm	RTM	app
+rumble	Rumble	app
+rustdesk	RustDesk	app
+ryanair	Ryanair	app
+sahibinden	Sahibinden	app
+samsclub	Sam's Club	app
+samsungpay	Samsung Pay	app
+satellite	Satellite	app
+saturn	Saturn	app
+scratch	Scratch	app
+seafile	Seafile	app
+sefaria	Sefaria	app
+sentry	Sentry	app
+session	Session	app
+shadow	Shadow	app
+shazam	Shazam	app
+txt_shein	SHEIN	app
+shell	Shell	app
+shelly	Shelly	app
+shopee	Shopee	app
+shopify	Shopify	app
+signal	Signal	app
+simplelogin	SimpleLogin	app
+simplenote	Simplenote	app
+simplex	SimpleX	app
+singaporeairlines	Singapore Airlines	app
+siyuan	SiYuan	app
+sketch	Sketch	app
+sky	Sky	app
+txt_skype	Skype	app
+smartthings	SmartThings	app
+snapchat	Snapchat	app
+txt_snapseed	Snapseed	app
+sncf	SNCF	app
+sololearn	Sololearn	app
+songkick	Songkick	app
+sonos	Sonos	app
+soundcloud	SoundCloud	app
+southwestairlines	Southwest Airlines	app
+sparkasse	Sparkasse	app
+speedtest	Speedtest	app
+sphinx	Sphinx	app
+spond	Spond	app
+spotify	Spotify	app
+spring	Spring	app
+squarespace	Squarespace	app
+stackexchange	Stack Exchange	app
+stadia	Stadia	app
+starbucks	Starbucks	app
+startpage	Startpage	app
+starz	STARZ	app
+steam	Steam	app
+stockx	StockX	app
+strava	Strava	app
+streamlabs	Streamlabs	app
+stremio	Stremio	app
+suno	Suno	app
+surfshark	Surfshark	app
+swiggy	Swiggy	app
+swisscows	Swisscows	app
+symbolab	Symbolab	app
+symphony	Symphony	app
+syncthing	Syncthing	app
+tabelog	Tabelog	app
+tacobell	Taco Bell	app
+tado	tado°	app
+tailscale	Tailscale	app
+taobao	Taobao	app
+tapas	Tapas	app
+txt_teams	Teams	app
+teamspeak	TeamSpeak	app
+teamviewer	TeamViewer	app
+ted	TED	app
+telegram	Telegram	app
+telegraph	Telegraph	app
+txt_temu	Temu	app
+termius	Termius	app
+tesla	Tesla	app
+tether	Tether	app
+thangs	Thangs	app
+threads	Threads	app
+threema	Threema	app
+thunderbird	Thunderbird	app
+ticketmaster	Ticketmaster	app
+ticktick	TickTick	app
+tidal	TIDAL	app
+tiktok	TikTok	app
+tile	Tile	app
+tinder	Tinder	app
+todoist	Todoist	app
+toggltrack	Toggl Track	app
+torbrowser	Tor Browser	app
+toyota	Toyota	app
+tradingview	TradingView	app
+trailforks	Trailforks	app
+trakt	Trakt	app
+transmission	Transmission	app
+trello	Trello	app
+tresorit	Tresorit	app
+tripadvisor	Tripadvisor	app
+trivago	trivago	app
+trulia	trulia	app
+tubi	Tubi	app
+tumblr	Tumblr	app
+turkishairlines	Turkish Airlines	app
+tuta	Tuta	app
+tvtime	TV Time	app
+twenty	Twenty	app
+twinkly	Twinkly	app
+twitch	Twitch	app
+uber	Uber	app
+ubereats	Uber Eats	app
+udemy	Udemy	app
+ufc	UFC	app
+unacademy	Unacademy	app
+underarmour	Under Armour	app
+undertale	Undertale	app
+uniqlo	Uniqlo	app
+unitedairlines	United Airlines	app
+untappd	Untappd	app
+uphold	Uphold	app
+ups	UPS	app
+veepee	Veepee	app
+venmo	Venmo	app
+viaplay	Viaplay	app
+viber	Viber	app
+vikunja	Vikunja	app
+vimeo	Vimeo	app
+vinted	Vinted	app
+vivawallet	Viva Wallet	app
+vivaldi	Vivaldi	app
+vivino	Vivino	app
+vivint	Vivint	app
+vivo	vivo	app
+vk	VK	app
+vlcmediaplayer	VLC media player	app
+volkswagen	Volkswagen	app
+vrchat	VRChat	app
+vsco	VSCO	app
+wallabag	Wallabag	app
+wattpad	Wattpad	app
+waze	Waze	app
+wazirx	WazirX	app
+webex	Webex	app
+webtoon	WEBTOON	app
+wechat	WeChat	app
+wellsfargo	Wells Fargo	app
+weread	WeRead	app
+westernunion	Western Union	app
+wetransfer	WeTransfer	app
+what3words	what3words	app
+whatsapp	WhatsApp	app
+wheniwork	When I Work	app
+wikipedia	Wikipedia	app
+winamp	Winamp	app
+wire	Wire	app
+wireguard	WireGuard	app
+wish	Wish	app
+wizzair	Wizz Air	app
+txt_word	Word	app
+wordpress	WordPress	app
+workplace	Workplace	app
+x	X	app
+txt_xbox	Xbox	app
+xdadevelopers	XDA Developers	app
+xing	Xing	app
+yelp	Yelp	app
+youhodler	YouHodler	app
+youtube	YouTube	app
+youtubemusic	YouTube Music	app
+youtubestudio	YouTube Studio	app
+youtubetv	YouTube TV	app
+yr	Yr	app
+zalando	Zalando	app
+zalo	Zalo	app
+zap	ZAP	app
+zara	Zara	app
+zelle	Zelle	app
+zhihu	Zhihu	app
+zomato	Zomato	app
+zoom	Zoom	app
+zulip	Zulip	app
+txt_torrent	µTorrent	app
+obb	ÖBB	app
+sys_account_balance	Account Balance	system
+sys_account_balance_wallet	Account Balance Wallet	system
+sys_add_reaction	Add Reaction	system
+sys_alarm	Alarm	system
+sys_android	Android	system
+sys_auto_stories	Auto Stories	system
+sys_battery_full	Battery Full	system
+sys_bluetooth	Bluetooth	system
+sys_book_2	Book 2	system
+sys_brush	Brush	system
+sys_calculate	Calculate	system
+sys_calendar_month	Calendar Month	system
+sys_call	Call	system
+sys_chat	Chat	system
+sys_chess	Chess	system
+sys_cleaning_services	Cleaning Services	system
+sys_cloud	Cloud	system
+sys_coffee	Coffee	system
+sys_contacts	Contacts	system
+sys_currency_bitcoin	Currency Bitcoin	system
+sys_delete	Delete	system
+sys_description	Description	system
+sys_directions_bus	Directions Bus	system
+sys_directions_car	Directions Car	system
+sys_document_scanner	Document Scanner	system
+sys_download	Download	system
+sys_equalizer	Equalizer	system
+sys_explore	Explore	system
+sys_extension	Extension	system
+sys_family_restroom	Family Restroom	system
+sys_favorite	Favorite	system
+sys_feedback	Feedback	system
+sys_fingerprint	Fingerprint	system
+sys_flashlight_on	Flashlight On	system
+sys_folder	Folder	system
+sys_grid_on	Grid On	system
+sys_help	Help	system
+sys_home	Home	system
+sys_hourglass	Hourglass	system
+sys_key	Key	system
+sys_keyboard	Keyboard	system
+sys_local_parking	Local Parking	system
+sys_local_pizza	Local Pizza	system
+sys_local_shipping	Local Shipping	system
+sys_local_taxi	Local Taxi	system
+sys_location_on	Location On	system
+sys_lock	Lock	system
+sys_mail	Mail	system
+sys_map	Map	system
+sys_match_case	Match Case	system
+sys_menu_book	Menu Book	system
+sys_mic	Mic	system
+sys_monitor_heart	Monitor Heart	system
+sys_mosque	Mosque	system
+sys_music_note	Music Note	system
+sys_newspaper	Newspaper	system
+sys_notifications	Notifications	system
+sys_palette	Palette	system
+sys_partly_cloudy_day	Partly Cloudy Day	system
+sys_pedal_bike	Pedal Bike	system
+sys_photo_camera	Photo Camera	system
+sys_photo_library	Photo Library	system
+sys_piano	Piano	system
+sys_picture_as_pdf	Picture As Pdf	system
+sys_play_circle	Play Circle	system
+sys_playing_cards	Playing Cards	system
+sys_podcasts	Podcasts	system
+sys_public	Public	system
+sys_qr_code_scanner	Qr Code Scanner	system
+sys_radio	Radio	system
+sys_rocket_launch	Rocket Launch	system
+sys_schedule	Schedule	system
+sys_school	School	system
+sys_screen_record	Screen Record	system
+sys_search	Search	system
+sys_settings	Settings	system
+sys_shield	Shield	system
+sys_shopping_bag	Shopping Bag	system
+sys_sim_card	Sim Card	system
+sys_smart_toy	Smart Toy	system
+sys_sms	Sms	system
+sys_sports_basketball	Sports Basketball	system
+sys_sports_esports	Sports Esports	system
+sys_sports_golf	Sports Golf	system
+sys_sports_soccer	Sports Soccer	system
+sys_sticky_note_2	Sticky Note 2	system
+sys_storefront	Storefront	system
+sys_straighten	Straighten	system
+sys_sync	Sync	system
+sys_task_alt	Task Alt	system
+sys_terminal	Terminal	system
+sys_train	Train	system
+sys_translate	Translate	system
+sys_tv	Tv	system
+sys_view_in_ar	View In Ar	system
+sys_voicemail	Voicemail	system
+sys_volume_up	Volume Up	system
+sys_wallpaper	Wallpaper	system
+sys_watch	Watch	system
+sys_widgets	Widgets	system
+sys_wifi	Wifi	system
