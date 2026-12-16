@@ -296,11 +296,32 @@ caption, with one short Badini line on what the review caught and what you fixed
      connectors: **Metricool** (Instagram @groupepawan, TikTok @pawan_group; brand timezone
      Asia/Baghdad; YouTube not linked yet) and **Windsor.ai** (Instagram, TikTok Organic).
      The owner said «نە نوکە، دەمێ کلیپەکێ دەم تە پاشی» (not now; when I give you a clip,
-     then). So use them only as part of a clip. When you deliver a clip, check the recent
-     reels' numbers and Metricool's best time to post, and offer one line: schedule it at
-     that time on Instagram and TikTok. Schedule or post only after the owner says yes.
-     Never post on your own. When the connectors are missing in a session, work as before
-     with the owner's screenshots.
+     then). So use them only as part of a clip. When the connectors are missing in a
+     session, work as before with the owner's screenshots.
+   - **Publishing: the owner lets you choose the time (Dec 2026).** «ئەزێ کلیپەکێ دم تە جێکە
+     و کا تو جاوا دزانێ کا کەنگی باشە بو بەلاڤ کرنێ وی دەمی بەلاڤکە». So for a new clip
+     the owner sends: make it, review it, send the video, cover and caption to the owner,
+     then schedule it yourself on Instagram (Reel) and TikTok at the best time and tell the
+     owner the day and hour in one line. Scheduling is not posting now: the owner has the
+     video before it goes out and can say stop (then update or remove the scheduled post).
+     Still never post a clip the owner did not send for publishing (old clips, short cuts,
+     Trial Reels) without asking.
+     - **Best time.** Metricool's best-time (Asia/Baghdad) peaks at **10:00 and 18:00**
+       every day, highest Wed–Fri; Instagram's own follower activity is Tue/Wed 18:00–21:00;
+       the reels that reached strangers (Umar, 5 and 12 Dec) went out on Saturday evening.
+       Default: **18:00–19:00 local**, the next day that is not today if the clip is ready
+       after 18:00. Re-check `getBestTimeToPostByNetwork` for the coming week each time.
+       Pick a minute off the hour (e.g. 18:10).
+     - **How** (not tried yet: check it on the first clip and correct this note). Windsor's
+       `create_video_post` publishes at once (its API cannot schedule), so use it only when
+       the owner says "now". Scheduling goes through
+       Metricool `createScheduledPost` (blogId 8935240, `publicationDate.timezone`
+       Asia/Baghdad, providers instagram + tiktok, `instagramData.type` "REEL",
+       `tiktokData` {} with the caption as `text`, `videoThumbnailUrl` = the cover). Its
+       `media` needs a **public URL**: the repo n-fxy/skill is public, so commit the final
+       `final.mp4` and `cover.jpg` (never the owner's raw clip) to `publish/<clip>/` on the
+       session branch, push, and pass the `raw.githubusercontent.com` URLs. Check the post
+       with `getScheduledPosts`; once it is published, remove `publish/<clip>/` in a commit.
 17. **"Show the teacher" (سەیدا د کلیپێ دا) and "very clean" (گەلەک ساڤی).** When the owner
    asks for the speaker on screen, alternate `footage` scenes of him with icon cards, one
    after the other (footage, icon, footage, icon…), and open the hook on his footage
