@@ -302,8 +302,10 @@ caption, with one short Badini line on what the review caught and what you fixed
      و کا تو جاوا دزانێ کا کەنگی باشە بو بەلاڤ کرنێ وی دەمی بەلاڤکە». So for a new clip
      the owner sends: make it, review it, send the video, cover and caption to the owner,
      then schedule it yourself on Instagram (Reel) and TikTok at the best time and tell the
-     owner the day and hour in one line. Scheduling is not posting now: the owner has the
-     video before it goes out and can say stop (then update or remove the scheduled post).
+     owner the day and hour in one line. Don't wait for the owner's OK: «نەنە دێ ئێکە نی
+     بوتە هنێرم پاشی جێکە هەر مە بەلاف کرشی» (I'll send a new one; make it and publish it
+     too). Scheduling is not posting now: the owner has the video before it goes out and
+     can say stop (then update or remove the scheduled post).
      Still never post a clip the owner did not send for publishing (old clips, short cuts,
      Trial Reels) without asking.
      - **Best time.** Metricool's best-time (Asia/Baghdad) peaks at **10:00 and 18:00**
