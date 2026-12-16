@@ -288,6 +288,10 @@ caption, with one short Badini line on what the review caught and what you fixed
        evening, and saves and shares were few. Check this guess with more clips.
      - Ways to reach strangers: Instagram **Trial Reels** (shown to non-followers first;
        Metricool can schedule `TRIAL_REEL`), and judging a reel only after 2–3 days.
+     - The Uthman reel was posted in its full 1:40 version. On TikTok it got 74 views,
+       against 501 for the 44 s Umar clip and 483 for the 71 s Talha clip. On Instagram
+       people watched 12 s of 100 s on average. When the owner wants the full version, also
+       offer the short cut, posted as a Trial Reel.
    - **Instagram and TikTok are connected (Dec 2026).** The owner linked two claude.ai
      connectors: **Metricool** (Instagram @groupepawan, TikTok @pawan_group; brand timezone
      Asia/Baghdad; YouTube not linked yet) and **Windsor.ai** (Instagram, TikTok Organic).
