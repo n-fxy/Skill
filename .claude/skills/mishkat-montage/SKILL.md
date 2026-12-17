@@ -267,6 +267,11 @@ caption, with one short Badini line on what the review caught and what you fixed
      that part and keep the rest. When the owner asks for everything, keep every complete
      sentence. Drop only the phone/player screen and a half sentence cut off at the very
      start or end (rule 10). Still open with the cold-open hook.
+   - **Don't answer the hook early.** When the hook is a question («بەحسێ کێ شەش جارا د
+     قورئانێ دا هاتیە؟») and the end answers it («ئەو ئێکە کییە؟ ئەبو بەکرە.»), cut the lines
+     that give the answer before the end (clip 1217: the Arabic reading and its translation
+     at the start, and «شەش جارا بەحسێ ئەبو بەکری بێ کرن» in the middle). If the clip
+     itself opens on the hook line, start there and skip the cold-open copy.
    - **End on the most shareable line** (a short, quotable verdict such as «پێغەمبەر ﷺ و
      سەحابی خەتا سۆرن»), so the last thing people hear is worth sending on.
    - **When to post.** The owner's Instagram audience data (Dec 2026, GMT+3, Duhok time) shows
@@ -314,16 +319,19 @@ caption, with one short Badini line on what the review caught and what you fixed
        Default: **18:00–19:00 local**, the next day that is not today if the clip is ready
        after 18:00. Re-check `getBestTimeToPostByNetwork` for the coming week each time.
        Pick a minute off the hour (e.g. 18:10).
-     - **How** (not tried yet: check it on the first clip and correct this note). Windsor's
-       `create_video_post` publishes at once (its API cannot schedule), so use it only when
-       the owner says "now". Scheduling goes through
-       Metricool `createScheduledPost` (blogId 8935240, `publicationDate.timezone`
-       Asia/Baghdad, providers instagram + tiktok, `instagramData.type` "REEL",
-       `tiktokData` {} with the caption as `text`, `videoThumbnailUrl` = the cover). Its
-       `media` needs a **public URL**: the repo n-fxy/skill is public, so commit the final
-       `final.mp4` and `cover.jpg` (never the owner's raw clip) to `publish/<clip>/` on the
-       session branch, push, and pass the `raw.githubusercontent.com` URLs. Check the post
-       with `getScheduledPosts`; once it is published, remove `publish/<clip>/` in a commit.
+     - **How** (worked for clip 1217, 17 Dec 2026). Windsor's `create_video_post` publishes
+       at once (its API cannot schedule), so use it only when the owner says "now".
+       Scheduling goes through Metricool `createScheduledPost`: blogId 8935240,
+       `publicationDate.timezone` Asia/Baghdad, providers instagram + tiktok,
+       `instagramData` {"type": "REEL", "showReelOnFeed": true}, the caption as `text`, and
+       **`tiktokData.title` = the same full caption** (TikTok refuses the post without a
+       title), `videoThumbnailUrl` = the cover. `media` needs a **public URL**: the repo
+       n-fxy/skill is public, so encode an upload copy (`-crf 20 -maxrate 7M -movflags
+       +faststart`, AAC 192k, about 35 MB for 40 s), commit it and `cover.jpg` (never the
+       owner's raw clip) to `publish/<clip>/` on the session branch, push, and pass the
+       `raw.githubusercontent.com` URLs. Metricool copies both to its own storage when the
+       post is created (the reply shows static.metricool.com links), so remove
+       `publish/<clip>/` in a commit right after scheduling.
 17. **"Show the teacher" (سەیدا د کلیپێ دا) and "very clean" (گەلەک ساڤی).** When the owner
    asks for the speaker on screen, alternate `footage` scenes of him with icon cards, one
    after the other (footage, icon, footage, icon…), and open the hook on his footage
