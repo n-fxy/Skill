@@ -398,12 +398,12 @@ Scene types (all fields optional except those in the example):
 | `title` | opening hook | shamsa medallion + gold title + cartouche subtitle. Set `"subs": false` if the title repeats the first sentence |
 | `basmala` | optional opener | `text` overrides the basmala |
 | `verse` | Qur'an | Amiri Quran in gold over a turning khatam star; `ayah_num` adds ۝; `reveal` = recitation window |
-| `quote` / `hadith` | sayings, fatwas, hadith | manuscript leaf + illuminated headpiece (`speaker`), ink-wipe reveal, `source` in red ink; `hook` (+`hook_size`) = cold-open title, card on screen from frame 0 (rule 16) |
+| `quote` / `hadith` | sayings, fatwas, hadith | manuscript leaf + illuminated headpiece (`speaker`), ink-wipe reveal, `source` in red ink; `hook` (+`hook_size`) = cold-open title, card on screen from frame 0 (rule 16); a Qur'an verse in archive style: `"role": "quran"` (Amiri Quran), `"marks": ["﴿", "﴾"]`, `size` ~92 |
 | `name` / `person` | scholars, people, places | mihrab arch with hanging lamp; `epithet`, `dates`, `note`, `image` (portrait in a gold ring) |
 | `number` | years, counts | counts up (`count_from`, `count:false`), `unit` in a cartouche, `caption` |
 | `points` | lists, comparisons, sources | up to 5 cartouches; per item `at`, `mark:"check"`, `strike_at` |
 | `text` / `heading` | key phrase | big text (Noto Sans Arabic), `caption`, `size` |
-| `footage` | the user's own video | archive style: pinned photo card (`src_crop`/`meta.source_crop`, `src_start`, `src_end`, `hook`, `hook_size`, `name`/`name_at`/`name_size` (speaker tag), `w`, `h`, `cy`, `grade` 0.35, `sharpen` 0.35); classic: `frame:"arch"` or `"full"`; synced to the timeline (`src_start`, `speed`) |
+| `footage` | the user's own video | archive style: pinned photo card (`src_crop`/`meta.source_crop`, `src_start`, `src_end`, `hook` (a `\n` breaks a long question into two lines; keep it clear of the logo, size ~64), `hook_size`, `name`/`name_at`/`name_size` (speaker tag), `w`, `h`, `cy`, `grade` 0.35, `sharpen` 0.35); classic: `frame:"arch"` or `"full"`; synced to the timeline (`src_start`, `speed`) |
 | `image` | a still the user gave | arch window, Ken Burns, warm grade |
 | `outro` | closing | account name, `@handle`, optional `logo`, `tagline`; `social` rows (instagram / tiktok / youtube + handle) replace the plain handle; `end` to lengthen; fades to lapis |
 | `icon` | a thing the speaker names | gold-rimmed medallion with `icon` + `label`; `strike_at` draws a red slash; `label_size`; archive: `card_at` (card drops on that word), `label_at`, `label2`/`label2_at`, `heading`/`heading_at`, `heading2`/`heading2_at` |
@@ -417,7 +417,7 @@ worship), worshippers (a row praying: people worshipping), medal (a great virtue
 becoming Muslim), door_closed (hiding, fear), door_open (openness), arm (strength), kisra (Persian
 state: Taq Kasra arch), rome (Roman state: temple front), spear (رمح), arrows (تیر),
 shield_arrows (taking the blows himself: خوە دا بەر), thorn (ستری), red_line (خەتا سۆر),
-purse (generosity: مەرد / الجود), kaaba (کەعبە), camel (the hijra: هجرەت), cushion (reclining: پالڤەدای), cloak (putting one's clothes in order: خوە تەرتیب کر). In a `pair`, each item may
+purse (generosity: مەرد / الجود), kaaba (کەعبە), camel (the hijra: هجرەت), cushion (reclining: پالڤەدای), cloak (putting one's clothes in order: خوە تەرتیب کر), cave (the cave, غار: a rocky hill with a dark mouth; never draw anyone inside). In a `pair`, each item may
 have its own `strike_at`. `hadith`/`quote` and `verse` accept `lines` (explicit line
 breaks; `text` must equal the lines joined by spaces). `"watermark": false` hides the
 logo on one scene.

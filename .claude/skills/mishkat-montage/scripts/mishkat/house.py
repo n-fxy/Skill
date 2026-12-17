@@ -1525,7 +1525,62 @@ def icon_cloak(s, u):
     return orn.premul_resize(img, (int(s), int(s)))
 
 
-ICONS = {"cushion": icon_cushion, "cloak": icon_cloak, "kaaba": icon_kaaba, "camel": icon_camel, "spear": icon_spear, "arrows": icon_arrows, "shield_arrows": icon_shield_arrows, "thorn": icon_thorn,
+def icon_cave(s, u):
+    """A rocky mountain with a dark cave mouth under a gold crescent: the cave (غار).
+    Only the place: never draw the Prophet ﷺ or a companion inside it."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    w = max(1, int(3 * u * SS))
+    rng = np.random.default_rng(7)
+    # sand at the foot
+    sand = Image.new("L", (n, n), 0)     # a mound, not a full-width strip: it must fit inside round medallions
+    ImageDraw.Draw(sand).ellipse([n * 0.02, n * 0.80, n * 0.98, n * 0.94], fill=255)
+    img.alpha_composite(orn.fill_mask(sand, orn.gradient_img(n, n, [(0, (234, 204, 146)), (1, (204, 164, 104))], "v")))
+    # the mountain: an uneven rocky ridge
+    ridge = [(0.03, 0.88), (0.10, 0.62), (0.18, 0.54), (0.24, 0.40), (0.33, 0.33), (0.40, 0.22), (0.47, 0.18),
+             (0.55, 0.24), (0.62, 0.21), (0.70, 0.32), (0.78, 0.38), (0.84, 0.52), (0.91, 0.60), (0.97, 0.88)]
+    m = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(m).polygon([(n * x, n * y) for x, y in ridge], fill=255)
+    rock = orn.gradient_img(n, n, [(0, (196, 146, 96)), (0.55, (158, 108, 66)), (1, (118, 78, 46))], "v")
+    img.alpha_composite(orn.fill_mask(m, rock))
+    d = ImageDraw.Draw(img)
+    # lit faces and strata cracks
+    for poly in ([(0.40, 0.22), (0.47, 0.18), (0.50, 0.34), (0.42, 0.40)],
+                 [(0.18, 0.54), (0.24, 0.40), (0.30, 0.52), (0.22, 0.62)],
+                 [(0.62, 0.21), (0.70, 0.32), (0.66, 0.40), (0.60, 0.33)]):
+        d.polygon([(n * x, n * y) for x, y in poly], fill=(214, 170, 116, 255))
+    cracks = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    dk = ImageDraw.Draw(cracks)
+    for k in range(9):
+        x0 = rng.uniform(0.12, 0.82); y0 = rng.uniform(0.34, 0.80); L = rng.uniform(0.06, 0.14)
+        dk.line([(n * x0, n * y0), (n * (x0 + L), n * (y0 + rng.uniform(-0.02, 0.03)))], fill=(108, 70, 40, 255), width=w)
+    cracks.putalpha(Image.fromarray(np.minimum(np.asarray(cracks.getchannel("A")), np.asarray(m))))
+    img.alpha_composite(cracks)
+    # the cave mouth: an irregular dark arch
+    mouth = [(0.34, 0.84), (0.35, 0.70), (0.38, 0.60), (0.43, 0.54), (0.50, 0.52), (0.57, 0.55), (0.62, 0.61),
+             (0.65, 0.70), (0.66, 0.84)]
+    mm = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(mm).polygon([(n * x, n * y) for x, y in mouth], fill=255)
+    img.alpha_composite(orn.fill_mask(mm, orn.gradient_img(n, n, [(0, (24, 16, 12)), (1, (58, 38, 26))], "v")))
+    _mask_outline(img, mm, (84, 52, 28), 4 * u * SS)
+    _mask_outline(img, m, (92, 60, 32), 3 * u * SS)
+    d = ImageDraw.Draw(img)
+    # boulders at the foot
+    for (x, y, r) in ((0.26, 0.84, 0.05), (0.72, 0.85, 0.055), (0.80, 0.87, 0.035), (0.18, 0.87, 0.03)):
+        d.ellipse([n * (x - r), n * (y - r * 0.75), n * (x + r), n * (y + r * 0.75)], fill=(150, 104, 64, 255),
+                  outline=(92, 60, 32, 255), width=w)
+    # gold crescent and star above the peak
+    cx, cy, r = n * 0.80, n * 0.14, n * 0.075
+    cres = Image.new("L", (n, n), 0)
+    dc = ImageDraw.Draw(cres)
+    dc.ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
+    dc.ellipse([cx - r * 0.55, cy - r * 1.05, cx + r * 1.25, cy + r * 0.75], fill=0)
+    img.alpha_composite(orn.fill_mask(cres, Image.new("RGB", (n, n), C["gold"])))
+    ImageDraw.Draw(img).polygon(orn.star_pts(n * 0.86, n * 0.27, n * 0.028, n * 0.012, 5), fill=C["gold"] + (255,))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+ICONS = {"cave": icon_cave, "cushion": icon_cushion, "cloak": icon_cloak, "kaaba": icon_kaaba, "camel": icon_camel, "spear": icon_spear, "arrows": icon_arrows, "shield_arrows": icon_shield_arrows, "thorn": icon_thorn,
          "red_line": icon_red_line, "purse": icon_purse, "kisra": icon_kisra, "rome": icon_rome, "worshipper": icon_worshipper, "worshippers": icon_worshippers, "medal": icon_medal, "mosque": icon_mosque,
          "door_closed": icon_door_closed, "door_open": icon_door_open, "arm": icon_arm, "scale": icon_scale, "prayer_rug": icon_prayer_rug, "crown": icon_crown, "helmet": icon_helmet, "armor": icon_armor, "flag": icon_flag, "swords": icon_swords, "tasbih": icon_tasbih, "heart": icon_heart, "quran": icon_quran, "sun": icon_sun, "moon": icon_moon,
          "shield": icon_shield, "bolt": icon_bolt, "storm": icon_storm, "lantern": icon_lantern,

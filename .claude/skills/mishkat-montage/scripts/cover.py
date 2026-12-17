@@ -4,7 +4,7 @@
   python3 cover.py cover.json -o work/cover.jpg
 
 cover.json:
-  {"title": "زکرێ پاراستنێ",               # big gold Kufi title (the topic, in the narration's language)
+  {"title": "زکرێ پاراستنێ",               # big gold title (the topic, in the narration's language); "\n" = two lines
    "icon": "shield",                         # centre medallion icon (see house.ICONS)
    "side_icons": ["sun", "moon"],            # optional, right then left
    "line": "سێ جارا · سپێدێ و ئێڤارێ",       # key phrase on a gold-framed plate
@@ -59,14 +59,17 @@ def main():
         place(img, ring, W / 2, 395)
 
     if spec.get("title"):
-        title = S.TextBlock([spec["title"]], "label_bold", float(spec.get("title_size", 138)), C["ink"],
-                            gold=dark, glow=(16, (255, 200, 110), 0.4, 0) if dark else None,
-                            shadow=(6, 0, 3, (0, 0, 0), 0.7) if dark else (4, 0, 2, (120, 90, 40), 0.25))
+        # "\n" breaks a long title into two lines (clip 1217) instead of shrinking it to one thin line
+        lines = spec["title"].split("\n")
+        lh, ty = (1.25, 603) if len(lines) > 1 else (1.55, 600)
+        size = float(spec.get("title_size", 104 if len(lines) > 1 else 138))
+        mk = lambda sz, glow: S.TextBlock(lines, "label_bold", sz, C["ink"], gold=dark, glow=glow, line_h=lh,  # noqa: E731
+                                          shadow=(6, 0, 3, (0, 0, 0), 0.7) if dark else (4, 0, 2, (120, 90, 40), 0.25))
+        title = mk(size, (16, (255, 200, 110), 0.4, 0) if dark else None)
         if title.w > 960:
-            title = S.TextBlock([spec["title"]], "label_bold", 138 * 960 / title.w, C["ink"], gold=dark,
-                                shadow=(6, 0, 3, (0, 0, 0), 0.7) if dark else None)
-        place(img, title.img, W / 2, 600)
-        place(img, orn.divider(520, u), W / 2, 600 + title.h / 2 + 22)
+            title = mk(size * 960 / title.w, None)
+        place(img, title.img, W / 2, ty)
+        place(img, orn.divider(520, u), W / 2, ty + title.h / 2 + 22)
 
     R = 215
     medal = house.make_medal(R, u)

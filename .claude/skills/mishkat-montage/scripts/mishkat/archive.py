@@ -469,14 +469,15 @@ class ArchiveQuote(S.Scene):
         txt = self.spec.get("text", "")
         role = self.spec.get("role", "body_bold")
         size = float(self.spec.get("size", 70)) * u
+        q0, q1 = self.spec.get("marks", ["«", "»"])     # a Qur'an verse: "marks": ["﴿", "﴾"]
         if lines:
             ls = list(lines)
-            ls[0], ls[-1] = "«" + ls[0], ls[-1] + "»"
+            ls[0], ls[-1] = q0 + ls[0], ls[-1] + q1
             while max(S.text_width(x, role, size) for x in ls) > 760 * u and size > 30 * u:
                 size *= 0.95
             self.tb = S.TextBlock(ls, role, size, INK, line_h=1.7)
         else:
-            self.tb = self.block("«" + txt + "»", role, size, 760 * u, color=INK, max_lines=6, line_h=1.7, shadow=None)
+            self.tb = self.block(q0 + txt + q1, role, size, 760 * u, color=INK, max_lines=6, line_h=1.7, shadow=None)
         sp = self.spec.get("speaker")
         self.hdr = orn.headpiece(560 * u, 86 * u, S.TextBlock([sp], "title", 46 * u, gold=True).img, u) if sp else None
         src = self.spec.get("source")
@@ -550,8 +551,9 @@ class ArchiveFootage(S.Scene):
         self.hook = None
         if hk:
             hs = float(self.spec.get("hook_size", 112)) * u
-            mk = lambda sz: S.TextBlock([hk], "label_bold", sz, gold=True, glow=(18 * u, (255, 200, 110), 0.45, 0),  # noqa: E731
-                                        shadow=(6 * u, 0, 3 * u, (0, 0, 0), 0.75))
+            # "\n" in the hook breaks a long question into two lines (clip 1217) instead of shrinking it
+            mk = lambda sz: S.TextBlock(hk.split("\n"), "label_bold", sz, gold=True, glow=(18 * u, (255, 200, 110), 0.45, 0),  # noqa: E731
+                                        shadow=(6 * u, 0, 3 * u, (0, 0, 0), 0.75), line_h=1.25)
             self.hook = mk(hs)
             if self.hook.w > W_FIT * self.W:
                 self.hook = mk(hs * W_FIT * self.W / self.hook.w)
@@ -590,8 +592,9 @@ class ArchiveFootage(S.Scene):
         W, H, u = self.W, self.H, self.u
         if self.hook is not None:
             pulse = 1.0 + 0.025 * math.sin(2 * math.pi * t / 1.6)
-            place(img, self.hook.img, W / 2, H * 0.15, pulse)
-            place(img, self._div, W / 2, H * 0.15 + self.hook.h / 2 + 24 * u)
+            hy = min(H * 0.15, H * 0.462 - 460 * u - 44 * u - self.hook.h / 2)   # keep the divider above the card
+            place(img, self.hook.img, W / 2, hy, pulse)
+            place(img, self._div, W / 2, hy + self.hook.h / 2 + 24 * u)
         p = 1.0 if self.hook is not None else prog(t, 0, 0.45)
         if p <= 0:
             return
