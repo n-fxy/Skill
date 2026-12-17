@@ -333,7 +333,9 @@ caption, with one short Badini line on what the review caught and what you fixed
        owner's raw clip) to `publish/<clip>/` on the session branch, push, and pass the
        `raw.githubusercontent.com` URLs. Metricool copies both to its own storage when the
        post is created (the reply shows static.metricool.com links), so remove
-       `publish/<clip>/` in a commit right after scheduling.
+       `publish/<clip>/` in a commit right after scheduling. After the hour, `getScheduledPosts`
+       (same day) still lists the post with each network's `status` PUBLISHED and its
+       `publicUrl`: check it and send the owner the two links. Clip 1217 went out on time.
 17. **"Show the teacher" (سەیدا د کلیپێ دا) and "very clean" (گەلەک ساڤی).** When the owner
    asks for the speaker on screen, alternate `footage` scenes of him with icon cards, one
    after the other (footage, icon, footage, icon…), and open the hook on his footage
