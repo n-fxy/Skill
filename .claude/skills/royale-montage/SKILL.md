@@ -70,6 +70,17 @@ Skill root: the folder containing this file (call it `$SK`). Scripts are in `$SK
     as the model, match the look and the points covered, never the creator's script or branding.
     Naughty or Nice wording: the player *chooses* («خراپ هەڵدەبژێریت» / «باش هەڵدەبژێریت»),
     never «خراپ بیت» (be naughty).
+13. **"Edit my game, normal, with a bit of comedy"** (the user's own battle recording, e.g.
+    «ڤی گیمی ئێدێت کێ بەس نە ب ڤی ستایلی، هەما عادی… پجەک قشمەری»): do NOT use the animated
+    montage look. Use `gameplay_edit.py` (below): the recording stays on screen, boring parts
+    fast-forwarded (x4–x6 badge), tower hits zoomed with a boom, a slow-motion replay of the
+    winning moment, short Sorani meme captions, CR emote reactions and **meme pictures**
+    (the user asks for them: «رسمێت meme»). Meme pictures come only from free sources:
+    Noto emoji stickers/rain (💀 🗿 😭 🔥), the drawn deal-with-it sunglasses, the red circle +
+    arrow, CR emotes. Never download meme photos of real people or other creators' images;
+    if the user sends meme pictures of their own, use them (`"image": "file.png"`). Jokes are
+    about the game and Janaral, never insults to the opponent; numbers in captions (damage,
+    HP left) are read off the recording.
 
 ## What to collect before editing (ask once, briefly, in the user's language)
 
@@ -156,6 +167,23 @@ python3 $SK/scripts/make_logo.py calendar --month "دیسەمبەر" --days 14,2
 #   when the scene's icon already shows one) · --snow only for winter/Christmas videos
 ```
 Look at it on the scene's background art before rendering.
+
+### Gameplay edit (normal look + comedy) — `gameplay_edit.py`
+```bash
+# 1. Map the battle: contact sheets every 3 s; a per-second table of the clock and the four
+#    tower HP labels (crop + upscale them) gives every hit; 4 fps sheets around each hit.
+# 2. Write plan.json (format in the script's docstring): segments (speed 1 for action,
+#    x2 for walking troops, x4–x6 for nothing happening, a 0.5x "replay": true of the win,
+#    a final "hold" with the end card), zooms on the tower being hit (source px), events:
+#    caption / sticker (CR emote, "emoji", or the user's "image") / rain / shades / circle /
+#    sfx (boom sad scratch heart airhorn tada ding boing zip tapestop + pack sounds) /
+#    shake / flash / punch. "at" is source time ("replay": true for the replay), "out" output time.
+python3 $SK/scripts/gameplay_edit.py $W/plan.json --stills 2,30,60 --stills-dir $W/st   # look first
+python3 $SK/scripts/gameplay_edit.py $W/plan.json -o $W/out.mp4   # ~1.6 s per second of video
+```
+A 3-minute battle comes out at about 90 s. Captions at `y` 0.12 (over the opponent's cards) or
+0.78; punchlines big in the middle (0.40, yellow). Game audio is loudness-normalised, kept in
+pitch when fast, pitched down in slow motion; every meme sound is synthesized (no third-party audio).
 
 Then sample 6–10 frames of the final video (ffmpeg -ss) and check: Kurdish shaped and
 in the right order, nothing cut at the edges, captions not hidden by panels, account name
