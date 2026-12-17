@@ -310,7 +310,8 @@ caption, with one short Badini line on what the review caught and what you fixed
      then schedule it yourself on Instagram (Reel) and TikTok at the best time and tell the
      owner the day and hour in one line. Don't wait for the owner's OK: «نەنە دێ ئێکە نی
      بوتە هنێرم پاشی جێکە هەر مە بەلاف کرشی» (I'll send a new one; make it and publish it
-     too). Scheduling is not posting now: the owner has the video before it goes out and
+     too), and on clip 1217: «و پاشی بەلاڤبکە هەمی یاد دەستێ تەدا» (publish it, it is all in your
+     hands). Scheduling is not posting now: the owner has the video before it goes out and
      can say stop (then update or remove the scheduled post).
      Still never post a clip the owner did not send for publishing (old clips, short cuts,
      Trial Reels) without asking.
