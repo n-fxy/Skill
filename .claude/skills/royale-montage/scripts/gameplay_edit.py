@@ -40,7 +40,11 @@ plan.json
     {"at": 16.0, "type": "sticker", "emoji": "🗿", "x": 0.5, "y": 0.5, "size": 420, "dur": 1.2},
     {"at": 16.0, "type": "rain", "emoji": "💀😭", "count": 26, "dur": 2.2},
     {"at": 16.0, "type": "shades", "sx": 300, "sy": 300, "size": 1.0, "dur": 2.5},   // deal-with-it glasses
-    {"at": 16.0, "type": "circle", "sx": 300, "sy": 250, "r": 40, "dur": 1.8, "arrow": "left"}
+    {"at": 16.0, "type": "circle", "sx": 300, "sy": 250, "r": 40, "dur": 1.8, "arrow": "left"},
+    // real meme sounds / meme clips the user asked for (downloaded per video into the work dir)
+    {"at": 58.4, "type": "sfx", "file": "memes/fahhh.mp3", "db": -7, "duck": -9, "trim": [0, 2.0]},
+    {"at": 90.0, "type": "sticker", "video": "memes/huh_cat.mp4", "x": 0.75, "y": 0.6, "size": 360,
+     "dur": 2.0}                                      // framed meme clip (mp4/gif), loops
   ],
   "ff_badge": true, "replay_badge": "بە هێواشی",
   "end": {"text": "@janaral_cr", "sub": "فۆڵۆ بکە بۆ یاری زیاتر", "y": 0.62}   // on the last hold
@@ -191,6 +195,65 @@ def shades_img(px):
             elif c == "W":
                 a[y, x] = (255, 255, 255, 255)
     return Image.fromarray(a).resize((w * px, h * px), Image.NEAREST)
+
+
+def load_clip(path, size, max_frames=150, U=1.0):
+    """Meme clip (mp4/gif/png) -> framed RGBA frames (white border, rounded corners), fps."""
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                          "stream=width,height,avg_frame_rate", "-of", "json", path],
+                         capture_output=True, text=True, check=True).stdout
+    st = json.loads(out)["streams"][0]
+    w, h = int(st["width"]), int(st["height"])
+    n, d = (st.get("avg_frame_rate") or "25/1").split("/")
+    fps = min(30.0, float(n) / float(d)) if float(d) else 25.0
+    fps = fps or 25.0
+    sc = size / max(w, h)
+    tw, th = max(2, int(w * sc) // 2 * 2), max(2, int(h * sc) // 2 * 2)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vf", f"fps={fps},scale={tw}:{th}:flags=lanczos",
+                          "-frames:v", str(max_frames), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True, check=True).stdout
+    arr = np.frombuffer(raw, np.uint8).reshape(-1, th, tw, 3)
+    bw = max(3, int(7 * U))
+    rad = int(min(tw, th) * 0.08)
+    W2, H2 = tw + 2 * bw, th + 2 * bw
+    m_out = Image.new("L", (W2, H2), 0)
+    ImageDraw.Draw(m_out).rounded_rectangle((0, 0, W2 - 1, H2 - 1), rad + bw, fill=255)
+    m_in = Image.new("L", (tw, th), 0)
+    ImageDraw.Draw(m_in).rounded_rectangle((0, 0, tw - 1, th - 1), rad, fill=255)
+    pad = int(16 * U)
+    sh = Image.new("RGBA", (W2 + 2 * pad, H2 + 2 * pad), (0, 0, 0, 0))
+    shm = Image.new("L", sh.size, 0)
+    shm.paste(m_out.point(lambda v: int(v * 0.5)), (pad + 4, pad + 8))
+    sh.putalpha(shm.filter(ImageFilter.GaussianBlur(8)))
+    frames = []
+    for a in arr:
+        f = sh.copy()
+        f.paste(Image.new("RGBA", (W2, H2), (255, 255, 255, 255)), (pad, pad), m_out)
+        f.paste(Image.fromarray(a).convert("RGBA"), (pad + bw, pad + bw), m_in)
+        frames.append(f)
+    return frames, fps
+
+
+_SND = {}
+
+
+def load_sound(path, trim=None):
+    """Meme sound file -> stereo float array: leading silence cut, peak 1."""
+    key = (path, tuple(trim) if trim else None)
+    if key not in _SND:
+        x = A.decode(path)
+        e = np.abs(x).max(1)
+        nz = np.where(e > 0.03 * (e.max() + 1e-9))[0]
+        if len(nz):
+            x = x[max(0, nz[0] - int(0.01 * SR)):]
+        if trim:
+            x = x[int(trim[0] * SR): int(trim[1] * SR) if trim[1] else None]
+        x = x.copy()
+        f = min(len(x), int(0.04 * SR))
+        if f:
+            x[-f:] *= np.linspace(1, 0, f, dtype=np.float32)[:, None]
+        _SND[key] = x / (np.abs(x).max() + 1e-9)
+    return _SND[key]
 
 
 def text_img(text, size, color, stroke):
@@ -429,6 +492,7 @@ def main():
     ap.add_argument("--stills", default="")
     ap.add_argument("--stills-dir", default="stills")
     ap.add_argument("--crf", type=int, default=24)
+    ap.add_argument("--remux", default="", help="only rebuild the audio and put it on this rendered video")
     args = ap.parse_args()
     plan = json.load(open(args.plan))
     base = os.path.dirname(os.path.abspath(args.plan))
@@ -475,6 +539,11 @@ def main():
             size = int(ev.get("size", 280) * U)
             if ev.get("emoji"):
                 stickers.append((ev, [rgba_np(emoji_img(ev["emoji"], size))], 1.0))
+                continue
+            if ev.get("video"):
+                vp = ev["video"] if os.path.isabs(ev["video"]) else os.path.join(base, ev["video"])
+                frames, efps = load_clip(vp, size, U=U)
+                stickers.append((ev, [rgba_np(f) for f in frames], efps))
                 continue
             if ev.get("image"):
                 from royale.icons import load_image_icon
@@ -702,7 +771,7 @@ def main():
     g = A.decode(game)
     total_n = int(tl.total * SR) + SR
     mix = np.zeros((total_n, 2), np.float32)
-    gdb = plan.get("game_db", 0.0)
+    gdb = plan.get("game_db", -4.0)
     for s in tl.segs:
         o0, o1 = int(s["out0"] * SR), int(s["out1"] * SR)
         n = o1 - o0
@@ -737,8 +806,31 @@ def main():
             y[:fade] *= r
             y[-fade:] *= r[::-1]
         mix[o0:o0 + n] += y * (10 ** (gdb / 20))
+    # duck the game under real meme sounds so they read clearly
+    duck = np.ones(total_n, np.float32)
+    r = int(0.08 * SR)
+    for ev in events:
+        if ev["type"] == "sfx" and ev.get("file"):
+            fp = ev["file"] if os.path.isabs(ev["file"]) else os.path.join(base, ev["file"])
+            ev["_snd"] = load_sound(fp, ev.get("trim"))
+            g = 10 ** (ev.get("duck", -8) / 20)
+            i0 = int(ev["t"] * SR)
+            i1 = i0 + len(ev["_snd"])
+            k = np.arange(max(0, i0 - r), min(total_n, i1 + r))
+            env = np.minimum(1.0, np.maximum(np.clip((i0 - k) / r, 0, 1), np.clip((k - i1) / r, 0, 1)))
+            env = 1 - (1 - g) * (1 - env)
+            duck[k] = np.minimum(duck[k], env.astype(np.float32))
+    mix *= duck[:, None]
     # sfx
-    sfx_list = [(ev["t"], ev["kind"], ev.get("db")) for ev in events if ev["type"] == "sfx"]
+    for ev in events:
+        if ev["type"] == "sfx" and ev.get("file"):
+            x = ev["_snd"] * (10 ** ((ev.get("db", -7) + plan.get("meme_db", 0)) / 20))
+            i = int(ev["t"] * SR)
+            j = min(total_n, i + len(x))
+            if i < total_n:
+                mix[i:j] += x[: j - i]
+    sfx_list = [(ev["t"], ev["kind"], ev.get("db")) for ev in events
+                if ev["type"] == "sfx" and not ev.get("file")]
     sfx_list += [(ev["t"], "pop", -22) for ev in events if ev["type"] == "caption" and ev.get("sfx", True)]
     sfx_list += [(ev["t"], "pop", -20) for ev in events if ev["type"] == "sticker" and ev.get("sfx", True)]
     if plan.get("ff_badge", True):
@@ -758,6 +850,13 @@ def main():
     mix = mix[: int(tl.total * SR)]
     wav = os.path.join(tmp, "mix.wav")
     A.write_wav(wav, mix)
+    if args.remux:
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", args.remux, "-i", wav, "-map", "0:v", "-map", "1:a",
+                        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
+                        args.out], check=True)
+        reader.close()
+        print("remuxed", args.out)
+        return
 
     # ---- video
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",

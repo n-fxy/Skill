@@ -73,14 +73,18 @@ Skill root: the folder containing this file (call it `$SK`). Scripts are in `$SK
 13. **"Edit my game, normal, with a bit of comedy"** (the user's own battle recording, e.g.
     «ڤی گیمی ئێدێت کێ بەس نە ب ڤی ستایلی، هەما عادی… پجەک قشمەری»): do NOT use the animated
     montage look. Use `gameplay_edit.py` (below): the recording stays on screen, boring parts
-    fast-forwarded (x4–x6 badge), tower hits zoomed with a boom, a slow-motion replay of the
-    winning moment, short Sorani meme captions, CR emote reactions and **meme pictures**
-    (the user asks for them: «رسمێت meme»). Meme pictures come only from free sources:
-    Noto emoji stickers/rain (💀 🗿 😭 🔥), the drawn deal-with-it sunglasses, the red circle +
-    arrow, CR emotes. Never download meme photos of real people or other creators' images;
-    if the user sends meme pictures of their own, use them (`"image": "file.png"`). Jokes are
-    about the game and Janaral, never insults to the opponent; numbers in captions (damage,
-    HP left) are read off the recording.
+    fast-forwarded (x4–x6 badge), tower hits zoomed with a punch, a slow-motion replay of the
+    winning moment. **No Kurdish text at all** («ئاخڤتنێن کوردی هەمیا راکە») — only "GG", the
+    x5 / 0.5x badges and @janaral_cr. The comedy is **real memes, many of them** («meme گەلەکا
+    بینە»): a meme sound or meme clip every few seconds, each on the moment it fits
+    (fahhh when our tower is hit, vine boom, bruh, huh + huh cat, emotional damage + sad hamster,
+    oh no no no, He He He Ha (CR king) on our hits/win, airhorn on the kill, crying cat, side-eye
+    monkey, vibing/typing cat in fast-forward, nervous cat in the countdown, happy cat at GG).
+    Sounds: search and download from myinstants.com (`/en/search/?name=…`, files under
+    `/media/sounds/`); clips: tenor.com search pages list `media.tenor.com/…AAAP1/….mp4`
+    (swap to `AAAPo` for the bigger mp4). Download them per video into the work dir, never into
+    the repo. Prefer animal/cartoon meme clips; nothing cruel (skip a "crying cat" with a noose).
+    Plus emoji stickers/rain, the deal-with-it sunglasses, the red circle + arrow and CR emotes.
 
 ## What to collect before editing (ask once, briefly, in the user's language)
 
@@ -181,9 +185,12 @@ Look at it on the scene's background art before rendering.
 python3 $SK/scripts/gameplay_edit.py $W/plan.json --stills 2,30,60 --stills-dir $W/st   # look first
 python3 $SK/scripts/gameplay_edit.py $W/plan.json -o $W/out.mp4   # ~1.6 s per second of video
 ```
-A 3-minute battle comes out at about 90 s. Captions at `y` 0.12 (over the opponent's cards) or
-0.78; punchlines big in the middle (0.40, yellow). Game audio is loudness-normalised, kept in
-pitch when fast, pitched down in slow motion; every meme sound is synthesized (no third-party audio).
+A 3-minute battle comes out at about 90 s. Meme sounds: `{"type": "sfx", "file": "memes/x.mp3",
+"db": -6, "duck": -10, "trim": [0, 2]}` (leading silence is cut, the game ducks under it); meme
+clips: `{"type": "sticker", "video": "memes/x.mp4", "x", "y", "size": 320, "dur", "sfx": false}`
+(white frame, rounded corners, loops). Plan-level `game_db` (-4) and `meme_db` (+4) keep memes
+on top; the mix lands near -14 LUFS. To change only sounds: `--remux old.mp4 -o new.mp4` (seconds,
+no re-render). Game audio is kept in pitch when fast, pitched down in slow motion.
 
 Then sample 6–10 frames of the final video (ffmpeg -ss) and check: Kurdish shaped and
 in the right order, nothing cut at the edges, captions not hidden by panels, account name
