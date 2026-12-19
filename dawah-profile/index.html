@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وێنێن پرۆفایلێ — عمر سندي</title>
+<meta name="claude:search" content="A gallery of four circular Instagram profile pictures for an Islamic dawah account, in gold on emerald, lapis blue, night sky and black marble. Each design is shown full size with a small round preview of how it looks as a profile photo. Also called an avatar gallery or profile picture set.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e4,#08140f);--ink:light-dark(#1c1a14,#f3ead2);--soft:light-dark(#5d5545,#c9bd9c);--gold:light-dark(#9a6a16,#e2b65a);--card:light-dark(#fffaf0,#0f2018)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Naskh Arabic","Amiri",serif;overflow-x:clip}
+header{padding:40px 16px 8px;text-align:center}
+h1{font:700 clamp(32px,6vw,50px)/1.15 "Amiri",serif;margin:0 0 6px;color:var(--gold)}
+header p{margin:4px auto;max-width:640px;color:var(--soft)}
+main{max-width:1240px;margin:0 auto;padding:16px 16px 56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:24px}
+figure{margin:0;background:var(--card);border-radius:18px;padding:14px;box-shadow:0 10px 30px rgb(0 0 0/.18)}
+figure img.full{display:block;width:100%;height:auto;border-radius:12px}
+figcaption{display:flex;align-items:center;gap:14px;padding:14px 4px 4px}
+figcaption img{width:64px;height:64px;border-radius:50%;flex:none;box-shadow:0 0 0 2px var(--gold)}
+figcaption b{display:block;font:700 22px/1.2 "Amiri",serif}
+figcaption span{color:var(--soft);font-size:15px}
+</style>
+</head>
+<body>
+<header>
+  <h1>وێنێن پرۆفایلێ — عمر سندي</h1>
+  <p>٤ دیزاین بۆ ئینستاگرامێ، هەر ئێک 1080×1080. وێنەیێ خڕ یێ بچووک نیشان ددەت کا ل سەر پرۆفایلێ چاوا دیار دبیت.</p>
+  <p>بۆ پاشکەفتکرنێ: ل سەر مۆبایلێ تبلا خۆ ل سەر وێنەی بگرە و «Save image» هەلبژێرە.</p>
+</header>
+<main id="g"></main>
+<script>
+{
+  const items = [
+    ["omar-sindi-4-emerald.png", "کەسکێ زمرودی", "دَعْوَة إِلَى ٱللَّهِ — ئایەتێن النحل ١٢٥ و فصلت ٣٣ ل دۆرێ"],
+    ["omar-sindi-1-shamsa.png", "شەمسە", "ٱدْعُ إِلَىٰ سَبِيلِ رَبِّكَ — النحل ١٢٥"],
+    ["omar-sindi-2-night-mosque.png", "مزگەفتا شەڤێ", "وَمَنْ أَحْسَنُ قَوْلًا مِّمَّن دَعَآ إِلَى ٱللَّهِ — فصلت ٣٣"],
+    ["omar-sindi-3-black-marble.png", "مەڕمەڕێ ڕەش", "بَلِّغُوا عَنِّي وَلَوْ آيَةً — رواه البخاري"],
+  ];
+  document.getElementById("g").innerHTML = items.map(([src, name, note]) => `
+    <figure>
+      <img class="full" src="${src}" alt="${name}" width="1080" height="1080" loading="lazy">
+      <figcaption><img src="${src}" alt=""><div><b>${name}</b><span>${note}</span></div></figcaption>
+    </figure>`).join("");
+}
+</script>
+</body>
+</html>
