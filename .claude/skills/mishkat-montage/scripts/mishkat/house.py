@@ -1580,7 +1580,124 @@ def icon_cave(s, u):
     return orn.premul_resize(img, (int(s), int(s)))
 
 
-ICONS = {"cave": icon_cave, "cushion": icon_cushion, "cloak": icon_cloak, "kaaba": icon_kaaba, "camel": icon_camel, "spear": icon_spear, "arrows": icon_arrows, "shield_arrows": icon_shield_arrows, "thorn": icon_thorn,
+def _tooth_mask(n, cx, top, w, h, ang):
+    """One tooth in the familiar tooth-sign shape: a crown with two rounded bumps and two roots."""
+    m = Image.new("L", (n * 2, n * 2), 0)            # drawn at 2x, then reduced: smooth edges
+    d = ImageDraw.Draw(m)
+    X = lambda x: 2 * (cx - w / 2 + w * x)
+    Y = lambda y: 2 * (top + h * y)
+    d.ellipse([X(0.00), Y(0.00), X(0.56), Y(0.36)], fill=255)
+    d.ellipse([X(0.44), Y(0.00), X(1.00), Y(0.36)], fill=255)
+    d.rounded_rectangle([X(0.02), Y(0.14), X(0.98), Y(0.60)], radius=2 * w * 0.12, fill=255)
+    for side in (0, 1):
+        pts = [(0.04, 0.50), (0.46, 0.50), (0.40, 0.78), (0.32, 0.97), (0.22, 1.00), (0.15, 0.94), (0.09, 0.74)]
+        if side:
+            pts = [(1 - x, y) for x, y in pts]
+        d.polygon([(X(x), Y(y)) for x, y in pts], fill=255)
+    m = m.resize((n, n), Image.LANCZOS)
+    return m.rotate(ang, resample=Image.BICUBIC, center=(cx, top + h / 2))
+
+
+def icon_teeth(s, u):
+    """Two teeth falling out (ددان / ثَنِيَّتَاهُ), drawn as the familiar tooth sign, tilted apart,
+    with little fall marks under them. No mouth, no face, no blood."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    w = max(1, int(3 * u * SS))
+    enamel = orn.gradient_img(n, n, [(0, (255, 255, 250)), (0.55, (244, 238, 222)), (1, (222, 210, 182))], "h")
+    edge = (112, 92, 66)
+    for cx, ang, top in ((0.30, 14, 0.20), (0.70, -14, 0.16)):
+        tw, h = n * 0.36, n * 0.50
+        m = _tooth_mask(n, n * cx, n * top, tw, h, ang)
+        img.alpha_composite(orn.fill_mask(m, enamel))
+        _mask_outline(img, m, edge, 3.5 * u * SS)
+        # a soft shine on the crown
+        hl = Image.new("L", (n, n), 0)
+        ImageDraw.Draw(hl).ellipse([n * cx - tw * 0.30, n * top + h * 0.08, n * cx - tw * 0.10, n * top + h * 0.40], fill=190)
+        hl = hl.rotate(ang, resample=Image.BICUBIC, center=(n * cx, n * top + h / 2))
+        img.alpha_composite(orn.fill_mask(hl, Image.new("RGB", (n, n), (255, 255, 255))))
+    d = ImageDraw.Draw(img)
+    # fall marks: three short gold dashes under each tooth
+    for cx in (0.28, 0.72):
+        for k, dx in enumerate((-0.07, 0.0, 0.07)):
+            y = 0.80 + 0.02 * abs(k - 1)
+            d.line([(n * (cx + dx), n * y), (n * (cx + dx * 1.3), n * (y + 0.07))], fill=C["gold_dark"] + (255,), width=w)
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_chain_broken(s, u):
+    """A chain of gold links broken in the middle: a chain of narration (سەنەد) that is broken /
+    weak (مونقەتیع، دەعیف)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    w = max(1, int(3 * u * SS))
+    gold = orn.gradient_img(n, n, [(0, C["gold_pale"]), (0.5, C["gold"]), (1, C["gold_dark"])], "v")
+
+    def link(cx, cy, rx, ry, ang, gap=False):
+        m = Image.new("L", (n, n), 0)
+        d = ImageDraw.Draw(m)
+        t = ry * 0.42
+        d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=255)
+        d.ellipse([cx - rx + t, cy - ry + t, cx + rx - t, cy + ry - t], fill=0)
+        if gap:                                    # the broken link: a wedge cut out of its outer end
+            d.polygon([(cx, cy), (cx + rx * 1.3, cy - ry * 0.55), (cx + rx * 1.3, cy + ry * 0.55)], fill=0)
+        m = m.rotate(ang, resample=Image.BICUBIC, center=(cx, cy))
+        img.alpha_composite(orn.fill_mask(m, gold))
+        _mask_outline(img, m, (110, 76, 28), 2.5 * u * SS)
+
+    rx, ry = n * 0.15, n * 0.10
+    # left piece (links alternate flat / edge-on), falling slightly down to the break
+    link(n * 0.15, n * 0.36, rx, ry, -16)
+    link(n * 0.29, n * 0.41, rx * 0.95, ry * 0.42, -16)
+    link(n * 0.41, n * 0.47, rx, ry, -16, gap=True)
+    # right piece
+    link(n * 0.61, n * 0.55, rx, ry, 196, gap=True)
+    link(n * 0.73, n * 0.61, rx * 0.95, ry * 0.42, 16)
+    link(n * 0.86, n * 0.66, rx, ry, 16)
+    # red-ink spark marks at the break
+    d = ImageDraw.Draw(img)
+    for (a, b) in (((0.51, 0.36), (0.51, 0.27)), ((0.45, 0.39), (0.40, 0.31)), ((0.57, 0.39), (0.62, 0.31)),
+                   ((0.51, 0.68), (0.51, 0.77)), ((0.45, 0.65), (0.40, 0.73)), ((0.57, 0.65), (0.62, 0.73))):
+        d.line([(n * a[0], n * a[1]), (n * b[0], n * b[1])], fill=(160, 36, 28, 255), width=w)
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+def icon_books(s, u):
+    """A stack of three old bound books with gold bands, and an inkwell with a reed pen: the
+    scholars' books (ئیبن کەسیر، دەهەبی…)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    w = max(1, int(3 * u * SS))
+    d = ImageDraw.Draw(img)
+    edge = (70, 40, 22, 255)
+    books = [((0.12, 0.66, 0.80, 0.82), (128, 38, 30), (88, 24, 20)),     # bottom: red leather
+             ((0.17, 0.52, 0.76, 0.66), (30, 58, 108), (18, 36, 72)),      # middle: lapis
+             ((0.14, 0.38, 0.72, 0.52), (98, 64, 34), (66, 42, 22))]       # top: brown
+    for (x0, y0, x1, y1), col, dark in books:
+        X0, Y0, X1, Y1 = n * x0, n * y0, n * x1, n * y1
+        # page block showing on the right side
+        d.rounded_rectangle([X1 - n * 0.06, Y0 + n * 0.012, X1 + n * 0.012, Y1 - n * 0.012], radius=n * 0.01,
+                            fill=(246, 234, 206, 255), outline=edge, width=w)
+        for k in range(1, 4):
+            yy = Y0 + (Y1 - Y0) * k / 4
+            d.line([(X1 - n * 0.05, yy), (X1 + n * 0.004, yy)], fill=(200, 182, 146, 255), width=max(1, w // 2))
+        d.rounded_rectangle([X0, Y0, X1 - n * 0.05, Y1], radius=n * 0.02, fill=col + (255,), outline=edge, width=w)
+        # spine bands and a gold title cartouche
+        for bx in (X0 + n * 0.05, X0 + n * 0.08):
+            d.line([(bx, Y0 + w), (bx, Y1 - w)], fill=C["gold"] + (255,), width=w)
+        cx, cy = (X0 + X1 - n * 0.05) / 2 + n * 0.03, (Y0 + Y1) / 2
+        d.rounded_rectangle([cx - n * 0.10, cy - n * 0.028, cx + n * 0.10, cy + n * 0.028], radius=n * 0.02,
+                            fill=dark + (255,), outline=C["gold"] + (255,), width=w)
+        d.line([(cx - n * 0.06, cy), (cx + n * 0.06, cy)], fill=C["gold_pale"] + (255,), width=w)
+    # inkwell and reed pen on top
+    d.rounded_rectangle([n * 0.52, n * 0.27, n * 0.66, n * 0.38], radius=n * 0.03, fill=(40, 34, 30, 255), outline=edge, width=w)
+    d.rounded_rectangle([n * 0.555, n * 0.24, n * 0.625, n * 0.28], radius=n * 0.01, fill=C["gold"] + (255,), outline=C["gold_dark"] + (255,), width=w)
+    d.line([(n * 0.59, n * 0.27), (n * 0.80, n * 0.08)], fill=(170, 120, 60, 255), width=int(w * 2.2))
+    d.line([(n * 0.80, n * 0.08), (n * 0.83, n * 0.05)], fill=(60, 36, 20, 255), width=int(w * 1.4))
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+ICONS = {"teeth": icon_teeth, "chain_broken": icon_chain_broken, "books": icon_books, "cave": icon_cave, "cushion": icon_cushion, "cloak": icon_cloak, "kaaba": icon_kaaba, "camel": icon_camel, "spear": icon_spear, "arrows": icon_arrows, "shield_arrows": icon_shield_arrows, "thorn": icon_thorn,
          "red_line": icon_red_line, "purse": icon_purse, "kisra": icon_kisra, "rome": icon_rome, "worshipper": icon_worshipper, "worshippers": icon_worshippers, "medal": icon_medal, "mosque": icon_mosque,
          "door_closed": icon_door_closed, "door_open": icon_door_open, "arm": icon_arm, "scale": icon_scale, "prayer_rug": icon_prayer_rug, "crown": icon_crown, "helmet": icon_helmet, "armor": icon_armor, "flag": icon_flag, "swords": icon_swords, "tasbih": icon_tasbih, "heart": icon_heart, "quran": icon_quran, "sun": icon_sun, "moon": icon_moon,
          "shield": icon_shield, "bolt": icon_bolt, "storm": icon_storm, "lantern": icon_lantern,

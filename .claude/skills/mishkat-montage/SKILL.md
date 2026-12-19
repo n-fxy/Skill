@@ -273,6 +273,12 @@ caption, with one short Badini line on what the review caught and what you fixed
      that give the answer before the end (clip 1217: the Arabic reading and its translation
      at the start, and «شەش جارا بەحسێ ئەبو بەکری بێ کرن» in the middle). If the clip
      itself opens on the hook line, start there and skip the cold-open copy.
+   - **A story the speaker calls weak (دەعیف).** Always keep his verdict in the cut. Never
+     state the story as fact in the title, on the cover or in the caption. Ask it as a
+     question instead, and put his verdict in the caption. Clip 1219 (Abu Ubayda, the helmet
+     rings) did this: the title was «ب دەڤێ خوە دەرێخستن…\nئەڤ ڕیوایەتە سەحیحە؟» and the
+     caption quoted «سەنەدا ڤێ مەسەلێ… دەعیفە». The hook title must also stay clear of the
+     logo, at about 19–20 letters per line at size 60.
    - **End on the most shareable line** (a short, quotable verdict such as «پێغەمبەر ﷺ و
      سەحابی خەتا سۆرن»), so the last thing people hear is worth sending on.
    - **When to post.** The owner's Instagram audience data (Dec 2026, GMT+3, Duhok time) shows
@@ -435,7 +441,7 @@ worship), worshippers (a row praying: people worshipping), medal (a great virtue
 becoming Muslim), door_closed (hiding, fear), door_open (openness), arm (strength), kisra (Persian
 state: Taq Kasra arch), rome (Roman state: temple front), spear (رمح), arrows (تیر),
 shield_arrows (taking the blows himself: خوە دا بەر), thorn (ستری), red_line (خەتا سۆر),
-purse (generosity: مەرد / الجود), kaaba (کەعبە), camel (the hijra: هجرەت), cushion (reclining: پالڤەدای), cloak (putting one's clothes in order: خوە تەرتیب کر), cave (the cave, غار: a rocky hill with a dark mouth; never draw anyone inside). In a `pair`, each item may
+purse (generosity: مەرد / الجود), kaaba (کەعبە), camel (the hijra: هجرەت), cushion (reclining: پالڤەدای), cloak (putting one's clothes in order: خوە تەرتیب کر), cave (the cave, غار: a rocky hill with a dark mouth; never draw anyone inside), teeth (two teeth falling out, ددان: the familiar tooth sign, no mouth, no blood), chain_broken (a chain of narration, سەنەد, broken: a weak or مونقەتیع report), books (scholars' books with an inkwell). In a `pair`, each item may
 have its own `strike_at`. `hadith`/`quote` and `verse` accept `lines` (explicit line
 breaks; `text` must equal the lines joined by spaces). `"watermark": false` hides the
 logo on one scene.
