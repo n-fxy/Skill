@@ -321,6 +321,12 @@ caption, with one short Badini line on what the review caught and what you fixed
        Default: **18:00–19:00 local**, the next day that is not today if the clip is ready
        after 18:00. Re-check `getBestTimeToPostByNetwork` for the coming week each time.
        Pick a minute off the hour (e.g. 18:10).
+       **How often matters more than the hour.** In Nov 2026 there were 31 reels (1–2 a day),
+       averaging ~1,035 reach each. From 1–17 Dec there were 7, averaging ~513. Followers
+       always gave ~100–150; the difference was non-followers. Advise the owner to post one
+       clip a day. Before choosing a topic, check that it did not go out in the last month
+       (clip 1217, Abu Bakr, repeated the 28 Nov reel «ابو بكر د قورئانێ دا» and reached only
+       37 non-followers).
      - **How** (worked for clip 1217, 17 Dec 2026). Windsor's `create_video_post` publishes
        at once (its API cannot schedule), so use it only when the owner says "now".
        Scheduling goes through Metricool `createScheduledPost`: blogId 8935240,
