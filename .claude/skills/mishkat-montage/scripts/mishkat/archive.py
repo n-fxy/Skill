@@ -215,6 +215,8 @@ class _Card:
         ax, ay = cx + tag_side * self.card.width * 0.30, cy + half - 34 * u
         swing = 9 * math.exp(-4 * pt) * math.cos(9 * pt) + 4 * tag_side
         tx, ty = ax + tag_side * 30 * u, ay + 118 * u
+        m = 40 * u + tag.width / 2                  # owner: the label never leaves the frame
+        tx = min(max(tx, m), img.width - m)
         d = ImageDraw.Draw(img)
         d.line([(ax, ay), (tx, ty - tag.height / 2)], fill=(214, 182, 120, int(230 * ease_out(min(1, pt * 3)))),
                width=max(1, int(3 * u)))
@@ -335,6 +337,7 @@ class ArchiveIcon(S.Scene):
         if self.animated:
             self.cardobj.card = self._card_at(t)
         self.cardobj.draw(img, W / 2, cy, self._rel("card_at") or 0.0, t, strike=self._rel("strike_at"), circle=self._rel("circle_at"),
+                          tag_side=int(self.spec.get("tag_side", 0)),   # owner: label hangs centred under its card
                           tag_at=self._rel("label_at"), tag2_at=self._rel("label2_at"))
         if self.seal is not None:
             ta = float(self.spec.get("seal_at", self.start + 1.0)) - self.start

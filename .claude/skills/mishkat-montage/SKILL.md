@@ -116,7 +116,7 @@ caption, with one short Badini line on what the review caught and what you fixed
    (lapis). This gives an aged **lapis-blue** paper board (gold flecks, gold girih
    watermark, dark navy edges; the owner rejected the reference's brown board as
    "theirs"); `icon`/`pair` become vintage cut-out cards that drop in and get pinned,
-   with a hanging red cartouche tag for the label; `strike_at` becomes a red-ink brush X;
+   with a hanging red cartouche tag for the label (owner, clip 1219: «ئاخڤتن نەدگەل لوگویە», a long tag hung off to the left and was cut by the frame; so the tag now hangs centred under its card and is kept inside the frame; `tag_side: -1` on a scene brings back the side hang); `strike_at` becomes a red-ink brush X;
    `circle_at` draws a red-ink circle around a card; `seal`/`seal_at` stamps a red wax
    seal; `name` becomes a manuscript leaf (name in ink, epithet in red ink) with the
    portrait as a pinned photo; `quote`/`hadith` become a letter with a headpiece and a wax
