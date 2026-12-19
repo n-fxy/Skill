@@ -22,8 +22,10 @@ plan.json
     {"from": 0.5, "to": 3, "speed": 1},
     {"from": 3, "to": 9, "speed": 5},                 // speed >= 3 shows the fast-forward badge
     {"from": 178.4, "to": 180.8, "speed": 0.5, "replay": true},   // slow-motion replay
-    {"hold": 2.0, "at": 184.0}                          // freeze frame
-  ],
+    {"hold": 1.6, "at": 22.6, "zoom": [90, 601, 2.6], "gray": true},  // mid-video meme freeze:
+                                                      //   grey, punch-in on a spot, silent game audio
+    {"hold": 2.0, "at": 184.0}                          // freeze frame (the last hold = end card)
+  ],                            // a gap between segments = jump cut ("cut_sfx": "whoosh" on each)
   "zooms": [ {"from": 15.4, "to": 19.3, "cx": 300, "cy": 260, "z": 1.6, "ease": 0.35,
               "replay": false} ],                       // cx/cy in source px
   "events": [                   // "at" = source time (first pass; "replay": true = the replay)
@@ -44,9 +46,11 @@ plan.json
     // real meme sounds / meme clips the user asked for (downloaded per video into the work dir)
     {"at": 58.4, "type": "sfx", "file": "memes/fahhh.mp3", "db": -7, "duck": -9, "trim": [0, 2.0]},
     {"at": 90.0, "type": "sticker", "video": "memes/huh_cat.mp4", "x": 0.75, "y": 0.6, "size": 360,
-     "dur": 2.0}                                      // framed meme clip (mp4/gif), loops
+     "dur": 2.0},                                     // framed meme clip (mp4/gif), loops
+    {"at": 68.6, "type": "card", "video": "memes/card_few.mp4", "dur": 1.9},   // full-width time card
+    {"hold_at": 22.6, "off": 0.2, "type": "sfx", "file": "memes/censor.mp3"}  // timed inside a freeze
   ],
-  "ff_badge": true, "replay_badge": "بە هێواشی",
+  "ff_badge": true, "replay_badge": "بە هێواشی", "cut_sfx": "whoosh",
   "end": {"text": "@janaral_cr", "sub": "فۆڵۆ بکە بۆ یاری زیاتر", "y": 0.62}   // on the last hold
 }
 Captions pop with a soft "pop" sound unless "sfx": false. sx/sy are source-frame pixels and follow
@@ -481,6 +485,11 @@ class Timeline:
 def ev_time(ev, tl):
     if "out" in ev:
         return float(ev["out"])
+    if "hold_at" in ev:
+        for s in tl.segs:
+            if s["speed"] == 0 and abs(s["src0"] - float(ev["hold_at"])) < 1e-3:
+                return s["out0"] + float(ev.get("off", 0.0))
+        return None
     return tl.out_of(float(ev["at"]), ev.get("replay", False))
 
 
@@ -525,6 +534,12 @@ def main():
         if t0 is None or t1 is None:
             continue
         zooms.append(dict(z, t0=t0, t1=max(t1, t0 + 0.1)))
+    for s in tl.segs:
+        if s["speed"] == 0 and s.get("zoom"):
+            cx_, cy_, z_ = s["zoom"]
+            d = s["out1"] - s["out0"]
+            zooms.append({"cx": cx_, "cy": cy_, "z": z_, "t0": s["out0"], "t1": s["out1"],
+                          "ease": min(0.35, d / 3), "ease_out": 1e-3})
 
     # ---- sprites
     caps = []
@@ -557,6 +572,22 @@ def main():
                 from royale.icons import icon
                 frames, efps = [icon(ev["name"], size, base)], 1.0
             stickers.append((ev, [rgba_np(f) for f in frames], efps))
+    cards = []
+    for ev in events:
+        if ev["type"] == "card":
+            vp = ev["video"] if os.path.isabs(ev["video"]) else os.path.join(base, ev["video"])
+            out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                  "stream=width,height,avg_frame_rate", "-of", "json", vp],
+                                 capture_output=True, text=True, check=True).stdout
+            st = json.loads(out)["streams"][0]
+            n_, d_ = (st.get("avg_frame_rate") or "25/1").split("/")
+            cfps = min(30.0, float(n_) / float(d_)) if float(d_) else 25.0
+            cw_ = OW
+            chh = int(int(st["height"]) * OW / int(st["width"])) // 2 * 2
+            raw = subprocess.run(["ffmpeg", "-v", "error", "-i", vp, "-vf", f"fps={cfps},scale={cw_}:{chh}:flags=lanczos",
+                                  "-frames:v", "120", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                                 capture_output=True, check=True).stdout
+            cards.append((ev, np.frombuffer(raw, np.uint8).reshape(-1, chh, cw_, 3), cfps))
     rains = []
     for ev in events:
         if ev["type"] == "rain":
@@ -594,7 +625,8 @@ def main():
         best = (0.0, None)
         for z in zooms:
             e = z.get("ease", 0.35)
-            w = smooth((t - z["t0"]) / e) * (1 - smooth((t - (z["t1"] - e)) / e))
+            eo = z.get("ease_out", e)
+            w = smooth((t - z["t0"]) / e) * (1 - smooth((t - (z["t1"] - eo)) / eo))
             if t < z["t0"] or t > z["t1"]:
                 w = 0.0
             if w > best[0]:
@@ -690,6 +722,10 @@ def main():
                 yy = -80 * U + (Y + 80 * U) * min(1.0, lt / fall)
                 a = min(1.0, (ev.get("dur", 2.5) - lt) / 0.15)
                 blend(canvas, shades[id(ev)], X, yy, 1.0, a)
+        # freeze frame: grey it out ("meme freeze")
+        if seg["speed"] == 0 and seg.get("gray") and seg is not tl.segs[-1]:
+            g_ = cv2.cvtColor(canvas, cv2.COLOR_RGB2GRAY)
+            canvas[:] = (np.repeat(g_[:, :, None], 3, 2) * 0.95).astype(np.uint8)
         # replay tint
         if seg.get("replay"):
             canvas[:] = (canvas.astype(np.float32) * np.float32(0.92) +
@@ -740,6 +776,14 @@ def main():
                 s *= 1 + 0.015 * math.sin(lt * 9)
                 a = min(1.0, lt / 0.06, (d - lt) / 0.14)
                 blend(canvas, spr, ev.get("x", 0.5) * OW, ev.get("y", 0.12) * OH, s, a, ev.get("tilt", 0))
+        # full-screen time cards
+        for ev, cf, cfps in cards:
+            lt = t - ev["t"]
+            if 0 <= lt < ev.get("dur", 2.0):
+                fr = cf[min(len(cf) - 1, int(lt * cfps))] if not ev.get("loop") else cf[int(lt * cfps) % len(cf)]
+                y0 = (OH - fr.shape[0]) // 2
+                canvas[:] = (canvas.astype(np.float32) * 0.15).astype(np.uint8)
+                canvas[max(0, y0):max(0, y0) + fr.shape[0]] = fr[max(0, -y0):max(0, -y0) + OH]
         # end card on the final hold
         last = tl.segs[-1]
         if end_sprites and t >= last["out0"] and last["speed"] == 0:
@@ -836,6 +880,11 @@ def main():
     if plan.get("ff_badge", True):
         sfx_list += [(s["out0"], "zip", None) for s in tl.segs if s["speed"] >= 3]
     sfx_list += [(s["out0"], "tapestop", None) for s in tl.segs if s.get("replay")]
+    if plan.get("cut_sfx"):
+        for a, b in zip(tl.segs, tl.segs[1:]):
+            if a["speed"] and b["speed"] and not a.get("replay") and not b.get("replay") \
+                    and abs(b["src0"] - a["src1"]) > 0.1:
+                sfx_list.append((max(0.0, b["out0"] - 0.12), plan["cut_sfx"], None))
     cache = {}
     for t, kind, db in sfx_list:
         if kind not in cache:

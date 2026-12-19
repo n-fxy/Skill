@@ -72,9 +72,13 @@ Skill root: the folder containing this file (call it `$SK`). Scripts are in `$SK
     never «خراپ بیت» (be naughty).
 13. **"Edit my game, normal, with a bit of comedy"** (the user's own battle recording, e.g.
     «ڤی گیمی ئێدێت کێ بەس نە ب ڤی ستایلی، هەما عادی… پجەک قشمەری»): do NOT use the animated
-    montage look. Use `gameplay_edit.py` (below): the recording stays on screen, boring parts
-    fast-forwarded (x4–x6 badge), tower hits zoomed with a punch, a slow-motion replay of the
-    winning moment. **No Kurdish text at all** («ئاخڤتنێن کوردی هەمیا راکە») — only "GG", the
+    montage look. Use `gameplay_edit.py` (below): the recording stays on screen at NORMAL
+    speed — **no fast-forward / x8** («نەکە 8 زاید یەعنی سەریع»): boring parts are CUT
+    (jump cuts with a whoosh, SpongeBob time cards "2 Hours Later" / "A Few Moments Later" over
+    the big jumps), tower hits zoomed with a punch, grey freeze-frame zooms as gags (e.g. our
+    HP + censor beeps 🤬, "Sudden Death" + kermit + "oh my god", the last HP + 👀 + suspense),
+    a slow-motion replay of the winning moment. **All of it comedy** («بلا هەمی قشمەری بت»):
+    a meme every 2–3 seconds from start to end. **No Kurdish text at all** («ئاخڤتنێن کوردی هەمیا راکە») — only "GG", the
     x5 / 0.5x badges and @janaral_cr. The comedy is **real memes, many of them** («meme گەلەکا
     بینە»): a meme sound or meme clip every few seconds, each on the moment it fits
     (fahhh when our tower is hit, vine boom, bruh, huh + huh cat, emotional damage + sad hamster,
@@ -184,16 +188,20 @@ Look at it on the scene's background art before rendering.
 ```bash
 # 1. Map the battle: contact sheets every 3 s; a per-second table of the clock and the four
 #    tower HP labels (crop + upscale them) gives every hit; 4 fps sheets around each hit.
-# 2. Write plan.json (format in the script's docstring): segments (speed 1 for action,
-#    x2 for walking troops, x4–x6 for nothing happening, a 0.5x "replay": true of the win,
-#    a final "hold" with the end card), zooms on the tower being hit (source px), events:
+# 2. Write plan.json (format in the script's docstring): segments (all speed 1 — the user
+#    does not want fast-forward — with gaps = jump cuts, "cut_sfx": "whoosh", "ff_badge": false;
+#    mid-video {"hold", "at", "zoom": [cx, cy, z], "gray": true} meme freezes; a 0.5x
+#    "replay": true of the win; a final "hold" with the end card), zooms on the tower being
+#    hit (source px), "card" events (full-width time-card clip over a cut), events:
 #    caption / sticker (CR emote, "emoji", or the user's "image") / rain / shades / circle /
 #    sfx (boom sad scratch heart airhorn tada ding boing zip tapestop + pack sounds) /
 #    shake / flash / punch. "at" is source time ("replay": true for the replay), "out" output time.
 python3 $SK/scripts/gameplay_edit.py $W/plan.json --stills 2,30,60 --stills-dir $W/st   # look first
 python3 $SK/scripts/gameplay_edit.py $W/plan.json -o $W/out.mp4   # ~1.6 s per second of video
 ```
-A 3-minute battle comes out at about 90 s. Meme sounds: `{"type": "sfx", "file": "memes/x.mp3",
+A 5-minute battle comes out at about 2 minutes. Events inside a freeze use
+`"hold_at": <the hold's at>, "off": seconds` instead of "at". A zoom that starts right after a
+freeze must start a hair later (e.g. 305.47 for a hold at 305.45) or it covers the freeze. Meme sounds: `{"type": "sfx", "file": "memes/x.mp3",
 "db": -6, "duck": -10, "trim": [0, 2]}` (leading silence is cut, the game ducks under it); meme
 clips: `{"type": "sticker", "video": "memes/x.mp4", "x", "y", "size": 320, "dur", "sfx": false}`
 (white frame, rounded corners, loops). Plan-level `game_db` (-4) and `meme_db` (+4) keep memes
