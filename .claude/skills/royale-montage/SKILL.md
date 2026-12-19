@@ -85,6 +85,14 @@ Skill root: the folder containing this file (call it `$SK`). Scripts are in `$SK
     (swap to `AAAPo` for the bigger mp4). Download them per video into the work dir, never into
     the repo. Prefer animal/cartoon meme clips; nothing cruel (skip a "crying cat" with a noose).
     Plus emoji stickers/rain, the deal-with-it sunglasses, the red circle + arrow and CR emotes.
+    **Every new game gets NEW memes** («مێمێ زێدەکە یێت جدید»): don't repeat the last video's
+    set. Game 2 used e.g. among-us reveal + sus cat (opener), let him cook, MLG hitmarker,
+    sheesh + pointing cat, minecraft "hmm", chipi chipi cat, boom headshot, yippee cat,
+    "a few moments later" / "2000 years later" (SpongeBob cards, on fast-forward / +120 s),
+    metal-gear "!", nani + shocked Pikachu, goofy horn, sad trombone + banana cat, Pedro raccoon,
+    gigachad (x3 elixir), SpongeBob laugh, sad violin cat, Jeopardy music in the 10-1 countdown,
+    "Mr Stark I don't feel so good" when the tiebreaker drains the towers, GTA "wasted" in the
+    replay, coffin-dance cats on the kill, "Directed by Robert B. Weide" on the end card.
 
 ## What to collect before editing (ask once, briefly, in the user's language)
 
