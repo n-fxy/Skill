@@ -8,7 +8,7 @@ automatically in any session that has this repository selected.
 ## Usage
 
 Start a Claude Code session with this repository, send a narrated clip plus the
-account name (and the narration text for Kurdish), and say:
+account name, and say:
 
 > منتج عليه
 
@@ -16,6 +16,10 @@ Style: zar-afshan manuscript paper, lapis lazuli and night-sky backgrounds,
 girih star lattices, shamsa medallions, mihrab-arch name cards with a hanging
 lamp, gold Qur'an verses, illuminated quote cards, word-by-word Naskh subtitles,
 Islamic-geometry transitions. No music.
+
+Kurdish Badini narration is transcribed automatically when the environment's
+network allows `huggingface.co` and `us.aws.cdn.hf.co` (first run downloads a
+2.4 GB model); otherwise, or for Sorani, send the narration text too.
 
 ## Use it in every session (without selecting this repo)
 
