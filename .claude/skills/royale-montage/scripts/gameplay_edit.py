@@ -24,6 +24,7 @@ plan.json
     {"from": 178.4, "to": 180.8, "speed": 0.5, "replay": true},   // slow-motion replay
     {"hold": 1.6, "at": 22.6, "zoom": [90, 601, 2.6], "gray": true},  // mid-video meme freeze:
                                                       //   grey, punch-in on a spot, silent game audio
+    {"from": 71.0, "to": 71.9, "speed": 1, "zoom": [89, 300, 2.8]},  // "again!" repeat, zoomed
     {"hold": 2.0, "at": 184.0}                          // freeze frame (the last hold = end card)
   ],                            // a gap between segments = jump cut ("cut_sfx": "whoosh" on each)
   "zooms": [ {"from": 15.4, "to": 19.3, "cx": 300, "cy": 260, "z": 1.6, "ease": 0.35,
@@ -48,8 +49,10 @@ plan.json
     {"at": 90.0, "type": "sticker", "video": "memes/huh_cat.mp4", "x": 0.75, "y": 0.6, "size": 360,
      "dur": 2.0},                                     // framed meme clip (mp4/gif), loops
     {"at": 68.6, "type": "card", "video": "memes/card_few.mp4", "dur": 1.9},   // full-width time card
-    {"hold_at": 22.6, "off": 0.2, "type": "sfx", "file": "memes/censor.mp3"}  // timed inside a freeze
+    {"hold_at": 22.6, "off": 0.2, "type": "sfx", "file": "memes/censor.mp3"}, // timed inside a freeze
+    {"seg": 5, "off": 0.55, "type": "fry", "dur": 0.7}   // in segment #5 (e.g. a zoomed repeat)
   ],
+  "music": [{"file": "memes/sneaky_snitch.mp3", "at": 2, "to": 68, "db": -17}],  // looped bed
   "ff_badge": true, "replay_badge": "بە هێواشی", "cut_sfx": "whoosh",
   "end": {"text": "@janaral_cr", "sub": "فۆڵۆ بکە بۆ یاری زیاتر", "y": 0.62}   // on the last hold
 }
@@ -485,6 +488,9 @@ class Timeline:
 def ev_time(ev, tl):
     if "out" in ev:
         return float(ev["out"])
+    if "seg" in ev:
+        k = int(ev["seg"])
+        return tl.segs[k]["out0"] + float(ev.get("off", 0.0)) if 0 <= k < len(tl.segs) else None
     if "hold_at" in ev:
         for s in tl.segs:
             if s["speed"] == 0 and abs(s["src0"] - float(ev["hold_at"])) < 1e-3:
@@ -535,11 +541,12 @@ def main():
             continue
         zooms.append(dict(z, t0=t0, t1=max(t1, t0 + 0.1)))
     for s in tl.segs:
-        if s["speed"] == 0 and s.get("zoom"):
+        if s.get("zoom"):
             cx_, cy_, z_ = s["zoom"]
             d = s["out1"] - s["out0"]
+            e_ = min(0.35, d / 3) if s["speed"] == 0 else s.get("zoom_ease", 0.08)
             zooms.append({"cx": cx_, "cy": cy_, "z": z_, "t0": s["out0"], "t1": s["out1"],
-                          "ease": min(0.35, d / 3), "ease_out": 1e-3})
+                          "ease": e_, "ease_out": 1e-3, "_seg": True})
 
     # ---- sprites
     caps = []
@@ -629,7 +636,7 @@ def main():
             w = smooth((t - z["t0"]) / e) * (1 - smooth((t - (z["t1"] - eo)) / eo))
             if t < z["t0"] or t > z["t1"]:
                 w = 0.0
-            if w > best[0]:
+            if w > best[0] or (z.get("_seg") and w > 0 and w >= best[0] - 1e-6):
                 best = (w, z)
         w, z = best
         zcx, zcy, zz = (cx0 + cx1) / 2, (cy0 + cy1) / 2, 1.0
@@ -735,6 +742,17 @@ def main():
             if ev["type"] == "flash" and 0 <= t - ev["t"] < ev.get("dur", 0.18):
                 a = 1 - (t - ev["t"]) / ev.get("dur", 0.18)
                 canvas[:] = (canvas * (1 - 0.75 * a) + 255 * 0.75 * a).astype(np.uint8)
+        # deep fry (meme look): crushed contrast, hot saturation, red push
+        for ev in events:
+            if ev["type"] == "fry" and 0 <= t - ev["t"] < ev.get("dur", 0.8):
+                a = ev.get("amount", 1.0)
+                c = canvas.astype(np.float32)
+                g_ = c.mean(2, keepdims=True)
+                c = g_ + (c - g_) * (1 + 1.4 * a)
+                c = (c - 128) * (1 + 0.7 * a) + 128
+                c += np.float32([28, -4, -18]) * a
+                c = np.clip(c, 0, 255).astype(np.uint8)
+                canvas[:] = cv2.addWeighted(c, 1.8, cv2.GaussianBlur(c, (0, 0), 2.0), -0.8, 0)
         # stickers
         for ev, frames, efps in stickers:
             lt = t - ev["t"]
@@ -850,6 +868,27 @@ def main():
             y[:fade] *= r
             y[-fade:] *= r[::-1]
         mix[o0:o0 + n] += y * (10 ** (gdb / 20))
+    # music beds (e.g. Kevin MacLeod CC BY tracks): looped between out0/out1 (or source at/to)
+    for mu in plan.get("music", []):
+        if "out0" in mu:
+            m0, m1 = float(mu["out0"]), float(mu["out1"])
+        else:
+            m0, m1 = tl.out_of(float(mu["at"])), tl.out_of(float(mu["to"]))
+        if m0 is None or m1 is None or m1 <= m0:
+            continue
+        fp = mu["file"] if os.path.isabs(mu["file"]) else os.path.join(base, mu["file"])
+        x = load_sound(fp, mu.get("trim"))
+        n = int((m1 - m0) * SR)
+        reps = int(np.ceil(n / len(x))) + 1
+        y = np.concatenate([x] * reps)[int(mu.get("start", 0) * SR):][:n].copy()
+        fd = min(len(y) // 2, int(mu.get("fade", 0.5) * SR))
+        if fd > 0:
+            r_ = np.linspace(0, 1, fd, dtype=np.float32)[:, None]
+            y[:fd] *= r_
+            y[-fd:] *= r_[::-1]
+        i0 = int(m0 * SR)
+        j0 = min(total_n, i0 + len(y))
+        mix[i0:j0] += y[: j0 - i0] * (10 ** (mu.get("db", -18) / 20))
     # duck the game under real meme sounds so they read clearly
     duck = np.ones(total_n, np.float32)
     r = int(0.08 * SR)

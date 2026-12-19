@@ -78,7 +78,15 @@ Skill root: the folder containing this file (call it `$SK`). Scripts are in `$SK
     the big jumps), tower hits zoomed with a punch, grey freeze-frame zooms as gags (e.g. our
     HP + censor beeps 🤬, "Sudden Death" + kermit + "oh my god", the last HP + 👀 + suspense),
     a slow-motion replay of the winning moment. **All of it comedy** («بلا هەمی قشمەری بت»):
-    a meme every 2–3 seconds from start to end. **No Kurdish text at all** («ئاخڤتنێن کوردی هەمیا راکە») — only "GG", the
+    a meme every 2–3 seconds from start to end. When the user says it is still not funny
+    enough («گەلەک قشمەریا بکە تێدا، گەلەک بکەنی بن»), use the stronger edit grammar:
+    "again! AGAIN!" rewinds of the best hit (⏪ + rewind sound, each repeat zoomed closer,
+    the last one deep-fried with a bass-boosted vine boom), full-screen reaction cutaways
+    (crying SpongeBob when our tower is hit, shocked Pikachu, laughing Squidward, coffin-dance
+    cats on the kill), goofy music beds under the calm parts (Kevin MacLeod "Sneaky Snitch",
+    "Fluffing a Duck", "Investigations", CC BY 4.0: credit them in the caption), the CR
+    emotes with their sounds (laughing king + He He He Ha at the win, screaming king in a
+    rage freeze), cartoon run/slip/bonk sounds on troop moves. **No Kurdish text at all** («ئاخڤتنێن کوردی هەمیا راکە») — only "GG", the
     x5 / 0.5x badges and @janaral_cr. The comedy is **real memes, many of them** («meme گەلەکا
     بینە»): a meme sound or meme clip every few seconds, each on the moment it fits
     (fahhh when our tower is hit, vine boom, bruh, huh + huh cat, emotional damage + sad hamster,
@@ -201,7 +209,11 @@ python3 $SK/scripts/gameplay_edit.py $W/plan.json -o $W/out.mp4   # ~1.6 s per s
 ```
 A 5-minute battle comes out at about 2 minutes. Events inside a freeze use
 `"hold_at": <the hold's at>, "off": seconds` instead of "at". A zoom that starts right after a
-freeze must start a hair later (e.g. 305.47 for a hold at 305.45) or it covers the freeze. Meme sounds: `{"type": "sfx", "file": "memes/x.mp3",
+freeze must start a hair later (e.g. 305.47 for a hold at 305.45) or it covers the freeze.
+Repeats: list the same short range again as its own segment with `"zoom": [cx, cy, z]`
+(any segment can carry one) and time its events with `"seg": <segment index>, "off": s`.
+`{"type": "fry", "dur": 0.7}` deep-fries the picture; plan-level `"music": [{"file", "at", "to",
+"db": -17, "fade", "start"}]` loops a bed under the game (memes duck it too). Meme sounds: `{"type": "sfx", "file": "memes/x.mp3",
 "db": -6, "duck": -10, "trim": [0, 2]}` (leading silence is cut, the game ducks under it); meme
 clips: `{"type": "sticker", "video": "memes/x.mp4", "x", "y", "size": 320, "dur", "sfx": false}`
 (white frame, rounded corners, loops). Plan-level `game_db` (-4) and `meme_db` (+4) keep memes
