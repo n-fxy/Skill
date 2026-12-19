@@ -337,7 +337,6 @@ class ArchiveIcon(S.Scene):
         if self.animated:
             self.cardobj.card = self._card_at(t)
         self.cardobj.draw(img, W / 2, cy, self._rel("card_at") or 0.0, t, strike=self._rel("strike_at"), circle=self._rel("circle_at"),
-                          tag_side=int(self.spec.get("tag_side", 0)),   # owner: label hangs centred under its card
                           tag_at=self._rel("label_at"), tag2_at=self._rel("label2_at"))
         if self.seal is not None:
             ta = float(self.spec.get("seal_at", self.start + 1.0)) - self.start

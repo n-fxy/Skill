@@ -116,7 +116,7 @@ caption, with one short Badini line on what the review caught and what you fixed
    (lapis). This gives an aged **lapis-blue** paper board (gold flecks, gold girih
    watermark, dark navy edges; the owner rejected the reference's brown board as
    "theirs"); `icon`/`pair` become vintage cut-out cards that drop in and get pinned,
-   with a hanging red cartouche tag for the label (owner, clip 1219: «ئاخڤتن نەدگەل لوگویە», a long tag hung off to the left and was cut by the frame; so the tag now hangs centred under its card and is kept inside the frame; `tag_side: -1` on a scene brings back the side hang); `strike_at` becomes a red-ink brush X;
+   with a hanging red cartouche tag for the label (it hangs to the side as always; a long tag is pushed in so the frame never cuts it); `strike_at` becomes a red-ink brush X;
    `circle_at` draws a red-ink circle around a card; `seal`/`seal_at` stamps a red wax
    seal; `name` becomes a manuscript leaf (name in ink, epithet in red ink) with the
    portrait as a pinned photo; `quote`/`hadith` become a letter with a headpiece and a wax
@@ -279,6 +279,7 @@ caption, with one short Badini line on what the review caught and what you fixed
      rings) did this: the title was «ب دەڤێ خوە دەرێخستن…\nئەڤ ڕیوایەتە سەحیحە؟» and the
      caption quoted «سەنەدا ڤێ مەسەلێ… دەعیفە». The hook title must also stay clear of the
      logo, at about 19–20 letters per line at size 60.
+   - **The picture must match the sentence it sits on.** Owner, clip 1219: «ئەو لوگۆیێ وێ ڕستێ دگەل ئاخڤتنێ نائێت، لوگۆیەکێ دی دگەل ئاخڤتنێ بیت». The medal under «فەدائیلێت وی گەلەکن» (his virtues are many) did not fit, so it became the `virtues` scroll. Before rendering, read each icon card next to its sentence and ask whether a viewer would link the two at once; a modern award, a generic symbol or a near-miss gets redrawn. "Logo" (لوگۆ) is how the owner names an icon card; when the owner says the logo does not fit the speech, change the picture and leave the tag where it was.
    - **End on the most shareable line** (a short, quotable verdict such as «پێغەمبەر ﷺ و
      سەحابی خەتا سۆرن»), so the last thing people hear is worth sending on.
    - **When to post.** The owner's Instagram audience data (Dec 2026, GMT+3, Duhok time) shows
@@ -441,7 +442,7 @@ worship), worshippers (a row praying: people worshipping), medal (a great virtue
 becoming Muslim), door_closed (hiding, fear), door_open (openness), arm (strength), kisra (Persian
 state: Taq Kasra arch), rome (Roman state: temple front), spear (رمح), arrows (تیر),
 shield_arrows (taking the blows himself: خوە دا بەر), thorn (ستری), red_line (خەتا سۆر),
-purse (generosity: مەرد / الجود), kaaba (کەعبە), camel (the hijra: هجرەت), cushion (reclining: پالڤەدای), cloak (putting one's clothes in order: خوە تەرتیب کر), cave (the cave, غار: a rocky hill with a dark mouth; never draw anyone inside), teeth (two teeth falling out, ددان: the familiar tooth sign, no mouth, no blood), chain_broken (a chain of narration, سەنەد, broken: a weak or مونقەتیع report), books (scholars' books with an inkwell). In a `pair`, each item may
+purse (generosity: مەرد / الجود), kaaba (کەعبە), camel (the hijra: هجرەت), cushion (reclining: پالڤەدای), cloak (putting one's clothes in order: خوە تەرتیب کر), cave (the cave, غار: a rocky hill with a dark mouth; never draw anyone inside), teeth (two teeth falling out, ددان: the familiar tooth sign, no mouth, no blood), chain_broken (a chain of narration, سەنەد, broken: a weak or مونقەتیع report), books (scholars' books with an inkwell), virtues (an unrolled scroll whose lines each open with a gold star: «فەدائیلێت وی گەلەکن», many merits; use it, not `medal`, for a companion's virtues). In a `pair`, each item may
 have its own `strike_at`. `hadith`/`quote` and `verse` accept `lines` (explicit line
 breaks; `text` must equal the lines joined by spaces). `"watermark": false` hides the
 logo on one scene.

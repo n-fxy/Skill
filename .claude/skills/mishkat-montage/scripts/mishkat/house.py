@@ -1697,7 +1697,45 @@ def icon_books(s, u):
     return orn.premul_resize(img, (int(s), int(s)))
 
 
-ICONS = {"teeth": icon_teeth, "chain_broken": icon_chain_broken, "books": icon_books, "cave": icon_cave, "cushion": icon_cushion, "cloak": icon_cloak, "kaaba": icon_kaaba, "camel": icon_camel, "spear": icon_spear, "arrows": icon_arrows, "shield_arrows": icon_shield_arrows, "thorn": icon_thorn,
+def icon_virtues(s, u):
+    """An unrolled scroll listing many merits, each line opened by a gold star: «فەدائیلێت وی گەلەکن»
+    (his virtues are many)."""
+    n = int(s * SS)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    w = max(1, int(3 * u * SS))
+    edge = (96, 66, 36, 255)
+    # parchment sheet
+    d.rectangle([n * 0.22, n * 0.13, n * 0.78, n * 0.87], fill=(244, 230, 196, 255), outline=edge, width=w)
+    d.rectangle([n * 0.25, n * 0.16, n * 0.75, n * 0.84], outline=(176, 42, 32, 255), width=max(1, w // 2))
+    # wooden rollers with gold knobs, top and bottom
+    for y in (0.115, 0.885):
+        d.rounded_rectangle([n * 0.17, n * (y - 0.035), n * 0.83, n * (y + 0.035)], radius=n * 0.03,
+                            fill=(132, 86, 44, 255), outline=edge, width=w)
+        d.line([(n * 0.19, n * (y - 0.012)), (n * 0.81, n * (y - 0.012))], fill=(176, 124, 70, 255), width=w)
+        for x in (0.135, 0.865):
+            r = n * 0.042
+            d.ellipse([n * x - r, n * y - r, n * x + r, n * y + r], fill=C["gold"] + (255,), outline=C["gold_dark"] + (255,), width=w)
+    # rows: a gold star (right, where the line starts) and a line of ink writing
+    ink = (58, 38, 22, 255)
+    for i, y in enumerate((0.27, 0.385, 0.50, 0.615, 0.73)):
+        cx, cy = n * 0.67, n * y
+        m = Image.new("L", (n, n), 0)
+        ImageDraw.Draw(m).polygon(orn.star_pts(cx, cy, n * 0.045, n * 0.022, 8, rot=math.pi / 8), fill=255)
+        img.alpha_composite(orn.fill_mask(m, orn.gold_fill(n, n, radial=True)))
+        d = ImageDraw.Draw(img)
+        d.polygon(orn.star_pts(cx, cy, n * 0.045, n * 0.022, 8, rot=math.pi / 8), outline=C["gold_dark"] + (255,))
+        x0, x1 = n * 0.30 + (i % 2) * n * 0.04, n * 0.60
+        pts = [(x1 - k * (x1 - x0) / 24, cy + n * 0.012 * math.sin(k * 1.9 + i)) for k in range(25)]
+        d.line(pts, fill=ink, width=int(w * 1.3), joint="curve")
+        for k in (6, 13, 19):                                  # letter dots
+            px, py = pts[k]
+            r = w * 0.9
+            d.ellipse([px - r, py - n * 0.03 - r, px + r, py - n * 0.03 + r], fill=ink)
+    return orn.premul_resize(img, (int(s), int(s)))
+
+
+ICONS = {"virtues": icon_virtues, "teeth": icon_teeth, "chain_broken": icon_chain_broken, "books": icon_books, "cave": icon_cave, "cushion": icon_cushion, "cloak": icon_cloak, "kaaba": icon_kaaba, "camel": icon_camel, "spear": icon_spear, "arrows": icon_arrows, "shield_arrows": icon_shield_arrows, "thorn": icon_thorn,
          "red_line": icon_red_line, "purse": icon_purse, "kisra": icon_kisra, "rome": icon_rome, "worshipper": icon_worshipper, "worshippers": icon_worshippers, "medal": icon_medal, "mosque": icon_mosque,
          "door_closed": icon_door_closed, "door_open": icon_door_open, "arm": icon_arm, "scale": icon_scale, "prayer_rug": icon_prayer_rug, "crown": icon_crown, "helmet": icon_helmet, "armor": icon_armor, "flag": icon_flag, "swords": icon_swords, "tasbih": icon_tasbih, "heart": icon_heart, "quran": icon_quran, "sun": icon_sun, "moon": icon_moon,
          "shield": icon_shield, "bolt": icon_bolt, "storm": icon_storm, "lantern": icon_lantern,
