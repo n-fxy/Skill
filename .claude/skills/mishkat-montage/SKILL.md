@@ -334,6 +334,15 @@ caption, with one short Badini line on what the review caught and what you fixed
        clip a day. Before choosing a topic, check that it did not go out in the last month
        (clip 1217, Abu Bakr, repeated the 28 Nov reel «ابو بكر د قورئانێ دا» and reached only
        37 non-followers).
+       **Topic mix matters too** (checked 20 Dec 2026). In late Nov, 9 reels averaged ~1,700
+       reach. The ones that spread were everyday-life topics that people send to their family:
+       «زكرئ پاراستنئ» (4,664 reach, 120 shares, 73 saves), «مه ترسیا غەیبەتێ» (178 shares) and
+       «یاریا ب برایێ خو یێ موسلمان نەکە» (2,594). Dec was all companion stories and averaged
+       ~500; only the two Umar reels passed 1,200, and most got under 12 shares. The drop began
+       on 2 Dec, before the montage style, and watch time stayed the same, so the style is not
+       the cause. TikTok held at ~500 a clip. Advise roughly half companion stories and half
+       everyday topics (dhikr, parents, family, the tongue and backbiting). In the first hour,
+       the owner should share the clip to their story and reply to comments.
      - **How** (worked for clip 1217, 17 Dec 2026). Windsor's `create_video_post` publishes
        at once (its API cannot schedule), so use it only when the owner says "now".
        Scheduling goes through Metricool `createScheduledPost`: blogId 8935240,
