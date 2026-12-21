@@ -182,7 +182,10 @@ caption, with one short Badini line on what the review caught and what you fixed
    21 Dec 2026: «هەمی سەیدایان بکێ تێدا… دێ پینکم»): every teacher as a round portrait
    with a gold rim around the logo shamsa, his name on a red plate under it, in clip
    order from the top, the title «سەیدایێن گروپێ پاوان» above. Take the faces from each
-   teacher's own clip, looking at the camera, and check the 4:5 grid crop.
+   teacher's own clip and check the 4:5 grid crop. **Every face must look nice** (owner circled
+   five faces: «لاو دەینە»): eyes on the camera, mouth closed, calm, not mid-word or
+   looking down or away. Score frames with a face detector (frontal symmetry, open eyes,
+   sharpness), then check the best ones ±0.6 s around them by eye.
    **Caption too, every time** (owner: "the caption you wrote, make it every time"). With
    the video and cover, send a ready-to-paste post caption in Badini, in a code block, and
    save it as `caption.txt` in the work folder:
