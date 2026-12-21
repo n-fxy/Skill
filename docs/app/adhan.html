@@ -217,7 +217,7 @@ body.done .stop::before { display: none; }
   }
   document.body.className = look;
   document.getElementById('title').textContent = key === 'test' ? 'تاقیکرنا بانگێ' : 'بانگا ' + name;
-  document.getElementById('time').textContent = key === 'test' ? 'بانگ ل سەر ڤێ مۆبایلێ کار دکەت' : 'دەمێ نڤێژا ' + name + ' هات' + (time ? ' · ' + time : '');
+  document.getElementById('time').textContent = key === 'test' ? 'بانگ ل سەر ڤێ مۆبایلێ کار دکەت' : 'دەمێ نڤێژا ' + name + ' هات' + (time ? ' – ' + time : '');
 
   // stars and dust, scattered anew each time
   var R = Math.random, stars = document.getElementById('stars'), dust = document.getElementById('dust'), i, s;
@@ -257,6 +257,9 @@ body.done .stop::before { display: none; }
     adhan_makkah: [STD, '0.3 20.2 39.2 52.6 73 85.5 105.4 123 142.7 159.8 177.5 194.7'],
     adhan_makkah_fajr: ['a a s1 s1 s2 s2 p p f f k k a l', '0.3 20.2 39.2 52.6 73 85.5 105.4 123 142.7 159.8 178.6 200.5 220.1 237.3'],
     adhan_makkah_short: ['a a', '0.3 20.2'],
+    adhan_mulla: [STD, '0.1 20.1 40.8 60.9 84.7 104.5 126.2 144.5 168.9 187.4 209.2 222.4'],
+    adhan_mulla_fajr: ['a a s1 s1 s2 s2 p p f f k k a l', '0.2 18.5 36.8 50.1 70.2 83.3 103.9 122.2 141.9 160.2 179.7 200.8 221.4 238.8'],
+    adhan_mulla_short: ['a a', '0.1 20.1'],
     adhan_madinah: ['a a s1 s2 s2 p p f f a l', '1 22.9 47.5 68.2 91.8 113.1 134.3 154.5 176.3 195.2 212.1'],
     adhan_madinah_short: ['a a', '1 22.4']
   };

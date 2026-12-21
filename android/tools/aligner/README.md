@@ -66,3 +66,11 @@ Checked against the whole-surah alignment of Raad Kurdi's surahs 50 to 70 (361 a
 the pause before their ayah for 89.5% of the ayahs and had the ayah before still sounding just before them for
 11.9%; refined, 93.9% and 5.8% (most of the rest join two ayahs without a pause). align.py's starts against
 mp3quran's for Khalid al-Jalil (surahs 56 to 60): 95% within half a second, 97% within a second.
+
+- **leads.py LEVELS_DIR ID...**: where the reciter's voice has ended before each of those stops (the same levels).
+  A stop is near the end of his pause, so with a reciter who pauses long the listener waited through all of it before
+  the explanation (al-Husary: about 3 s at each ayah). Where his voice ended at least 0.4 s before the stop (half way
+  down from his voice to the pause, plus 0.25 s for the echo), the player pauses him there, and after the clips goes
+  on from the stop. Writes `../leads/<id>.json` and `"e"` in `www/data/rec/<id>.json`. Run for all 26 reciters:
+  at 85 to 97% of the stops for al-Husary (1.9 s sooner on average), Abdulbasit, Ayyub, Suwaid and Maher's murattal,
+  about 65% for Minshawi and Ali Jaber, at most 22% (most under 5%) for the others.

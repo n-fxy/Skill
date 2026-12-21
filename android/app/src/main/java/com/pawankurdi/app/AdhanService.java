@@ -91,6 +91,9 @@ public class AdhanService extends Service {
         if (res == R.raw.adhan_makkah) return "adhan_makkah";
         if (res == R.raw.adhan_makkah_fajr) return "adhan_makkah_fajr";
         if (res == R.raw.adhan_makkah_short) return "adhan_makkah_short";
+        if (res == R.raw.adhan_mulla) return "adhan_mulla";
+        if (res == R.raw.adhan_mulla_fajr) return "adhan_mulla_fajr";
+        if (res == R.raw.adhan_mulla_short) return "adhan_mulla_short";
         if (res == R.raw.adhan_madinah) return "adhan_madinah";
         if (res == R.raw.adhan_madinah_short) return "adhan_madinah_short";
         if (res == R.raw.adhan_fakhri) return "adhan_fakhri";

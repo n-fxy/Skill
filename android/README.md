@@ -55,8 +55,13 @@
 - Hijri date under the lock-screen clock (off by default; switch under «رۆژا مانگا هیجری» in Settings, Android
   only). Apps cannot write on the lock screen, and Samsung's lock screen takes no widgets of other apps, so
   `HijriLock.java` draws the date into the lock-screen wallpaper (`WallpaperManager.FLAG_LOCK`, `SET_WALLPAPER`):
-  on a photo the user picks (the photo picker; Android does not let apps read the wallpaper there now), kept
-  upright and cut to the screen as `files/hijri_bg.jpg`, or on a plain dark one. The date (`android.icu` Umm
+  by default on the user's own wallpaper ("auto": the home screen's, read once the user allows "All files access",
+  `MANAGE_EXTERNAL_STORAGE`, which Android 11 and later want for reading the wallpaper; the settings page opens that
+  page and the app turns the date on when the user comes back), on a photo the user picks (the photo picker), or on a
+  plain dark one; the picture is kept cut to the screen as `files/hijri_bg.jpg`. With "auto", the lock screen's
+  wallpaper id is kept after each write; when it changed (the user put a new one there), the new one (the lock
+  screen's own, else the home screen's) is taken in and the date written on it. The lock screen's own one is not
+  read at first: it can be one an earlier install wrote, with a date on it already. The date (`android.icu` Umm
   al-Qura, the `hijriAdj` offset and the screens' month names) is centred with its baseline at a share of the
   height (default 0.26, just under the clock), in one of three sizes and four colours, with a soft shadow. It is
   written only when the day or a setting changed: an alarm just after midnight, `BootReceiver`, and the app's
@@ -64,7 +69,7 @@
   home-screen wallpaper again). Settings in prefs `hijri`; bridge `hijriLockState()`, `setHijriLock(json)`,
   `pickHijriPhoto()`, `hijriLockPreview()` (the background, small; the page draws the date over it and lets it be
   dragged up or down), and the page hears `Pawan.onHijriLock(ok)`. 5.8 showed it as a notification instead; 5.9
-  takes that notification and its channel away once.
+  takes that notification and its channel away once. 6.3.8 added "auto" (tested on the Android 14 emulator).
 - Adhan: `PrayerCalc.java` (same maths as prayer.js, verified identical), `Adhan.java` (settings from the
   screens, next exact alarm, notifications), `AdhanReceiver` (fires at prayer time), `AdhanService`
   (foreground playback with a stop action), `BootReceiver` (re-arms after reboot/update/time change).
@@ -175,7 +180,10 @@ The CC BY-SA edits are shared under the same licence.
 the salawat and dua that follow it in the recording (trimmed and loudness-matched).
 `adhan_makkah_fajr.ogg` / `adhan_makkah.ogg` / `adhan_makkah_short.ogg` — Makkah fajr adhan supplied by the app owner;
 used whole for fajr, without the two "as-salatu khayrun min an-nawm" phrases for the other prayers, and its opening
-four takbirs as the short version. Adhkar: Hisn al-Muslim by
+four takbirs as the short version.
+`adhan_mulla.ogg` / `adhan_mulla_fajr.ogg` / `adhan_mulla_short.ogg` — Sheikh Ali Ahmed Mulla, Masjid al-Haram
+broadcasts on archive.org (items `AlharamAlmakki_20140925_1714`, and `AlharamAlmakki_20140912` for fajr); the short one is
+the first one's opening four takbirs. Trimmed and loudness-matched. Adhkar: Hisn al-Muslim by
 Sa'eed Al-Qahtani, data from Islamic Pro Azkar API (MIT).
 Recitations: streamed from mp3quran.net (not stored in the app), with its ayah timings; Rayan al-Muhaisni's from
 archive.org (item `a0_20251030aaaaaaaaas`; not `002_20250107`, where 50 files stop early), as a reciter's `url`

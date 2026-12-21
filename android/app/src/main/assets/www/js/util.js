@@ -179,6 +179,7 @@
     clearTimeout(shGone);
     sh.classList.remove('closing', 'drag'); sh.style.transform = ''; bd.style.opacity = '';
     sh.innerHTML = '<div class="grab"></div>' + html;
+    sh.onclick = null; // one element for every sheet: the last one's taps go with it
     sh.scrollTop = 0;
     if (sh.hidden) {
       sh.hidden = false; bd.hidden = false;

@@ -59,6 +59,8 @@ final class Adhan {
         if ("shakoor".equals(id)) return R.raw.adhan_shakoor;
         if ("makkah".equals(id)) return R.raw.adhan_makkah;
         if ("makkah_short".equals(id)) return R.raw.adhan_makkah_short;
+        if ("mulla".equals(id)) return R.raw.adhan_mulla;
+        if ("mulla_short".equals(id)) return R.raw.adhan_mulla_short;
         if ("madinah".equals(id)) return R.raw.adhan_madinah;
         if ("madinah_short".equals(id)) return R.raw.adhan_madinah_short;
         if ("fakhri".equals(id)) return R.raw.adhan_fakhri;
@@ -96,6 +98,7 @@ final class Adhan {
     /** Same as voiceRes, but fajr gets the version with "as-salatu khayrun min an-nawm" when there is one. */
     static int voiceResFor(String id, String prayerKey) {
         if ("fajr".equals(prayerKey) && "makkah".equals(id)) return R.raw.adhan_makkah_fajr;
+        if ("fajr".equals(prayerKey) && "mulla".equals(id)) return R.raw.adhan_mulla_fajr;
         return voiceRes(id);
     }
 

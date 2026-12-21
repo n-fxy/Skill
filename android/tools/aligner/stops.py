@@ -13,6 +13,10 @@ dB of each 10 ms, as post.levels gives them):
 - none: he goes on into the next ayah, and the tafsir of this one waits for the next place he does stop, where the
   explanations of the ayahs since play one after the other.
 
+A stop that, after all that, lies inside a sound that began after a clear pause (the next ayah's first syllable: its
+start was found a little late, as with al-Minshawi's "inna" whose nasal the aligner did not take) moves to just
+before that sound (onset()).
+
 Before ayah 1 (the reciter's basmala, after which Mamosta Tahsin says his) the same: with no pause there, his basmala
 comes first, before the reciter's (al-Fatiha's starts were checked by ear, and are kept).
 
@@ -118,7 +122,37 @@ def decide(lev, t, first=1):
             s = f                       # the start is in the pause already; never after it
         if abs(s - f) > MOVE:
             out[k] = int(s) * 10
+    for k in range(first, len(t)):
+        s = out.get(k, t[k])
+        r = onset(sm, s // 10) if s else None
+        if r is not None:
+            out[k] = int(r) * 10
     return out
+
+
+ONSET = 12          # frames: a stop this far into a sound or more...
+ONSET_GAP = 30      # ... with at least this long a quiet before the sound, goes back to just before it
+ONSET_MAX = 100     # (further in, it is not the next ayah's first syllable: left as it is)
+
+
+def onset(sm, f):
+    """The frame just before the sound f lies in, when f is ONSET or more into one that began after a clear pause."""
+    if f < 160 or f + 60 > len(sm):
+        return None
+    lo = np.percentile(sm[f - 150:f + 50], 10)
+    hi = np.percentile(sm[max(0, f - 600):f + 600], 80)
+    if hi - lo < 12:
+        return None
+    on = sm > lo + 0.5 * (hi - lo)
+    r = f
+    while r > f - ONSET_MAX and on[r - 1]:
+        r -= 1
+    if not ONSET <= f - r < ONSET_MAX:
+        return None
+    g = r
+    while g > r - ONSET_GAP and not on[g - 1]:
+        g -= 1
+    return r - 5 if r - g >= ONSET_GAP else None
 
 
 def main():

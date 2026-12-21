@@ -4,6 +4,7 @@
     {"t": [[start ms of each ayah] or null, ... 114], "s": [file size in bytes, ... 114],
      "i": [surahs whose file starts with the isti'adha],
      "c": {surah: {ayah: ms where the reciter stops after it, or 0 where he goes on into the next ayah}},
+     "e": {surah: {ayah: ms before that stop where his voice has already ended}},
      "x": {surah: [[from ms, to ms], ...]}}
 
 Timings come from the mp3quran.net API (ayat_timing); a surah whose timings do not list every ayah once, in
@@ -13,7 +14,8 @@ mp3quran's moved to the pause just before each ayah's first sound. Sizes are the
 the server (for an archive.org item, the sizes its metadata lists), so the app can say how much a download takes;
 0 for a surah the reciter has not there (mp3quran's CDN redirects it to another reciter's file).
 "c" (stops/<id>.json, from aligner/stops.py) is only where that is not the next ayah's start: the audio tafsir
-stops the reciter there, or waits for his next stop. "x" (skips.json) are the parts of a file that are not of the
+stops the reciter there, or waits for his next stop. "e" (leads/<id>.json, aligner/leads.py): where his pause is
+long, he is paused that long before the stop, as his voice ends, and goes on from the stop. "x" (skips.json) are the parts of a file that are not of the
 surah, which the player passes over: al-Fatiha and the takbir in a recording made in prayer.
 
     python3 android/tools/build_reciters.py [CACHE_DIR]
@@ -182,6 +184,8 @@ def main():
             # where the reciter stops after each ayah, for the audio tafsir (aligner/stops.py)
             if (STOPS / f'{key}.json').exists():
                 out['c'] = json.loads((STOPS / f'{key}.json').read_text())
+            if (STOPS.parent / 'leads' / f'{key}.json').exists():
+                out['e'] = json.loads((STOPS.parent / 'leads' / f'{key}.json').read_text())
             skips = json.loads(SKIPS.read_text()).get(key) if SKIPS.exists() else None
             if skips:
                 out['x'] = skips

@@ -246,13 +246,13 @@ public class MainActivity extends Activity {
             }
         }
 
-        /** The Hijri date under the lock-screen clock: {ok, on, bg, pos, size, color, w, h, text}. */
+        /** The Hijri date under the lock-screen clock: {ok, on, bg, read, ask, pos, size, color, w, h, text}. */
         @JavascriptInterface
         public String hijriLockState() {
             return HijriLock.state(MainActivity.this).toString();
         }
 
-        /** Changes it ({on, bg: "plain", pos, size, color, adj}); the page hears Pawan.onHijriLock(ok) once written. */
+        /** Changes it ({on, bg: "plain"|"auto", pos, size, color, adj}); the page hears Pawan.onHijriLock(ok) once written. */
         @JavascriptInterface
         public void setHijriLock(String json) {
             HijriLock.set(MainActivity.this, json);
@@ -317,7 +317,8 @@ public class MainActivity extends Activity {
         }
 
         /** "battery": let the app run in the background; "exact": exact alarms; "fsi": the adhan's screen over the
-         *  lock screen; "overlay": "appear on top" (the adhan's screen by itself); anything else: app info. */
+         *  lock screen; "overlay": "appear on top" (the adhan's screen by itself); "files": all files access (the
+         *  Hijri date on the user's own lock-screen wallpaper, turned on when back); anything else: app info. */
         @JavascriptInterface
         public void openSystemSettings(String which) {
             runOnUiThread(() -> {
@@ -338,6 +339,15 @@ public class MainActivity extends Activity {
                     }
                     if ("overlay".equals(which)) {
                         startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse(pkg)));
+                        return;
+                    }
+                    if ("files".equals(which) && Build.VERSION.SDK_INT >= 30) {
+                        HijriLock.asked(MainActivity.this);
+                        try {
+                            startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse(pkg)));
+                        } catch (ActivityNotFoundException e) {
+                            startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+                        }
                         return;
                     }
                     if ("fsi".equals(which) && Build.VERSION.SDK_INT >= 34) {
@@ -832,7 +842,7 @@ public class MainActivity extends Activity {
         notifyScreens();
         // the day may have turned (the date under the lock-screen clock is written only when it did)
         HijriLock.remember(this);
-        HijriLock.updateAsync(this, null);
+        HijriLock.updateAsync(this, HijriLock.back(this) ? this::hijriDone : null);
     }
 
     @Override

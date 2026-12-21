@@ -64,13 +64,13 @@
   // ---------- ayah timings ----------
   // SKIPS: parts of a file that are not of the surah (al-Fatiha in a recording made in prayer), passed over;
   // [from, 0]: from there to the end (another surah after it), where the surah ends
-  var TABLE = {}, SIZES = {}, ISTI = {}, STOPS = {}, SKIPS = {}, LOADING = {};
+  var TABLE = {}, SIZES = {}, ISTI = {}, STOPS = {}, LEADS = {}, SKIPS = {}, LOADING = {};
   function loadTimes(rid) {
     if (rid in TABLE) return Promise.resolve(TABLE[rid]);
     if (!LOADING[rid]) {
       LOADING[rid] = fetch('data/rec/' + rid + '.json')
         .then(function (r) { if (!r.ok) throw new Error('rec'); return r.json(); })
-        .then(function (d) { TABLE[rid] = d.t; SIZES[rid] = d.s || null; ISTI[rid] = d.i || []; STOPS[rid] = d.c || {}; SKIPS[rid] = d.x || {}; return d.t; })
+        .then(function (d) { TABLE[rid] = d.t; SIZES[rid] = d.s || null; ISTI[rid] = d.i || []; STOPS[rid] = d.c || {}; LEADS[rid] = d.e || {}; SKIPS[rid] = d.x || {}; return d.t; })
         .catch(function () { return null; })
         .then(function (t) { delete LOADING[rid]; return t; });
     }
@@ -126,24 +126,25 @@
     var m = TAF && TAF.s[surah], s = startsOf(rid, surah);
     if (!m || !s || !tafOn()) return null;
     var dir = 'tafsir/' + ('00' + surah).slice(-3) + '/', ext = '.' + (TAF.x || 'm4a'), out = [];
-    var stops = (STOPS[rid] || {})[surah] || {};
+    var stops = (STOPS[rid] || {})[surah] || {}, early = (LEADS[rid] || {})[surah] || {};
     // a cue: where it stops the reciter, its clips, the ayah each explains (0: the opening), and from where in the
-    // file each is not wanted (that ayah was skipped; 0: always)
-    function cue(at, keys, ayah) {
-      if (keys.length) out.push({ at: at, clips: keys.map(function (k) { return dir + k + ext; }),
+    // file each is not wanted (that ayah was skipped; 0: always); pause: where he is paused, as his voice ends before
+    // the stop when his pause is long ("e", tools/aligner/leads.py), and after the clips he goes on from the stop
+    function cue(at, keys, ayah, lead) {
+      if (keys.length) out.push({ at: at, pause: at < 0 ? at : at - Math.min(at, lead || 0), clips: keys.map(function (k) { return dir + k + ext; }),
         ayahs: keys.map(function (k) { return ayah >= 0 ? ayah : +k; }),
         past: keys.map(function (k) { return ayah >= 0 ? 0 : +k < s.length ? s[+k] : -1; }) });
     }
     if (m.i) {
       // al-Fatiha: his isti'adha after the reciter's, then his opening words (first, with a reciter who does not say it)
       var ist = (ISTI[rid] || []).indexOf(surah) >= 0;
-      cue(ist ? s[0] : 0, (ist ? ['i'] : []).concat(m.o ? ['0'] : []), 0);
+      cue(ist ? s[0] : 0, (ist ? ['i'] : []).concat(m.o ? ['0'] : []), 0, ist ? early[0] : 0);
     } else {
       // his opening words before the reciter starts, and his basmala after the reciter's (before it, when the reciter
       // goes on from his basmala into the surah without a stop)
       var after = '0' in stops ? stops[0] : s[0];
       cue(0, (m.o ? ['0'] : []).concat(m.b && after <= 300 ? ['b'] : []), 0);
-      if (m.b && after > 300) cue(after, ['b'], 0);
+      if (m.b && after > 300) cue(after, ['b'], 0, early[0]);
     }
     // each ayah's tafsir where the next ayah starts, or where the reciter stops after it (tools/aligner/stops.py);
     // where he goes on into the next ayah without a stop (0), it waits for his next stop, with the ayahs after it
@@ -153,7 +154,7 @@
       if (!wait.length) continue;
       var next = k < s.length ? s[k] : -1, stop = next < 0 || !(k in stops) ? next : stops[k];
       if (stop === 0 && next >= 0) continue;
-      cue(stop === 0 ? -1 : stop, wait, -1);
+      cue(stop === 0 ? -1 : stop, wait, -1, stop === 0 ? 0 : early[k]);
       wait = [];
     }
     return out;
@@ -165,7 +166,7 @@
       if (!(c.at < 0 || c.at > ms || (ms === 0 && c.at === 0))) return;
       var keep = c.clips.map(function (x, i) { return c.past[i] === 0 || c.past[i] < 0 || c.past[i] > ms; });
       if (keep.indexOf(true) < 0) return;
-      out.push({ at: c.at, clips: c.clips.filter(function (x, i) { return keep[i]; }),
+      out.push({ at: c.at, pause: c.pause, clips: c.clips.filter(function (x, i) { return keep[i]; }),
         ayahs: c.ayahs.filter(function (x, i) { return keep[i]; }) });
     });
     return out;
@@ -223,7 +224,7 @@
   // ---------- web: an <audio> element for the reciter, another for the tafsir ----------
   var au = null, tf = null, pendingMs = 0;
   // wantPlay: playing or paused, as the listener wants it; inTaf: as st.taf
-  var cues = [], inTaf = -1, clipQ = [], ayahQ = [], endAfterTaf = false, wantPlay = false, watchTimer = null;
+  var cues = [], inTaf = -1, clipQ = [], ayahQ = [], endAfterTaf = false, wantPlay = false, watchTimer = null, resumeAt = -1;
   function webUpd() {
     if (!au || !au.getAttribute('src')) return; // stopped
     var el = inTaf >= 0 ? tf : au;
@@ -269,11 +270,19 @@
     });
     return tf;
   }
+  /** Fetches a clip before it is wanted, so it plays at once then (the service worker keeps it). */
+  var fetched = '';
+  function prefetch(url) {
+    if (!url || url === fetched) return;
+    fetched = url;
+    try { fetch(url).then(function (r) { return r.blob(); }).catch(function () {}); } catch (e) {}
+  }
   function quietTaf() { if (tf) { tf.pause(); tf.removeAttribute('src'); } }
   /** Pauses the reciter where the next cue is and plays its clips. */
   function startCue() {
     var c = cues.shift(); if (!c) return;
     inTaf = c.ayahs[0]; clipQ = c.clips.slice(); ayahQ = c.ayahs.slice();
+    resumeAt = c.pause >= 0 && c.pause < c.at ? c.at : -1;
     au.pause();
     nextClip();
   }
@@ -283,14 +292,18 @@
     if (a !== undefined) inTaf = a; // the ayahs the reciter went on through are explained one after the other
     var t = tafAudio(); t.muted = false; t.src = c;
     if (wantPlay) playEl(t);
+    prefetch(clipQ[0]);
     webUpd();
   }
   function endTaf() {
     inTaf = -1; clipQ = []; ayahQ = [];
     quietTaf();
     if (endAfterTaf) { endAfterTaf = false; surahEnded(); return; }
-    var p = au.currentTime * 1000, to = pastSkip(p);
-    if (to !== p) au.currentTime = to / 1000; // (the opening was before a part that is not the surah)
+    // on from his stop (the rest of his pause would only keep the listener waiting), and past a part that is not of
+    // the surah (the opening was before one)
+    var p = au.currentTime * 1000, to = pastSkip(resumeAt > p ? resumeAt : p);
+    resumeAt = -1;
+    if (to !== p) au.currentTime = to / 1000;
     if (wantPlay) playEl(au);
     webUpd();
   }
@@ -307,11 +320,12 @@
     if (!au || !au.getAttribute('src') || !(cues.length || sk.length)) return;
     var c = cues[0], pos = au.currentTime * 1000, wait = 250;
     if (inTaf < 0 && !au.paused) {
-      var next = c && c.at >= 0 ? c.at : Infinity, to = pastSkip(pos);
+      var next = c && c.at >= 0 ? c.pause : Infinity, to = pastSkip(pos);
       for (var j = 0; j < sk.length; j++) if (sk[j][1] <= sk[j][0] && pos >= sk[j][0] - 30) { fileEnded(); return; } // [from, 0]: the rest is not of it
       if (to !== pos) { au.currentTime = to / 1000; watchTimer = setTimeout(watch, 250); return; }
       for (var i = 0; i < sk.length; i++) if (sk[i][0] > pos) next = Math.min(next, sk[i][0]);
-      if (c && c.at >= 0 && pos >= c.at - 30) startCue();
+      if (c && (c.at < 0 ? au.duration * 1000 : c.pause) - pos < 30000) prefetch(c.clips[0]);
+      if (c && c.at >= 0 && pos >= c.pause - 30) startCue();
       else if (next < Infinity) wait = Math.max(20, Math.min(250, (next - pos - 60) / (au.playbackRate || 1)));
     }
     watchTimer = setTimeout(watch, wait);
@@ -458,7 +472,7 @@
         '<a class="act" href="#/downloads">' + icon('download') + '<span class="spacer">دابەزاندن بۆ گوهداریکرنا بێ ئینتەرنێت</span>' + icon('chev') + '</a>' : ''), function (sh) {
       var on = $('.rcard[aria-pressed="true"]', sh);
       if (on && on.scrollIntoView) on.scrollIntoView({ block: 'center' });
-      sh.addEventListener('click', function (e) {
+      sh.onclick = function (e) {
         if (e.target.closest('a[href]')) { P.closeSheet(); return; }
         if (tafClick(e, sh)) return;
         var b = e.target.closest('[data-r]'); if (!b) return;
@@ -472,7 +486,7 @@
           if (changed) P.rec.reciterChanged();
           if (done) done();
         }, 180);
-      });
+      };
     });
   };
 
@@ -647,7 +661,7 @@
         fill(seek);
       });
       seek.addEventListener('change', function () { dragging = false; P.rec.go(+seek.value); });
-      sh.addEventListener('click', function (e) {
+      sh.onclick = function (e) {
         if (tafClick(e, sh)) { paintPlayer(); return; }
         var b = e.target.closest('button'); if (!b) return;
         if (b.classList.contains('np-play')) P.rec.toggle();
@@ -658,7 +672,7 @@
           P.closeSheet();
           location.hash = '#/surah/' + st.surah + (st.ayah > 1 ? '?a=' + (st.taf > 0 ? st.taf : st.ayah) : '');
         } else if (b.classList.contains('np-stop')) { P.closeSheet(); P.rec.stop(); }
-      });
+      };
       paintPlayer();
     });
   };

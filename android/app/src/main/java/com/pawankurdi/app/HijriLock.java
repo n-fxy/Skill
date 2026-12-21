@@ -20,10 +20,14 @@ import android.graphics.RadialGradient;
 import android.graphics.Rect;
 import android.graphics.Shader;
 import android.graphics.Typeface;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.ParcelFileDescriptor;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextDirectionHeuristics;
@@ -46,10 +50,11 @@ import java.util.concurrent.Executors;
 
 /**
  * The Hijri date under the clock on the lock screen (a setting, off unless chosen). Apps cannot write on the lock
- * screen itself, so the date is drawn into the lock-screen wallpaper: a photo the user picks (Android does not let an
- * app read the wallpaper there now) or a plain dark one. Drawn again just after midnight, after a restart or a clock
- * change, and when the app opens (only when the day or a setting changed). Turned off, the photo goes back without
- * the date (the plain one: the home-screen wallpaper shows there again).
+ * screen itself, so the date is drawn into the lock-screen wallpaper: the user's own ("auto", the home screen's, once
+ * the user lets the app read it: Android 11 and later ask for "all files access" for that), a photo the user picks, or a plain
+ * dark one. Drawn again just after midnight, after a restart or a clock change, and when the app opens (only when the
+ * day or a setting changed); with "auto", a wallpaper the user put there since is taken in first. Turned off, the
+ * picture goes back without the date (the plain one: the home-screen wallpaper shows there again).
  */
 public class HijriLock extends BroadcastReceiver {
     static final String ACTION = "com.pawankurdi.app.HIJRI_DAY";
@@ -80,6 +85,7 @@ public class HijriLock extends BroadcastReceiver {
         JSONObject o = new JSONObject();
         try {
             o.put("ok", canSet(c)).put("on", on(c)).put("bg", p.getString("bg", ""))
+                    .put("read", canRead(c)).put("ask", Build.VERSION.SDK_INT >= 30)
                     .put("pos", p.getFloat("pos", POS)).put("size", p.getInt("size", 1))
                     .put("color", String.format("#%06X", p.getInt("color", Color.WHITE) & 0xFFFFFF))
                     .put("v", p.getLong("photo", 0)).put("w", s[0]).put("h", s[1]).put("text", hijri(Calendar.getInstance(), p.getInt("adj", -1)));
@@ -92,13 +98,14 @@ public class HijriLock extends BroadcastReceiver {
         return p.getBoolean("on", false) && !p.getString("bg", "").isEmpty();
     }
 
-    /** Takes what changed ({on, bg: "plain", pos, size, color: "#RRGGBB", adj}); call update() after it. */
+    /** Takes what changed ({on, bg: "plain"|"auto", pos, size, color: "#RRGGBB", adj}); call update() after it. */
     static void set(Context c, String json) {
         SharedPreferences.Editor e = prefs(c).edit();
         try {
             JSONObject o = new JSONObject(json);
             if (o.has("on")) e.putBoolean("on", o.getBoolean("on"));
             if ("plain".equals(o.optString("bg"))) e.putString("bg", "plain");
+            if ("auto".equals(o.optString("bg"))) e.putString("bg", "auto").putBoolean("fetch", true); // taken in by update()
             if (o.has("pos")) e.putFloat("pos", (float) Math.max(0.08, Math.min(0.9, o.getDouble("pos"))));
             if (o.has("size")) e.putInt("size", Math.max(0, Math.min(SIZES.length - 1, o.getInt("size"))));
             if (o.has("color")) e.putInt("color", Color.parseColor(o.getString("color")) | 0xFF000000);
@@ -125,7 +132,7 @@ public class HijriLock extends BroadcastReceiver {
     static synchronized boolean update(Context c) {
         forgetNote(c);
         SharedPreferences p = prefs(c);
-        boolean ok = true;
+        boolean got = follow(c), ok = true;
         if (on(c)) {
             int[] s = screen(c);
             String text = hijri(Calendar.getInstance(), p.getInt("adj", -1));
@@ -133,7 +140,7 @@ public class HijriLock extends BroadcastReceiver {
                     + p.getInt("size", 1) + "|" + p.getInt("color", Color.WHITE) + "|" + s[0] + "x" + s[1];
             if (!key.equals(p.getString("last", ""))) {
                 ok = write(c, render(c, s[0], s[1], text));
-                if (ok) p.edit().putString("last", key).putBoolean("written", true).apply();
+                if (ok) p.edit().putString("last", key).putBoolean("written", true).putInt("wid", lockId(c)).apply();
             }
             schedule(c, true);
         } else {
@@ -143,7 +150,86 @@ public class HijriLock extends BroadcastReceiver {
             }
             schedule(c, false);
         }
-        return ok;
+        return got && ok;
+    }
+
+    /**
+     * "auto": takes the lock-screen wallpaper in when it was just chosen, or when the user put another one there since
+     * the date was written. False when it could not be read: the setting is then off (a new wallpaper of the user's is
+     * left as it is).
+     */
+    private static boolean follow(Context c) {
+        SharedPreferences p = prefs(c);
+        if (!on(c) || !"auto".equals(p.getString("bg", ""))) return true;
+        int wid = p.getInt("wid", 0);
+        boolean fetch = p.getBoolean("fetch", false);
+        boolean moved = !fetch && p.getBoolean("written", false) && wid > 0 && lockId(c) != wid;
+        if (!fetch && !moved) return true;
+        if (importCurrent(c, moved)) return true;
+        SharedPreferences.Editor e = p.edit().putBoolean("on", false).putBoolean("fetch", false);
+        if (moved) e.putBoolean("written", false).remove("last");
+        e.apply();
+        return false;
+    }
+
+    /** Back from the "all files access" page asked for by the settings page: "auto" goes on if it was allowed. */
+    static boolean back(Context c) {
+        SharedPreferences p = prefs(c);
+        if (!p.getBoolean("ask", false)) return false;
+        SharedPreferences.Editor e = p.edit().remove("ask");
+        if (canRead(c)) e.putBoolean("on", true).putString("bg", "auto").putBoolean("fetch", true);
+        e.apply();
+        return true;
+    }
+
+    static void asked(Context c) {
+        prefs(c).edit().putBoolean("ask", true).apply();
+    }
+
+    /** Whether the wallpaper can be read (Android 8.1 to 10 would need the storage permission, not asked for). */
+    static boolean canRead(Context c) {
+        return Build.VERSION.SDK_INT >= 30 ? Environment.isExternalStorageManager() : Build.VERSION.SDK_INT < 27;
+    }
+
+    /** The lock screen's wallpaper id (a new one each time a wallpaper is put there), or -1. */
+    private static int lockId(Context c) {
+        try {
+            return WallpaperManager.getInstance(c).getWallpaperId(WallpaperManager.FLAG_LOCK);
+        } catch (RuntimeException e) {
+            return -1;
+        }
+    }
+
+    /**
+     * The home screen's wallpaper becomes the picture to write on, or (lock: the user put a new one on the lock screen
+     * since the date was written) the lock screen's. Not the lock screen's at first: it can still be one this app wrote,
+     * with a date on it (after the app was put on again, or an older version's), and the date would be there twice.
+     */
+    static boolean importCurrent(Context c, boolean lock) {
+        if (!canRead(c)) return false;
+        WallpaperManager wm = WallpaperManager.getInstance(c);
+        int[] s = screen(c);
+        Bitmap src = null;
+        for (int which : lock ? new int[]{WallpaperManager.FLAG_LOCK, WallpaperManager.FLAG_SYSTEM} : new int[]{WallpaperManager.FLAG_SYSTEM}) {
+            try (ParcelFileDescriptor fd = wm.getWallpaperFile(which)) {
+                if (fd == null) continue;
+                BitmapFactory.Options o = new BitmapFactory.Options();
+                o.inJustDecodeBounds = true;
+                BitmapFactory.decodeFileDescriptor(fd.getFileDescriptor(), null, o); // puts the file's place back after
+                o.inSampleSize = sample(o.outWidth, o.outHeight, s[0], s[1]);
+                o.inJustDecodeBounds = false;
+                src = BitmapFactory.decodeFileDescriptor(fd.getFileDescriptor(), null, o);
+            } catch (IOException | RuntimeException | OutOfMemoryError ignored) { }
+            if (src != null) break;
+        }
+        if (src == null) {
+            // a moving (live) wallpaper has no file: its still picture, copied (the system keeps the one it gives)
+            try {
+                Drawable d = wm.getDrawable();
+                if (d instanceof BitmapDrawable) src = ((BitmapDrawable) d).getBitmap().copy(Bitmap.Config.ARGB_8888, false);
+            } catch (RuntimeException | OutOfMemoryError ignored) { }
+        }
+        return src != null && keep(c, src, "auto");
     }
 
     /** 5.8 showed the date as a notification: take it and its channel away once. */
@@ -199,7 +285,7 @@ public class HijriLock extends BroadcastReceiver {
     /** The setting turned off: the photo without the date, or (for the plain one) the home-screen wallpaper. */
     private static boolean restore(Context c) {
         int[] s = screen(c);
-        if ("photo".equals(prefs(c).getString("bg", "")) && photo(c).exists()) return write(c, render(c, s[0], s[1], null));
+        if (own(c) && photo(c).exists()) return write(c, render(c, s[0], s[1], null));
         try {
             WallpaperManager.getInstance(c).clear(WallpaperManager.FLAG_LOCK);
             return true;
@@ -240,7 +326,7 @@ public class HijriLock extends BroadcastReceiver {
     }
 
     private static void background(Context c, Canvas cv, int w, int h) {
-        Bitmap ph = "photo".equals(prefs(c).getString("bg", "")) ? decode(photo(c), w, h) : null;
+        Bitmap ph = own(c) ? decode(photo(c), w, h) : null;
         if (ph != null) {
             cover(cv, ph, w, h);
             ph.recycle();
@@ -284,6 +370,12 @@ public class HijriLock extends BroadcastReceiver {
         int s = 1;
         while (sw / (s * 2) >= w && sh / (s * 2) >= h) s *= 2;
         return s;
+    }
+
+    /** The date goes on a kept picture (picked, or the wallpaper that was there), not the plain one. */
+    private static boolean own(Context c) {
+        String bg = prefs(c).getString("bg", "");
+        return "photo".equals(bg) || "auto".equals(bg);
     }
 
     static File photo(Context c) {
@@ -332,7 +424,12 @@ public class HijriLock extends BroadcastReceiver {
         } catch (IOException | RuntimeException | OutOfMemoryError e) {
             src = null;
         }
-        if (src == null) return false;
+        return src != null && keep(c, src, "photo");
+    }
+
+    /** Keeps src (recycled here) cut to the screen as the picture the date is written on, and turns the setting on. */
+    private static boolean keep(Context c, Bitmap src, String bg) {
+        int[] s = screen(c);
         Bitmap cut;
         try {
             cut = Bitmap.createBitmap(s[0], s[1], Bitmap.Config.ARGB_8888);
@@ -356,7 +453,8 @@ public class HijriLock extends BroadcastReceiver {
             tmp.delete();
             return false;
         }
-        prefs(c).edit().putString("bg", "photo").putLong("photo", System.currentTimeMillis()).putBoolean("on", true).apply();
+        prefs(c).edit().putString("bg", bg).putLong("photo", System.currentTimeMillis()).putBoolean("on", true)
+                .putBoolean("fetch", false).apply();
         return true;
     }
 
