@@ -178,6 +178,11 @@ caption, with one short Badini line on what the review caught and what you fixed
 8. **Cover:** deliver an Instagram cover with every video (`cover.py`). Title = the
    topic in Badini, the main icon (plus up to two side icons), the key phrase, and an
    optional Arabic line.
+   **A clip that shows the channel's teachers gets a team cover the owner can pin** (owner,
+   21 Dec 2026: «هەمی سەیدایان بکێ تێدا… دێ پینکم»): every teacher as a round portrait
+   with a gold rim around the logo shamsa, his name on a red plate under it, in clip
+   order from the top, the title «سەیدایێن گروپێ پاوان» above. Take the faces from each
+   teacher's own clip, looking at the camera, and check the 4:5 grid crop.
    **Caption too, every time** (owner: "the caption you wrote, make it every time"). With
    the video and cover, send a ready-to-paste post caption in Badini, in a code block, and
    save it as `caption.txt` in the work folder:
