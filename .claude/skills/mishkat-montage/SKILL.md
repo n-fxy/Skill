@@ -371,6 +371,11 @@ caption, with one short Badini line on what the review caught and what you fixed
        `publish/<clip>/` in a commit right after scheduling. After the hour, `getScheduledPosts`
        (same day) still lists the post with each network's `status` PUBLISHED and its
        `publicUrl`: check it and send the owner the two links. Clip 1217 went out on time.
+       **"Now" still means about 15 minutes ahead.** On 21 Dec the owner said «نوکە باڤیێ» and
+       the post was moved to the current minute: Instagram was fine, but TikTok went out
+       with the first frame instead of the cover (the owner asked «کا کەڤەر»). Posts
+       scheduled 40+ minutes ahead kept their TikTok cover. So when the owner wants it now,
+       set the time 15 minutes ahead and say so.
 17. **"Show the teacher" (سەیدا د کلیپێ دا) and "very clean" (گەلەک ساڤی).** When the owner
    asks for the speaker on screen, alternate `footage` scenes of him with icon cards, one
    after the other (footage, icon, footage, icon…), and open the hook on his footage
