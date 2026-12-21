@@ -59,14 +59,16 @@ import java.util.concurrent.Executors;
 public class HijriLock extends BroadcastReceiver {
     static final String ACTION = "com.pawankurdi.app.HIJRI_DAY";
     private static final String PREFS = "hijri";
-    /** text height for the three sizes, a share of the screen's width (the date under Samsung's clock is about 0.045) */
-    static final float[] SIZES = {0.042f, 0.052f, 0.064f};
+    /** text sizes, a share of the screen's width: the date in Ruqaa calligraphy, and in English under it */
+    static final float AR = 0.075f, EN = 0.036f;
     static final float POS = 0.26f; // just under the clock and its date, as most phones put them
     private static final ExecutorService ONE = Executors.newSingleThreadExecutor();
 
     // as in www/js/util.js
     static final String[] HIJRI = {"محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب",
             "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"};
+    static final String[] HIJRI_EN = {"Muharram", "Safar", "Rabi' al-Awwal", "Rabi' al-Akhir", "Jumada al-Ula", "Jumada al-Akhirah",
+            "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhu al-Qa'dah", "Dhu al-Hijjah"};
 
     @Override
     public void onReceive(Context c, Intent intent) {
@@ -86,9 +88,7 @@ public class HijriLock extends BroadcastReceiver {
         try {
             o.put("ok", canSet(c)).put("on", on(c)).put("bg", p.getString("bg", ""))
                     .put("read", canRead(c)).put("ask", Build.VERSION.SDK_INT >= 30)
-                    .put("pos", p.getFloat("pos", POS)).put("size", p.getInt("size", 1))
-                    .put("color", String.format("#%06X", p.getInt("color", Color.WHITE) & 0xFFFFFF))
-                    .put("v", p.getLong("photo", 0)).put("w", s[0]).put("h", s[1]).put("text", hijri(Calendar.getInstance(), p.getInt("adj", -1)));
+                    .put("v", p.getLong("photo", 0)).put("w", s[0]).put("h", s[1]).put("text", String.join("|", today(c)));
         } catch (JSONException ignored) { }
         return o;
     }
@@ -98,7 +98,7 @@ public class HijriLock extends BroadcastReceiver {
         return p.getBoolean("on", false) && !p.getString("bg", "").isEmpty();
     }
 
-    /** Takes what changed ({on, bg: "plain"|"auto", pos, size, color: "#RRGGBB", adj}); call update() after it. */
+    /** Takes what changed ({on, bg: "plain"|"auto", adj}); call update() after it. */
     static void set(Context c, String json) {
         SharedPreferences.Editor e = prefs(c).edit();
         try {
@@ -106,9 +106,6 @@ public class HijriLock extends BroadcastReceiver {
             if (o.has("on")) e.putBoolean("on", o.getBoolean("on"));
             if ("plain".equals(o.optString("bg"))) e.putString("bg", "plain");
             if ("auto".equals(o.optString("bg"))) e.putString("bg", "auto").putBoolean("fetch", true); // taken in by update()
-            if (o.has("pos")) e.putFloat("pos", (float) Math.max(0.08, Math.min(0.9, o.getDouble("pos"))));
-            if (o.has("size")) e.putInt("size", Math.max(0, Math.min(SIZES.length - 1, o.getInt("size"))));
-            if (o.has("color")) e.putInt("color", Color.parseColor(o.getString("color")) | 0xFF000000);
             if (o.has("adj")) e.putInt("adj", Math.max(-2, Math.min(2, o.getInt("adj"))));
         } catch (JSONException | IllegalArgumentException ignored) { }
         e.apply();
@@ -135,9 +132,9 @@ public class HijriLock extends BroadcastReceiver {
         boolean got = follow(c), ok = true;
         if (on(c)) {
             int[] s = screen(c);
-            String text = hijri(Calendar.getInstance(), p.getInt("adj", -1));
-            String key = text + "|" + p.getString("bg", "") + p.getLong("photo", 0) + "|" + p.getFloat("pos", POS) + "|"
-                    + p.getInt("size", 1) + "|" + p.getInt("color", Color.WHITE) + "|" + s[0] + "x" + s[1];
+            String[] text = today(c);
+            String key = String.join("|", text) + "|" + p.getString("bg", "") + p.getLong("photo", 0) + "|" + p.getFloat("pos", POS)
+                    + "|" + s[0] + "x" + s[1];
             if (!key.equals(p.getString("last", ""))) {
                 ok = write(c, render(c, s[0], s[1], text));
                 if (ok) p.edit().putString("last", key).putBoolean("written", true).putInt("wid", lockId(c)).apply();
@@ -294,8 +291,11 @@ public class HijriLock extends BroadcastReceiver {
         }
     }
 
-    /** The lock-screen picture: the background, and the date (when text is given) centred, its baseline at pos. */
-    static Bitmap render(Context c, int w, int h, String text) {
+    /**
+     * The lock-screen picture: the background, and the date (when given) centred at pos, in calligraphy with the English
+     * under it, white or (on a light picture there) dark, as the phone's own clock does.
+     */
+    static Bitmap render(Context c, int w, int h, String[] text) {
         Bitmap out;
         try {
             out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
@@ -304,25 +304,50 @@ public class HijriLock extends BroadcastReceiver {
         }
         Canvas cv = new Canvas(out);
         background(c, cv, w, h);
-        if (text == null || text.isEmpty()) return out;
-        SharedPreferences p = prefs(c);
-        int color = p.getInt("color", Color.WHITE);
+        if (text == null || text.length < 2 || text[0].isEmpty()) return out;
+        // the calligraphy's top about where the one-line date of earlier versions was
+        float base = prefs(c).getFloat("pos", POS) * h + w * 0.02f, enBase = base + w * 0.068f;
+        boolean dark = bright(out, w / 6, Math.round(base - w * AR), w - w / 6, Math.round(enBase + w * 0.01f)) > 0.6f;
+        Typeface ruqaa;
+        try {
+            ruqaa = Typeface.createFromAsset(c.getAssets(), "fonts/aref-ruqaa-bold.ttf");
+        } catch (RuntimeException e) {
+            ruqaa = Typeface.SERIF;
+        }
+        line(cv, text[0], paint(ruqaa, w * AR, w, dark), w, base, TextDirectionHeuristics.RTL);
+        TextPaint en = paint(Typeface.create("sans-serif", Typeface.NORMAL), w * EN, w, dark);
+        en.setLetterSpacing(0.04f);
+        line(cv, text[1], en, w, enBase, TextDirectionHeuristics.LTR);
+        return out;
+    }
+
+    /** White with a soft shadow, or near black with a soft glow, so it reads on any picture. */
+    private static TextPaint paint(Typeface f, float size, int w, boolean dark) {
         TextPaint tp = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-        tp.setColor(color);
-        tp.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        tp.setTextSize(w * SIZES[Math.max(0, Math.min(SIZES.length - 1, p.getInt("size", 1)))]);
-        // a soft shadow so it can be read on a light photo too (a light glow behind dark text)
-        boolean dark = Color.luminance(color) < 0.4f;
-        tp.setShadowLayer(w * 0.007f, 0, w * 0.0018f, dark ? 0x66FFFFFF : 0x80000000);
-        StaticLayout l = StaticLayout.Builder.obtain(text, 0, text.length(), tp, w)
-                .setAlignment(Layout.Alignment.ALIGN_CENTER)
-                .setTextDirection(TextDirectionHeuristics.RTL)
-                .setIncludePad(false).build();
+        tp.setTypeface(f);
+        tp.setTextSize(size);
+        tp.setColor(dark ? 0xFF1C1C1E : Color.WHITE);
+        tp.setShadowLayer(w * 0.006f, 0, w * 0.001f, dark ? 0x55FFFFFF : 0x66000000);
+        return tp;
+    }
+
+    /** One line of text centred across w, its baseline at y. */
+    private static void line(Canvas cv, String t, TextPaint tp, int w, float y, android.text.TextDirectionHeuristic dir) {
+        StaticLayout l = StaticLayout.Builder.obtain(t, 0, t.length(), tp, w).setAlignment(Layout.Alignment.ALIGN_CENTER)
+                .setTextDirection(dir).setIncludePad(false).setMaxLines(1).build();
         cv.save();
-        cv.translate(0, p.getFloat("pos", POS) * h - l.getLineBaseline(0));
+        cv.translate(0, y - l.getLineBaseline(0));
         l.draw(cv);
         cv.restore();
-        return out;
+    }
+
+    /** How light b is (0 to 1) in the box l, t, r, b2, from every 6th pixel. */
+    private static float bright(Bitmap b, int l, int t, int r, int b2) {
+        double sum = 0;
+        int n = 0;
+        for (int y = Math.max(0, t); y < Math.min(b.getHeight(), b2); y += 6)
+            for (int x = Math.max(0, l); x < Math.min(b.getWidth(), r); x += 6, n++) sum += Color.luminance(b.getPixel(x, y));
+        return n == 0 ? 0 : (float) (sum / n);
     }
 
     private static void background(Context c, Canvas cv, int w, int h) {
@@ -458,17 +483,11 @@ public class HijriLock extends BroadcastReceiver {
         return true;
     }
 
-    /** The background alone, small, as a data: URL for the settings page (which draws the date over it itself). */
+    /** The lock-screen picture as it will be (the date on it while the setting is on), small, as a data: URL. */
     static String preview(Context c) {
         int[] s = screen(c);
-        int w = 360, h = Math.round(360f * s[1] / s[0]);
-        Bitmap b;
-        try {
-            b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        } catch (OutOfMemoryError e) {
-            return "";
-        }
-        background(c, new Canvas(b), w, h);
+        Bitmap b = render(c, 540, Math.round(540f * s[1] / s[0]), on(c) ? today(c) : null);
+        if (b == null) return "";
         ByteArrayOutputStream os = new ByteArrayOutputStream();
         b.compress(Bitmap.CompressFormat.JPEG, 85, os);
         b.recycle();
@@ -501,8 +520,16 @@ public class HijriLock extends BroadcastReceiver {
         return new int[]{Math.max(1, Math.min(dm.widthPixels, dm.heightPixels)), Math.max(1, Math.max(dm.widthPixels, dm.heightPixels))};
     }
 
-    /** "١٦ جمادى الآخرة ١٤٤٨ ک" for this day, by the Umm al-Qura calendar moved by adj days (as the app shows it). */
-    static String hijri(Calendar day, int adj) {
+    /** Today's date with the app's day setting. */
+    static String[] today(Context c) {
+        return hijri(Calendar.getInstance(), prefs(c).getInt("adj", -1));
+    }
+
+    /**
+     * {"١٦ جمادى الآخرة ١٤٤٨ ک", "16 Jumada al-Akhirah 1448 AH"} for this day, by the Umm al-Qura calendar moved by adj
+     * days (as the app shows it); empty strings when it cannot be worked out.
+     */
+    static String[] hijri(Calendar day, int adj) {
         try {
             Calendar noon = (Calendar) day.clone();
             noon.set(Calendar.HOUR_OF_DAY, 12);
@@ -513,10 +540,10 @@ public class HijriLock extends BroadcastReceiver {
             ic.setTimeInMillis(noon.getTimeInMillis());
             int y = ic.get(android.icu.util.Calendar.YEAR), m = ic.get(android.icu.util.Calendar.MONTH);
             int d = ic.get(android.icu.util.Calendar.DAY_OF_MONTH);
-            if (m < 0 || m > 11) return "";
-            return kn(d) + " " + HIJRI[m] + " " + kn(y) + " ک";
+            if (m < 0 || m > 11) return new String[]{"", ""};
+            return new String[]{kn(d) + " " + HIJRI[m] + " " + kn(y) + " ک", d + " " + HIJRI_EN[m] + " " + y + " AH"};
         } catch (RuntimeException e) {
-            return "";
+            return new String[]{"", ""};
         }
     }
 

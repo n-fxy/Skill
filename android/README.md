@@ -62,13 +62,16 @@
   wallpaper id is kept after each write; when it changed (the user put a new one there), the new one (the lock
   screen's own, else the home screen's) is taken in and the date written on it. The lock screen's own one is not
   read at first: it can be one an earlier install wrote, with a date on it already. The date (`android.icu` Umm
-  al-Qura, the `hijriAdj` offset and the screens' month names) is centred with its baseline at a share of the
-  height (default 0.26, just under the clock), in one of three sizes and four colours, with a soft shadow. It is
+  al-Qura, the `hijriAdj` offset and the screens' month names) is centred just under the clock (a share of the
+  height, 0.26) in Ruqaa calligraphy (`assets/fonts/aref-ruqaa-bold.ttf`, SIL OFL, outside `www` so the website does
+  not carry it), with the English date ("11 Rajab 1448 AH", the phone's own font) under it; white with a soft
+  shadow, or near black when the picture there is light. No size, colour or position settings (6.3.9 took them
+  out); the settings page shows the app's own drawing of the picture (`hijriLockPreview()`). It is
   written only when the day or a setting changed: an alarm just after midnight, `BootReceiver`, and the app's
   `onResume`. Turned off, the photo goes back without the date (with the plain one, the lock screen gets the
   home-screen wallpaper again). Settings in prefs `hijri`; bridge `hijriLockState()`, `setHijriLock(json)`,
-  `pickHijriPhoto()`, `hijriLockPreview()` (the background, small; the page draws the date over it and lets it be
-  dragged up or down), and the page hears `Pawan.onHijriLock(ok)`. 5.8 showed it as a notification instead; 5.9
+  `pickHijriPhoto()` (only Android 8.1 to 10, where the wallpaper cannot be read), `hijriLockPreview()`, and the
+  page hears `Pawan.onHijriLock(ok)`. 5.8 showed it as a notification instead; 5.9
   takes that notification and its channel away once. 6.3.8 added "auto" (tested on the Android 14 emulator).
 - Adhan: `PrayerCalc.java` (same maths as prayer.js, verified identical), `Adhan.java` (settings from the
   screens, next exact alarm, notifications), `AdhanReceiver` (fires at prayer time), `AdhanService`
