@@ -199,7 +199,7 @@ caption, with one short Badini line on what the review caught and what you fixed
    an `icon` medallion with his word as the label (e.g. a helmet for «کوڕێ تەلحەی», armour
    for «هۆسا دژوار»); draw a new icon in `house.py` when none fits. Only if no picture is
    possible, give the ornamental scene a gold caption from his words (`text`,
-   `text_role: "label_bold"`, `text_at` = the word's time). The owner asked for a picture
+   `text_role: "label_bold"`, `text_at` = seconds after the scene starts, not the absolute time). The owner asked for a picture
    even for an abstract phrase («منقەبەکا گەلەک مەزن» → a medal), so use ornamental scenes
    rarely. A heading alone is empty too: when he talks for seconds before the named things
    appear, show an icon for what he says meanwhile (e.g. the scale tipping on «فەرقییەک»,
@@ -319,7 +319,9 @@ caption, with one short Badini line on what the review caught and what you fixed
      بوتە هنێرم پاشی جێکە هەر مە بەلاف کرشی» (I'll send a new one; make it and publish it
      too), and on clip 1217: «و پاشی بەلاڤبکە هەمی یاد دەستێ تەدا» (publish it, it is all in your
      hands). Scheduling is not posting now: the owner has the video before it goes out and
-     can say stop (then update or remove the scheduled post).
+     can say stop (then update or remove the scheduled post). Exception: a clip the owner
+     says is only for themselves («کلیپێ بەلاڤ نەکە ئەڤە هوسا بومنە», 21 Dec 2026, a nasheed
+     montage of the channel's teachers) is sent, never scheduled.
      Still never post a clip the owner did not send for publishing (old clips, short cuts,
      Trial Reels) without asking.
      - **Best time.** Metricool's best-time (Asia/Baghdad) peaks at **10:00 and 18:00**
@@ -442,7 +444,7 @@ Scene types (all fields optional except those in the example):
 | `outro` | closing | account name, `@handle`, optional `logo`, `tagline`; `social` rows (instagram / tiktok / youtube + handle) replace the plain handle; `end` to lengthen; fades to lapis |
 | `icon` | a thing the speaker names | gold-rimmed medallion with `icon` + `label`; `strike_at` draws a red slash; `label_size`; archive: `card_at` (card drops on that word), `label_at`, `label2`/`label2_at`, `heading`/`heading_at`, `heading2`/`heading2_at` |
 | `pair` | two or three things said together | two or three cards (first on the right); `items` [{icon, label, strike_at}], `item_at` absolute times; optional `heading` |
-| `lamp` / `lamps` / `khatam` / `crescent` / `arcade` / `mandala` / `girih` / `medallion` | bridges without a concrete noun | ornamental; optional gold `text` caption (`text_role`, `size`, `text_y`, `text_at`); `crescent` takes `mosque_y` (0.64 with subtitles); `medallion` takes `logo` |
+| `lamp` / `lamps` / `khatam` / `crescent` / `arcade` / `mandala` / `girih` / `medallion` | bridges without a concrete noun | ornamental; optional gold `text` caption (`text_role`, `size`, `text_y`, `text_at` relative to the scene start); `crescent` takes `mosque_y` (0.64 with subtitles); `medallion` takes `logo` |
 
 Icons (`house.ICONS`): tasbih, heart, quran, sun, moon, shield, bolt, storm, lantern,
 mountain, drone, cannon, flag (battle standard), swords, helmet (warrior), armor (breastplate),
