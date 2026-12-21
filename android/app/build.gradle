@@ -19,8 +19,8 @@ android {
         applicationId "com.pawankurdi.app"
         minSdk 24
         targetSdk 36
-        versionCode 51
-        versionName "6.3.9"
+        versionCode 52
+        versionName "6.3.10"
     }
 
     signingConfigs {

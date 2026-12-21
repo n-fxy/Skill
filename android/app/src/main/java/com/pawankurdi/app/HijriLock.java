@@ -136,8 +136,10 @@ public class HijriLock extends BroadcastReceiver {
             String key = String.join("|", text) + "|" + p.getString("bg", "") + p.getLong("photo", 0) + "|" + p.getFloat("pos", POS)
                     + "|" + s[0] + "x" + s[1];
             if (!key.equals(p.getString("last", ""))) {
-                ok = write(c, render(c, s[0], s[1], text));
-                if (ok) p.edit().putString("last", key).putBoolean("written", true).putInt("wid", lockId(c)).apply();
+                Bitmap b = render(c, s[0], s[1], text);
+                long fp = b == null ? 0 : hash(b);
+                ok = write(c, b);
+                if (ok) p.edit().putString("last", key).putBoolean("written", true).putInt("wid", lockId(c)).putLong("fp", fp).apply();
             }
             schedule(c, true);
         } else {
@@ -162,7 +164,7 @@ public class HijriLock extends BroadcastReceiver {
         boolean fetch = p.getBoolean("fetch", false);
         boolean moved = !fetch && p.getBoolean("written", false) && wid > 0 && lockId(c) != wid;
         if (!fetch && !moved) return true;
-        if (importCurrent(c, moved)) return true;
+        if (importCurrent(c)) return true;
         SharedPreferences.Editor e = p.edit().putBoolean("on", false).putBoolean("fetch", false);
         if (moved) e.putBoolean("written", false).remove("last");
         e.apply();
@@ -198,16 +200,19 @@ public class HijriLock extends BroadcastReceiver {
     }
 
     /**
-     * The home screen's wallpaper becomes the picture to write on, or (lock: the user put a new one on the lock screen
-     * since the date was written) the lock screen's. Not the lock screen's at first: it can still be one this app wrote,
-     * with a date on it (after the app was put on again, or an older version's), and the date would be there twice.
+     * The lock screen's own wallpaper (the home screen's when it has none) becomes the picture to write on. While the
+     * one there is still this app's, with the date on it, the home screen's (6.3.8 and 6.3.9 always took that one).
      */
-    static boolean importCurrent(Context c, boolean lock) {
+    static boolean importCurrent(Context c) {
         if (!canRead(c)) return false;
+        SharedPreferences p = prefs(c);
         WallpaperManager wm = WallpaperManager.getInstance(c);
         int[] s = screen(c);
+        int wid = p.getInt("wid", 0);
+        // shortcut: after the app is put on again, a dated wallpaper of the old install is not known as ours (date twice)
+        boolean ours = p.getBoolean("written", false) && (wid <= 0 || lockId(c) == wid);
         Bitmap src = null;
-        for (int which : lock ? new int[]{WallpaperManager.FLAG_LOCK, WallpaperManager.FLAG_SYSTEM} : new int[]{WallpaperManager.FLAG_SYSTEM}) {
+        for (int which : ours ? new int[]{WallpaperManager.FLAG_SYSTEM} : new int[]{WallpaperManager.FLAG_LOCK, WallpaperManager.FLAG_SYSTEM}) {
             try (ParcelFileDescriptor fd = wm.getWallpaperFile(which)) {
                 if (fd == null) continue;
                 BitmapFactory.Options o = new BitmapFactory.Options();
@@ -217,6 +222,12 @@ public class HijriLock extends BroadcastReceiver {
                 o.inJustDecodeBounds = false;
                 src = BitmapFactory.decodeFileDescriptor(fd.getFileDescriptor(), null, o);
             } catch (IOException | RuntimeException | OutOfMemoryError ignored) { }
+            if (src != null && which == WallpaperManager.FLAG_LOCK && p.contains("fp") && near(hash(src), p.getLong("fp", 0))) {
+                // the picture this app wrote there (its id changed without a new picture): the kept one stays
+                src.recycle();
+                p.edit().putInt("wid", lockId(c)).putBoolean("fetch", false).apply();
+                return true;
+            }
             if (src != null) break;
         }
         if (src == null) {
@@ -227,6 +238,23 @@ public class HijriLock extends BroadcastReceiver {
             } catch (RuntimeException | OutOfMemoryError ignored) { }
         }
         return src != null && keep(c, src, "auto");
+    }
+
+    /** A picture's outline in 64 bits (each of 8×8 cells lighter than the next or not): the same after it is scaled or saved again. */
+    static long hash(Bitmap b) {
+        int w = b.getWidth(), h = b.getHeight();
+        float[] v = new float[72];
+        for (int i = 0; i < 72; i++)
+            for (int k = 0; k < 64; k++) // 64 points in each of 9×8 cells
+                v[i] += Color.luminance(b.getPixel((i % 9 * 8 + k % 8) * w / 72 + w / 144, (i / 9 * 8 + k / 8) * h / 64 + h / 128));
+        long r = 0;
+        for (int i = 0; i < 72; i++) if (i % 9 < 8) r = r << 1 | (v[i] > v[i + 1] ? 1 : 0);
+        return r;
+    }
+
+    /** Two outlines of one picture (the date written on it or not changes a few cells); other pictures differ in about half. */
+    static boolean near(long a, long b) {
+        return Long.bitCount(a ^ b) <= 10;
     }
 
     /** 5.8 showed the date as a notification: take it and its channel away once. */
@@ -246,7 +274,12 @@ public class HijriLock extends BroadcastReceiver {
         if (am == null) return;
         PendingIntent tick = PendingIntent.getBroadcast(c, 7, new Intent(c, HijriLock.class).setAction(ACTION),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        if (!on) { am.cancel(tick); return; }
+        PendingIntent look = PendingIntent.getBroadcast(c, 8, new Intent(c, HijriLock.class).setAction(ACTION),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        if (!on) { am.cancel(tick); am.cancel(look); return; }
+        // "auto": a look each half hour while the phone is awake anyway (it does not wake it), for a wallpaper the user put there
+        if ("auto".equals(prefs(c).getString("bg", ""))) am.set(AlarmManager.RTC, System.currentTimeMillis() + 30 * 60_000L, look);
+        else am.cancel(look);
         Calendar next = Calendar.getInstance();
         next.add(Calendar.DAY_OF_MONTH, 1);
         next.set(Calendar.HOUR_OF_DAY, 0);

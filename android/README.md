@@ -55,13 +55,15 @@
 - Hijri date under the lock-screen clock (off by default; switch under «رۆژا مانگا هیجری» in Settings, Android
   only). Apps cannot write on the lock screen, and Samsung's lock screen takes no widgets of other apps, so
   `HijriLock.java` draws the date into the lock-screen wallpaper (`WallpaperManager.FLAG_LOCK`, `SET_WALLPAPER`):
-  by default on the user's own wallpaper ("auto": the home screen's, read once the user allows "All files access",
+  by default on the user's own wallpaper ("auto": the lock screen's own, else the home screen's, read once the user allows "All files access",
   `MANAGE_EXTERNAL_STORAGE`, which Android 11 and later want for reading the wallpaper; the settings page opens that
   page and the app turns the date on when the user comes back), on a photo the user picks (the photo picker), or on a
   plain dark one; the picture is kept cut to the screen as `files/hijri_bg.jpg`. With "auto", the lock screen's
   wallpaper id is kept after each write; when it changed (the user put a new one there), the new one (the lock
-  screen's own, else the home screen's) is taken in and the date written on it. The lock screen's own one is not
-  read at first: it can be one an earlier install wrote, with a date on it already. The date (`android.icu` Umm
+  screen's own, else the home screen's) is taken in and the date written on it; it is looked for each half hour
+  while the phone is awake (a non-waking alarm) and at midnight. A 64-bit outline of each written picture (`fp`)
+  keeps the app from taking its own dated picture in again when only the id changed. While the lock screen still
+  has this app's picture (or one from before 6.3.8 without an id), the home screen's is read instead. The date (`android.icu` Umm
   al-Qura, the `hijriAdj` offset and the screens' month names) is centred just under the clock (a share of the
   height, 0.26) in Ruqaa calligraphy (`assets/fonts/aref-ruqaa-bold.ttf`, SIL OFL, outside `www` so the website does
   not carry it), with the English date ("11 Rajab 1448 AH", the phone's own font) under it; white with a soft
