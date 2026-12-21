@@ -186,6 +186,9 @@ caption, with one short Badini line on what the review caught and what you fixed
    five faces: «لاو دەینە»): eyes on the camera, mouth closed, calm, not mid-word or
    looking down or away. Score frames with a face detector (frontal symmetry, open eyes,
    sharpness), then check the best ones ±0.6 s around them by eye.
+   **Never leave a teacher out** (owner deleted the posted reel because «م. خلات مصطفى» was
+   missing): before rendering, list every teacher the clip will show and ask the owner
+   once whether anyone is missing; ask for his clip when there is none in the work folders.
    **Caption too, every time** (owner: "the caption you wrote, make it every time"). With
    the video and cover, send a ready-to-paste post caption in Badini, in a code block, and
    save it as `caption.txt` in the work folder:
