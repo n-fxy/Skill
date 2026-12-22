@@ -14,8 +14,13 @@ export async function onRequestGet({ request, env }) {
 <body dir="rtl" style="font:18px/1.7 system-ui,sans-serif;padding:16px">${msg}</body>`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
   if (!env.STATE) return no('KV یا <b>STATE</b> نەهاتییە گرێدان: Settings ← Bindings بپشکنە، پاشی Deployments ← Retry deployment.', 503);
   if (!env.STATS_KEY) return no('<b>STATS_KEY</b> نینە: Settings ← Variables and Secrets بپشکنە، پاشی Retry deployment.', 503);
-  if (!k) return no('پەیڤا نهێنی د لینکێ دا نینە. وەسا ڤەکە: <b dir="ltr">/stats?k=پەیڤا-تە</b>', 403);
-  if (k !== env.STATS_KEY) return no('پەیڤا نهێنی خەلەتە.', 403);
+  if (k !== env.STATS_KEY) {
+    const form = '<form method="get" style="display:flex;flex-direction:column;gap:12px;max-width:320px">' +
+      '<label for="k">پەیڤا نهێنی</label><input id="k" name="k" type="password" autocomplete="current-password" required ' +
+      'style="font:inherit;padding:10px 12px;border:1px solid #999;border-radius:10px">' +
+      '<button style="font:inherit;padding:10px;border:0;border-radius:10px;background:#1f4796;color:#fff">ئامارێ ڤەکە</button></form>';
+    return no((k ? '<p style="color:#b00020">پەیڤا نهێنی خەلەتە.</p>' : '') + form, k ? 403 : 200);
+  }
   const all = parseInt((await env.STATE.get('all')) || '0', 10);
   const days = (await counts(env.STATE, 'd:')).slice(-30).reverse();
   const countries = (await counts(env.STATE, 'c:')).sort((a, b) => b[1] - a[1]);
