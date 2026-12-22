@@ -59,8 +59,8 @@ import java.util.concurrent.Executors;
 public class HijriLock extends BroadcastReceiver {
     static final String ACTION = "com.pawankurdi.app.HIJRI_DAY";
     private static final String PREFS = "hijri";
-    /** text sizes, a share of the screen's width: the date in Ruqaa calligraphy, and in English under it */
-    static final float AR = 0.075f, EN = 0.036f;
+    /** text size, a share of the screen's width (the date under Samsung's clock is about 0.045) */
+    static final float SIZE = 0.05f;
     static final float POS = 0.26f; // just under the clock and its date, as most phones put them
     private static final ExecutorService ONE = Executors.newSingleThreadExecutor();
 
@@ -88,7 +88,8 @@ public class HijriLock extends BroadcastReceiver {
         try {
             o.put("ok", canSet(c)).put("on", on(c)).put("bg", p.getString("bg", ""))
                     .put("read", canRead(c)).put("ask", Build.VERSION.SDK_INT >= 30)
-                    .put("v", p.getLong("photo", 0)).put("w", s[0]).put("h", s[1]).put("text", String.join("|", today(c)));
+                    .put("v", p.getLong("photo", 0)).put("w", s[0]).put("h", s[1]).put("text", String.join("|", today(c)))
+                    .put("lang", p.getString("lang", "ku"));
         } catch (JSONException ignored) { }
         return o;
     }
@@ -106,6 +107,8 @@ public class HijriLock extends BroadcastReceiver {
             if (o.has("on")) e.putBoolean("on", o.getBoolean("on"));
             if ("plain".equals(o.optString("bg"))) e.putString("bg", "plain");
             if ("auto".equals(o.optString("bg"))) e.putString("bg", "auto").putBoolean("fetch", true); // taken in by update()
+            String lang = o.optString("lang");
+            if ("ku".equals(lang) || "en".equals(lang)) e.putString("lang", lang);
             if (o.has("adj")) e.putInt("adj", Math.max(-2, Math.min(2, o.getInt("adj"))));
         } catch (JSONException | IllegalArgumentException ignored) { }
         e.apply();
@@ -133,7 +136,7 @@ public class HijriLock extends BroadcastReceiver {
         if (on(c)) {
             int[] s = screen(c);
             String[] text = today(c);
-            String key = String.join("|", text) + "|" + p.getString("bg", "") + p.getLong("photo", 0) + "|" + p.getFloat("pos", POS)
+            String key = String.join("|", text) + "|" + p.getString("lang", "ku") + "|" + p.getString("bg", "") + p.getLong("photo", 0) + "|" + p.getFloat("pos", POS)
                     + "|" + s[0] + "x" + s[1];
             if (!key.equals(p.getString("last", ""))) {
                 Bitmap b = render(c, s[0], s[1], text);
@@ -325,8 +328,8 @@ public class HijriLock extends BroadcastReceiver {
     }
 
     /**
-     * The lock-screen picture: the background, and the date (when given) centred at pos, in calligraphy with the English
-     * under it, white or (on a light picture there) dark, as the phone's own clock does.
+     * The lock-screen picture: the background, and the date (when given) on one line centred at pos, in Kurdish or English
+     * as the user chose, in the phone's own font, white or (on a light picture there) dark, as the phone's own clock does.
      */
     static Bitmap render(Context c, int w, int h, String[] text) {
         Bitmap out;
@@ -338,19 +341,13 @@ public class HijriLock extends BroadcastReceiver {
         Canvas cv = new Canvas(out);
         background(c, cv, w, h);
         if (text == null || text.length < 2 || text[0].isEmpty()) return out;
-        // the calligraphy's top about where the one-line date of earlier versions was
-        float base = prefs(c).getFloat("pos", POS) * h + w * 0.02f, enBase = base + w * 0.068f;
-        boolean dark = bright(out, w / 6, Math.round(base - w * AR), w - w / 6, Math.round(enBase + w * 0.01f)) > 0.6f;
-        Typeface ruqaa;
-        try {
-            ruqaa = Typeface.createFromAsset(c.getAssets(), "fonts/aref-ruqaa-bold.ttf");
-        } catch (RuntimeException e) {
-            ruqaa = Typeface.SERIF;
-        }
-        line(cv, text[0], paint(ruqaa, w * AR, w, dark), w, base, TextDirectionHeuristics.RTL);
-        TextPaint en = paint(Typeface.create("sans-serif", Typeface.NORMAL), w * EN, w, dark);
-        en.setLetterSpacing(0.04f);
-        line(cv, text[1], en, w, enBase, TextDirectionHeuristics.LTR);
+        SharedPreferences p = prefs(c);
+        boolean en = "en".equals(p.getString("lang", "ku")); // each user's own choice; Kurdish until they pick
+        float base = p.getFloat("pos", POS) * h;
+        boolean dark = bright(out, w / 6, Math.round(base - w * SIZE * 1.2f), w - w / 6, Math.round(base + w * SIZE * 0.4f)) > 0.6f;
+        // the phone's own font, as its clock and date use
+        line(cv, text[en ? 1 : 0], paint(Typeface.create("sans-serif-medium", Typeface.NORMAL), w * SIZE, w, dark), w, base,
+                en ? TextDirectionHeuristics.LTR : TextDirectionHeuristics.RTL);
         return out;
     }
 

@@ -492,6 +492,9 @@ table.month tr.fri td:first-child { color: var(--gold-ink); }
 table.month tr.on td { background: var(--gold-soft); font-weight: 700; }
 
 .about a { color: var(--blue); text-decoration: underline; }
+/* --blue stays dark in the dark themes; the credits links need a light colour there */
+:root[data-theme="dark"] .about a { color: var(--gold-ink); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .about a { color: var(--gold-ink); } }
 #pAdhan { scroll-margin-top: 64px; }
 /* listening to the Quran */
 .rec-bar {
@@ -659,6 +662,7 @@ a.reciter-pick { text-decoration: none; }
 .hl-clock small { display: block; margin-top: 4px; font: 500 9.5px/1 system-ui, sans-serif; }
 .hl-ask { margin-bottom: 14px; padding: 12px 14px; border-radius: 14px; background: var(--gold-soft); border: 1px solid var(--gold); }
 .hl-ask .note { margin: 0; color: var(--ink); }
+.hl-ask .note b[dir="ltr"] { white-space: nowrap; }
 .hl-ask .btn.wide { margin-top: 10px; }
 
 /* ---------- choosing a reciter ---------- */

@@ -65,10 +65,10 @@
   keeps the app from taking its own dated picture in again when only the id changed. While the lock screen still
   has this app's picture (or one from before 6.3.8 without an id), the home screen's is read instead. The date (`android.icu` Umm
   al-Qura, the `hijriAdj` offset and the screens' month names) is centred just under the clock (a share of the
-  height, 0.26) in Ruqaa calligraphy (`assets/fonts/aref-ruqaa-bold.ttf`, SIL OFL, outside `www` so the website does
-  not carry it), with the English date ("11 Rajab 1448 AH", the phone's own font) under it; white with a soft
-  shadow, or near black when the picture there is light. No size, colour or position settings (6.3.9 took them
-  out); the settings page shows the app's own drawing of the picture (`hijriLockPreview()`). It is
+  height, 0.26) on one line in the phone's own font, as its clock is: Kurdish ("١١ رجب ١٤٤٨ ک", the default) or
+  English ("11 Rajab 1448 AH"), as each user picks in settings (`lang`, 6.3.11); white with a soft shadow, or near
+  black when the picture there is light. `assets/fonts/aref-ruqaa-*` (the 6.3.9 calligraphy) is no longer used. No
+  size, colour or position settings (6.3.9 took them out); the settings page shows the app's own drawing of the picture (`hijriLockPreview()`). It is
   written only when the day or a setting changed: an alarm just after midnight, `BootReceiver`, and the app's
   `onResume`. Turned off, the photo goes back without the date (with the plain one, the lock screen gets the
   home-screen wallpaper again). Settings in prefs `hijri`; bridge `hijriLockState()`, `setHijriLock(json)`,

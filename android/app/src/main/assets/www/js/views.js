@@ -684,7 +684,7 @@
   // SETTINGS
   // =====================================================================
   // the Hijri date under the lock-screen clock (Android app): the app writes it into the lock-screen wallpaper, on the
-  // user's own one, in calligraphy with the English under it; the picture shown is the app's own drawing of it
+  // user's own one, in Kurdish or English as they choose; the picture shown is the app's own drawing of it
   function hijriLockCard(el) {
     var sw = $('#sHijriLock', el), box = $('#sHl', el), ph = $('#sHlPhone', el);
     var st = null, want = false, imgKey = '';
@@ -699,9 +699,11 @@
       // the user's own wallpaper needs "all files access" once (Android 11 and later)
       $('#sHlAsk', el).hidden = !(want && !st.on && !st.read && st.ask);
       ph.hidden = !st.on;
+      $('#sHlLang', el).hidden = !st.on;
+      $$('#sHlLang button', el).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === st.lang); });
       if (box.hidden || !st.on) return;
       ph.style.height = Math.round(190 * st.h / st.w) + 'px';
-      var key = st.bg + st.v + st.text;
+      var key = st.bg + st.v + st.text + st.lang;
       if (key !== imgKey) { imgKey = key; try { $('#sHlImg', el).src = window.PawanNative.hijriLockPreview(); } catch (e) {} }
     }
     P.onHijriLock = function (ok) {
@@ -732,6 +734,10 @@
       } else { want = true; paint(); try { window.PawanNative.pickHijriPhoto(); } catch (e) {} } // Android 8.1 to 10
     });
     $('#sHlAllow', el).addEventListener('click', function () { try { window.PawanNative.openSystemSettings('files'); } catch (e) {} });
+    $('#sHlLang', el).addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (b && st && b.dataset.v !== st.lang) { P.hijriLock({ lang: b.dataset.v }); paint(); }
+    });
     paint();
   }
 
@@ -750,7 +756,8 @@
               '<div class="hl-ask" id="sHlAsk" hidden><p class="note">دا مێژوو ل سەر وێنەیێ تە یێ نوکە بهێتە نڤیسین، جارەکێ رێ بدە ئەپ وی وێنەی ببینیت: ل پەرێ کو دێ ڤەبیت، <b dir="ltr">Allow access to manage all files</b> ڤەکە و بزڤڕە ڤێرە. ئەپ ب ڤێ رێپێدانێ تنێ وێنەیێ شاشەیێ دخوینیت.</p>' +
                 '<button type="button" class="btn btn-primary wide" id="sHlAllow">رێپێدانێ بدە</button></div>' +
               '<div class="hl-phone" id="sHlPhone" aria-hidden="true"><img id="sHlImg" alt=""><b class="hl-clock"><i></i><small></small></b></div>' +
-              '<p class="note small">ل سەر وێنەیێ تەلەفونا تە ب خەتێ رقعە و ب ئنگلێزی ل ژێر، و هەر شەڤ ب خۆ نوی دبت. ئەگەر وێنەیێ شاشەیا قفلکری بگوهۆڕی، دێ ل سەر یێ نوی ژی هێتە نڤیسین.</p>' +
+              '<div class="seg sm" id="sHlLang" hidden><button data-v="ku">کوردی</button><button data-v="en" dir="ltr">English</button></div>' +
+              '<p class="note small">ل سەر وێنەیێ تەلەفونا تە، ب فۆنتێ دەمژمێرا تەلەفونێ، و هەر شەڤ ب خۆ نوی دبت. ئەگەر وێنەیێ شاشەیا قفلکری بگوهۆڕی، دێ ل سەر یێ نوی ژی هێتە نڤیسین.</p>' +
             '</div>' : '') +
           '</div>' +
         '<div class="card"><h2>' + icon('quran') + 'قورئان</h2>' +
@@ -764,14 +771,13 @@
           '<div class="ayah" style="border:0;padding:8px 0 0"><div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<span class="num">۝' + kn(1) + '</span></div><div class="tr">ب ناڤێ ئەللاهی ئەز دەست پێ دکەم، دا ئەو هاریکارییا من ل سەر خواندنێ بکەت…</div></div></div>' +
         (P.socialHtml() ? '<div class="card"><h2>' + icon('share') + 'پەیجێن مە</h2>' + P.socialHtml() + '</div>' : '') +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('6.3.10') + '</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('6.3.11') + '</p>' +
           '<p>دەقێ قورئانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
           '<p>تەفسیرا ساناهی (التفسیر المیسر): وەرگێڕانا کرمانجی یا مامۆستا تەحسین ئیبراهیم دۆسکی، ب دەستویرا وی (چاپا دووێ، ' + kn('2008') + '). دانان ب عەرەبی: هژمارەکا زانایان ب چاڤدێریا د. عبد اللە الترکی. پەیڤ وەک خۆ نە و چ تشت لێ نەهاتییە گوهۆڕین.</p>' +
           '<p>دەنگێ قارئان و دەمێن ئایەتان: mp3quran.net و archive.org (ب ئینتەرنێتێ، یان ژ سوورەتێن تە دابەزاندین).</p>' +
           '<p>تەفسیرا دەنگی: دەنگێ مامۆستا تەحسین ئیبراهیم دۆسکی ژ دەرسێن وی، ب تنێ دەنگێ قارئی ژێ هاتییە برین و بۆ هەر ئایەتەکێ ب جودا هاتییە کرن، بۆ هەمی قورئانێ. ل پەڕا دابەزاندنێ دشێی بۆ بێ ئینتەرنێت دابەزینی.</p>' +
           '<p>دەمێن بانگێ ب حسابکرنا ستێرناسی دهێنە دیتن و بێ ئینتەرنێت دئیشن.</p>' +
           '<p>بانگا رعد کوردی، بانگا مەککەهێ و بانگا مەدینێ: فایلێن خودانێ ئەپی. بانگێن عەلی ئەحمەد مولا: تۆمارێن مزگەفتا حەرام ژ archive.org. دەنگێن دی ژ Wikimedia Commons: «بانگا مزگەفتێ» ژ Andrewler (CC BY-SA 4.0، دوعایا دوماهیێ هاتییە ژێبرن)؛ صباح فخری (Public domain). دەنگ ب تنێ هاتینە کورتکرن و وەکهەڤکرن.</p>' +
-          '<p>خەتێ رقعە یێ مێژوویا هجری ل سەر شاشەیا قفلکری: Aref Ruqaa (SIL Open Font License 1.1).</p>' +
           '<p>زکر و دوعا: «حصن المسلم» یا سەعید ئەلقەحطانی، ژ Islamic Pro Azkar API (MIT).</p>' +
           '<p>دەرس و کتێبێن سەیدای: <a href="#" id="sSite">pawankurdi.pages.dev</a></p></div>' +
       '</div>';
