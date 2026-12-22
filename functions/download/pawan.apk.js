@@ -1,5 +1,5 @@
 // Cloudflare Pages Function, GET /download/pawan.apk: serves the APK as before and counts the download, for the
-// owner's page /stats. Needs a KV namespace bound as STATS in the Pages project; without it it only serves the file.
+// owner's page /stats. Needs a KV namespace bound as STATE in the Pages project; without it it only serves the file.
 // Nothing about the person is kept: a total, a count per day and a count per country.
 export async function onRequestGet({ request, env, waitUntil }) {
   const res = await env.ASSETS.fetch(request);
@@ -8,10 +8,10 @@ export async function onRequestGet({ request, env, waitUntil }) {
   out.headers.set('Content-Type', 'application/vnd.android.package-archive');
   out.headers.set('Content-Disposition', 'attachment; filename="pawan.apk"');
   out.headers.set('Cache-Control', 'no-cache');
-  out.headers.set('X-Pawan-Count', env.STATS ? 'on' : 'off'); // to check from outside that downloads are counted
+  out.headers.set('X-Pawan-Count', env.STATE ? 'on' : 'off'); // to check from outside that downloads are counted
   const range = request.headers.get('Range');
   // a download that is resumed or fetched in parts counts once, by its first part
-  if (env.STATS && res.ok && (!range || /^bytes=0-/.test(range))) waitUntil(count(env.STATS, request));
+  if (env.STATE && res.ok && (!range || /^bytes=0-/.test(range))) waitUntil(count(env.STATE, request));
   return out;
 }
 
