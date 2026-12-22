@@ -34,6 +34,39 @@
     if (Q.cache[n]) return Promise.resolve(Q.cache[n]);
     return getJSON('data/q/' + n + '.json').then(function (d) { Q.cache[n] = d; return d; });
   };
+  /** The mushaf's pages (tools/build_mushaf.py); Q.M.at[s][a] is the page ayah a of surah s is on. */
+  Q.mushaf = function () {
+    if (Q.M) return Promise.resolve(Q.M);
+    var font = document.fonts && document.fonts.load ? document.fonts.load('20px Hafs').catch(function () {}) : null;
+    return Promise.all([getJSON('data/mushaf.json'), font]).then(function (r) { // pages are measured in that font
+      var d = r[0];
+      d.at = {};
+      d.pages.forEach(function (pg, i) {
+        pg.forEach(function (l) {
+          if (l.length) l.forEach(function (g) { var m = d.at[g[0]] = d.at[g[0]] || {}; if (!m[g[1]]) m[g[1]] = i + 1; });
+        });
+      });
+      Q.M = d; return d;
+    });
+  };
+  // letters that join the letter after them, and letters that join the one before only (Arabic joining types D, R)
+  var JOIN_D = 'بتثجحخسشصضطظعغفقكلمنهيئى', JOIN_R = 'اأإآٱدذرزوؤة';
+  var MARK = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06dc\u06df-\u06e4\u06e7\u06e8\u06ea-\u06ed]/;
+  /** Where a tatweel can stretch a word of the mushaf (the index of the letter it goes before), the last place
+      first: between two joined letters, after the first one's marks; never inside lam-alef or the name of Allah,
+      which the font draws as one shape. */
+  Q.stretchAt = function (w) {
+    if (/ل[^\u0621-\u064a]*ل[^\u0621-\u064a]*ه/.test(w)) return [];
+    var out = [], prev = '';
+    for (var i = 0; i < w.length; i++) {
+      var c = w[i];
+      if (MARK.test(c)) continue;
+      if (prev && JOIN_D.indexOf(prev) > -1 && (JOIN_D + JOIN_R).indexOf(c) > -1 && !(prev === 'ل' && 'اأإآٱ'.indexOf(c) > -1)) out.push(i);
+      prev = c;
+    }
+    return out.reverse();
+  };
+  Q.pageOf = function (s, a) { return (Q.M.at[s] || {})[a] || (Q.M.at[s] || {})[1] || 1; };
   Q.info = function (n) { return Q.index.surahs[n - 1]; };
   Q.plainName = function (n) { return Q.info(n).ar.replace(/[\u064b-\u0670\u06d6-\u06ed]/g, ''); };
   /** An ayah's text (or a surah's name) for the screen, as the mushaf has it:

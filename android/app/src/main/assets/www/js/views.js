@@ -159,124 +159,179 @@
   };
 
   // =====================================================================
-  // SURAH READER
+  // SURAH READER: the pages of the Madinah mushaf (15 lines, data/mushaf.json), the tafsir of the page under it
   // =====================================================================
+  var BASMALA = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
   V.surah = function (el, params) {
     var n = Math.min(114, Math.max(1, parseInt(params.n, 10) || 1)), target = parseInt(params.a, 10) || 0;
     document.body.classList.add('reading');
     el.innerHTML = bar('', { back: true, actions: '<button class="icon-btn" id="rPlay" aria-label="گوهداری">' + icon('listen') + '</button>' +
-      '<button class="icon-btn" id="rAa" aria-label="قەبارێ نڤیسینێ">' + icon('text') + '</button>' }) +
+      '<button class="icon-btn" id="rAa" aria-label="تەفسیر">' + icon('text') + '</button>' }) +
       '<div id="rBody"><div class="empty">…</div></div>';
-    var io = null, saveTimer = null, unRec = null, marked = 0, lastTouch = 0, ready = false;
+    var body = $('#rBody', el), cur = 0, first = null, marked = '', lastTouch = 0, ready = false, unRec = null, gen = 0, rec = P.recState;
 
-    Q.loadIndex().then(function () { return Q.surah(n); }).then(function (d) {
-      var info = Q.info(n);
-      $('.bar h1', el).innerHTML = '<span class="ar">' + esc(Q.show(info.ar)) + '</span>';
-      var trKey = P.settings.trans;
-      var juzStarts = {};
-      Q.index.juz.forEach(function (j, i) { if (j[0] === n) juzStarts[j[1]] = i + 1; });
-      var html = '<div class="surah-head"><div class="ar">سُورَةُ ' + esc(Q.show(info.ar)) + '</div>' +
-        '<div class="meta">' + Q.typeName(info.t) + ' – ' + kn(info.c) + ' ئایەت – ژمارە ' + kn(n) + '</div></div>';
-      if (n !== 1 && n !== 9) html += '<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
-      if (d.i4 && trKey !== 'none') html += '<div class="tr-intro">' + esc(d.i4) + '</div>';
-      html += '<div id="ayahs" class="' + (trKey === 'none' ? 'translation-off' : '') + '">';
-      // an explanation of several ayahs comes after the last of them
-      var trHtml = function (a) {
-        var g = Q.group(d, a);
-        if (a !== g[1]) return '';
-        return '<div class="tr">' + (g[0] < g[1] ? '<span class="tr-range">ئایەتێن ' + kn(g[0]) + '–' + kn(g[1]) + '</span>' : '') +
-          esc(d.t4[g[0] - 1]) + '</div>';
-      };
-      d.a.forEach(function (ar, i) {
-        var a = i + 1, tags = '';
-        if (juzStarts[a]) tags += '<span class="tag">' + icon('star') + 'جوزئا ' + kn(juzStarts[a]) + '</span>';
-        if (d.sajda.indexOf(a) > -1) tags += '<span class="tag">۩ سوجدە</span>';
-        if (Q.isBookmarked(n, a)) tags += '<span class="tag bm">' + icon('bookmark-f') + 'نیشانکری</span>';
-        html += '<article class="ayah" id="a' + a + '" data-a="' + a + '">' +
-          (tags ? '<div class="tags">' + tags + '</div>' : '') +
-          '<div class="ar">' + Q.html(ar) + '<span class="num">۝' + kn(a) + '</span></div>' +
-          trHtml(a) + '</article>';
+    Promise.all([Q.loadIndex(), Q.mushaf()]).then(function () { show(Q.pageOf(n, target || 1), target); });
+
+    /** Page p, its words one by one (each knows its ayah, "s:a"), and the tafsir of the ayahs that end on it. */
+    function show(p, flashA, turn) {
+      var lines = Q.M.pages[p - 1], my = ++gen, surahs = [];
+      lines.forEach(function (l) {
+        if (l.h) surahs.push(l.h);
+        else if (l.length) l.forEach(function (g) { if (surahs.indexOf(g[0]) < 0) surahs.push(g[0]); });
       });
-      html += '</div><div class="reader-nav">' +
-        (n > 1 ? '<a class="btn" href="#/surah/' + (n - 1) + '">' + icon('prev') + esc(Q.plainName(n - 1)) + '</a>' : '') +
-        (n < 114 ? '<a class="btn btn-primary" href="#/surah/' + (n + 1) + '">' + esc(Q.plainName(n + 1)) + icon('next') + '</a>' : '') +
-        '</div>';
-      $('#rBody', el).innerHTML = html;
-
-      if (target > 1) {
-        var node = $('#a' + target, el);
-        if (node) { node.scrollIntoView({ block: 'start' }); window.scrollBy(0, -66); node.classList.add('flash'); }
-      } else {
-        window.scrollTo(0, 0);
-      }
-      Q.setLastRead(n, target || 1);
-
-      // remember the ayah at the top of the screen as "last read"
-      io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (!en.isIntersecting) return;
-          var a = parseInt(en.target.dataset.a, 10);
-          clearTimeout(saveTimer);
-          saveTimer = setTimeout(function () { Q.setLastRead(n, a); }, 600);
+      Promise.all(surahs.map(function (s) { return Q.surah(s); })).then(function () {
+        if (my !== gen) return;
+        cur = p; first = null;
+        var ends = [], html = '';
+        lines.forEach(function (l) {
+          if (l.h) { html += '<div class="ml m-sura"><span>سُورَةُ ' + esc(Q.show(Q.info(l.h).ar)) + '</span></div>'; return; }
+          if (l.b) { html += '<div class="ml m-basmala">' + BASMALA + '</div>'; return; }
+          html += '<div class="ml t">' + l.map(function (g) {
+            var k = g[0] + ':' + g[1], words = g[2].split(' '), last = words[words.length - 1];
+            if (!first) first = { s: g[0], a: g[1] };
+            var end = /^[\u0660-\u0669]+$/.test(last);
+            if (end) { words.pop(); ends.push(g); }
+            return words.map(function (w) { return '<span class="w" data-k="' + k + '">' + w + '</span>'; }).join('') +
+              (end ? '<span class="w end' + (Q.isBookmarked(g[0], g[1]) ? ' bm' : '') + '" data-k="' + k + '">' + last + '</span>' : '');
+          }).join('') + '</div>';
         });
-      }, { rootMargin: '-70px 0px -75% 0px' });
-      $$('.ayah', el).forEach(function (x) { io.observe(x); });
-
-      $('#ayahs', el).addEventListener('click', function (e) {
-        var art = e.target.closest('.ayah'); if (!art) return;
-        ayahActions(n, parseInt(art.dataset.a, 10), d, art);
+        var juz = 0;
+        Q.index.juz.forEach(function (j, i) { if (j[0] < first.s || (j[0] === first.s && j[1] <= first.a)) juz = i + 1; });
+        var name = esc(Q.show(Q.info(first.s).ar));
+        var nav = '<div class="reader-nav">' +
+          (p > 1 ? '<button class="btn" data-go="-1">' + icon('prev') + 'رووپەلێ بەری</button>' : '') +
+          (p < 604 ? '<button class="btn btn-primary" data-go="1">رووپەلێ پشتی' + icon('next') + '</button>' : '') + '</div>';
+        $('.bar h1', el).innerHTML = '<span class="ar">' + name + '</span>';
+        body.innerHTML = '<div class="mushaf"><div class="m-head"><span class="ar">' + name + '</span><span>جوزئا ' + kn(juz) + '</span></div>' +
+          '<div class="m-page' + (p < 3 ? ' m-open' : '') + '">' + html + '</div><div class="m-num">' + kn(p) + '</div></div>' +
+          nav + (P.settings.trans === 'none' ? '' : tafsirOf(ends, surahs.length > 1) + nav); // again under a long tafsir
+        fit();
+        if (turn) {
+          body.classList.remove('turn-next', 'turn-prev'); void body.offsetWidth; body.classList.add('turn-' + turn);
+          history.replaceState(history.state, '', '#/surah/' + first.s + '?a=' + first.a); // a reload opens this page
+        }
+        window.scrollTo(0, 0);
+        if (flashA) $$('.w[data-k="' + n + ':' + flashA + '"]', body)
+          .forEach(function (x) { x.classList.add('flash'); });
+        Q.setLastRead(flashA ? n : first.s, flashA || first.a);
+        ready = true; marked = '';
+        followRec(rec);
       });
-      ready = true;
-      followRec(P.recState);
+    }
+    // an explanation of several ayahs comes after the last of them, on the page that ayah ends on
+    function tafsirOf(ends, many) {
+      var out = '';
+      ends.forEach(function (g) {
+        var s = g[0], a = g[1], d = Q.cache[s], r = Q.group(d, a);
+        if (a === 1 && d.i4) out += '<div class="tr-intro"><b>سوورەتا ' + esc(Q.plainName(s)) + ':</b> ' + esc(d.i4) + '</div>';
+        if (a !== r[1]) return;
+        out += '<div class="tr"><span class="tr-range">' + (many ? esc(Q.plainName(s)) + ' ' : r[0] < r[1] ? 'ئایەتێن ' : 'ئایەتا ') +
+          (r[0] < r[1] ? kn(r[0]) + '–' + kn(r[1]) : kn(a)) + '</span>' + esc(d.t4[r[0] - 1]) + '</div>';
+      });
+      return out ? '<section class="m-tafsir"><h2>تەفسیرا ساناهی</h2>' + out + '</section>' : '';
+    }
+    /** One size for the page, so its widest line fills the width; the others are stretched to it (kashida, then
+        the spaces), a short one is centred. */
+    function fit() {
+      var pg = $('.m-page', body); if (!pg) return;
+      $$('.w[data-t]', pg).forEach(function (w) { w.textContent = w.dataset.t; w.removeAttribute('data-t'); });
+      var lines = $$('.ml.t', pg), ref = 20, open = pg.classList.contains('m-open');
+      pg.style.fontSize = ref + 'px'; pg.classList.add('m-measure');
+      var ws = lines.map(function (l) { return l.offsetWidth / ref; });
+      pg.classList.remove('m-measure');
+      var widest = Math.max.apply(null, ws.concat(17.5)); // pages 1-2 and short pages: no bigger than a full page's lines
+      var fs = (pg.clientWidth / widest) * 0.99;
+      pg.style.fontSize = fs + 'px';
+      var m = document.createElement('span');
+      m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap';
+      m.textContent = '\u0640'.repeat(20); pg.appendChild(m);
+      var tw = m.offsetWidth / 20; m.remove();
+      lines.forEach(function (l, i) {
+        var short = open || ws[i] < widest * 0.72;
+        l.classList.toggle('short', short);
+        if (!short && tw) stretch(l, Math.floor((pg.clientWidth - ws[i] * fs) * 0.7 / tw));
+      });
+    }
+    // k tatweels, spread over the words of the line (at most two in one word), each where Q.stretchAt puts it
+    function stretch(l, k) {
+      var words = $$('.w:not(.end)', l).map(function (w) { return { el: w, at: Q.stretchAt(w.textContent), n: 0 }; })
+        .filter(function (x) { return x.at.length; });
+      if (k < 1 || !words.length) return;
+      for (var round = 0; k > 0 && round < 2; round++) {
+        var r = Math.min(k, words.length);
+        for (var t = 0; t < r; t++) words[Math.floor((t + 0.5) * words.length / r)].n++;
+        k -= r;
+      }
+      words.forEach(function (x) {
+        if (!x.n) return;
+        var t = x.el.textContent, i = x.at[0];
+        x.el.dataset.t = t; x.el.textContent = t.slice(0, i) + '\u0640'.repeat(x.n) + t.slice(i);
+      });
+      if (l.scrollWidth > l.clientWidth + 1) words.forEach(function (x) { // the font drew them wider than measured
+        if (x.el.dataset.t) { x.el.textContent = x.el.dataset.t; x.el.removeAttribute('data-t'); }
+      });
+    }
+    function go(step) {
+      var p = cur + step;
+      if (!ready || p < 1 || p > 604) return;
+      show(p, 0, step > 0 ? 'next' : 'prev');
+    }
+
+    body.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-go]');
+      if (b) { go(+b.dataset.go); return; }
+      var w = e.target.closest('.w'); if (!w) return;
+      var k = w.dataset.k.split(':'), s = +k[0], a = +k[1];
+      ayahActions(s, a, Q.cache[s], function (on) {
+        $$('.w.end[data-k="' + s + ':' + a + '"]', body).forEach(function (x) { x.classList.toggle('bm', on); });
+      });
     });
+    // a page is turned as in a mushaf: drawn to the right for the next one (it reads right to left)
+    var sx = 0, sy = 0, st = 0;
+    var down = function (e) { var t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); lastTouch = st; };
+    var up = function (e) {
+      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy) && Date.now() - st < 800) go(dx > 0 ? 1 : -1);
+    };
+    body.addEventListener('touchstart', down, { passive: true });
+    body.addEventListener('touchend', up, { passive: true });
+    var touched = function () { lastTouch = Date.now(); };
+    window.addEventListener('wheel', touched, { passive: true });
+    window.addEventListener('resize', fit);
 
     bindBack(el);
     $('#rAa', el).addEventListener('click', function () { textSheet(); });
 
-    // ---------- listening: the button, the ayah being read, and going on to the next surah ----------
-    var touched = function () { lastTouch = Date.now(); };
-    window.addEventListener('touchstart', touched, { passive: true });
-    window.addEventListener('wheel', touched, { passive: true });
-    function firstVisibleAyah() {
-      var top = $$('.ayah', el).filter(function (x) { return x.getBoundingClientRect().bottom > 80; })[0];
-      return top ? parseInt(top.dataset.a, 10) : 1;
-    }
+    // ---------- listening: the button, the ayah being read, and turning the page with it ----------
     $('#rPlay', el).addEventListener('click', function () {
       var s = P.recState;
-      if (s.active && s.surah === n) { P.rec.toggle(); return; }
-      var start = function () { P.rec.play(n, ready ? firstVisibleAyah() : 1); };
+      if (s.active && $('.w[data-k="' + s.surah + ':' + s.ayah + '"]', body)) { P.rec.toggle(); return; }
+      var start = function () { if (first) P.rec.play(first.s, first.a); else P.rec.play(n, 1); };
       if (P.load('recPicked', false)) start(); else P.reciterSheet(start);
     });
     function followRec(s) {
+      rec = s;
       var btn = $('#rPlay', el);
-      if (btn) btn.innerHTML = icon(s.active && s.surah === n && s.playing ? 'pause' : 'listen');
+      if (btn) btn.innerHTML = icon(s.active && s.playing && $('.w[data-k="' + s.surah + ':' + s.ayah + '"]', body) ? 'pause' : 'listen');
       if (!ready) return;
-      // the recitation went on to the next surah: follow it, unless the reader is busy here
-      if (s.active && s.surah === n + 1 && marked && Date.now() - lastTouch > 5000) {
-        location.hash = '#/surah/' + s.surah; return;
-      }
-      var on = s.active && s.surah === n ? s.ayah : 0;
-      if (on === marked) return;
-      var old = marked && $('#a' + marked, el);
-      if (old) old.classList.remove('playing');
-      marked = on;
-      var node = on && $('#a' + on, el);
-      if (!node) return;
-      node.classList.add('playing');
-      if (Date.now() - lastTouch < 5000) return;
-      var r = node.getBoundingClientRect(), bottom = window.innerHeight - 90;
-      if (r.top < 70 || r.top > bottom - 60) {
-        window.scrollTo({ top: window.scrollY + r.top - 80, behavior: 'smooth' });
-      }
+      var k = s.active ? s.surah + ':' + s.ayah : '';
+      if (k === marked) return;
+      var was = marked && $('.w[data-k="' + marked + '"]', body);
+      $$('.w.playing', body).forEach(function (x) { x.classList.remove('playing'); });
+      marked = k;
+      if (!k) return;
+      var on = $$('.w[data-k="' + k + '"]', body);
+      if (on.length) { on.forEach(function (x) { x.classList.add('playing'); }); return; }
+      // the recitation went on past this page: follow it, unless the reader is busy here
+      if (was && Date.now() - lastTouch > 5000) show(Q.pageOf(s.surah, s.ayah), 0, 'next');
     }
     unRec = P.onRec(followRec);
 
     function textSheet() {
       var s = P.settings;
-      P.openSheet('<h3>نڤیسین و تەفسیر</h3>' +
-        '<div class="label">قەبارێ نڤیسینا عەرەبی</div><input class="range" id="sAr" type="range" min="20" max="42" value="' + s.arSize + '">' +
+      P.openSheet('<h3>تەفسیر</h3>' +
         '<div class="label">قەبارێ تەفسیرێ</div><input class="range" id="sTr" type="range" min="13" max="24" value="' + s.trSize + '">' +
-        '<div class="label">تەفسیر ل ژێر ئایەتان</div><div class="seg" id="sTrans">' + TR_CHOICES + '</div>' +
+        '<div class="label">تەفسیر ل ژێر رووپەلی</div><div class="seg" id="sTrans">' + TR_CHOICES + '</div>' +
         '<div class="seg-note" id="sTransNote"></div>',
         function (sh) {
           var mark = function (v) {
@@ -284,36 +339,30 @@
             $('#sTransNote', sh).innerHTML = trNote(v);
           };
           mark(s.trans);
-          $('#sAr', sh).addEventListener('input', function (e) { P.setSetting('arSize', +e.target.value); });
           $('#sTr', sh).addEventListener('input', function (e) { P.setSetting('trSize', +e.target.value); });
           $('#sTrans', sh).addEventListener('click', function (e) {
             var b = e.target.closest('button'); if (!b || b.dataset.v === P.settings.trans) return;
             P.setSetting('trans', b.dataset.v);
             mark(b.dataset.v);
-            // seen changing first, then the surah with it
-            setTimeout(function () {
-              P.closeSheet();
-              var top = $$('.ayah', el).filter(function (x) { return x.getBoundingClientRect().top > 50; })[0];
-              P.rerender({ a: top ? top.dataset.a : 0 });
-            }, 420);
+            // seen changing first, then the page with it
+            setTimeout(function () { P.closeSheet(); if (first) P.rerender({ n: first.s, a: first.a }); }, 420);
           });
         });
     }
 
     return function () {
       document.body.classList.remove('reading');
-      if (io) io.disconnect();
-      clearTimeout(saveTimer);
+      gen++;
       if (unRec) unRec();
-      window.removeEventListener('touchstart', touched);
       window.removeEventListener('wheel', touched);
+      window.removeEventListener('resize', fit);
     };
   };
 
   var TR_CHOICES = '<button data-v="t4">تەفسیرا ساناهی</button><button data-v="none">بێ تەفسیر</button>';
   /** What the tafsir choice means, under it. */
   function trNote(v) {
-    return v === 'none' ? 'ئایەت ب تنێ دیار دبن، <b>بێ تەفسیر</b>' : 'ل ژێر هەر ئایەتەکێ <b>تەفسیرا ساناهی</b> دیار دبت';
+    return v === 'none' ? 'ئایەت ب تنێ دیار دبن، <b>بێ تەفسیر</b>' : 'ل ژێر هەر رووپەلەکێ <b>تەفسیرا ساناهی</b> یا ئایەتێن وی دیار دبت';
   }
 
   function ayahText(n, a, d) {
@@ -327,7 +376,7 @@
       '<p class="tafsir">' + esc(Q.trText(d, a)) + '</p>' +
       '<p class="tafsir-by">' + esc(Q.TRANS.t4.by) + '</p>');
   }
-  function ayahActions(n, a, d, art) {
+  function ayahActions(n, a, d, onBm) {
     var marked = Q.isBookmarked(n, a);
     P.openSheet('<h3>' + esc(Q.plainName(n)) + ' – ئایەتا ' + kn(a) + '</h3><div class="acts">' +
       '<button class="act" data-x="listen">' + icon('listen') + 'گوهداری ژ ڤێرێ</button>' +
@@ -343,11 +392,7 @@
         P.closeSheet();
         if (x === 'bm') {
           var on = Q.toggleBookmark(n, a);
-          var tags = art.querySelector('.tags'), old = art.querySelector('.tag.bm');
-          if (on && !old) {
-            if (!tags) { tags = document.createElement('div'); tags.className = 'tags'; art.insertBefore(tags, art.firstChild); }
-            tags.insertAdjacentHTML('beforeend', '<span class="tag bm">' + icon('bookmark-f') + 'نیشانکری</span>');
-          } else if (!on && old) { old.remove(); }
+          if (onBm) onBm(on);
           P.toast(on ? 'ئایەت هاتە نیشانکرن ✓' : 'نیشان هاتە لابرن');
         } else if (x === 'copy') {
           P.copy(ayahText(n, a, d));
@@ -761,18 +806,18 @@
             '<p class="note small">ویجێتا «مێژوویا هجری» ژی هەیە، ب هەمان خەتی: نڤیسینە وەک دەمژمێرێ، نە وێنە. ل سەر شاشەیا سەرەکی دانە، یان ل سامسۆنگێ ب Good Lock (LockStar) ل سەر شاشەیا قفلکری؛ هنگێ ئەڤ سویچە بتەمرینە دا مێژوو دوو جاران دیار نەبیت.</p>' : '') +
           '</div>' +
         '<div class="card"><h2>' + icon('quran') + 'قورئان</h2>' +
-          '<div class="label">تەفسیر ل ژێر ئایەتان</div><div class="seg" id="sTr">' + TR_CHOICES + '</div><div class="seg-note" id="sTrNote"></div>' +
+          '<div class="label">تەفسیر ل ژێر رووپەلی</div><div class="seg" id="sTr">' + TR_CHOICES + '</div><div class="seg-note" id="sTrNote"></div>' +
           '<div class="label">قارئ (گوهداریکرنا قورئانێ)</div><button class="act reciter-pick" id="sRec" type="button">' + icon('listen') + '<span class="spacer"></span>' + icon('chev') + '</button>' +
           '<div class="lrow"><span>پشتی سوورەتێ، سوورەتا پشتی ب خۆ دهێتە خواندن</span><div class="seg" id="sRecAuto"><button data-v="1">بەلێ</button><button data-v="0">نە</button></div></div>' +
           '<div id="sTaf">' + (P.tafRow ? P.tafRow() : '') + '</div>' +
           (P.dl && P.dl.supported ? '<a class="act reciter-pick" href="#/downloads">' + icon('download') + '<span>دابەزاندن بۆ گوهداریکرنا بێ ئینتەرنێت</span><span class="spacer"></span>' + icon('chev') + '</a>' : '') +
-          '<div class="label">قەبارێ نڤیسینا عەرەبی</div><input class="range" id="sAr" type="range" min="20" max="42" value="' + s.arSize + '">' +
           '<div class="label">قەبارێ تەفسیرێ</div><input class="range" id="sTs" type="range" min="13" max="24" value="' + s.trSize + '">' +
-          '<div class="ayah" style="border:0;padding:8px 0 0"><div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<span class="num">۝' + kn(1) + '</span></div><div class="tr">ب ناڤێ ئەللاهی ئەز دەست پێ دکەم، دا ئەو هاریکارییا من ل سەر خواندنێ بکەت…</div></div></div>' +
+          '<div class="ayah" style="border:0;padding:8px 0 0"><div class="tr">ب ناڤێ ئەللاهی ئەز دەست پێ دکەم، دا ئەو هاریکارییا من ل سەر خواندنێ بکەت…</div></div></div>' +
         (P.socialHtml() ? '<div class="card"><h2>' + icon('share') + 'پەیجێن مە</h2>' + P.socialHtml() + '</div>' : '') +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('6.3.13') + '</p>' +
-          '<p>دەقێ قورئانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('6.3.14') + '</p>' +
+          '<p>رووپەلێن قورئانێ: مسحەفا مەدینێ یا کۆمپلێکسا مەلک فەهد (KFGQPC)، ب خەتێ وێ «KFGQPC HAFS Uthmanic Script» (بێ بەرامبەر، وەک خۆ و بێ گوهۆڕین)؛ ڕێزێن رووپەلان ژ quran.com.</p>' +
+          '<p>دەقێ کۆپیکرن و لێگەڕیانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
           '<p>تەفسیرا ساناهی (التفسیر المیسر): وەرگێڕانا کرمانجی یا مامۆستا تەحسین ئیبراهیم دۆسکی، ب دەستویرا وی (چاپا دووێ، ' + kn('2008') + '). دانان ب عەرەبی: هژمارەکا زانایان ب چاڤدێریا د. عبد اللە الترکی. پەیڤ وەک خۆ نە و چ تشت لێ نەهاتییە گوهۆڕین.</p>' +
           '<p>دەنگێ قارئان و دەمێن ئایەتان: mp3quran.net و archive.org (ب ئینتەرنێتێ، یان ژ سوورەتێن تە دابەزاندین).</p>' +
           '<p>تەفسیرا دەنگی: دەنگێ مامۆستا تەحسین ئیبراهیم دۆسکی ژ دەرسێن وی، ب تنێ دەنگێ قارئی ژێ هاتییە برین و بۆ هەر ئایەتەکێ ب جودا هاتییە کرن، بۆ هەمی قورئانێ. ل پەڕا دابەزاندنێ دشێی بۆ بێ ئینتەرنێت دابەزینی.</p>' +
@@ -808,7 +853,6 @@
       var b = e.target.closest('button'); if (!b) return;
       P.setSetting('recAuto', b.dataset.v === '1'); paintRec();
     });
-    $('#sAr', el).addEventListener('input', function (e) { P.setSetting('arSize', +e.target.value); });
     $('#sTs', el).addEventListener('input', function (e) { P.setSetting('trSize', +e.target.value); });
     $('#sSite', el).addEventListener('click', function (e) { e.preventDefault(); P.openExternal('https://pawankurdi.pages.dev/'); });
     return function () { document.body.classList.remove('reading'); };

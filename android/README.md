@@ -47,6 +47,14 @@
   `tools/build_sanahi.py /path/to/the-book.pdf` from the printed book's PDF (its old Kurdish fonts have no Unicode,
   so the tool maps each glyph by its shape; see the script). The reader shows a group's explanation after its last
   ayah; when the user hides it («بێ تەفسیر») the ayah menu still opens it as «تەفسیرا ساناهی».
+- The reader (`views.js` V.surah) shows the pages of the Madinah mushaf: `www/data/mushaf.json`, 604 pages of 15
+  lines in the King Fahd Complex's Hafs text, built by `tools/build_mushaf.py CACHE_DIR` from api.quran.com (it places
+  words by the page that lists their ayah: the words' own page number is wrong for a few). The font is
+  `fonts/kfgqpc-hafs.ttf` (KFGQPC HAFS Uthmanic Script v18), shipped as it is: its licence allows using and passing it
+  on for free but not changing it, so it is never subset or edited. Each page gets the font size that makes its widest
+  line fill the width; the other lines are stretched with tatweels where `Q.stretchAt` allows (at most two in a word),
+  then their spaces. Under the page: the Tafsira Sanahi of the ayahs that end on it. Copying, sharing and search still
+  use the Tanzil text of `data/q/`.
 - Prayer times: `www/js/prayer.js` (astronomical calculation; checked against AlAdhan to ±1 minute). The default
   method `KRD` («وەک مزگەفتێن کوردستانێ») is MWL plus the margins the mosques of Zakho and Duhok add (fajr −3,
   sunrise −3, dhuhr +8, asr +8, maghrib +5, isha −2 minutes; matched to the timetable used in Zakho on 3 Dec 2026);
@@ -175,7 +183,8 @@ Android app it does nothing.
 
 Data sources: Quran text © Tanzil (tanzil.net, verbatim); Tafsira Sanahi (al-Tafsir al-Muyassar, by a group of scholars supervised by Dr. Abdullah
 al-Turki), Kurmanji translation by Mamosta Tahsin Ibrahim Doski, 2nd edition 2008, used with his permission, under his
-name and with the words unchanged. Fonts: Amiri Quran, Noto Naskh Arabic, Reem Kufi (SIL Open Font License).
+name and with the words unchanged. Mushaf pages: KFGQPC HAFS Uthmanic Script font and text (King Fahd Glorious Quran Printing Complex, free to use and
+distribute, unmodified), page lines from quran.com. Fonts: Amiri Quran, Noto Naskh Arabic, Reem Kufi (SIL Open Font License).
 Amiri Quran is changed by `tools/quran_font.py` (some marks moved, see there) and `tools/quran_spacing.py` (room
 between letters whose marks touch; it also writes `www/js/kashida.js`, the words drawn with a tatweel);
 `tools/quran_marks.py` measures how near the marks are in every ayah. The OFL allows this.

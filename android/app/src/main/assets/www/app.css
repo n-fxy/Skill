@@ -1,6 +1,7 @@
 @font-face { font-family: "Naskh"; src: url("fonts/noto-naskh.ttf"); font-weight: 400 700; font-display: block; }
 @font-face { font-family: "Kufi"; src: url("fonts/reem-kufi.ttf"); font-weight: 400 700; font-display: block; }
 @font-face { font-family: "Quran"; src: url("fonts/amiri-quran.ttf"); font-display: block; }
+@font-face { font-family: "Hafs"; src: url("fonts/kfgqpc-hafs.ttf"); font-display: block; }
 
 :root {
   --bg: #f3f0e8;
@@ -266,6 +267,33 @@ body.reading .view { padding-bottom: calc(24px + var(--sab)); }
 .sajda-sign { font-family: "Naskh", serif; color: var(--gold-ink); font-size: .8em; margin-inline: .15em; }
 .reader-nav { display: flex; gap: 10px; padding: 16px 14px 4px; }
 .reader-nav .btn { flex: 1; }
+/* a mushaf page (views.js V.surah): 15 lines of the same height; fit() sets the size so the widest fills the width */
+.mushaf { max-width: 640px; margin: 10px auto 0; padding: 10px 12px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.m-head { display: flex; justify-content: space-between; align-items: center; padding: 0 2px 6px; font: 500 13px/1.4 var(--f-ui); color: var(--muted); }
+.m-head .ar { font: 400 17px/1.4 var(--f-quran); color: var(--gold-ink); }
+.m-page { font-family: "Hafs", var(--f-quran); color: var(--ink); font-size: 20px; }
+.ml { display: flex; justify-content: space-between; align-items: center; white-space: nowrap; height: 2.05em; }
+.ml.short, .m-open .ml { justify-content: center; }
+.m-measure .ml.t { width: max-content; justify-content: flex-start; }
+.ml .w { margin: 0 .125em; border-radius: .3em; cursor: pointer; } /* margins, not gap: older WebViews have no flex gap */
+.ml .w.end { color: var(--gold-ink); }
+.ml .w.end.bm { color: var(--blue); }
+.ml .w.playing { background: var(--gold-soft); }
+.ml .w.flash { animation: flash 1.6s ease-out; }
+.m-sura { justify-content: center; height: 1.8em; margin: .125em 0; border: 1.5px solid var(--gold); border-radius: .5em; background: var(--gold-soft); }
+.m-sura span { font: 400 .95em/1 var(--f-quran); color: var(--gold-ink); }
+.m-basmala { justify-content: center; }
+.m-num { text-align: center; padding-top: 6px; font: 500 13px/1 var(--f-ui); color: var(--muted); }
+.m-tafsir { max-width: 640px; margin: 8px auto 0; padding: 0 14px; }
+.m-tafsir h2 { font: 600 15px/1.4 var(--f-ui); color: var(--gold-ink); margin: 10px 2px; }
+.m-tafsir .tr-intro { margin: 0 0 10px; }
+.m-tafsir .tr { padding: 10px 2px 12px; border-bottom: 1px solid var(--line); font-size: var(--tr-size); line-height: 1.9; color: var(--ink-2); }
+.m-tafsir .tr-range { display: inline-block; font: 600 12.5px/1 var(--f-ui); color: var(--gold-ink); background: var(--gold-soft); border-radius: 999px; padding: 5px 9px; margin-inline-end: 6px; vertical-align: 2px; }
+#rBody.turn-next { animation: turn-next .32s cubic-bezier(.22, .8, .24, 1); }
+#rBody.turn-prev { animation: turn-prev .32s cubic-bezier(.22, .8, .24, 1); }
+@keyframes turn-next { from { opacity: .3; transform: translateX(-28%); } }
+@keyframes turn-prev { from { opacity: .3; transform: translateX(28%); } }
+@media (prefers-reduced-motion: reduce) { #rBody.turn-next, #rBody.turn-prev { animation: none; } }
 .translation-off .ayah .tr { display: none; }
 .ayah .tr-range { display: inline-block; font: 600 12.5px/1 var(--f-ui); color: var(--gold-ink); background: var(--gold-soft); border-radius: 999px; padding: 5px 9px; margin-inline-end: 6px; vertical-align: 2px; }
 .tr-intro { margin: 4px 16px 6px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2); font-size: var(--tr-size); line-height: 1.9; }
