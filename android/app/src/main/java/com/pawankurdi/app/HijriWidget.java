@@ -4,10 +4,13 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
+import android.util.TypedValue;
+import android.view.View;
 import android.widget.RemoteViews;
 
 /**
- * Today's Hijri date as a widget: real text in the phone's own font, like its clock (not drawn into a picture).
+ * Today's Hijri date as a widget: real text (not drawn into a picture), Kurdish in Ruqaa calligraphy or English in the
+ * phone's own font.
  * Samsung's lock screen takes no other apps' widgets itself; Good Lock's LockStar can put this one there.
  * HijriLock.update() fills it in and keeps its midnight update set while one is placed.
  */
@@ -31,8 +34,17 @@ public class HijriWidget extends AppWidgetProvider {
     static void show(Context c) {
         int[] ids = ids(c);
         if (ids.length == 0) return;
+        boolean en = HijriLock.english(c);
+        String t = HijriLock.today(c)[en ? 1 : 0];
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.hijri_widget);
-        v.setTextViewText(R.id.date, HijriLock.today(c)[HijriLock.english(c) ? 1 : 0]);
+        if (en) v.setTextViewText(R.id.date_en, t);
+        else {
+            float size = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 28, c.getResources().getDisplayMetrics());
+            v.setImageViewBitmap(R.id.date_ku, HijriLock.ruqaaLine(c, t, size));
+            v.setContentDescription(R.id.date_ku, t);
+        }
+        v.setViewVisibility(R.id.date_ku, en ? View.GONE : View.VISIBLE);
+        v.setViewVisibility(R.id.date_en, en ? View.VISIBLE : View.GONE);
         AppWidgetManager.getInstance(c).updateAppWidget(ids, v);
     }
 

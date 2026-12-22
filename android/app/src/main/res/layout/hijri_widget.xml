@@ -1,14 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the Hijri date like the clock's own date: the phone's font, white with a soft shadow, no background -->
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/date"
+<!-- the Hijri date like the clock: Kurdish in Ruqaa (drawn by the app: widgets ignore an app's fonts), English as
+     text in the phone font; white, soft shadow, no background -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fontFamily="sans-serif-medium"
-    android:gravity="center"
-    android:maxLines="1"
-    android:shadowColor="#66000000"
-    android:shadowDy="1"
-    android:shadowRadius="4"
-    android:textColor="#FFFFFF"
-    android:textSize="20sp" />
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/date_ku"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/hijri_widget"
+        android:scaleType="centerInside" />
+
+    <TextView
+        android:id="@+id/date_en"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:maxLines="1"
+        android:shadowColor="#66000000"
+        android:shadowDy="1"
+        android:shadowRadius="4"
+        android:textColor="#FFFFFF"
+        android:textSize="20sp"
+        android:visibility="gone" />
+</FrameLayout>

@@ -59,8 +59,8 @@ import java.util.concurrent.Executors;
 public class HijriLock extends BroadcastReceiver {
     static final String ACTION = "com.pawankurdi.app.HIJRI_DAY";
     private static final String PREFS = "hijri";
-    /** text size, a share of the screen's width (the date under Samsung's clock is about 0.045) */
-    static final float SIZE = 0.05f;
+    /** text sizes, a share of the screen's width: Kurdish in Ruqaa calligraphy, English in the phone's font */
+    static final float AR = 0.075f, SIZE = 0.05f;
     static final float POS = 0.26f; // just under the clock and its date, as most phones put them
     private static final ExecutorService ONE = Executors.newSingleThreadExecutor();
 
@@ -342,11 +342,10 @@ public class HijriLock extends BroadcastReceiver {
         Canvas cv = new Canvas(out);
         background(c, cv, w, h);
         if (text == null || text.length < 2 || text[0].isEmpty()) return out;
-        float base = prefs(c).getFloat("pos", POS) * h;
-        boolean dark = bright(out, w / 6, Math.round(base - w * SIZE * 1.2f), w - w / 6, Math.round(base + w * SIZE * 0.4f)) > 0.6f;
         boolean en = english(c);
-        // the phone's own font, as its clock and date use
-        line(cv, text[en ? 1 : 0], paint(Typeface.create("sans-serif-medium", Typeface.NORMAL), w * SIZE, w, dark), w, base,
+        float size = w * (en ? SIZE : AR), base = prefs(c).getFloat("pos", POS) * h + (en ? 0 : w * 0.02f);
+        boolean dark = bright(out, w / 6, Math.round(base - size * 1.2f), w - w / 6, Math.round(base + size * 0.4f)) > 0.6f;
+        line(cv, text[en ? 1 : 0], paint(en ? Typeface.create("sans-serif-medium", Typeface.NORMAL) : ruqaa(c), size, w, dark), w, base,
                 en ? TextDirectionHeuristics.LTR : TextDirectionHeuristics.RTL);
         return out;
     }
@@ -551,6 +550,30 @@ public class HijriLock extends BroadcastReceiver {
     }
 
     /** Today's date with the app's day setting. */
+    /** Aref Ruqaa (res/font, SIL OFL), the calligraphy of the Kurdish date, here and in the widget */
+    static Typeface ruqaa(Context c) {
+        // shortcut: Android 7 gets a plain serif (font resources load from 8 on); copy the font to a file if 7 matters
+        if (Build.VERSION.SDK_INT >= 26) {
+            try {
+                return c.getResources().getFont(R.font.aref_ruqaa_bold);
+            } catch (RuntimeException ignored) { }
+        }
+        return Typeface.SERIF;
+    }
+
+    /**
+     * The Kurdish date in Ruqaa, white with a soft shadow, on a clear picture just its size: for the widget, whose text
+     * cannot take an app's own font (widgets ignore font resources).
+     */
+    static Bitmap ruqaaLine(Context c, String t, float size) {
+        TextPaint tp = paint(ruqaa(c), size, Math.round(size * 8), false);
+        Paint.FontMetrics fm = tp.getFontMetrics();
+        int w = (int) Math.ceil(Layout.getDesiredWidth(t, tp) + size), h = (int) Math.ceil(fm.descent - fm.ascent + size * 0.2f);
+        Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        line(new Canvas(b), t, tp, w, size * 0.1f - fm.ascent, TextDirectionHeuristics.RTL);
+        return b;
+    }
+
     /** each user's own choice of the date's language; Kurdish until they pick */
     static boolean english(Context c) {
         return "en".equals(prefs(c).getString("lang", "ku"));

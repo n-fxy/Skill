@@ -65,18 +65,18 @@
   keeps the app from taking its own dated picture in again when only the id changed. While the lock screen still
   has this app's picture (or one from before 6.3.8 without an id), the home screen's is read instead. The date (`android.icu` Umm
   al-Qura, the `hijriAdj` offset and the screens' month names) is centred just under the clock (a share of the
-  height, 0.26) on one line in the phone's own font, as its clock is: Kurdish ("١١ رجب ١٤٤٨ ک", the default) or
-  English ("11 Rajab 1448 AH"), as each user picks in settings (`lang`, 6.3.11); white with a soft shadow, or near
-  black when the picture there is light. `assets/fonts/aref-ruqaa-*` (the 6.3.9 calligraphy) is no longer used. No
-  size, colour or position settings (6.3.9 took them out); the settings page shows the app's own drawing of the picture (`hijriLockPreview()`). It is
+  height, 0.26) on one line: Kurdish ("١١ رجب ١٤٤٨ ک", the default) in Ruqaa calligraphy (`res/font/aref_ruqaa_bold.ttf`,
+  SIL OFL, licence in `assets/fonts/`; Android 7 falls back to serif) or English ("11 Rajab 1448 AH") in the phone's
+  own font, as each user picks in settings (`lang`); white with a soft shadow, or near black when the picture there
+  is light. No size, colour or position settings (6.3.9 took them out); the settings page shows the app's own drawing of the picture (`hijriLockPreview()`). It is
   written only when the day or a setting changed: an alarm just after midnight, `BootReceiver`, and the app's
   `onResume`. Turned off, the photo goes back without the date (with the plain one, the lock screen gets the
   home-screen wallpaper again). Settings in prefs `hijri`; bridge `hijriLockState()`, `setHijriLock(json)`,
   `pickHijriPhoto()` (only Android 8.1 to 10, where the wallpaper cannot be read), `hijriLockPreview()`, and the
   page hears `Pawan.onHijriLock(ok)`. 5.8 showed it as a notification instead; 5.9
   takes that notification and its channel away once. 6.3.8 added "auto" (tested on the Android 14 emulator).
-- Hijri date widget (6.3.12, `HijriWidget.java`, `res/layout/hijri_widget.xml`): the same date as real text in the
-  phone's font (the `lang` choice), for the home screen or, on Samsung, the lock screen through Good Lock's LockStar
+- Hijri date widget (6.3.12, `HijriWidget.java`, `res/layout*/hijri_widget.xml`): the same date as real text, Kurdish
+  in Ruqaa (a picture of the line, `HijriLock.ruqaaLine()`: widgets ignore an app's fonts) or English as text, for the home screen or, on Samsung, the lock screen through Good Lock's LockStar
   (One UI takes no other apps' widgets on the lock screen itself, and some regions lack its own Hijri option).
   `HijriLock.update()` fills it in and keeps the midnight alarm while a widget is placed, even with the wallpaper
   date off.
