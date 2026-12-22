@@ -8,6 +8,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   out.headers.set('Content-Type', 'application/vnd.android.package-archive');
   out.headers.set('Content-Disposition', 'attachment; filename="pawan.apk"');
   out.headers.set('Cache-Control', 'no-cache');
+  out.headers.set('X-Pawan-Count', env.STATS ? 'on' : 'off'); // to check from outside that downloads are counted
   const range = request.headers.get('Range');
   // a download that is resumed or fetched in parts counts once, by its first part
   if (env.STATS && res.ok && (!range || /^bytes=0-/.test(range))) waitUntil(count(env.STATS, request));

@@ -9,7 +9,13 @@ async function counts(kv, prefix) {
 
 export async function onRequestGet({ request, env }) {
   const k = new URL(request.url).searchParams.get('k');
-  if (!env.STATS || !env.STATS_KEY || k !== env.STATS_KEY) return new Response('Not found', { status: 404 });
+  // what is missing, in the owner's words (the counts themselves stay behind the password)
+  const no = (msg, status) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<body dir="rtl" style="font:18px/1.7 system-ui,sans-serif;padding:16px">${msg}</body>`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+  if (!env.STATS) return no('KV یا <b>STATS</b> نەهاتییە گرێدان: Settings ← Bindings بپشکنە، پاشی Deployments ← Retry deployment.', 503);
+  if (!env.STATS_KEY) return no('<b>STATS_KEY</b> نینە: Settings ← Variables and Secrets بپشکنە، پاشی Retry deployment.', 503);
+  if (!k) return no('پەیڤا نهێنی د لینکێ دا نینە. وەسا ڤەکە: <b dir="ltr">/stats?k=پەیڤا-تە</b>', 403);
+  if (k !== env.STATS_KEY) return no('پەیڤا نهێنی خەلەتە.', 403);
   const all = parseInt((await env.STATS.get('all')) || '0', 10);
   const days = (await counts(env.STATS, 'd:')).slice(-30).reverse();
   const countries = (await counts(env.STATS, 'c:')).sort((a, b) => b[1] - a[1]);
