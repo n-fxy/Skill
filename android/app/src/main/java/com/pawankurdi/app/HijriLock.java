@@ -150,8 +150,9 @@ public class HijriLock extends BroadcastReceiver {
                 ok = restore(c);
                 if (ok) p.edit().putBoolean("written", false).remove("last").apply();
             }
-            schedule(c, false);
+            schedule(c, HijriWidget.any(c)); // the widget still needs the midnight update
         }
+        HijriWidget.show(c);
         return got && ok;
     }
 
@@ -281,7 +282,7 @@ public class HijriLock extends BroadcastReceiver {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         if (!on) { am.cancel(tick); am.cancel(look); return; }
         // "auto": a look each half hour while the phone is awake anyway (it does not wake it), for a wallpaper the user put there
-        if ("auto".equals(prefs(c).getString("bg", ""))) am.set(AlarmManager.RTC, System.currentTimeMillis() + 30 * 60_000L, look);
+        if (on(c) && "auto".equals(prefs(c).getString("bg", ""))) am.set(AlarmManager.RTC, System.currentTimeMillis() + 30 * 60_000L, look);
         else am.cancel(look);
         Calendar next = Calendar.getInstance();
         next.add(Calendar.DAY_OF_MONTH, 1);
@@ -341,10 +342,9 @@ public class HijriLock extends BroadcastReceiver {
         Canvas cv = new Canvas(out);
         background(c, cv, w, h);
         if (text == null || text.length < 2 || text[0].isEmpty()) return out;
-        SharedPreferences p = prefs(c);
-        boolean en = "en".equals(p.getString("lang", "ku")); // each user's own choice; Kurdish until they pick
-        float base = p.getFloat("pos", POS) * h;
+        float base = prefs(c).getFloat("pos", POS) * h;
         boolean dark = bright(out, w / 6, Math.round(base - w * SIZE * 1.2f), w - w / 6, Math.round(base + w * SIZE * 0.4f)) > 0.6f;
+        boolean en = english(c);
         // the phone's own font, as its clock and date use
         line(cv, text[en ? 1 : 0], paint(Typeface.create("sans-serif-medium", Typeface.NORMAL), w * SIZE, w, dark), w, base,
                 en ? TextDirectionHeuristics.LTR : TextDirectionHeuristics.RTL);
@@ -551,6 +551,11 @@ public class HijriLock extends BroadcastReceiver {
     }
 
     /** Today's date with the app's day setting. */
+    /** each user's own choice of the date's language; Kurdish until they pick */
+    static boolean english(Context c) {
+        return "en".equals(prefs(c).getString("lang", "ku"));
+    }
+
     static String[] today(Context c) {
         return hijri(Calendar.getInstance(), prefs(c).getInt("adj", -1));
     }

@@ -699,7 +699,6 @@
       // the user's own wallpaper needs "all files access" once (Android 11 and later)
       $('#sHlAsk', el).hidden = !(want && !st.on && !st.read && st.ask);
       ph.hidden = !st.on;
-      $('#sHlLang', el).hidden = !st.on;
       $$('#sHlLang button', el).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === st.lang); });
       if (box.hidden || !st.on) return;
       ph.style.height = Math.round(190 * st.h / st.w) + 'px';
@@ -756,9 +755,10 @@
               '<div class="hl-ask" id="sHlAsk" hidden><p class="note">دا مێژوو ل سەر وێنەیێ تە یێ نوکە بهێتە نڤیسین، جارەکێ رێ بدە ئەپ وی وێنەی ببینیت: ل پەرێ کو دێ ڤەبیت، <b dir="ltr">Allow access to manage all files</b> ڤەکە و بزڤڕە ڤێرە. ئەپ ب ڤێ رێپێدانێ تنێ وێنەیێ شاشەیێ دخوینیت.</p>' +
                 '<button type="button" class="btn btn-primary wide" id="sHlAllow">رێپێدانێ بدە</button></div>' +
               '<div class="hl-phone" id="sHlPhone" aria-hidden="true"><img id="sHlImg" alt=""><b class="hl-clock"><i></i><small></small></b></div>' +
-              '<div class="seg sm" id="sHlLang" hidden><button data-v="ku">کوردی</button><button data-v="en" dir="ltr">English</button></div>' +
               '<p class="note small">ل سەر وێنەیێ تەلەفونا تە، ب فۆنتێ دەمژمێرا تەلەفونێ، و هەر شەڤ ب خۆ نوی دبت. ئەگەر وێنەیێ شاشەیا قفلکری بگوهۆڕی، دێ ل سەر یێ نوی ژی هێتە نڤیسین.</p>' +
-            '</div>' : '') +
+            '</div>' +
+            '<div class="label">زمانێ مێژوویێ</div><div class="seg sm" id="sHlLang"><button data-v="ku">کوردی</button><button data-v="en" dir="ltr">English</button></div>' +
+            '<p class="note small">ویجێتا «مێژوویا هجری» ژی هەیە: نڤیسینە وەک دەمژمێرێ، نە وێنە. ل سەر شاشەیا سەرەکی دانە، یان ل سامسۆنگێ ب Good Lock (LockStar) ل سەر شاشەیا قفلکری؛ هنگێ ئەڤ سویچە بتەمرینە دا مێژوو دوو جاران دیار نەبیت.</p>' : '') +
           '</div>' +
         '<div class="card"><h2>' + icon('quran') + 'قورئان</h2>' +
           '<div class="label">تەفسیر ل ژێر ئایەتان</div><div class="seg" id="sTr">' + TR_CHOICES + '</div><div class="seg-note" id="sTrNote"></div>' +
@@ -771,7 +771,7 @@
           '<div class="ayah" style="border:0;padding:8px 0 0"><div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<span class="num">۝' + kn(1) + '</span></div><div class="tr">ب ناڤێ ئەللاهی ئەز دەست پێ دکەم، دا ئەو هاریکارییا من ل سەر خواندنێ بکەت…</div></div></div>' +
         (P.socialHtml() ? '<div class="card"><h2>' + icon('share') + 'پەیجێن مە</h2>' + P.socialHtml() + '</div>' : '') +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('6.3.11') + '</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('6.3.12') + '</p>' +
           '<p>دەقێ قورئانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
           '<p>تەفسیرا ساناهی (التفسیر المیسر): وەرگێڕانا کرمانجی یا مامۆستا تەحسین ئیبراهیم دۆسکی، ب دەستویرا وی (چاپا دووێ، ' + kn('2008') + '). دانان ب عەرەبی: هژمارەکا زانایان ب چاڤدێریا د. عبد اللە الترکی. پەیڤ وەک خۆ نە و چ تشت لێ نەهاتییە گوهۆڕین.</p>' +
           '<p>دەنگێ قارئان و دەمێن ئایەتان: mp3quran.net و archive.org (ب ئینتەرنێتێ، یان ژ سوورەتێن تە دابەزاندین).</p>' +

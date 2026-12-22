@@ -75,6 +75,11 @@
   `pickHijriPhoto()` (only Android 8.1 to 10, where the wallpaper cannot be read), `hijriLockPreview()`, and the
   page hears `Pawan.onHijriLock(ok)`. 5.8 showed it as a notification instead; 5.9
   takes that notification and its channel away once. 6.3.8 added "auto" (tested on the Android 14 emulator).
+- Hijri date widget (6.3.12, `HijriWidget.java`, `res/layout/hijri_widget.xml`): the same date as real text in the
+  phone's font (the `lang` choice), for the home screen or, on Samsung, the lock screen through Good Lock's LockStar
+  (One UI takes no other apps' widgets on the lock screen itself, and some regions lack its own Hijri option).
+  `HijriLock.update()` fills it in and keeps the midnight alarm while a widget is placed, even with the wallpaper
+  date off.
 - Adhan: `PrayerCalc.java` (same maths as prayer.js, verified identical), `Adhan.java` (settings from the
   screens, next exact alarm, notifications), `AdhanReceiver` (fires at prayer time), `AdhanService`
   (foreground playback with a stop action), `BootReceiver` (re-arms after reboot/update/time change).

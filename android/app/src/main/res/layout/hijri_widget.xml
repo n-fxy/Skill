@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the Hijri date like the clock's own date: the phone's font, white with a soft shadow, no background -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/date"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fontFamily="sans-serif-medium"
+    android:gravity="center"
+    android:maxLines="1"
+    android:shadowColor="#66000000"
+    android:shadowDy="1"
+    android:shadowRadius="4"
+    android:textColor="#FFFFFF"
+    android:textSize="20sp" />
