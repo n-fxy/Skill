@@ -16,7 +16,10 @@ export async function onRequestGet({ request, env }) {
   let name = (c) => c;
   try {
     const dn = new Intl.DisplayNames(['en'], { type: 'region' });
-    name = (c) => (c === 'XX' ? '?' : dn.of(c) || c);
+    name = (c) => {
+      if (c === 'XX') return '?';
+      try { return dn.of(c) || c; } catch (e) { return c; } // Cloudflare's own codes (T1 for Tor) are no region
+    };
   } catch (e) { /* codes only */ }
   const rows = (list, f) => list.map(([a, n]) => `<tr><td>${esc(f(a))}</td><td>${n}</td></tr>`).join('');
   const html = `<!doctype html><html lang="ku" dir="rtl"><head><meta charset="utf-8">
