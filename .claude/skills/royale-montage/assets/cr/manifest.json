@@ -545,6 +545,13 @@
   "h": 161,
   "src": "rapi:cards-150/zap.png"
  },
+ "card_zappies": {
+  "file": "card_zappies.png",
+  "kind": "card",
+  "w": 137,
+  "h": 166,
+  "src": "rapi:cards-150/zappies.png"
+ },
  "chest_crown": {
   "file": "chest_crown.png",
   "kind": "chest",
@@ -839,6 +846,13 @@
   "h": 488,
   "src": "rapi:chr_champions/champion_hires_skeleton_king.png"
  },
+ "chr_sparky": {
+  "file": "chr_sparky.png",
+  "kind": "character",
+  "w": 512,
+  "h": 395,
+  "src": "rapi:chr/sparky.png"
+ },
  "chr_valkyrie": {
   "file": "chr_valkyrie.png",
   "kind": "character",
@@ -859,6 +873,27 @@
   "w": 419,
   "h": 512,
   "src": "rapi:chr/wizard.png"
+ },
+ "chr_zappies": {
+  "file": "chr_zappies.png",
+  "kind": "character",
+  "w": 512,
+  "h": 284,
+  "src": "rapi:chr/zappies.png"
+ },
+ "chr_zappies_big": {
+  "file": "chr_zappies_big.png",
+  "kind": "character",
+  "w": 512,
+  "h": 378,
+  "src": "wiki:Zappies_4.png"
+ },
+ "chr_zappies_hd": {
+  "file": "chr_zappies_hd.png",
+  "kind": "character",
+  "w": 512,
+  "h": 285,
+  "src": "wiki:Zappies_card_render.png"
  },
  "cr_logo_anim": {
   "file": "../cr_anim/cr_logo_anim.webp",
@@ -1489,6 +1524,20 @@
   "w": 186,
   "h": 210,
   "src": "wiki:Golden_Elixir.png"
+ },
+ "hero_box": {
+  "file": "hero_box.png",
+  "kind": "reward",
+  "w": 512,
+  "h": 460,
+  "src": "wiki:Hero_Box.png"
+ },
+ "hero_coin": {
+  "file": "hero_coin.png",
+  "kind": "reward",
+  "w": 128,
+  "h": 137,
+  "src": "wiki:Hero_Coin.png"
  },
  "lucky_chest": {
   "file": "lucky_chest.png",

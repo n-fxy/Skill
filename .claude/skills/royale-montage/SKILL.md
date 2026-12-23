@@ -68,6 +68,12 @@ Skill root: the folder containing this file (call it `$SK`). Scripts are in `$SK
     outro on `tiles` too. Cover every rule with its numbers (tokens per day, what each choice
     gives, coal/shine, time-out) in the user's own words; when they send another creator's clip
     as the model, match the look and the points covered, never the creator's script or branding.
+    **News / teaser explainers** (e.g. a Tryaz clip on a new teaser: «هەمی تشتا وزحی بکە، سورانی»): same board look on
+    `tiles_blue` (the blue of such clips), my own structure (hook → each clue → each theory → the open mystery →
+    «تۆ چی دەڵێیت؟» comment question), every point of the clip covered, theories said as theories («لەوانەیە»,
+    «تیۆری»). Never the creator's footage, concept art or wording: official card art / renders, parts cut from
+    them (feathered crops: Sparky's gold rings, plate, shot) and small drawn props only for teaser details no game
+    art shows (a red eye behind a visor, steam, a glitch).
     Naughty or Nice wording: the player *chooses* («خراپ هەڵدەبژێریت» / «باش هەڵدەبژێریت»),
     never «خراپ بیت» (be naughty).
 13. **"Edit my game, normal, with a bit of comedy"** (the user's own battle recording, e.g.
@@ -303,7 +309,7 @@ Never use another creator's video as the background; the user's own recordings a
 download with `curl -L "https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t"`.
 
 Common fields: `bg` (`cr:<scene art>` · `vault` warm gold treasury · `arena` royal blue ·
-`purple` magic · `dark` · `tiles` brown quilted diamonds (board look) · `rays` turning sunburst · `footage` · or an image path), `video` (per-scene
+`purple` magic · `dark` · `tiles` brown quilted diamonds (board look) · `tiles_blue` the same in royal blue (news / teaser / leak explainers) · `rays` turning sunburst · `footage` · or an image path), `video` (per-scene
 footage file), `src_start` (time in the footage; default = synced to the timeline),
 `speed` (0.6 = slow motion for a key moment), `crop` ([x0, y0, x1, y1] fractions of the
 source: zoom into the action and cut off the game UI — for a 1080x2340 phone recording of a
@@ -323,12 +329,12 @@ are the game's gold coins, cards and emotes; bursts throw gold and gems.
 | group | names |
 |---|---|
 | from the user | `pass_royale_ticket` (ticket with "PASS ROYALE" — also for the Diamond Pass), `gold_crate_logo` (gold crate + CR badge), `gold_crate_hd` (big gold crate), `cr_party_king` (party barrel tower + King + Clash Royale logo — for "Clash Royale" / big announcements), `tower_lion_pair` (golden lion tower skin), `tower_crystal_pair` (purple crystal tower skin), `tower_snowman` (Freezey the Snowman), `emote_king_chess` (King sweeping pawns), `emote_archer_headband`, `emote_hog_santa`, `emote_goblin_grinch`, `emote_king_chess_piece` |
-| rewards | `pass_royale` (gold ticket), `pass_royale_logo`, `gold` (coin, small), `gold_crate_small` · `gold_crate` · `gold_crate_big` (piles of gold — use these for "X gold"), `magic_coin`, `gem_icon` (small), `golden_elixir`, `book_of_books`, `evo_shard`, `banner_token`, `lucky_drop`, `trophy`, `goblin_trophy`, `wild_common` `wild_rare` `wild_epic` `wild_legendary` `wild_champion` `wild_elite`, `token_common` `token_rare` `token_epic` `token_legendary` |
+| rewards | `pass_royale` (gold ticket), `pass_royale_logo`, `gold` (coin, small), `gold_crate_small` · `gold_crate` · `gold_crate_big` (piles of gold — use these for "X gold"), `magic_coin`, `gem_icon` (small), `golden_elixir`, `book_of_books`, `evo_shard`, `banner_token`, `lucky_drop`, `trophy`, `goblin_trophy`, `wild_common` `wild_rare` `wild_epic` `wild_legendary` `wild_champion` `wild_elite`, `token_common` `token_rare` `token_epic` `token_legendary`, `hero_box` (gold hero gem on a stone box — "hero" / the hero symbol), `hero_coin` |
 | chests | `lucky_chest`, `lucky_chest_magic`, `lucky_chest_frost`, `lucky_chest_phantom`, `lucky_chest_triple`, `chest_wooden`, `chest_silver`, `chest_gold`, `chest_magical`, `chest_giant`, `chest_epic`, `chest_legendary`, `chest_supermagical`, `chest_lightning`, `chest_megalightning`, `chest_king`, `chest_kinglegendary`, `chest_kings`, `chest_crown`, `chest_royalwild`, `chest_fortune` |
 | tower skins | `tower_crown`, `tower_king_blue`, `tower_king_red`, `tower_princess`, `tower_fortress`, `tower_furnace`, `tower_bouncy_bastille`, `tower_camouflage`, `tower_lunar_lantern`, `tower_shark_tank`, `tower_clashmas`, `tower_rock`, `tower_logendary`, `tower_barebones` |
 | emotes | `emote_king_laugh` (Hi Hi Hi Ha), `emote_king_gg`, `emote_king_think` (thinking), `emote_king_rocket`, `emote_king_cry`, `emote_king_scream`, `emote_king_angry` (GRRR), `emote_king_lol`, `emote_baby_dragon_yawn`, `emote_barbarian_scream`, `emote_goblin_cry`, `emote_hog_flex`, `emote_hog_kiss`, `emote_mega_knight_thumbs`, `emote_pekka_balloons`, `emote_princess_shush`, `emote_skeleton_dance` |
 | cards | `card_<name>`: knight, archers, giant, musketeer, mini_pekka, fireball, arrows, hog_rider, valkyrie, baby_dragon, prince, witch, skeleton_army, pekka, balloon, wizard, golem, goblin_barrel, mega_knight, electro_wizard, princess, miner, the_log, ice_wizard, lava_hound, sparky, inferno_dragon, royal_giant, zap, goblin_gang, bandit, night_witch, lumberjack, magic_archer, ram_rider, royal_ghost, golden_knight, archer_queen, skeleton_king, mighty_miner, monk, little_prince, goblinstein, boss_bandit, electro_giant, firecracker |
-| characters | `chr_<name>` (3D renders): knight, archers, giant, musketeer, mini_pekka, hog_rider, valkyrie, baby_dragon, prince, witch, pekka, wizard, mega_knight, electro_wizard, princess, miner, royal_giant, bandit, goblins, barbarians, bowler, ice_spirit, lumberjack, night_witch, magic_archer |
+| characters | `chr_<name>` (3D renders): knight, archers, giant, musketeer, mini_pekka, hog_rider, valkyrie, baby_dragon, prince, witch, pekka, wizard, mega_knight, electro_wizard, princess, miner, royal_giant, bandit, goblins, barbarians, bowler, ice_spirit, lumberjack, night_witch, magic_archer, sparky (with its electric shot), zappies; `chr_zappies_big` (three Zappies) |
 
 **Real emote animations from a screen recording.** If the user sends a recording of an
 emote playing in the game (Collection → Emotes, the emote selected), build its animation
