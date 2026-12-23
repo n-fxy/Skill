@@ -50,8 +50,10 @@ for s in U:
         data.update({k: prev[k] for k in ('t4', 'g4', 'i4') if k in prev})
     json.dump(data, open(OUT / f'q/{n}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 
+# names the source gives with a vowel missing (58, 60) or a stray tatweel (5)
+NAME_FIX = {5: 'المَائِدَةِ', 58: 'المُجَادِلَةِ', 60: 'المُمۡتَحِنَةِ'}
 index = {
-    'surahs': [{'n': r['number'], 'ar': r['name'].replace('سُورَةُ ', '').strip(), 'en': r['englishName'],
+    'surahs': [{'n': r['number'], 'ar': NAME_FIX.get(r['number']) or r['name'].replace('سُورَةُ ', '').strip(), 'en': r['englishName'],
                 'c': r['numberOfAyahs'], 't': 'm' if r['revelationType'] == 'Meccan' else 'd',
                 'p': U[r['number'] - 1]['ayahs'][0]['page']} for r in M['surahs']['references']],
     'juz': [[j['surah'], j['ayah']] for j in M['juzs']['references']],

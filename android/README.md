@@ -49,7 +49,8 @@
   ayah; when the user hides it («بێ تەفسیر») the ayah menu still opens it as «تەفسیرا ساناهی».
 - The reader (`views.js` V.surah) shows the pages of the Madinah mushaf: `www/data/mushaf.json`, 604 pages of 15
   lines in the King Fahd Complex's Hafs text, built by `tools/build_mushaf.py CACHE_DIR` from api.quran.com (it places
-  words by the page that lists their ayah: the words' own page number is wrong for a few). The font is
+  words by the page that lists their ayah: the words' own page number is wrong for a few). Where the print puts a surah's name
+  at the foot of the page before (21 surahs), it opens the surah's own page here, so every surah starts with its name. The font is
   `fonts/kfgqpc-hafs.ttf` (KFGQPC HAFS Uthmanic Script v18), shipped as it is: its licence allows using and passing it
   on for free but not changing it, so it is never subset or edited. Each page gets the font size that makes its widest
   line fill the width; the other lines are stretched with tatweels where `Q.stretchAt` allows (at most two in a word),

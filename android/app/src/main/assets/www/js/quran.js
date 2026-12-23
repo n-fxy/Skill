@@ -68,7 +68,11 @@
   };
   Q.pageOf = function (s, a) { return (Q.M.at[s] || {})[a] || (Q.M.at[s] || {})[1] || 1; };
   Q.info = function (n) { return Q.index.surahs[n - 1]; };
-  Q.plainName = function (n) { return Q.info(n).ar.replace(/[\u064b-\u0670\u06d6-\u06ed]/g, ''); };
+  // a name on its own: without the case ending it has after "سُورَةُ" (هُودٍ → هُود), as it is read alone; the hamza
+  // then sits on the alif (سَبَإٍ → سَبَأ, النَّبَإِ → النَّبَأ)
+  Q.name = function (n) { return Q.info(n).ar.replace(/\u0625[\u064b-\u0650]$/, '\u0623').replace(/[\u064b-\u0650]$/, ''); };
+  // NFC first: آ is stored as ا + a madda mark, which would go with the vowels (آل عمران → ال عمران)
+  Q.plainName = function (n) { return Q.name(n).normalize('NFC').replace(/[\u064b-\u0670\u06d6-\u06ed]/g, ''); };
   /** An ayah's text (or a surah's name) for the screen, as the mushaf has it:
       - the opening letters of a surah with a madda on two joined letters in a row ("الٓمٓ", "طسٓمٓ", "عٓسٓقٓ"): the
         Quran font sets the letters so close that the two maddas run into one line (lam and mim the most); a tatweel

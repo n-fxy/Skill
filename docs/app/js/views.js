@@ -71,7 +71,7 @@
           '<a class="card continue" href="#/surah/' + lr.s + '?a=' + lr.a + '">' +
           '<span class="badge-star">' + icon('star') + '<b>' + kn(lr.s) + '</b></span>' +
           '<div class="spacer"><div class="muted" style="font:500 13.5px var(--f-ui)">بەردەوامبوون ل خواندنێ</div>' +
-          '<div class="ar">' + esc(Q.show(info.ar)) + '</div></div>' +
+          '<div class="ar">' + esc(Q.show(Q.name(info.n))) + '</div></div>' +
           '<div style="font:600 15px var(--f-ui);color:var(--gold-ink)">ئایەتا ' + kn(lr.a) + '</div></a>';
       }
       var ref = Q.daily();
@@ -111,7 +111,7 @@
     function surahRow(s) {
       return '<a class="item" href="#/surah/' + s.n + '">' +
         '<span class="badge-star">' + icon('star') + '<b>' + kn(s.n) + '</b></span>' +
-        '<div class="main"><div class="ar">' + esc(Q.show(s.ar)) + '</div>' +
+        '<div class="main"><div class="ar">' + esc(Q.show(Q.name(s.n))) + '</div>' +
         '<div class="sub">' + Q.typeName(s.t) + ' – ' + kn(s.c) + ' ئایەت</div></div></a>';
     }
     function render() {
@@ -197,11 +197,12 @@
         });
         var juz = 0;
         Q.index.juz.forEach(function (j, i) { if (j[0] < first.s || (j[0] === first.s && j[1] <= first.a)) juz = i + 1; });
-        var name = esc(Q.show(Q.info(first.s).ar));
+        // the page's label names the surah it starts in, as the print; the bar the surah opened, until a page is turned
+        var own = !turn && surahs.indexOf(n) > -1, name = esc(Q.show(Q.name(first.s)));
         var nav = '<div class="reader-nav">' +
           (p > 1 ? '<button class="btn" data-go="-1">' + icon('prev') + 'رووپەلێ بەری</button>' : '') +
           (p < 604 ? '<button class="btn btn-primary" data-go="1">رووپەلێ پشتی' + icon('next') + '</button>' : '') + '</div>';
-        $('.bar h1', el).innerHTML = '<span class="ar">' + name + '</span>';
+        $('.bar h1', el).innerHTML = '<span class="ar">' + (own ? esc(Q.show(Q.name(n))) : name) + '</span>';
         body.innerHTML = '<div class="mushaf"><div class="m-head"><span class="ar">' + name + '</span><span>جوزئا ' + kn(juz) + '</span></div>' +
           '<div class="m-page' + (p < 3 ? ' m-open' : '') + '">' + html + '</div><div class="m-num">' + kn(p) + '</div></div>' +
           nav + (P.settings.trans === 'none' ? '' : tafsirOf(ends, surahs.length > 1) + nav); // again under a long tafsir
@@ -213,7 +214,7 @@
         window.scrollTo(0, 0);
         if (flashA) $$('.w[data-k="' + n + ':' + flashA + '"]', body)
           .forEach(function (x) { x.classList.add('flash'); });
-        Q.setLastRead(flashA ? n : first.s, flashA || first.a);
+        if (own) Q.setLastRead(n, flashA || (n === first.s ? first.a : 1)); else Q.setLastRead(first.s, first.a);
         ready = true; marked = '';
         followRec(rec);
       });
@@ -815,7 +816,7 @@
           '<div class="ayah" style="border:0;padding:8px 0 0"><div class="tr">ب ناڤێ ئەللاهی ئەز دەست پێ دکەم، دا ئەو هاریکارییا من ل سەر خواندنێ بکەت…</div></div></div>' +
         (P.socialHtml() ? '<div class="card"><h2>' + icon('share') + 'پەیجێن مە</h2>' + P.socialHtml() + '</div>' : '') +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('6.3.14') + '</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('6.3.15') + '</p>' +
           '<p>رووپەلێن قورئانێ: مسحەفا مەدینێ یا کۆمپلێکسا مەلک فەهد (KFGQPC)، ب خەتێ وێ «KFGQPC HAFS Uthmanic Script» (بێ بەرامبەر، وەک خۆ و بێ گوهۆڕین)؛ ڕێزێن رووپەلان ژ quran.com.</p>' +
           '<p>دەقێ کۆپیکرن و لێگەڕیانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
           '<p>تەفسیرا ساناهی (التفسیر المیسر): وەرگێڕانا کرمانجی یا مامۆستا تەحسین ئیبراهیم دۆسکی، ب دەستویرا وی (چاپا دووێ، ' + kn('2008') + '). دانان ب عەرەبی: هژمارەکا زانایان ب چاڤدێریا د. عبد اللە الترکی. پەیڤ وەک خۆ نە و چ تشت لێ نەهاتییە گوهۆڕین.</p>' +
