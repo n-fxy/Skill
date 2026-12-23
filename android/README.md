@@ -196,6 +196,8 @@ Adhan audio (`res/raw/`, all from Wikimedia Commons, silence-trimmed and loudnes
 is the opening takbir pair joined in the pause to the closing takbir pair, faded out there).
 The CC BY-SA edits are shared under the same licence.
 `adhan_raad.ogg` — Raad Kurdi adhan, file supplied by the app owner for use in the app (trimmed and loudness-matched).
+`adhan_raad2.ogg` — Raad Mohammad Kurdi's adhan "بانگی پیرۆز", the video from his own channel (RaadMohammadKurdi) on archive.org
+(item `000172_201910`); the owner asked for this one. Trimmed and loudness-matched; its phrases checked against the video's captions.
 `adhan_shakoor.ogg` — Sheikh Ramadan Shakoor's adhan, file supplied by the app owner; the adhan only, cut before
 the salawat and dua that follow it in the recording (trimmed and loudness-matched).
 `adhan_makkah_fajr.ogg` / `adhan_makkah.ogg` / `adhan_makkah_short.ogg` — Makkah fajr adhan supplied by the app owner;
