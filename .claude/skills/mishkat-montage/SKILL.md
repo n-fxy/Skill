@@ -460,6 +460,7 @@ Scene types (all fields optional except those in the example):
 | `outro` | closing | account name, `@handle`, optional `logo`, `tagline`; `social` rows (instagram / tiktok / youtube + handle) replace the plain handle; `end` to lengthen; fades to lapis |
 | `icon` | a thing the speaker names | gold-rimmed medallion with `icon` + `label`; `strike_at` draws a red slash; `label_size`; archive: `card_at` (card drops on that word), `label_at`, `label2`/`label2_at`, `heading`/`heading_at`, `heading2`/`heading2_at` |
 | `pair` | two or three things said together | two or three cards (first on the right); `items` [{icon, label, strike_at}], `item_at` absolute times; optional `heading` |
+| `story` | a story moment the speaker tells (archive style) | an animated picture on the pinned photo card, **no people**: `story` = `caravan` (camels walking at sunset: the hijra, a journey, trade; `camels` 1–4), `cave` (night, the cave mouth, a spider web spins across it from `web_at`, a dove flies in and sits on its nest from `dove_at`: the cave of Thawr), `kaaba` (3D Kaaba that turns slowly in the Haram at night with circling birds; `angle`, `turn` deg/s), `coins` (a leather purse tips at `pour_at` and gold coins pour onto a cloth and heap up: giving one's wealth, charity; `count`). Optional `label` + `label_at` (absolute) hanging tag and `heading`. Use it on the word that tells the moment, 3–6 s |
 | `lamp` / `lamps` / `khatam` / `crescent` / `arcade` / `mandala` / `girih` / `medallion` | bridges without a concrete noun | ornamental; optional gold `text` caption (`text_role`, `size`, `text_y`, `text_at` relative to the scene start); `crescent` takes `mosque_y` (0.64 with subtitles); `medallion` takes `logo` |
 
 Icons (`house.ICONS`): tasbih, heart, quran, sun, moon, shield, bolt, storm, lantern,
@@ -479,6 +480,8 @@ Common fields: `bg` (`paper` · `lapis` · `night`), `transition` (`arch` · `st
 `zoom` (slow push-in, 0.035), `subs` (show subtitles), `overlays` (`seal`: red
 stamp with `text`; `label`: cartouche with `text`; both take `at`, `x`, `y` as
 fractions of the frame).
+
+**Animated story scenes (owner, 25 Dec 2026).** The owner asked whether to change the look to animated people acting out what is said, or 3D. We agreed on no people (the Prophet ﷺ and the companions are never shown, and many scholars disallow drawn faces); instead the owner approved animated story pictures "like camels and many others" («تشتێ وەسا جێکە وەک حشترا و گەلەک دی»). Use `story` scenes where the speaker tells a scene (a journey, the cave, the Kaaba, spending wealth); keep `icon` for single things. New stories go in `scripts/mishkat/story.py` (`STORIES`): a class with `__init__(w, h, u, seed, spec)` and `frame(t)` returning an RGB picture of the card size. Rules for new ones: no people or faces, no fake Arabic text (the kiswa band is a gold vine scroll), slow calm motion, the channel palette. Check each new one with stills before using it.
 
 ## Directing the edit (how to choose scenes)
 
