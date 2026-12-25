@@ -168,6 +168,7 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 /* ============ دوگمە ============ */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  word-spacing: .25em; /* the button font's own space is too narrow */
   font-family: var(--f-ui); font-size: 16px; font-weight: 500;
   padding: 10px 22px; min-height: 46px; border-radius: 999px; cursor: pointer;
   border: 1px solid transparent; transition: transform .15s, background .2s, box-shadow .2s;
@@ -380,6 +381,7 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 .app-card .app-meta { color: var(--muted); font-size: 14px; }
 .app-card .btn { align-self: flex-start; }
 .steps { margin: 4px 0 0; padding-inline-start: 22px; list-style-type: arabic-indic; color: var(--ink-2); font-size: 15.5px; line-height: 1.9; }
+.steps b { unicode-bidi: isolate; white-space: nowrap; } /* English menu names: each kept whole and in its place in the Kurdish line */
 .apps.ios [data-os="ios"] { order: -1; }
 
 /* ============ مۆبایل ============ */
