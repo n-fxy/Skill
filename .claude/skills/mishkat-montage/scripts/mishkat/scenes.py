@@ -49,8 +49,10 @@ class Ctx:
 class VideoReader:
     """Sequential ffmpeg frame reader, cover-cropped to (w, h)."""
 
-    def __init__(self, path, w, h, fps):
+    def __init__(self, path, w, h, fps, crop=None, sharpen=0.0):
         self.path, self.w, self.h, self.fps = path, int(w), int(h), fps
+        self.crop = crop          # [x0, y0, x1, y1] in source pixels, applied before scaling
+        self.sharpen = float(sharpen)
         self.proc = None
         self.t0 = None
         self.k = -1
@@ -58,8 +60,14 @@ class VideoReader:
 
     def _start(self, t):
         self.close()
-        vf = (f"fps={self.fps},scale={self.w}:{self.h}:force_original_aspect_ratio=increase,"
+        pre = ""
+        if self.crop:
+            x0, y0, x1, y1 = [int(round(v)) for v in self.crop]
+            pre = f"crop={x1 - x0}:{y1 - y0}:{x0}:{y0},"
+        vf = (f"fps={self.fps},{pre}scale={self.w}:{self.h}:force_original_aspect_ratio=increase:flags=lanczos,"
               f"crop={self.w}:{self.h}")
+        if self.sharpen > 0:
+            vf += f",unsharp=5:5:{self.sharpen:.2f}:5:5:0"
         cmd = ["ffmpeg", "-v", "error", "-ss", f"{max(0, t):.3f}", "-i", self.path, "-an", "-vf", vf,
                "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
         self.proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
@@ -916,7 +924,9 @@ class FootageScene(MediaScene):
     def prepare(self):
         super().prepare()
         src = self.ctx.path(self.spec.get("src") or self.ctx.meta.get("source_video"))
-        self.reader = VideoReader(src, self.ww, self.wh, self.ctx.fps)
+        self.reader = VideoReader(src, self.ww, self.wh, self.ctx.fps,
+                                  crop=self.spec.get("src_crop", self.ctx.meta.get("source_crop")),
+                                  sharpen=self.spec.get("sharpen", 0.0))
         self.src_start = float(self.spec.get("src_start", self.start))
         self.speed = float(self.spec.get("speed", 1.0))
         self.do_grade = self.spec.get("grade", True)
