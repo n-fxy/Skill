@@ -384,6 +384,9 @@ caption, with one short Badini line on what the review caught and what you fixed
        with the first frame instead of the cover (the owner asked «کا کەڤەر»). Posts
        scheduled 40+ minutes ahead kept their TikTok cover. So when the owner wants it now,
        set the time 15 minutes ahead and say so.
+       Work the time out again right before `createScheduledPost`, never earlier: on 25 Dec
+       (Sa'd clip) 20:40 was set at 20:21, but a restart delayed the call to 20:38, so TikTok
+       got only 2 minutes and the owner asked «کەڤەری شبیرنەکە».
 17. **"Show the teacher" (سەیدا د کلیپێ دا) and "very clean" (گەلەک ساڤی).** When the owner
    asks for the speaker on screen, alternate `footage` scenes of him with icon cards, one
    after the other (footage, icon, footage, icon…), and open the hook on his footage
