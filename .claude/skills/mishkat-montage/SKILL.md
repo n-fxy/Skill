@@ -152,6 +152,14 @@ caption, with one short Badini line on what the review caught and what you fixed
    `strike_at` at the negating word. Ornamental scenes (`lamp`, `lamps`, `khatam`,
    `crescent`, `arcade`, `mandala`, `girih`, `medallion`) only bridge passages with no
    concrete noun. If no icon fits, draw a new one in `house.py` (`ICONS`).
+   **Animate what he talks about (owner, 25 Dec 2026: «هەر گاڤا سەیدا بەحسێ چ دکەت
+   ئەنیمەیشنی ئێکسەر دروست بکە… ج ئاخڤتن تێن گوتنێ بکە ئەنیمەیشن»).** In every clip,
+   whenever the teacher talks about a thing or tells a moment, show it as an animated
+   `story` picture right at that word, not only a still icon. Use the stories in
+   `story.py`; when none fits, draw a new one for that clip (no people, see "Animated
+   story scenes"), check it with stills, and keep it in `STORIES` for later clips. You
+   choose what to animate; the owner leaves it to you and does not want to be asked.
+   Keep `icon`/`pair` for quick lists of several things and for `strike_at`.
 2. **Subtitles on every clip, for every spoken word.** All scenes `"subs": true`,
    except a hadith/verse card that already reveals the same words. Never leave speech
    without subtitles and never invent words.
@@ -481,7 +489,7 @@ Common fields: `bg` (`paper` · `lapis` · `night`), `transition` (`arch` · `st
 stamp with `text`; `label`: cartouche with `text`; both take `at`, `x`, `y` as
 fractions of the frame).
 
-**Animated story scenes (owner, 25 Dec 2026).** The owner asked whether to change the look to animated people acting out what is said, or 3D. We agreed on no people (the Prophet ﷺ and the companions are never shown, and many scholars disallow drawn faces); instead the owner approved animated story pictures "like camels and many others" («تشتێ وەسا جێکە وەک حشترا و گەلەک دی»). Use `story` scenes where the speaker tells a scene (a journey, the cave, the Kaaba, spending wealth); keep `icon` for single things. New stories go in `scripts/mishkat/story.py` (`STORIES`): a class with `__init__(w, h, u, seed, spec)` and `frame(t)` returning an RGB picture of the card size. Rules for new ones: no people or faces, no fake Arabic text (the kiswa band is a gold vine scroll), slow calm motion, the channel palette. Check each new one with stills before using it.
+**Animated story scenes (owner, 25 Dec 2026).** The owner asked whether to change the look to animated people acting out what is said, or 3D. We agreed on no people (the Prophet ﷺ and the companions are never shown, and many scholars disallow drawn faces); instead the owner approved animated story pictures "like camels and many others" («تشتێ وەسا جێکە وەک حشترا و گەلەک دی»). Use `story` scenes for what the speaker talks about (rule 1); keep `icon`/`pair` for quick lists. New stories go in `scripts/mishkat/story.py` (`STORIES`): a class with `__init__(w, h, u, seed, spec)` and `frame(t)` returning an RGB picture of the card size. Rules for new ones: no people or faces, no fake Arabic text (the kiswa band is a gold vine scroll), slow calm motion, the channel palette. Check each new one with stills before using it.
 
 ## Directing the edit (how to choose scenes)
 
