@@ -206,7 +206,8 @@ caption, with one short Badini line on what the review caught and what you fixed
    - «🎙 ماموستا …» with the speaker's name from the name card.
    - A question that invites comments, ending «👇».
    - «سەیڤ بکە و بۆ هەڤالێن خۆ فرێکە.»
-   - 4–5 relevant hashtags: #ئیسلام, one or two for the topic, #بادینی, #دهۆک.
+   - 4–5 relevant hashtags: #ئیسلام, one or two for the topic, #بادینی, #زاخو. Never #دهۆک
+     (owner, 25 Dec: «هاشتاکێ دوهوکێ راکە بو هەرجار… بکە زاخو»; spell it #زاخو as they do).
 
    Never add a hadith, verse or claim the speaker didn't say.
 9. **No push-in zoom.** The page frame, background and logo stay fixed for the whole

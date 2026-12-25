@@ -63,7 +63,7 @@ Sound (from `info.json`):
 Caption (if given):
 - Line 1 is a curiosity question ending with 🤍; the key quote is exactly in the
   subtitles; «🎙 ماموستا …» names the speaker; a comment question ending 👇;
-  «سەیڤ بکە و بۆ هەڤالێن خۆ فرێکە.»; 4 to 5 hashtags including #ئیسلام #بادینی #دهۆک.
+  «سەیڤ بکە و بۆ هەڤالێن خۆ فرێکە.»; 4 to 5 hashtags including #ئیسلام #بادینی #زاخو (never #دهۆک).
 - Nothing in it (a hadith, verse or claim) is missing from what is said in the video.
 
 Cover (if given): the title is readable at 270 px wide.
