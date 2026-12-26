@@ -14,13 +14,64 @@
     $$('[data-back]', el).forEach(function (b) { b.addEventListener('click', function () { P.goBack(); }); });
   }
 
+  // ---------- the home header's scene: the mosque of the adhan screen, under the sky of the hour ----------
+  var FAR = '<path d="M-40 300V228h30v-14c0-10 14-18 14-18s14 8 14 18v14h22v-30h8v-26l4-8 4 8v26h8v30h26v-10c0-12 18-20 18-20s18 8 18 20v10h18V300z"/>' +
+    '<path d="M262 300v-62h18v-12c0-11 16-19 16-19s16 8 16 19v12h20v-36h6v-30l5-9 5 9v30h6v36h24v-8c0-9 13-15 13-15s13 6 13 15v8h20V300z"/>';
+  var MOSQUE = '<svg class="hs-mosque" viewBox="-31 30 462 270" preserveAspectRatio="xMidYMax meet">' +
+    '<defs><radialGradient id="hsHalo"><stop offset="0" stop-color="#ffd98a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>' +
+    '<g class="hs-far">' + FAR + '<g transform="translate(-300)">' + FAR + '</g><g transform="translate(300)">' + FAR + '</g></g>' +
+    '<circle class="hs-ring" cx="74" cy="104" r="6"/><circle class="hs-ring d1" cx="74" cy="104" r="6"/><circle class="hs-ring d2" cx="74" cy="104" r="6"/>' +
+    '<circle class="hs-ring d1" cx="326" cy="104" r="6"/><circle class="hs-ring d2" cx="326" cy="104" r="6"/><circle class="hs-ring" cx="326" cy="104" r="6"/>' +
+    '<ellipse class="hs-halo" cx="200" cy="150" rx="150" ry="90" fill="url(#hsHalo)"/>' +
+    '<g class="hs-near"><path d="M66 300V120h-5v-8h26v8h-5V300zM67 112V84c0-6 7-10 7-10s7 4 7 10v28zM69 76l5-30 5 30zM64 182h20v7H64z"/>' +
+    '<path d="M318 300V120h-5v-8h26v8h-5V300zM319 112V84c0-6 7-10 7-10s7 4 7 10v28zM321 76l5-30 5 30zM316 182h20v7h-20z"/>' +
+    '<path d="M86 300V212h28v88zM86 212c0-10 14-18 14-18s14 8 14 18zM286 300V212h28v88zM286 212c0-10 14-18 14-18s14 8 14 18z"/>' +
+    '<path d="M110 300V176h180v124zM118 178c0-46 40-70 82-96 42 26 82 50 82 96zM124 178h152v-6H124zM198.5 82V60h3v22z"/>' +
+    '<rect x="-400" y="296" width="1200" height="40"/></g>' +
+    '<path class="hs-gold" d="M203.2 44.5a8 8 0 1 0 0 13 6.3 6.3 0 1 1 0-13zM77 34a5 5 0 1 0 0 8 3.9 3.9 0 1 1 0-8zM329 34a5 5 0 1 0 0 8 3.9 3.9 0 1 1 0-8z"/>' +
+    '<g class="hs-win"><path d="M132 252v-22a9 9 0 0 1 18 0v22z"/><path class="b" d="M160 252v-22a9 9 0 0 1 18 0v22z"/>' +
+    '<path class="c" d="M222 252v-22a9 9 0 0 1 18 0v22z"/><path d="M250 252v-22a9 9 0 0 1 18 0v22z"/>' +
+    '<path class="b" d="M186 300v-50a14 14 0 0 1 28 0v50z"/><path class="c" d="M94 262v-14a6 6 0 0 1 12 0v14z"/><path d="M294 262v-14a6 6 0 0 1 12 0v14z"/>' +
+    '<path class="b" d="M70.5 160v-14a3.5 3.5 0 0 1 7 0v14zM322.5 160v-14a3.5 3.5 0 0 1 7 0v14z"/><path class="c" d="M192 156v-14a8 8 0 0 1 16 0v14z"/></g></svg>';
+
+  function heroScene() {
+    var stars = '', R = Math.random;
+    for (var i = 0; i < 46; i++) {
+      var z = R() < .15 ? 2.6 : R() < .5 ? 1.8 : 1.2;
+      stars += '<i style="left:' + (R() * 100).toFixed(1) + '%;top:' + (Math.pow(R(), 1.3) * 72).toFixed(1) + '%;width:' + z + 'px;height:' + z +
+        'px;animation-delay:' + (-R() * 4).toFixed(2) + 's;animation-duration:' + (2.5 + R() * 3).toFixed(2) + 's"></i>';
+    }
+    return '<div class="hero-sky" aria-hidden="true"><div class="hs-glow"></div><div class="hs-stars">' + stars + '</div>' +
+      '<div class="hs-sun"></div><svg class="hs-moon" viewBox="-12 -12 24 24"><circle r="10"/><path/></svg>' + MOSQUE + '</div>';
+  }
+  /** The moon as it is on this day of the Hijri month: the lit part, right of the line while it waxes, left as it wanes. */
+  function moonPath(day) {
+    var p = ((day - .5) / 29.53) % 1, k = Math.cos(2 * Math.PI * p), wax = p < .5, rx = (10 * Math.abs(k)).toFixed(2);
+    return 'M0 -10A10 10 0 0 ' + (wax ? 1 : 0) + ' 0 10A' + rx + ' 10 0 0 ' + (wax === (k > 0) ? 0 : 1) + ' 0 -10z';
+  }
+  function heroSky(sky, now) {
+    var t = P.todayTimes(now), look = now < t.fajr || now >= t.isha ? 'night' : now < t.sunrise ? 'fajr' :
+      now < t.asr ? 'day' : now < t.maghrib ? 'asr' : 'maghrib';
+    // circles going out from the minarets for ten minutes from each adhan
+    var calling = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].some(function (k) { return now - t[k] >= 0 && now - t[k] < 600000; });
+    sky.setAttribute('class', 'hero-sky ' + look + (calling ? ' calling' : ''));
+    var day = 0;
+    try {
+      new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric' }).formatToParts(P.hijriDay(now))
+        .forEach(function (x) { if (x.type === 'day') day = parseInt(x.value, 10); });
+    } catch (e) { /* no Hijri calendar: no moon */ }
+    var moon = $('.hs-moon', sky);
+    moon.style.display = day > 1 && day < 29 ? '' : 'none'; // no moon to see at the month's turn
+    if (day) $('path', moon).setAttribute('d', moonPath(day));
+  }
+
   // =====================================================================
   // HOME
   // =====================================================================
   V.home = function (el) {
     var s = P.settings;
     el.innerHTML =
-      '<section class="hero">' +
+      '<section class="hero">' + heroScene() +
         '<div class="hero-top"><div class="hero-brand">پاوان<small>PAWAN</small></div><span class="spacer"></span>' +
         '<a class="icon-btn" href="#/settings" aria-label="رێکخستن">' + icon('gear') + '</a></div>' +
         '<div class="hero-dates"><div class="hijri" id="hHijri"></div><div id="hGreg"></div></div>' +
@@ -39,6 +90,7 @@
 
     function tick() {
       var now = new Date(), nx = P.nextPrayer(now);
+      heroSky($('.hero-sky', el), now);
       $('#hHijri', el).textContent = P.hijri(now);
       $('#hGreg', el).textContent = P.gregorian(now) + ' – ' + s.place;
       $('#hName', el).textContent = nx.p.name;
@@ -816,7 +868,7 @@
           '<div class="ayah" style="border:0;padding:8px 0 0"><div class="tr">ب ناڤێ ئەللاهی ئەز دەست پێ دکەم، دا ئەو هاریکارییا من ل سەر خواندنێ بکەت…</div></div></div>' +
         (P.socialHtml() ? '<div class="card"><h2>' + icon('share') + 'پەیجێن مە</h2>' + P.socialHtml() + '</div>' : '') +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('6.3.16') + '</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('6.3.17') + '</p>' +
           '<p>رووپەلێن قورئانێ: مسحەفا مەدینێ یا کۆمپلێکسا مەلک فەهد (KFGQPC)، ب خەتێ وێ «KFGQPC HAFS Uthmanic Script» (بێ بەرامبەر، وەک خۆ و بێ گوهۆڕین)؛ ڕێزێن رووپەلان ژ quran.com.</p>' +
           '<p>دەقێ کۆپیکرن و لێگەڕیانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
           '<p>تەفسیرا ساناهی (التفسیر المیسر): وەرگێڕانا کرمانجی یا مامۆستا تەحسین ئیبراهیم دۆسکی، ب دەستویرا وی (چاپا دووێ، ' + kn('2008') + '). دانان ب عەرەبی: هژمارەکا زانایان ب چاڤدێریا د. عبد اللە الترکی. پەیڤ وەک خۆ نە و چ تشت لێ نەهاتییە گوهۆڕین.</p>' +
