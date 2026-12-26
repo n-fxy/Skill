@@ -118,7 +118,7 @@
     }
     var tm = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12);
     var tomorrow = P.todayTimes(tm);
-    return { p: P.PRAYERS[0], at: tomorrow.fajr, times: today };
+    return { p: P.PRAYERS[0], at: tomorrow.fajr, times: tomorrow };
   };
 
   // ---------- Qibla ----------

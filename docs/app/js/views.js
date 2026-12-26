@@ -19,7 +19,7 @@
     '<path d="M262 300v-62h18v-12c0-11 16-19 16-19s16 8 16 19v12h20v-36h6v-30l5-9 5 9v30h6v36h24v-8c0-9 13-15 13-15s13 6 13 15v8h20V300z"/>';
   var MOSQUE = '<svg class="hs-mosque" viewBox="-31 30 462 270" preserveAspectRatio="xMidYMax meet">' +
     '<defs><radialGradient id="hsHalo"><stop offset="0" stop-color="#ffd98a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>' +
-    '<g class="hs-far">' + FAR + '<g transform="translate(-300)">' + FAR + '</g><g transform="translate(300)">' + FAR + '</g></g>' +
+    '<g class="hs-far">' + [-1200, -900, -600, -300, 0, 300, 600, 900, 1200].map(function (x) { return '<g transform="translate(' + x + ')">' + FAR + '</g>'; }).join('') + '</g>' +
     '<circle class="hs-ring" cx="74" cy="104" r="6"/><circle class="hs-ring d1" cx="74" cy="104" r="6"/><circle class="hs-ring d2" cx="74" cy="104" r="6"/>' +
     '<circle class="hs-ring d1" cx="326" cy="104" r="6"/><circle class="hs-ring d2" cx="326" cy="104" r="6"/><circle class="hs-ring" cx="326" cy="104" r="6"/>' +
     '<ellipse class="hs-halo" cx="200" cy="150" rx="150" ry="90" fill="url(#hsHalo)"/>' +
@@ -27,7 +27,7 @@
     '<path d="M318 300V120h-5v-8h26v8h-5V300zM319 112V84c0-6 7-10 7-10s7 4 7 10v28zM321 76l5-30 5 30zM316 182h20v7h-20z"/>' +
     '<path d="M86 300V212h28v88zM86 212c0-10 14-18 14-18s14 8 14 18zM286 300V212h28v88zM286 212c0-10 14-18 14-18s14 8 14 18z"/>' +
     '<path d="M110 300V176h180v124zM118 178c0-46 40-70 82-96 42 26 82 50 82 96zM124 178h152v-6H124zM198.5 82V60h3v22z"/>' +
-    '<rect x="-400" y="296" width="1200" height="40"/></g>' +
+    '<rect x="-3000" y="296" width="6400" height="40"/></g>' +
     '<path class="hs-gold" d="M203.2 44.5a8 8 0 1 0 0 13 6.3 6.3 0 1 1 0-13zM77 34a5 5 0 1 0 0 8 3.9 3.9 0 1 1 0-8zM329 34a5 5 0 1 0 0 8 3.9 3.9 0 1 1 0-8z"/>' +
     '<g class="hs-win"><path d="M132 252v-22a9 9 0 0 1 18 0v22z"/><path class="b" d="M160 252v-22a9 9 0 0 1 18 0v22z"/>' +
     '<path class="c" d="M222 252v-22a9 9 0 0 1 18 0v22z"/><path d="M250 252v-22a9 9 0 0 1 18 0v22z"/>' +
@@ -38,7 +38,8 @@
     var stars = '', R = Math.random;
     for (var i = 0; i < 46; i++) {
       var z = R() < .15 ? 2.6 : R() < .5 ? 1.8 : 1.2;
-      stars += '<i style="left:' + (R() * 100).toFixed(1) + '%;top:' + (Math.pow(R(), 1.3) * 72).toFixed(1) + '%;width:' + z + 'px;height:' + z +
+      var up = R() < .6, x = up ? 18 + R() * 46 : R() < .5 ? R() * 28 : 72 + R() * 28, y = up ? R() * 17 : 73 + R() * 13;
+      stars += '<i style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;width:' + z + 'px;height:' + z +
         'px;animation-delay:' + (-R() * 4).toFixed(2) + 's;animation-duration:' + (2.5 + R() * 3).toFixed(2) + 's"></i>';
     }
     return '<div class="hero-sky" aria-hidden="true"><div class="hs-glow"></div><div class="hs-stars">' + stars + '</div>' +
@@ -97,7 +98,7 @@
       $('#hTime', el).textContent = P.fmtTime(nx.at);
       $('#hLeft', el).textContent = P.fmtLeft(nx.at - now);
       $('#hMini', el).innerHTML = P.PRAYERS.map(function (p) {
-        return '<div class="' + (p.key === nx.p.key && nx.at.getDate() === now.getDate() ? 'on' : '') + '">' +
+        return '<div class="' + (p.key === nx.p.key ? 'on' : '') + '">' +
           p.name + '<b>' + P.fmtTime(nx.times[p.key]) + '</b></div>';
       }).join('');
     }
@@ -868,7 +869,7 @@
           '<div class="ayah" style="border:0;padding:8px 0 0"><div class="tr">ب ناڤێ ئەللاهی ئەز دەست پێ دکەم، دا ئەو هاریکارییا من ل سەر خواندنێ بکەت…</div></div></div>' +
         (P.socialHtml() ? '<div class="card"><h2>' + icon('share') + 'پەیجێن مە</h2>' + P.socialHtml() + '</div>' : '') +
         '<div class="card about"><h2>' + icon('star') + 'دەربارەی ئەپێ</h2>' +
-          '<p><b>پاوان</b> – ڤەرژن ' + kn('6.3.17') + '</p>' +
+          '<p><b>پاوان</b> – ڤەرژن ' + kn('6.3.18') + '</p>' +
           '<p>رووپەلێن قورئانێ: مسحەفا مەدینێ یا کۆمپلێکسا مەلک فەهد (KFGQPC)، ب خەتێ وێ «KFGQPC HAFS Uthmanic Script» (بێ بەرامبەر، وەک خۆ و بێ گوهۆڕین)؛ ڕێزێن رووپەلان ژ quran.com.</p>' +
           '<p>دەقێ کۆپیکرن و لێگەڕیانێ: ژ Tanzil (tanzil.net)، ب رەسما عوسمانی.</p>' +
           '<p>تەفسیرا ساناهی (التفسیر المیسر): وەرگێڕانا کرمانجی یا مامۆستا تەحسین ئیبراهیم دۆسکی، ب دەستویرا وی (چاپا دووێ، ' + kn('2008') + '). دانان ب عەرەبی: هژمارەکا زانایان ب چاڤدێریا د. عبد اللە الترکی. پەیڤ وەک خۆ نە و چ تشت لێ نەهاتییە گوهۆڕین.</p>' +
