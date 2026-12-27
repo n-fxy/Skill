@@ -321,6 +321,13 @@
   "h": 161,
   "src": "rapi:cards-150/goblin-gang.png"
  },
+ "card_goblin_machine": {
+  "file": "card_goblin_machine.png",
+  "kind": "card",
+  "w": 136,
+  "h": 176,
+  "src": "rapi:cards-150/goblin-machine.png"
+ },
  "card_goblinstein": {
   "file": "card_goblinstein.png",
   "kind": "card",
@@ -369,6 +376,13 @@
   "w": 131,
   "h": 161,
   "src": "rapi:cards-150/knight.png"
+ },
+ "card_knight_hero": {
+  "file": "card_knight_hero.png",
+  "kind": "card",
+  "w": 137,
+  "h": 175,
+  "src": "rapi:cards-150/knight-hero.png"
  },
  "card_lava_hound": {
   "file": "card_lava_hound.png",
@@ -719,6 +733,13 @@
   "w": 512,
   "h": 366,
   "src": "rapi:chr/giant.png"
+ },
+ "chr_goblin_machine": {
+  "file": "chr_goblin_machine.png",
+  "kind": "character",
+  "w": 506,
+  "h": 512,
+  "src": "wiki:Goblin_Machine_card_render.png"
  },
  "chr_goblins": {
   "file": "chr_goblins.png",

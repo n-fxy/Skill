@@ -73,7 +73,9 @@ Skill root: the folder containing this file (call it `$SK`). Scripts are in `$SK
     «تۆ چی دەڵێیت؟» comment question), every point of the clip covered, theories said as theories («لەوانەیە»,
     «تیۆری»). Never the creator's footage, concept art or wording: official card art / renders, parts cut from
     them (feathered crops: Sparky's gold rings, plate, shot) and small drawn props only for teaser details no game
-    art shows (a red eye behind a visor, steam, a glitch).
+    art shows (a red eye behind a visor, steam, a glitch). A hero not yet in the pack (no art published yet):
+    the normal render + a gold «هیرۆ» tag, never a made-up hero card. Ideas such as stun, shield, dash or
+    "like peanuts" can be Noto emoji rendered to PNG (⚡ 🛡️ 💨 🥜) as board items.
     Naughty or Nice wording: the player *chooses* («خراپ هەڵدەبژێریت» / «باش هەڵدەبژێریت»),
     never «خراپ بیت» (be naughty).
 13. **"Edit my game, normal, with a bit of comedy"** (the user's own battle recording, e.g.
@@ -333,8 +335,8 @@ are the game's gold coins, cards and emotes; bursts throw gold and gems.
 | chests | `lucky_chest`, `lucky_chest_magic`, `lucky_chest_frost`, `lucky_chest_phantom`, `lucky_chest_triple`, `chest_wooden`, `chest_silver`, `chest_gold`, `chest_magical`, `chest_giant`, `chest_epic`, `chest_legendary`, `chest_supermagical`, `chest_lightning`, `chest_megalightning`, `chest_king`, `chest_kinglegendary`, `chest_kings`, `chest_crown`, `chest_royalwild`, `chest_fortune` |
 | tower skins | `tower_crown`, `tower_king_blue`, `tower_king_red`, `tower_princess`, `tower_fortress`, `tower_furnace`, `tower_bouncy_bastille`, `tower_camouflage`, `tower_lunar_lantern`, `tower_shark_tank`, `tower_clashmas`, `tower_rock`, `tower_logendary`, `tower_barebones` |
 | emotes | `emote_king_laugh` (Hi Hi Hi Ha), `emote_king_gg`, `emote_king_think` (thinking), `emote_king_rocket`, `emote_king_cry`, `emote_king_scream`, `emote_king_angry` (GRRR), `emote_king_lol`, `emote_baby_dragon_yawn`, `emote_barbarian_scream`, `emote_goblin_cry`, `emote_hog_flex`, `emote_hog_kiss`, `emote_mega_knight_thumbs`, `emote_pekka_balloons`, `emote_princess_shush`, `emote_skeleton_dance` |
-| cards | `card_<name>`: knight, archers, giant, musketeer, mini_pekka, fireball, arrows, hog_rider, valkyrie, baby_dragon, prince, witch, skeleton_army, pekka, balloon, wizard, golem, goblin_barrel, mega_knight, electro_wizard, princess, miner, the_log, ice_wizard, lava_hound, sparky, inferno_dragon, royal_giant, zap, goblin_gang, bandit, night_witch, lumberjack, magic_archer, ram_rider, royal_ghost, golden_knight, archer_queen, skeleton_king, mighty_miner, monk, little_prince, goblinstein, boss_bandit, electro_giant, firecracker |
-| characters | `chr_<name>` (3D renders): knight, archers, giant, musketeer, mini_pekka, hog_rider, valkyrie, baby_dragon, prince, witch, pekka, wizard, mega_knight, electro_wizard, princess, miner, royal_giant, bandit, goblins, barbarians, bowler, ice_spirit, lumberjack, night_witch, magic_archer, sparky (with its electric shot), zappies; `chr_zappies_big` (three Zappies) |
+| cards | `card_<name>`: knight, archers, giant, musketeer, mini_pekka, fireball, arrows, hog_rider, valkyrie, baby_dragon, prince, witch, skeleton_army, pekka, balloon, wizard, golem, goblin_barrel, mega_knight, electro_wizard, princess, miner, the_log, ice_wizard, lava_hound, sparky, inferno_dragon, royal_giant, zap, goblin_gang, bandit, night_witch, lumberjack, magic_archer, ram_rider, royal_ghost, golden_knight, archer_queen, skeleton_king, mighty_miner, monk, little_prince, goblinstein, boss_bandit, electro_giant, firecracker, sparky, zappies, goblin_machine, knight_hero (hero card frame) |
+| characters | `chr_<name>` (3D renders): knight, archers, giant, musketeer, mini_pekka, hog_rider, valkyrie, baby_dragon, prince, witch, pekka, wizard, mega_knight, electro_wizard, princess, miner, royal_giant, bandit, goblins, barbarians, bowler, ice_spirit, lumberjack, night_witch, magic_archer, sparky (with its electric shot), zappies, goblin_machine; `chr_zappies_big` (three Zappies) |
 
 **Real emote animations from a screen recording.** If the user sends a recording of an
 emote playing in the game (Collection → Emotes, the emote selected), build its animation
