@@ -169,7 +169,9 @@ input.ltrin{direction:ltr;text-align:right}
 .bkb{display:block;border:1px solid var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 8%,transparent);border-radius:10px;padding:10px 14px;margin:0 0 16px;font-weight:600;text-decoration:none}
 .bkb.ok{border-color:var(--line);color:var(--mut);background:none;font-weight:400}
 .steps{margin:6px 0 10px;padding-inline-start:22px;line-height:1.8}
-#bkst{font-weight:600}
+#bkst,#gst{font-weight:600}
+.gbtn{display:inline-flex;align-items:center;gap:10px}
+.glogo{width:22px;height:22px;background:#fff;border-radius:50%;padding:3px;box-sizing:content-box}
 .xf .note{font-size:15px;line-height:1.6}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .span2{grid-column:span 2}
@@ -464,7 +466,7 @@ function paintHome(){
   <div class="stat"><span>پارێن مای ل سەر خەلکی</span><b class="${ow?'red':''}">${usd(ow)}</b>${pay?`<small>مای بۆ فروشیاران: <bdi>${usd(pay)}</bdi></small>`:''}</div></div>`;
   const fl=open.length?`<div class="sech"><h2>غەرامێن غیر واصل</h2><span class="empty">فروشیار بەرپرسە</span></div><div class="scroll"><table class="tbl stack"><thead><tr><th>ژمارە</th><th>مێژوو</th><th>ترومبێل</th><th>فروشیار</th><th>موبایل</th><th>غەرامە</th></tr></thead><tbody>${open.slice().reverse().map(c=>`<tr data-go="deal-${esc(c.id)}" tabindex="0"><td data-l="ژمارە">${esc(c.no||'—')}</td><td data-l="مێژوو" class="n">${fdate(c.date)}</td><td data-l="ترومبێل">${plate((c.car||{}).plate)}</td><td data-l="فروشیار">${esc((c.s||{}).name||'')}</td><td data-l="موبایل" class="n">${esc((c.s||{}).phone||'')}</td><td data-l="غەرامە" class="n owed">${iqd(fineOf(c))}</td></tr>`).join('')}</tbody></table></div>`:'';
   const cards=M.cars.length?`<div class="cars">${M.cars.slice(0,60).map(carCard).join('')}</div>`:`<div class="emptybox"><p>هێشتا چ گرێبەست نەهاتینە تومارکرن. ئێکەم گرێبەستێ زێدە بکە، ترومبێل ب خۆ دێ ب ژمارا خۆ ڤە دیار بیت.</p><a class="btn pri" href="#new">+ گرێبەستا نوی</a></div>`;
-  $('#hb').innerHTML=(AB?'<a class="bkb" id="bkb" href="#setup" hidden></a>':'')+stats+fl+`<div class="sech"><h2>ترومبێلێن دوماهیێ</h2><span class="empty">کلیک ل سەر ترومبێلێ بکە دا مێژوویا وێ ببینی</span></div>`+cards;
+  $('#hb').innerHTML=(AB||GA?'<a class="bkb" id="bkb" href="#setup" hidden></a>':'')+stats+fl+`<div class="sech"><h2>ترومبێلێن دوماهیێ</h2><span class="empty">کلیک ل سەر ترومبێلێ بکە دا مێژوویا وێ ببینی</span></div>`+cards;
   paintRes();paintBackup();
 }
 function carCard(car){
@@ -754,9 +756,9 @@ function setupV(){
   <label class="fl wide" for="st-n1"><span>تێبینیا ١ (ل سەر هەمی گرێبەستان)</span><textarea id="st-n1" rows="2">${esc(notesOf()[0]||'')}</textarea></label>
   <label class="fl wide" for="st-n2"><span>تێبینیا ٢ (ل سەر هەمی گرێبەستان)</span><textarea id="st-n2" rows="2">${esc(notesOf()[1]||'')}</textarea></label></div>
   <div class="bar" style="position:static;border:0;padding-bottom:0"><button class="btn pri" id="st-save">پاشەکەفتکرن</button></div></fieldset>
-  ${AB?`<fieldset class="fs" id="bkfs"><legend>کۆپی ل سەر Google Drive (Gmail)</legend>
+  ${GA?gSetupV():''}${AB&&(!GA||abInfo().on)?`<fieldset class="fs" id="bkfs"><legend>${GA?'کۆپیا فایلەکێ ل سەر Drive':'کۆپی ل سەر Google Drive (Gmail)'}</legend>
   <p id="bkst" style="margin-top:0"></p>
-  <div class="tools"><button class="btn pri" id="bkon">${abInfo().on?'گوهۆڕینا جهی':'گرێدان ب Google Drive'}</button>${abInfo().on?'<button class="btn" id="bknow">نوکە کۆپی بگرە</button>':''}<button class="btn" id="bkmail">ناردن بۆ Gmail</button>${abInfo().on?'<button class="btn warn" id="bkoff">ڕاوەستاندن</button>':''}</div>
+  <div class="tools"><button class="btn pri" id="bkon">${abInfo().on?'گوهۆڕینا جهی':'گرێدان ب Google Drive'}</button>${abInfo().on?'<button class="btn" id="bknow">نوکە کۆپی بگرە</button>':''}${GA?'':'<button class="btn" id="bkmail">ناردن بۆ Gmail</button>'}${abInfo().on?'<button class="btn warn" id="bkoff">ڕاوەستاندن</button>':''}</div>
   <ol class="steps"><li>«گرێدان ب Google Drive» لێدە.</li>
   <li>ل پەرێ ڤەبووی <b>Drive</b> هەلبژێرە (ئەگەر نەدیت ل ☰ بدە)، ئەکاونتێ Gmail یێ خۆ هەلبژێرە و «Save» لێدە.</li>
   <li>ژ ڤێ گاڤێ، هەر گرێبەستەکا نوی یان دەستکاری و وێنە ب خۆ دچنە سەر Drive. دەمێ ئینتەرنێت هەبیت Drive وان بلند دکەت.</li>
@@ -769,7 +771,8 @@ function setupV(){
 }
 
 /* ---------- storage ---------- */
-function persist(){if(S.mode!=='local')return;try{localStorage.setItem(KEY,JSON.stringify({contracts:S.contracts,settings:S.settings}))}catch(e){}scheduleBackup()}
+function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify({contracts:S.contracts,settings:S.settings,deleted:S.del||{}}))}catch(e){}}
+function persist(){if(S.mode!=='local')return;writeLocal();scheduleBackup();gSchedule()}
 
 /* ---------- backup file: shared by the download button and the phone's Google Drive copy ---------- */
 async function backupParts(emit,prog){
@@ -803,7 +806,7 @@ function runBackup(force){clearTimeout(BK.t);BK.t=0;
     if(ok&&at===BK.chg)try{localStorage.removeItem(BKF)}catch(e){}
     paintBackup();foot();
   })}
-window.flushBackup=()=>{if(BK.t||bkDirty())runBackup()};
+window.flushBackup=()=>{if(BK.t||bkDirty())runBackup();if(GS.t)gSync()};
 window.onBackupDone=ok=>{if(BK.done)BK.done(!!ok)};
 window.onBackupTarget=ok=>{if(S.view==='setup')route(true);paintBackup();foot();if(ok){toast('هاتە گرێدان، کۆپی تێتە گرتن…');runBackup(true)}};
 const hm=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return `\u2066${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}\u2069`};
@@ -815,9 +818,100 @@ function bkState(){const i=abInfo();
   if(!i.drive)return{bad:1,t:`⚠ کۆپی دچیتە «${i.name||'فایل'}» ل ${i.where||'ڤێ مۆبایلێ'}، نە ل سەر Google Drive. ئەگەر مۆبایل بەرزە ببیت ئەڤ کۆپیە ژی دچیت. «گوهۆڕینا جهی» لێدە و Drive هەلبژێرە.`,b:'⚠ کۆپی نە ل سەر Google Drive یە ←'};
   if(i.kept===false)return{bad:1,t:'⚠ ئەڤ جهە ڕێ نادەت پشتی گرتنا ئەپێ ژی کۆپی بهێتە گرتن. دیسا «گوهۆڕینا جهی» لێدە.',b:'⚠ کۆپیا Google Drive دێ ڕاوەستیت ←'};
   return{t:`✓ گرێدایە: «${i.name}» ل سەر Google Drive. ${BK.busy?'کۆپی نوکە تێتە گرتن…':i.last?'دوماهیک کۆپی: '+hm(i.last)+(bkDirty()?' · گوهۆڕینێن نوی دێ ب خۆ چن':''):'هێشتا کۆپی نەهاتیە گرتن.'}`}}
-function paintBackup(){if(!AB)return;const st=bkState(),e=$('#bkst');
-  if(e){e.textContent=st.t;e.className=st.bad?'owed':'paid'}
-  const b=$('#bkb');if(b){b.hidden=!st.bad;b.textContent=st.b||''}}
+/* ---------- Google account (APK): Login with Gmail; contracts and photos sync to the account's Google Drive.
+   Files live in the app's own hidden Drive folder: showroom-data.json and ph-<photo id>.jpg.
+   Every phone merges what it finds there (newest edit of each contract wins, deletions are kept). ---------- */
+const GA=window.Android&&typeof Android.gInfo==='function'?Android:null;
+const GDATA='showroom-data.json',GF='showroom-g-dirty',GWAIT=15000;
+const GS={q:Promise.resolve(),t:0,n:0,cb:{},busy:false,err:'',chg:0,prog:'',retry:0};
+const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+function gInfo(){if(!GA)return{};try{return JSON.parse(GA.gInfo())||{}}catch(e){return{}}}
+function gCall(op,arg){return new Promise((res,rej)=>{const id=++GS.n,to=setTimeout(()=>{delete GS.cb[id];rej(Object.assign(Error('net'),{code:'net'}))},180000);
+  GS.cb[id]={res:r=>{clearTimeout(to);res(r)},rej:e=>{clearTimeout(to);rej(e)}};GA.gCall(id,op,typeof arg==='string'?arg:JSON.stringify(arg))})}
+window.onG=(id,ok,r)=>{const c=GS.cb[id];if(!c)return;delete GS.cb[id];ok?c.res(r):c.rej(Object.assign(Error(r),{code:r}))};
+const gDirty=()=>lsG(GF)==='1';
+function gSchedule(){if(!GA)return;GS.chg++;lsS(GF,'1');clearTimeout(GS.t);GS.t=0;if(gInfo().signedIn)GS.t=setTimeout(gSync,GWAIT);paintBackup()}
+function gSync(){clearTimeout(GS.t);GS.t=0;const p=GS.q.then(gRun);GS.q=p.catch(()=>{});return p}
+const ctime=c=>c.updated||c.created||0;
+function mergeData(loc,cl){
+  const del={...(cl.deleted&&typeof cl.deleted==='object'?cl.deleted:{})};
+  for(const [k,v] of Object.entries(loc.deleted||{}))del[k]=Math.max(del[k]||0,v);
+  const m=new Map();
+  for(const c of [...(Array.isArray(cl.contracts)?cl.contracts:[]),...(loc.contracts||[])]){if(!c||!c.id)continue;const o=m.get(c.id);if(!o||ctime(c)>=ctime(o))m.set(c.id,c)}
+  const ls=loc.settings||{},cs=cl.settings&&typeof cl.settings==='object'?cl.settings:{};
+  return{contracts:[...m.values()].filter(c=>!(del[c.id]>=ctime(c))),settings:(cs.upd||0)>(ls.upd||0)?cs:ls,deleted:del};
+}
+async function gRun(){
+  const gi=gInfo();if(!gi.signedIn)return;
+  const at=GS.chg,seenK='showroom-g-seen:'+gi.email;GS.busy=true;GS.err='';GS.prog='';paintBackup();
+  let changed=false,got=false;
+  try{
+    const files=JSON.parse(await gCall('list','')),by={};
+    for(const f of files)(by[f.name]=by[f.name]||[]).push(f);
+    const datas=(by[GDATA]||[]).slice().sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime)));
+    let up=gDirty()||!datas.length;
+    for(const f of datas){
+      if(datas.length===1&&f.modifiedTime===lsG(seenK))break;          // nothing new from other phones
+      const cl=JSON.parse(await gCall('get',f.id));
+      if(!cl||cl.app!=='showroom'||!Array.isArray(cl.contracts))continue;
+      const before=JSON.stringify([S.contracts,S.settings]),old=S.contracts;
+      const m=mergeData({contracts:S.contracts,settings:S.settings,deleted:S.del},cl);
+      S.contracts=m.contracts.map(cleanContract).filter(Boolean);S.settings={...DEF,...m.settings};S.del=m.deleted;
+      if(JSON.stringify([S.contracts,S.settings])!==before){changed=true;writeLocal();scheduleBackup();
+        const keep=new Set(S.contracts.map(c=>c.id));phDrop(old.filter(c=>!keep.has(c.id)).flatMap(c=>c.photos||[]))}
+      if(datas.length>1||JSON.stringify([m.contracts,m.settings,m.deleted])!==JSON.stringify([cl.contracts,cl.settings,cl.deleted||{}]))up=true;
+    }
+    const need=[...new Set(S.contracts.flatMap(c=>c.photos||[]))].filter(isLocalPh);
+    let i=0;
+    for(const id of need){GS.prog=`وێنە ${++i}/${need.length}`;paintBackup();
+      const nm='ph-'+id+'.jpg',have=(by[nm]||[])[0];
+      let blob=null;try{blob=await idbDo('readonly',st=>st.get(id))}catch(e){}
+      if(!blob&&have){const b=await d2b('data:image/jpeg;base64,'+await gCall('getb64',have.id));await idbDo('readwrite',st=>st.put(b,id));got=true}
+      else if(blob&&!have){const d=await b2d(blob);await gCall('put',{name:nm,mime:'image/jpeg',b64:d.slice(d.indexOf(',')+1)})}
+    }
+    GS.prog='';
+    if(up){const r=JSON.parse(await gCall('put',{id:datas.length?datas[0].id:'',name:GDATA,mime:'application/json',
+        text:JSON.stringify({app:'showroom',version:3,updated:Date.now(),settings:S.settings,contracts:S.contracts,deleted:S.del||{}})}));
+      lsS(seenK,r.modifiedTime||'');
+      for(const f of datas)if(f.id!==r.id)await gCall('del',f.id).catch(()=>{});}
+    else if(datas.length)lsS(seenK,datas[0].modifiedTime);
+    const keep=new Set(need.map(id=>'ph-'+id+'.jpg'));
+    for(const f of files)if(/^ph-.+\.jpg$/.test(f.name)&&!keep.has(f.name))await gCall('del',f.id).catch(()=>{});
+    if(at===GS.chg)lsS(GF,null);
+    lsS('showroom-g-last',String(Date.now()));GS.retry=0;
+  }catch(e){GS.err=e&&e.code||'net';
+    if(GS.err!=='expired'&&GS.err!=='signed-out'){clearTimeout(GS.t);GS.t=setTimeout(gSync,Math.min(600000,30000*2**GS.retry++))}}
+  GS.busy=false;GS.prog='';
+  if(changed||got){S.ver++;onData()}
+  paintBackup();foot();
+}
+window.addEventListener('online',()=>{if(GA&&gInfo().signedIn&&(gDirty()||GS.err))gSync()});
+window.onGoogle=(ok,r)=>{if(ok){toast('تو ب '+r+' login بووی');lsS(GF,'1');GS.err='';gSync()}else if(r!=='cancel')toast(GERR[r]||'login سەرنەکەفت');if(S.view==='setup')route(true);paintBackup();foot()};
+window.onGoogleOut=()=>{toast('تو ژ ئەکاونتێ Google دەرکەفتی. داتا ل سەر ڤێ مۆبایلێ دمینیت.');if(S.view==='setup')route(true);paintBackup();foot()};
+const GERR={net:'ئینتەرنێت نینە یان Google بەرسڤ نەدا. دەمێ ئینتەرنێت هات دێ ب خۆ چیت.',denied:'تە ڕێ نەدا. دیسا «Login ب Gmail» لێدە و «Continue» لێدە.',timeout:'login دەم بسەرچوو. دیسا بکە.',
+  setup:'login ب Google هێشتا د ڤێ ئەپێ دا نە ئامادەیە.',expired:'login کەفت (دەم بسەرچوو). دیسا «Login ب Gmail» لێدە.','signed-out':'login نەکریە.',quota:'جهێ Google Drive یێ تە تژی بوو.'};
+const iso=t=>'\u2066'+t+'\u2069';
+function gState(){const g=gInfo();
+  if(!g.configured)return{bad:1,t:GERR.setup};
+  if(!g.signedIn)return g.expired?{bad:1,t:'⚠ '+GERR.expired,b:'⚠ login یا Gmail کەفت. ڤێرە بکە و دیسا login بکە ←'}
+    :{bad:1,t:'هێشتا login نەکریە: ئەگەر مۆبایل بەرزە ببیت، هەمی گرێبەست دچن.',b:'⚠ داتا تنێ ل سەر ڤێ مۆبایلێ نە. ڤێرە بکە و ب Gmail login بکە دا نەچن ←'};
+  const who=`✓ تو ب ${iso(g.email||'Gmail')} login بووی. `,last=+lsG('showroom-g-last')||0;
+  if(GS.busy)return{t:who+'نوکە دچیتە سەر Google…'+(GS.prog?' ('+GS.prog+')':'')};
+  if(GS.err)return{bad:GS.err==='net'?0:1,warn:1,t:'⚠ '+(GERR[GS.err]||'هەڤڕێکخستن سەرنەکەفت ('+GS.err+'). دێ دیسا هێتە کرن.'),b:'⚠ هەڤڕێکخستنا Google سەرنەکەفت. بۆ دیتنێ ڤێرە بکە ←'};
+  return{t:who+(last?'هەمی تشت ل سەر Google Drive یە. دوماهیک: '+hm(last):'هێشتا نەچوویە سەر Google.')+(gDirty()?' · گوهۆڕینێن نوی دێ ب خۆ چن':'')}}
+function paintBackup(){if(!AB&&!GA)return;
+  const g=GA?gState():null,f=AB?bkState():null,fOn=AB&&abInfo().on;
+  const ge=$('#gst');if(ge&&g){ge.textContent=g.t;ge.className=g.bad||g.warn?'owed':'paid'}
+  const e=$('#bkst');if(e&&f){e.textContent=f.t;e.className=f.bad?'owed':'paid'}
+  const b=$('#bkb');if(b){const safe=(g&&!g.bad)||(fOn&&!f.bad),msg=(g&&g.b)||(f&&f.b)||'';b.hidden=safe||!msg;b.textContent=msg}}
+const GLOGO='<svg class="glogo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+function gSetupV(){const g=gInfo();return `<fieldset class="fs" id="gfs"><legend>ئەکاونتێ Google (Gmail)</legend>
+  <p id="gst" style="margin-top:0"></p>
+  <div class="tools">${g.signedIn?'<button class="btn" id="gnow">نوکە بنێرە سەر Google</button><button class="btn warn" id="gout">دەرکەفتن (Logout)</button>':`<button class="btn pri gbtn" id="gin"${g.configured?'':' disabled'}>${GLOGO}<span>Login ب Gmail</span></button>`}${AB?'<button class="btn" id="bkmail">ناردن بۆ Gmail</button>':''}</div>
+  <ol class="steps"><li>«Login ب Gmail» لێدە و ئەکاونتێ Gmail یێ خۆ هەلبژێرە.</li>
+  <li>ل پەرێ Google «Continue» یان «Allow» لێدە، پاشان «بزڤڕە ئەپێ».</li>
+  <li>ژ ڤێ گاڤێ، هەمی گرێبەست و وێنە ب خۆ دچنە د Google Drive یا تە دا، د بەشەکێ تایبەت یێ ئەپێ دا.</li>
+  <li>ل مۆبایلەکا نوی: ئەپێ دانە و ب هەمان Gmail login بکە. هەمی تشت ب خۆ دزڤڕن.</li></ol></fieldset>`}
 function bump(){S.ver++;onData()}
 function upsertLocal(c){const i=S.contracts.findIndex(x=>x.id===c.id);if(i>=0)S.contracts[i]=c;else S.contracts.push(c)}
 async function saveContract(c){
@@ -828,10 +922,10 @@ async function saveContract(c){
 async function deleteContract(id){
   const prev=S.contracts.slice();S.contracts=S.contracts.filter(x=>x.id!==id);S.ver++;
   if(S.mode==='db'){try{await S.db.collection('contracts').doc(id).delete()}catch(e){S.contracts=prev;S.ver++;throw e}}
-  else persist();
+  else{(S.del||(S.del={}))[id]=Date.now();persist()}
 }
 async function saveSettings(st){
-  const prev=S.settings;S.settings=st;brand();
+  st={...st,upd:Date.now()};const prev=S.settings;S.settings=st;brand();
   if(S.mode==='db'){try{await S.db.doc('meta/settings').set(st)}catch(e){S.settings=prev;brand();throw e}}
   else persist();
 }
@@ -863,7 +957,7 @@ function sheetDoc(c){return `<!DOCTYPE html><html lang="ku-Arab" dir="rtl"><head
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function brand(){$('#bname').textContent=S.settings.name||DEF.name;$('#baddr').textContent=(S.settings.addr?S.settings.addr+' · ':'')+'کڕین و فروتن و گهورینا ترومبێلان'}
-function foot(){const bi=abInfo();$('#foot').textContent=(S.mode==='local'&&bi.on&&bi.drive?'داتا ل سەر ڤێ مۆبایلێ یە و کۆپیەک ب خۆ دچیتە سەر Google Drive.':S.mode==='db'?'داتا ل سەر Claude پاشەکەفت دبیت و ل سەر هەمی ئامیران وەکی ئێکە.':S.mode==='local'?`داتا تنێ ${WHERE} پاشەکەفت دبیت. ژ ڕێکخستنێ کۆپیەکا پاشەکەفت بگرە.`:'')+(S.loaded?' '+S.contracts.length+' گرێبەست.':'')}
+function foot(){const bi=abInfo(),gi=gInfo();$('#foot').textContent=(S.mode==='local'&&gi.signedIn?'داتا ل سەر ڤێ مۆبایلێ یە و ب خۆ دچیتە سەر Google Drive (Gmail).':S.mode==='local'&&bi.on&&bi.drive?'داتا ل سەر ڤێ مۆبایلێ یە و کۆپیەک ب خۆ دچیتە سەر Google Drive.':S.mode==='db'?'داتا ل سەر Claude پاشەکەفت دبیت و ل سەر هەمی ئامیران وەکی ئێکە.':S.mode==='local'?`داتا تنێ ${WHERE} پاشەکەفت دبیت. ژ ڕێکخستنێ کۆپیەکا پاشەکەفت بگرە.`:'')+(S.loaded?' '+S.contracts.length+' گرێبەست.':'')}
 function view(html,name,keep){
   S.view=name;$('#app').innerHTML=html;
   $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===name||(name==='car'&&a.dataset.v==='home')||(name==='deal'&&a.dataset.v==='deals')||(name==='person'&&a.dataset.v==='people')));
@@ -926,10 +1020,16 @@ function bind(name){
     };
     if(AB){
       paintBackup();
-      $('#bkon').onclick=()=>AB.chooseBackup();
+      if($('#bkon'))$('#bkon').onclick=()=>AB.chooseBackup();
       if($('#bknow'))$('#bknow').onclick=()=>runBackup(true).then(()=>toast(abInfo().error||BK.err?'کۆپی سەرنەکەفت':'کۆپی هاتە گرتن'));
       if($('#bkoff'))$('#bkoff').onclick=()=>{AB.clearBackup();clearTimeout(BK.t);BK.t=0;toast('کۆپیا Google Drive هاتە ڕاوەستاندن');route(true)};
-      $('#bkmail').onclick=()=>{toast('کۆپی تێتە ئامادەکرن…');bkQueue(async()=>{await abFile('');AB.finishShare(`showroom-backup-${today()}.json`)}).catch(()=>toast('ئامادەکرنا کۆپیێ سەرنەکەفت'))};
+      if($('#bkmail'))$('#bkmail').onclick=()=>{toast('کۆپی تێتە ئامادەکرن…');bkQueue(async()=>{await abFile('');AB.finishShare(`showroom-backup-${today()}.json`)}).catch(()=>toast('ئامادەکرنا کۆپیێ سەرنەکەفت'))};
+    }
+    if(GA){
+      paintBackup();
+      if($('#gin'))$('#gin').onclick=()=>{toast('پەرێ Google ڤەدبیت…');GA.gSignIn()};
+      if($('#gnow'))$('#gnow').onclick=()=>{lsS(GF,'1');gSync().then(()=>toast(GS.err?(GERR[GS.err]||'سەرنەکەفت'):'هەمی تشت ل سەر Google Drive یە'))};
+      if($('#gout'))$('#gout').onclick=()=>{clearTimeout(GS.t);GS.t=0;GA.gSignOut()};
     }
     $('#imp').onchange=async e=>{const file=e.target.files[0];if(!file)return;const st=$('#impst');
       try{const j=JSON.parse(stripEnd(await file.text()));const arr=(Array.isArray(j)?j:j.contracts||[]).map(cleanContract).filter(Boolean);
@@ -953,10 +1053,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[d
 window.addEventListener('hashchange',()=>route());
 
 function useLocal(){
-  S.mode='local';
-  try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j){S.contracts=(j.contracts||[]).map(cleanContract).filter(Boolean);S.settings={...DEF,...(j.settings||{})}}}catch(e){}
+  S.mode='local';S.del={};
+  try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j){S.contracts=(j.contracts||[]).map(cleanContract).filter(Boolean);S.settings={...DEF,...(j.settings||{})};if(j.deleted&&typeof j.deleted==='object'&&!Array.isArray(j.deleted))S.del=j.deleted}}catch(e){}
   S.loaded=true;S.ver++;brand();route();
   if(AB&&bkDirty()&&abInfo().on)setTimeout(runBackup,3000);
+  if(GA&&gInfo().signedIn)setTimeout(gSync,2500);
 }
 function start(hot){
   if(hot&&hot.draft)S.draft=hot.draft;

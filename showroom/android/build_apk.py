@@ -9,7 +9,8 @@ Google fonts into build/fonts so the app runs offline.
 The APK is signed with the keystore (created if missing). Keep that file: an
 update installs over the old app, keeping its data, only when signed with the same key.
 """
-import argparse, os, re, shutil, subprocess, sys, urllib.request, zipfile
+import argparse
+import json, os, re, shutil, subprocess, sys, urllib.request, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC_HTML = os.path.join(HERE, '..', 'index.html')
@@ -98,12 +99,34 @@ def keystore(path):
         '-dname', 'CN=Showroom, O=Showroom, C=IQ')
 
 
+def google_config(path, gen):
+    """Config.java with the Google sign-in client, or empty values (sign-in then says it is not set up)."""
+    cid = secret = ''
+    if os.path.isfile(path):
+        with open(path, encoding='utf-8') as f:
+            j = json.load(f)
+        j = j.get('installed') or j.get('web') or j
+        cid, secret = j.get('client_id', ''), j.get('client_secret', '')
+        if not re.fullmatch(r'[A-Za-z0-9._-]+\.apps\.googleusercontent\.com', cid) or not re.fullmatch(r'[A-Za-z0-9_-]*', secret):
+            sys.exit('google client json: unexpected client_id / client_secret')
+        print('Google sign-in client:', cid.split('-')[0] + '-…')
+    else:
+        print('No', path, '- Google sign-in will say it is not set up')
+    d = os.path.join(gen, 'com', 'showroom', 'zakho')
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, 'Config.java'), 'w', encoding='utf-8') as f:
+        f.write('package com.showroom.zakho;\n\n/** Made by build_apk.py. */\nfinal class Config {\n'
+                f'    static final String GOOGLE_ID = "{cid}";\n    static final String GOOGLE_SECRET = "{secret}";\n}}\n')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('out', nargs='?', default=os.path.join(BUILD, 'showroom.apk'))
     ap.add_argument('--keystore', default=os.path.join(HERE, 'showroom.keystore'))
-    ap.add_argument('--version-code', default='4')
-    ap.add_argument('--version-name', default='1.3')
+    ap.add_argument('--version-code', default='5')
+    ap.add_argument('--version-name', default='1.4')
+    ap.add_argument('--google', default=os.path.join(HERE, 'google-client.json'),
+                    help="the OAuth client (Desktop app) JSON downloaded from Google Cloud; kept out of git")
     a = ap.parse_args()
     bt, jar = sdk()
     work = os.path.join(BUILD, 'work')
@@ -120,6 +143,7 @@ def main():
         '--min-sdk-version', '24', '--target-sdk-version', '34',
         '--version-code', a.version_code, '--version-name', a.version_name,
         '--java', gen, os.path.join(work, 'res.zip'))
+    google_config(a.google, gen)
     # java -> dex
     srcs = [os.path.join(d, f) for root in (os.path.join(HERE, 'src'), gen)
             for d, _, fs in os.walk(root) for f in fs if f.endswith('.java')]

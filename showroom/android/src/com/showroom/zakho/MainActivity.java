@@ -12,6 +12,7 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Base64;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
@@ -59,6 +60,9 @@ import java.util.concurrent.Executors;
  * After every change the page streams a full copy (contracts, settings and photos) through
  * beginFile / addChunk / finishBackup, and the file is rewritten in the background.
  * finishShare sends the same copy to Gmail or any other app.
+ *
+ * Google account: gSignIn opens Google's page in the browser (Gdrive does the OAuth part),
+ * then the page syncs through gCall(id, op, arg), answered by window.onG(id, ok, result).
  */
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
@@ -73,6 +77,8 @@ public class MainActivity extends Activity {
     String pendingText;
     Writer part;     // the backup being streamed in from the page (JavaBridge thread only)
     final ExecutorService io = Executors.newSingleThreadExecutor();
+    Gdrive google;
+    Gdrive.Login login;   // the sign-in that is waiting for Google, if any
 
     @Override
     protected void onCreate(Bundle state) {
@@ -87,8 +93,15 @@ public class MainActivity extends Activity {
         s.setSupportZoom(false);
         web.setWebViewClient(new LocalClient());
         web.setWebChromeClient(new Chrome());
+        google = new Gdrive(Config.GOOGLE_ID, Config.GOOGLE_SECRET, new File(getNoBackupFilesDir(), "google.json"));
         web.addJavascriptInterface(new Bridge(), "Android");
         web.loadUrl(BASE + "index.html");
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);       // back from Google's page: nothing else to do, the page already knows
     }
 
     @Override
@@ -294,6 +307,147 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Google's page, in a Chrome tab over the app when Chrome is there (Google refuses sign-in inside a WebView). */
+    void openBrowser(String url) {
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+        Bundle b = new Bundle();
+        b.putBinder("android.support.customtabs.extra.SESSION", null);
+        i.putExtras(b);
+        i.putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", 0xff1d4f91);
+        try {
+            startActivity(i);
+        } catch (ActivityNotFoundException e) {
+            toast("هیچ براوسەرەک ل سەر ڤێ مۆبایلێ نینە");
+            synchronized (this) {
+                if (login != null) login.cancel();
+            }
+        }
+    }
+
+    static final String BACK = "intent://login#Intent;scheme=showroom-zakho;package=com.showroom.zakho;end";
+
+    /** What the browser shows when Google sends it back to the app. */
+    static String page(boolean ok) {
+        return "<!DOCTYPE html><html lang=\"ku\" dir=\"rtl\"><head><meta charset=\"utf-8\">"
+                + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Showroom</title>"
+                + "<style>body{font-family:sans-serif;background:#0b1322;color:#e6ecf6;margin:0;min-height:90vh;display:flex;"
+                + "align-items:center;justify-content:center;text-align:center;padding:24px}h1{font-size:26px}p{font-size:18px;line-height:1.6}"
+                + "a{display:inline-block;margin-top:16px;background:#ffc000;color:#14213a;padding:14px 28px;border-radius:12px;"
+                + "font-weight:700;font-size:19px;text-decoration:none}</style></head><body><div>"
+                + (ok ? "<h1>✓ login سەرکەفت</h1><p>نوکە بزڤڕە ئەپێ. گرێبەست و وێنە ب خۆ دچنە سەر Google Drive.</p>"
+                      : "<h1>login سەرنەکەفت</h1><p>بزڤڕە ئەپێ و دیسا «Login ب Gmail» لێدە.</p>")
+                + "<a href=\"" + BACK + "\">بزڤڕە ئەپێ</a></div>"
+                + "<script>setTimeout(function(){location.href='" + BACK + "'},700)</script></body></html>";
+    }
+
+    /** One sign-in: open Google, wait for the answer, tell the page. */
+    class SignIn implements Runnable {
+        public void run() {
+            Gdrive.Login l;
+            try {
+                l = google.startLogin();
+            } catch (IOException e) {
+                js("window.onGoogle&&onGoogle(false,'net')");
+                return;
+            }
+            synchronized (MainActivity.this) {
+                if (login != null) login.cancel();
+                login = l;
+            }
+            final String url = l.url;
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    openBrowser(url);
+                }
+            });
+            boolean ok = false;
+            String res;
+            try {
+                res = google.finishLogin(l, page(true), page(false));
+                ok = true;
+            } catch (Gdrive.AuthError e) {
+                res = e.getMessage();
+            } catch (Gdrive.HttpError e) {
+                res = "http" + e.code;
+            } catch (IOException e) {
+                res = l.cancelled ? "cancel" : "net";
+            }
+            synchronized (MainActivity.this) {
+                if (login == l) login = null;
+            }
+            if (ok) backToApp();
+            js("window.onGoogle&&onGoogle(" + ok + "," + JSONObject.quote(res) + ")");
+        }
+    }
+
+    /** Closes the Chrome tab and shows the app again (allowed: the app is under the tab). */
+    void backToApp() {
+        runOnUiThread(new Runnable() {
+            public void run() {
+                try {
+                    Intent i = new Intent(MainActivity.this, MainActivity.class);
+                    i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    startActivity(i);
+                } catch (Exception e) {
+                    // the "back to the app" button on the page does it
+                }
+            }
+        });
+    }
+
+    /** One Drive call from the page; the answer goes to window.onG(id, ok, result). */
+    class GCall implements Runnable {
+        final int id;
+        final String op, arg;
+
+        GCall(int id, String op, String arg) {
+            this.id = id;
+            this.op = op == null ? "" : op;
+            this.arg = arg == null ? "" : arg;
+        }
+
+        public void run() {
+            boolean ok = true;
+            String out;
+            try {
+                if (op.equals("list")) {
+                    out = google.list().toString();
+                } else if (op.equals("get")) {
+                    out = new String(google.download(arg), StandardCharsets.UTF_8);
+                } else if (op.equals("getb64")) {
+                    out = Base64.encodeToString(google.download(arg), Base64.NO_WRAP);
+                } else if (op.equals("put")) {
+                    JSONObject a = new JSONObject(arg);
+                    byte[] data = a.has("b64") ? Base64.decode(a.getString("b64"), Base64.DEFAULT)
+                            : a.optString("text", "").getBytes(StandardCharsets.UTF_8);
+                    String fid = a.isNull("id") ? "" : a.optString("id", "");
+                    out = google.put(fid, a.getString("name"), a.optString("mime", "application/octet-stream"), data).toString();
+                } else if (op.equals("del")) {
+                    google.delete(arg);
+                    out = "";
+                } else {
+                    throw new IOException("op");
+                }
+            } catch (Gdrive.AuthError e) {
+                ok = false;
+                out = e.getMessage();
+            } catch (Gdrive.HttpError e) {
+                ok = false;
+                out = e.code == 403 && e.body.contains("storageQuotaExceeded") ? "quota" : "http" + e.code;
+            } catch (JSONException e) {
+                ok = false;
+                out = "bad";
+            } catch (IOException e) {
+                ok = false;
+                out = "net";
+            } catch (RuntimeException e) {
+                ok = false;
+                out = "bad";
+            }
+            js("window.onG&&onG(" + id + "," + ok + "," + JSONObject.quote(out) + ")");
+        }
+    }
+
     void share(File f) {
         Uri u = ShareProvider.uriFor(f);
         String day = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
@@ -444,6 +598,36 @@ public class MainActivity extends Activity {
                     }
                 }
             });
+        }
+
+        /** {configured, signedIn, email, expired} of the Google account. */
+        @JavascriptInterface
+        public String gInfo() {
+            return google.info().toString();
+        }
+
+        @JavascriptInterface
+        public void gSignIn() {
+            if (!google.configured()) {
+                js("window.onGoogle&&onGoogle(false,'setup')");
+                return;
+            }
+            new Thread(new SignIn(), "google-sign-in").start();
+        }
+
+        @JavascriptInterface
+        public void gSignOut() {
+            io.execute(new Runnable() {
+                public void run() {
+                    google.signOut();
+                    js("window.onGoogleOut&&onGoogleOut()");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void gCall(int id, String op, String arg) {
+            io.execute(new GCall(id, op, arg));
         }
 
         /** {on, name, where, drive, kept, last, error} of the automatic copy. */

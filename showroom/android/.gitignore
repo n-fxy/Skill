@@ -2,3 +2,5 @@ build/
 *.keystore
 *.jks
 *.apk
+google-client.json
+client_secret*.json
