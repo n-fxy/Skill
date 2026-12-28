@@ -67,7 +67,7 @@ import java.util.concurrent.Executors;
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
     static final String BASE = "https://" + HOST + "/";
-    static final int REQ_OPEN = 1, REQ_SAVE = 2, REQ_BACKUP = 3;
+    static final int REQ_OPEN = 1, REQ_SAVE = 2, REQ_BACKUP = 3, REQ_RESTORE = 4;
     static final int RW = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
 
     WebView web;
@@ -157,6 +157,10 @@ public class MainActivity extends Activity {
         } else if (req == REQ_BACKUP) {
             boolean ok = uri != null && useBackupTarget(uri, data.getFlags());
             js("window.onBackupTarget&&onBackupTarget(" + ok + ")");
+        } else if (req == REQ_RESTORE) {
+            // a new phone: the page reads this file at /__backup.json, then keeps writing to it
+            boolean ok = uri != null && useBackupTarget(uri, data.getFlags());
+            js("window.onBackupOpened&&onBackupOpened(" + ok + ")");
         }
     }
 
@@ -540,11 +544,27 @@ public class MainActivity extends Activity {
             String p = u.getPath();
             if (p == null || p.equals("/") || p.isEmpty()) p = "/index.html";
             if (p.contains("..")) return empty(404, "Not Found");
+            if (p.equals("/__backup.json")) return backupFile();
             try {
                 InputStream in = getAssets().open("www" + p);
                 String m = mime(p);
                 return new WebResourceResponse(m, m.startsWith("text/") || m.endsWith("json") ? "utf-8" : null, in);
             } catch (IOException e) {
+                return empty(404, "Not Found");
+            }
+        }
+
+        /** The chosen backup file (on Google Drive), streamed to the page. */
+        WebResourceResponse backupFile() {
+            String t = prefs().getString("uri", null);
+            if (t == null) return empty(404, "Not Found");
+            try {
+                InputStream in = getContentResolver().openInputStream(Uri.parse(t));
+                if (in == null) return empty(404, "Not Found");
+                java.util.Map<String, String> h = new java.util.HashMap<>();
+                h.put("Cache-Control", "no-store");
+                return new WebResourceResponse("application/json", "utf-8", 200, "OK", h, in);
+            } catch (Exception e) {
                 return empty(404, "Not Found");
             }
         }
@@ -696,6 +716,24 @@ public class MainActivity extends Activity {
                     } catch (ActivityNotFoundException e) {
                         toast("پاشەکەفتکرنا فایلێ ل ڤێ مۆبایلێ نینە");
                         js("window.onBackupTarget&&onBackupTarget(false)");
+                    }
+                }
+            });
+        }
+
+        /** A new phone: the person picks the backup file they made before (on Google Drive). */
+        @JavascriptInterface
+        public void openBackup() {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("*/*");
+                    i.addFlags(RW | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                    try {
+                        startActivityForResult(i, REQ_RESTORE);
+                    } catch (ActivityNotFoundException e) {
+                        toast("هەلبژارتنا فایلێ ل ڤێ مۆبایلێ نینە");
                     }
                 }
             });

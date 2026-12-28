@@ -170,6 +170,7 @@ input.ltrin{direction:ltr;text-align:right}
 .bkb.ok{border-color:var(--line);color:var(--mut);background:none;font-weight:400}
 .steps{margin:6px 0 10px;padding-inline-start:22px;line-height:1.8}
 #bkst,#gst{font-weight:600}
+.adv{margin-top:12px;color:var(--mut)}.adv summary{cursor:pointer;padding:6px 0}.adv .btn{margin-top:6px}
 .gbtn{display:inline-flex;align-items:center;gap:10px}
 .glogo{width:22px;height:22px;background:#fff;border-radius:50%;padding:3px;box-sizing:content-box}
 .xf .note{font-size:15px;line-height:1.6}
@@ -756,14 +757,7 @@ function setupV(){
   <label class="fl wide" for="st-n1"><span>تێبینیا ١ (ل سەر هەمی گرێبەستان)</span><textarea id="st-n1" rows="2">${esc(notesOf()[0]||'')}</textarea></label>
   <label class="fl wide" for="st-n2"><span>تێبینیا ٢ (ل سەر هەمی گرێبەستان)</span><textarea id="st-n2" rows="2">${esc(notesOf()[1]||'')}</textarea></label></div>
   <div class="bar" style="position:static;border:0;padding-bottom:0"><button class="btn pri" id="st-save">پاشەکەفتکرن</button></div></fieldset>
-  ${GA?gSetupV():''}${AB&&(!GA||abInfo().on)?`<fieldset class="fs" id="bkfs"><legend>${GA?'کۆپیا فایلەکێ ل سەر Drive':'کۆپی ل سەر Google Drive (Gmail)'}</legend>
-  <p id="bkst" style="margin-top:0"></p>
-  <div class="tools"><button class="btn pri" id="bkon">${abInfo().on?'گوهۆڕینا جهی':'گرێدان ب Google Drive'}</button>${abInfo().on?'<button class="btn" id="bknow">نوکە کۆپی بگرە</button>':''}${GA?'':'<button class="btn" id="bkmail">ناردن بۆ Gmail</button>'}${abInfo().on?'<button class="btn warn" id="bkoff">ڕاوەستاندن</button>':''}</div>
-  <ol class="steps"><li>«گرێدان ب Google Drive» لێدە.</li>
-  <li>ل پەرێ ڤەبووی <b>Drive</b> هەلبژێرە (ئەگەر نەدیت ل ☰ بدە)، ئەکاونتێ Gmail یێ خۆ هەلبژێرە و «Save» لێدە.</li>
-  <li>ژ ڤێ گاڤێ، هەر گرێبەستەکا نوی یان دەستکاری و وێنە ب خۆ دچنە سەر Drive. دەمێ ئینتەرنێت هەبیت Drive وان بلند دکەت.</li>
-  <li>ل مۆبایلەکا نوی: ئەپێ دانە ← ڕێکخستن ← «ڤەگەڕاندن ژ فایلێ» ← ژ Drive فایلا <bdi>showroom-backup.json</bdi> هەلبژێرە. پاشان دیسا گرێبدە.</li></ol>
-  <p class="empty" style="margin-bottom:0">«ناردن بۆ Gmail» کۆپیەکێ وەکی فایل دنێریت؛ بۆ ئیمەیلا خۆ بنێرە.</p></fieldset>`:''}
+  ${GA&&gInfo().configured?gSetupV():''}${AB&&(!(GA&&gInfo().configured)||abInfo().on)?bkSetupV():''}
   <fieldset class="fs"><legend>پاراستنا داتایێ</legend>
   <p style="margin-top:0">${S.mode==='db'?'هەمی گرێبەست ل سەر Claude دهێنە پاشەکەفتکرن و ل سەر هەمی ئامیرێن تە دیار دبن.':`گرێبەست تنێ ${WHERE} دهێنە پاشەکەفتکرن. کۆپیەکا پاشەکەفت (backup) بگرە.`} ${S.contracts.length} گرێبەست.</p>
   <div class="tools"><button class="btn pri" id="xls">داگرتن بۆ ئێکسێلی (CSV)</button><button class="btn" id="exp">کۆپیا پاشەکەفت داگرە (JSON)</button><label class="btn" for="imp">ڤەگەڕاندن ژ فایلێ</label><input type="file" id="imp" accept=".json,application/json" hidden><span id="impst" class="empty"></span></div></fieldset>
@@ -812,7 +806,7 @@ window.onBackupTarget=ok=>{if(S.view==='setup')route(true);paintBackup();foot();
 const hm=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return `\u2066${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}\u2069`};
 const BKERR={gone:'فایلا کۆپیێ نەما یان ڕێ پێ نەما. دیسا «گرێدان» لێدە.',io:'نڤیسینا کۆپیێ سەرنەکەفت. دێ ب خۆ دیسا هێتە کرن.',off:''};
 function bkState(){const i=abInfo();
-  if(!i.on)return{bad:1,t:'هێشتا نە گرێدایە: ئەگەر مۆبایل بەرزە ببیت یان بشکێت، هەمی گرێبەست دچن.',b:'⚠ داتا تنێ ل سەر ڤێ مۆبایلێ نە. کۆپیێ ل سەر Google Drive ڤەکە دا ئەگەر مۆبایل بەرزە بوو نەچن ←'};
+  if(!i.on)return{bad:1,t:'هێشتا نە گرێدایە: ئەگەر مۆبایل بەرزە ببیت یان بشکێت، هەمی گرێبەست دچن.',b:'⚠ داتا تنێ ل سەر ڤێ مۆبایلێ نە. ڤێرە بکە و ب Gmail (Google Drive) گرێبدە دا نەچن ←'};
   const err=BK.err||i.error;
   if(err)return{bad:1,t:'⚠ '+(BKERR[err]||BKERR.io),b:'⚠ کۆپیا Google Drive سەرنەکەفت. بۆ دیتنێ ڤێرە بکە ←'};
   if(!i.drive)return{bad:1,t:`⚠ کۆپی دچیتە «${i.name||'فایل'}» ل ${i.where||'ڤێ مۆبایلێ'}، نە ل سەر Google Drive. ئەگەر مۆبایل بەرزە ببیت ئەڤ کۆپیە ژی دچیت. «گوهۆڕینا جهی» لێدە و Drive هەلبژێرە.`,b:'⚠ کۆپی نە ل سەر Google Drive یە ←'};
@@ -905,6 +899,18 @@ function paintBackup(){if(!AB&&!GA)return;
   const e=$('#bkst');if(e&&f){e.textContent=f.t;e.className=f.bad?'owed':'paid'}
   const b=$('#bkb');if(b){const safe=(g&&!g.bad)||(fOn&&!f.bad),msg=(g&&g.b)||(f&&f.b)||'';b.hidden=safe||!msg;b.textContent=msg}}
 const GLOGO='<svg class="glogo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+/* Drive without any Google setup: the phone's own Google Drive app (signed in with the person's Gmail)
+   holds one file that the app rewrites after every change. A new phone opens that same file to get everything back. */
+function bkSetupV(){const on=abInfo().on,gc=GA&&gInfo().configured;
+  return `<fieldset class="fs" id="bkfs"><legend>${gc?'کۆپیا فایلەکێ ل سەر Drive':'پاراستن ل سەر Gmail (Google Drive)'}</legend>
+  <p id="bkst" style="margin-top:0"></p>
+  <div class="tools">${on?'<button class="btn" id="bknow">نوکە کۆپی بگرە</button>':`<button class="btn pri gbtn" id="bkon">${GLOGO}<span>گرێدان ب Gmail (Google Drive)</span></button>`}<button class="btn" id="bkopen">ڤەگەڕاندن ژ Google Drive</button>${gc?'':'<button class="btn" id="bkmail">ناردن بۆ Gmail</button>'}${on?'<button class="btn" id="bkon">گوهۆڕینا جهی</button><button class="btn warn" id="bkoff">ڕاوەستاندن</button>':''}</div>
+  ${on?'':`<ol class="steps"><li>«گرێدان ب Gmail (Google Drive)» لێدە.</li>
+  <li>پەرەک ڤەدبیت: <b>Drive</b> هەلبژێرە. ئەگەر نەدیت، ل ☰ ل سەری بدە. Gmail یێ تە ل وێرێ یە.</li>
+  <li>«Save» لێدە. ب تنێ ئەڤەیە: ژ ڤێ گاڤێ هەر گرێبەستەک و وێنە ب خۆ دچنە سەر Google Drive.</li></ol>`}
+  <p style="margin:6px 0 0"><b>ل مۆبایلەکا نوی:</b> ئەپێ دانە ← ڕێکخستن ← «ڤەگەڕاندن ژ Google Drive» ← Drive ← فایلا <bdi>showroom-backup.json</bdi>. هەمی تشت دزڤڕن و کۆپی ب خۆ بەردەوام دبیت.</p>
+  ${GA&&!gc?`<details class="adv"><summary>Login ب Gmail ب فایلا Google Cloud (بۆ شارەزایان)</summary><p class="empty">ئەگەر کەسەکێ شارەزا ئەپ ل سەر Google Cloud تومار کر (Desktop app)، فایلا <bdi>client_secret….json</bdi> ل ڤێرە هەلبژێرە.</p><label class="btn" for="gcf">فایلا Google هەلبژێرە (JSON)</label><input type="file" id="gcf" accept=".json,application/json" hidden></details>`:''}
+  </fieldset>`}
 function gSetupV(){const g=gInfo();return `<fieldset class="fs" id="gfs"><legend>ئەکاونتێ Google (Gmail)</legend>
   <p id="gst" style="margin-top:0"></p>
   <div class="tools">${g.signedIn?'<button class="btn" id="gnow">نوکە بنێرە سەر Google</button><button class="btn warn" id="gout">دەرکەفتن (Logout)</button>':`${g.configured?`<button class="btn pri gbtn" id="gin">${GLOGO}<span>Login ب Gmail</span></button>`:'<label class="btn pri" for="gcf">فایلا Google هەلبژێرە (JSON)</label><input type="file" id="gcf" accept=".json,application/json" hidden>'}`}${AB?'<button class="btn" id="bkmail">ناردن بۆ Gmail</button>':''}</div>
@@ -913,6 +919,30 @@ function gSetupV(){const g=gInfo();return `<fieldset class="fs" id="gfs"><legend
   <li>ژ ڤێ گاڤێ، هەمی گرێبەست و وێنە ب خۆ دچنە د Google Drive یا تە دا، د بەشەکێ تایبەت یێ ئەپێ دا.</li>
   <li>ل مۆبایلەکا نوی: ئەپێ دانە و ب هەمان Gmail login بکە. هەمی تشت ب خۆ دزڤڕن.</li></ol></fieldset>`}
 function bump(){S.ver++;onData()}
+const isBackup=j=>!!j&&typeof j==='object'&&(Array.isArray(j)||j.app==='showroom'||Array.isArray(j.contracts));
+async function importData(j,st){
+  st=st||{};const arr=(Array.isArray(j)?j:j.contracts||[]).map(cleanContract).filter(Boolean);
+  const pm=j.photos&&typeof j.photos==='object'?j.photos:{},moved={};
+  let n=0;for(const c of arr){st.textContent=`${n}/${arr.length}…`;
+    c.photos=Array.isArray(c.photos)?c.photos.filter(p=>typeof p==='string').slice(0,MAXPH):[];
+    for(let i=0;i<c.photos.length;i++){const p=c.photos[i],d=pm[p];
+      if(typeof d==='string'&&d.startsWith('data:image/')){try{c.photos[i]=moved[p]??=await phPut(await d2b(d))}catch(e){}}}
+    c.photos=c.photos.filter(p=>S.mode==='db'?!isLocalPh(p):isLocalPh(p));
+    await saveContract(c);n++}
+  if(j.settings&&typeof j.settings==='object'&&!Array.isArray(j.settings))await saveSettings({...DEF,...JSON.parse(JSON.stringify(j.settings))});
+  return n;
+}
+/* a new phone opened the Drive file: bring everything back, then keep writing to that same file */
+window.onBackupOpened=async ok=>{
+  if(!ok)return;
+  toast('فایل ژ Google Drive تێتە خواندن…');
+  let j=null;
+  try{const r=await fetch('/__backup.json',{cache:'no-store'});if(r.ok){const t=stripEnd(await r.text());j=t.trim()?JSON.parse(t):{app:'showroom',contracts:[]}}}catch(e){j=null}
+  if(!isBackup(j)){AB.clearBackup();toast('ئەڤ فایلە نە کۆپیا مەعرەزێ یە. فایلا showroom-backup.json هەلبژێرە.');if(S.view==='setup')route(true);paintBackup();foot();return}
+  const n=await importData(j,$('#impst'));S.ver++;
+  toast(n?`${n} گرێبەست هاتنە ڤەگەڕاندن. کۆپی ب خۆ بەردەوام دبیت.`:'هاتە گرێدان. کۆپی ب خۆ بەردەوام دبیت.');
+  BK.err='';runBackup(true);if(S.view==='setup')route(true);else onData();paintBackup();foot();
+};
 function upsertLocal(c){const i=S.contracts.findIndex(x=>x.id===c.id);if(i>=0)S.contracts[i]=c;else S.contracts.push(c)}
 async function saveContract(c){
   const prev=S.contracts.slice();upsertLocal(c);S.ver++;
@@ -1021,6 +1051,7 @@ function bind(name){
     if(AB){
       paintBackup();
       if($('#bkon'))$('#bkon').onclick=()=>AB.chooseBackup();
+      if($('#bkopen'))$('#bkopen').onclick=()=>{if(typeof AB.openBackup==='function')AB.openBackup();else $('#imp').click()};
       if($('#bknow'))$('#bknow').onclick=()=>runBackup(true).then(()=>toast(abInfo().error||BK.err?'کۆپی سەرنەکەفت':'کۆپی هاتە گرتن'));
       if($('#bkoff'))$('#bkoff').onclick=()=>{AB.clearBackup();clearTimeout(BK.t);BK.t=0;toast('کۆپیا Google Drive هاتە ڕاوەستاندن');route(true)};
       if($('#bkmail'))$('#bkmail').onclick=()=>{toast('کۆپی تێتە ئامادەکرن…');bkQueue(async()=>{await abFile('');AB.finishShare(`showroom-backup-${today()}.json`)}).catch(()=>toast('ئامادەکرنا کۆپیێ سەرنەکەفت'))};
@@ -1037,16 +1068,7 @@ function bind(name){
       if($('#gout'))$('#gout').onclick=()=>{clearTimeout(GS.t);GS.t=0;GA.gSignOut()};
     }
     $('#imp').onchange=async e=>{const file=e.target.files[0];if(!file)return;const st=$('#impst');
-      try{const j=JSON.parse(stripEnd(await file.text()));const arr=(Array.isArray(j)?j:j.contracts||[]).map(cleanContract).filter(Boolean);
-        const pm=j.photos&&typeof j.photos==='object'?j.photos:{},moved={};
-        let n=0;for(const c of arr){st.textContent=`${n}/${arr.length}…`;
-          c.photos=Array.isArray(c.photos)?c.photos.filter(p=>typeof p==='string').slice(0,MAXPH):[];
-          for(let i=0;i<c.photos.length;i++){const p=c.photos[i],d=pm[p];
-            if(typeof d==='string'&&d.startsWith('data:image/')){try{c.photos[i]=moved[p]??=await phPut(await d2b(d))}catch(e){}}}
-          c.photos=c.photos.filter(p=>S.mode==='db'?!isLocalPh(p):isLocalPh(p));
-          await saveContract(c);n++}
-        if(j.settings&&typeof j.settings==='object'&&!Array.isArray(j.settings))await saveSettings({...DEF,...JSON.parse(JSON.stringify(j.settings))});
-        st.textContent=`${n} گرێبەست هاتنە ڤەگەڕاندن.`;S.ver++;foot()}
+      try{const n=await importData(JSON.parse(stripEnd(await file.text())),st);st.textContent=`${n} گرێبەست هاتنە ڤەگەڕاندن.`;S.ver++;foot()}
       catch(er){st.textContent=er&&er.code?errMsg(er):'فایل نە یێ دروستە.'}};
   }
 }
