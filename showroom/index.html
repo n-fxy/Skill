@@ -164,8 +164,10 @@ input.ltrin{direction:ltr;text-align:right}
 .xf .box{display:flex;align-items:center;min-height:44px;padding:4px 12px;margin:0;background:light-dark(#f2f2f2,#162238)}
 .xf .box b{font:700 20px 'Barlow Condensed','Noto Sans Arabic',sans-serif}
 .xf .box .kd{font:700 16px 'Noto Sans Arabic',sans-serif}
-.xf .fl>span .dn{color:#fff;margin-inline-start:6px}
-.xf .fl>span .dn:empty{display:none}
+.tm{display:flex;align-items:center;gap:6px;direction:ltr}
+.tm select{flex:1 1 0;min-width:0;text-align:center}
+.tm #f-tp{flex:1.6 1 0;direction:rtl}
+.tm b{font-weight:700;color:var(--mut)}
 .bkb{display:block;border:1px solid var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 8%,transparent);border-radius:10px;padding:10px 14px;margin:0 0 16px;font-weight:600;text-decoration:none}
 .bkb.ok{border-color:var(--line);color:var(--mut);background:none;font-weight:400}
 .steps{margin:6px 0 10px;padding-inline-start:22px;line-height:1.8}
@@ -278,6 +280,12 @@ const iqd=n=>n?Math.round(n).toLocaleString('en-US')+' دینار':'—';
 const DAYS=['ئێکشەمبی','دووشەمبی','سێشەمبی','چارشەمبی','پێنجشەمبی','ئەینی','شەمبی'];
 const pd=d=>{const m=String(d||'').match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const dayOf=d=>{const t=pd(d);return t?DAYS[t.getDay()]:''};
+const WEEK=['شەمبی','ئێکشەمبی','دووشەمبی','سێشەمبی','چارشەمبی','پێنجشەمبی','ئەینی'];
+/* the day the person chose; older contracts without one show the day of their date */
+const dayName=c=>c.day||dayOf(c.date);
+const PERS={am:'سپێدێ',pm:'ئێڤارێ'};
+/* "16:05" -> "4:05 ئێڤارێ" */
+const tmK=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');if(!m)return t||'';const h=+m[1];return `${h%12||12}:${m[2]} ${h<12?PERS.am:PERS.pm}`};
 const fdate=d=>{const t=pd(d);return t?`${t.getDate()}/${t.getMonth()+1}/${t.getFullYear()}`:'—'};
 const p2=n=>String(n).padStart(2,'0');
 const today=()=>{const t=new Date();return `${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}`};
@@ -516,7 +524,7 @@ function carV(id){
 function stub(c,second){
   const o=left(c),from=second?c.b:c.s,to=second?c.s:c.b;
   return `<li class="stub" tabindex="0" data-go="deal-${esc(c.id)}">
-  <div class="h"><b>ژمارە ${esc(c.no||'—')}</b><span>${dayOf(c.date)} ${fdate(c.date)}${c.time?' · <span class="ltr">'+esc(c.time)+'</span>':''}</span><span class="tag ${typeTag(c)}">${typeName(c)}</span></div>
+  <div class="h"><b>ژمارە ${esc(c.no||'—')}</b><span>${esc(dayName(c))} ${fdate(c.date)}${c.time?' · <bdi>'+esc(tmK(c.time))+'</bdi>':''}</span><span class="tag ${typeTag(c)}">${typeName(c)}</span></div>
   <p>${esc((from||{}).name||'—')} ← <b>${esc((to||{}).name||'—')}</b></p>
   <p><b class="ltr">${usd(amountOf(c))}</b> · ${o?`<span class="owed">${isBuy(c)?'مای بۆ فروشیاری':'مای'} <span class="ltr">${usd(o)}</span></span>`:amountOf(c)?`<span class="paid">${isBuy(c)?'هەمی پارە هاتیە دان':'هەمی پارە هاتیە وەرگرتن'}</span>`:''}</p></li>`;
 }
@@ -587,7 +595,7 @@ function sheetHTML(c){
   const fine=fineOf(c),notes=[...notesOf().filter(Boolean),c.notes].filter(Boolean);
   return `<div class="sheet"><div class="sh-head"><div><span class="sh-name">${esc(st.name)}</span><span class="sh-sub">بۆ کڕین و فروتنا هەمی جۆرێن ترومبێلا${st.addr?' — '+esc(st.addr):''}</span></div>${st.phone?`<span class="sh-ph">${esc(st.phone)}</span>`:''}</div>
   <div class="sh-title">ڕێکەفتنا ${c.type==='swap'?'گهورینا':isBuy(c)?'کڕینا':'فروتنا'} ترومبێلا</div>
-  <div class="sh-meta"><span>ژمارە: <b>${esc(c.no||'')}</b></span><span>مێژوو: <b class="sh-l">${fdate(c.date)}</b></span><span>ڕۆژ: <b>${dayOf(c.date)}</b></span><span>دەمژمێر: <b class="sh-l">${esc(c.time||'')}</b></span></div>
+  <div class="sh-meta"><span>ژمارە: <b>${esc(c.no||'')}</b></span><span>مێژوو: <b class="sh-l">${fdate(c.date)}</b></span><span>ڕۆژ: <b>${esc(dayName(c))}</b></span><span>دەمژمێر: <b><bdi>${esc(tmK(c.time))}</bdi></b></span></div>
   ${P('فروشیار (لایێ ئێکێ)',c.s)}${P('بکر (لایێ دوویێ)',c.b)}
   ${x.owner||x.ownerPhone||x.ownerAddr?P('خودانێ سەنەوییێ',{name:x.owner,phone:x.ownerPhone,addr:x.ownerAddr}):''}
   ${CAR('ترومبێلا لایێ ئێکێ کو دایە لایێ دوویێ',x)}${c.type==='swap'?CAR('ترومبێلا لایێ دوویێ کو دایە لایێ ئێکێ',c.car2):''}
@@ -637,7 +645,7 @@ function formV(id,fromCar){
   <fieldset class="fs"><legend>زانیاریێن گرێبەستێ</legend><div class="grid g3">
   ${F('no','ژمارا گرێبەستێ',{ltr:1})}
   <div class="fl span2"><span>جۆرێ ڕێکەفتنێ</span><div class="seg">${Object.entries(TYPES).map(([v,l])=>`<label><input type="radio" name="type" value="${v}"${(TYPES[D.type]?D.type:'sale')===v?' checked':''}><span>${l}</span></label>`).join('')}</div></div>
-  ${F('date',`مێژوو <b class="dn" id="dayname">${dayOf(D.date)}</b>`,{type:'date'})}${F('time','دەمژمێر',{type:'time'})}</div></fieldset>
+  ${F('date','مێژوو',{type:'date'})}${F('day','ڕۆژ',{sel:WEEK})}${timeF()}</div></fieldset>
   <fieldset class="fs"><legend>فروشیار، بکر و خودانێ سەنەوییێ</legend>${prow('ناڤێ فروشیاری','s.')}${prow('ناڤێ بکری','b.')}${ownRow()}</fieldset>
   <fieldset class="fs" id="fcar"><legend>ترومبێل</legend><div class="grid g3">
   ${F('car.plate','ژمارا ترومبێلێ',{ltr:1,ph:'24 M 28143'})}${F('car.make','جۆر',{dl:'make',ph:'MG5'})}${F('car.year','مودێل',{im:'numeric',ltr:1,ph:'2025'})}
@@ -680,6 +688,14 @@ async function addPhotos(files){
     finally{S.phBusy--;if(S.edit===D)paintPhotos()}
   }
 }
+function timeF(){
+  const o=(a,v,l)=>a.map(x=>`<option value="${x}">${l?l(x):x}</option>`).join('');
+  return `<div class="fl"><span id="ltime">دەمژمێر</span><div class="tm"><select id="f-th" aria-label="کاتژمێر"><option value="">—</option>${o([1,2,3,4,5,6,7,8,9,10,11,12])}</select><b>:</b><select id="f-tm" aria-label="خولەک">${o([...Array(60).keys()].map(p2))}</select><select id="f-tp" aria-label="سپێدێ یان ئێڤارێ">${o(['am','pm'],0,x=>PERS[x])}</select></div><input type="hidden" id="f-time" data-k="time" value="${esc(getK(S.edit,'time')||'')}"></div>`}
+/* the three lists <-> the hidden HH:MM value the contract keeps */
+function paintTime(){const m=/^(\d{1,2}):(\d{2})/.exec($('#f-time').value||'');
+  if(!m){$('#f-th').value='';return}const h=+m[1];$('#f-th').value=String(h%12||12);$('#f-tm').value=m[2];$('#f-tp').value=h<12?'am':'pm'}
+function readTime(){const h=$('#f-th').value;if(!h){$('#f-time').value='';return}
+  const H=(+h%12)+($('#f-tp').value==='pm'?12:0);$('#f-time').value=`${p2(H)}:${$('#f-tm').value||'00'}`}
 function collect(){
   const o={s:{},b:{},car:{},car2:{}};
   $$('#cform [data-k]').forEach(el=>{const k=el.dataset.k;let v=el.value.trim();if(NUMK.has(k.split('.').pop()))v=v===''?'':num(v);setK(o,k,v)});
@@ -689,7 +705,7 @@ function collect(){
 function fillForm(obj,onlyEmpty){
   $$('#cform [data-k]').forEach(el=>{const v=getK(obj,el.dataset.k);if(v==null||v==='')return;if(onlyEmpty&&el.value.trim())return;el.value=String(v)});
   if(TYPES[obj.type]){const r=$(`input[name=type][value=${obj.type}]`);if(r)r.checked=true}
-  formSync();
+  paintTime();formSync();
 }
 function formSync(){
   const t=(($('input[name=type]:checked')||{}).value)||'sale',by=t==='buy';$('#fcar2').hidden=t!=='swap';
@@ -697,7 +713,6 @@ function formSync(){
   $('label[for=f-paid]>span').textContent=by?'پارێ هاتیە دان ($)':'وەرگرتی ($)';
   $('#lrem').textContent=by?'مای بۆ فروشیاری':'مای';
   $('#allpaid').textContent=by?'هەمی هاتە دان':'هەمی هاتە وەرگرتن';
-  $('#dayname').textContent=dayOf($('#f-date').value)||'';
   const pr=num($('#f-price').value),pa=num($('#f-paid').value),bu=num($('#f-buy').value),amt=by?bu:pr,r=Math.max(0,amt-pa),el=$('#rem');
   el.textContent=amt?usd(r):'—';el.className=r?'owed':'paid';
   const pf=!by&&bu&&pr?pr-bu:null,pe=$('#profit');pe.textContent=susd(pf);pe.className=pf<0?'owed':pf>0?'paid':'';
@@ -732,8 +747,8 @@ async function doScan(file){
   const st=$('#scanst');if(!file||!S.sample)return;
   st.textContent='Claude وێنەیێ دخوینیت… (دبیت نیڤ خولەک ببیت)';
   const prompt=`This photo is a car sale or exchange contract from a car showroom in Duhok/Zakho, Kurdistan Region of Iraq, written in Kurdish (Badini) in Arabic script, partly handwritten. Read it carefully and reply with ONLY one JSON object of exactly this shape:
-{"no":"","type":"sale","date":"YYYY-MM-DD","time":"HH:MM","s":{"name":"","phone":"","addr":""},"b":{"name":"","phone":"","addr":""},"car":{"plate":"","make":"","year":"","color":"","engine":"","vin":"","owner":"","ownerPhone":"","ownerAddr":""},"car2":{"plate":"","make":"","year":"","vin":"","color":""},"price":"","paid":"","due":"","fine":"","notes":"","writer":""}
-Rules: s = لایێ ئێکێ (seller), b = لایێ دوویێ (buyer); addr is where the person lives. type is "swap" only if a second car (گهورین) is filled in, else "sale". car.owner, car.ownerPhone and car.ownerAddr are the registered owner on the car's registration (سەنەوی / خودان ل هاتن و چوونێ). price and paid are US dollars, numbers only; if the contract says everything (هەمی) was received, paid equals price. fine is the total dinar fines on the cars (غەرامە / سزا لسەر ترومبێلێ), a number only. Write all digits as Western 0-9. Plate like "24 M 28143". Keep names in their original Arabic-script spelling. Use "" for anything empty, missing or unreadable; never guess.`;
+{"no":"","type":"sale","date":"YYYY-MM-DD","day":"","time":"HH:MM","s":{"name":"","phone":"","addr":""},"b":{"name":"","phone":"","addr":""},"car":{"plate":"","make":"","year":"","color":"","engine":"","vin":"","owner":"","ownerPhone":"","ownerAddr":""},"car2":{"plate":"","make":"","year":"","vin":"","color":""},"price":"","paid":"","due":"","fine":"","notes":"","writer":""}
+Rules: s = لایێ ئێکێ (seller), b = لایێ دوویێ (buyer); addr is where the person lives. type is "swap" only if a second car (گهورین) is filled in, else "sale". car.owner, car.ownerPhone and car.ownerAddr are the registered owner on the car's registration (سەنەوی / خودان ل هاتن و چوونێ). price and paid are US dollars, numbers only; if the contract says everything (هەمی) was received, paid equals price. fine is the total dinar fines on the cars (غەرامە / سزا لسەر ترومبێلێ), a number only. day is the weekday written on the contract, one of ${WEEK.join(', ')}, or empty. time is 24-hour (4 in the evening is 16:00). Write all digits as Western 0-9. Plate like "24 M 28143". Keep names in their original Arabic-script spelling. Use "" for anything empty, missing or unreadable; never guess.`;
   try{
     const out=await S.sample.json(prompt,{images:[file]});
     if(out&&typeof out==='object'){fillForm(JSON.parse(JSON.stringify(out)),false);st.textContent='خانە هاتنە پڕکرن. هیڤیە هەمیان بپشکنە بەری پاشەکەفتکرنێ.'}
@@ -972,7 +987,7 @@ const KEEP0=new Set(['no','s.phone','b.phone','car.ownerPhone']);
 function csvText(){
   const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=model().C.map(c=>XL.map(([k])=>{
-    let v=k==='type'?typeName(c):k==='day'?dayOf(c.date):k==='rem'?(amountOf(c)?left(c):''):
+    let v=k==='type'?typeName(c):k==='day'?dayName(c):k==='time'?tmK(c.time):k==='rem'?(amountOf(c)?left(c):''):
       k==='fine'?(fineOf(c)||''):k==='profit'?(profitOf(c)??''):getK(c,k);
     if(k==='car2.plate'&&c.type!=='swap')v='';
     v=v??'';
@@ -1035,6 +1050,7 @@ function bind(name){
     $('#allpaid').onclick=()=>{const by=(($('input[name=type]:checked')||{}).value)==='buy';$('#f-paid').value=$(by?'#f-buy':'#f-price').value;formSync()};
     $$('input[name=type]').forEach(r=>r.addEventListener('change',()=>{if(r.checked&&r.value==='buy'&&!$('#f-b-name').value.trim()){$('#f-b-name').value=S.settings.name||DEF.name;if(S.settings.phone&&!$('#f-b-phone').value.trim())$('#f-b-phone').value=S.settings.phone;if(S.settings.addr&&!$('#f-b-addr').value.trim())$('#f-b-addr').value=S.settings.addr}}));
     paintPhotos();
+    paintTime();['#f-th','#f-tm','#f-tp'].forEach(q=>$(q).addEventListener('change',readTime));
     if(S.sample){$('#scan').hidden=false;$('#scanf').onchange=e=>doScan(e.target.files[0])}
     if(S.draft&&S.draft.id===S.edit.id){fillForm(S.draft,false);S.draft=null}
     formSync();

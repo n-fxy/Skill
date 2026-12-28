@@ -123,8 +123,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('out', nargs='?', default=os.path.join(BUILD, 'showroom.apk'))
     ap.add_argument('--keystore', default=os.path.join(HERE, 'showroom.keystore'))
-    ap.add_argument('--version-code', default='6')
-    ap.add_argument('--version-name', default='1.5')
+    ap.add_argument('--version-code', default='7')
+    ap.add_argument('--version-name', default='1.6')
     ap.add_argument('--google', default=os.path.join(HERE, 'google-client.json'),
                     help="the OAuth client (Desktop app) JSON downloaded from Google Cloud; kept out of git")
     a = ap.parse_args()
