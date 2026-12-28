@@ -6,11 +6,15 @@ import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.ProviderInfo;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.provider.OpenableColumns;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.webkit.JavascriptInterface;
@@ -23,11 +27,26 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.BufferedWriter;
 import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * The showroom web app (assets/www/index.html) in a WebView.
@@ -35,17 +54,25 @@ import java.nio.charset.StandardCharsets;
  * normal origin and its localStorage keeps the contracts on the phone.
  * No other host is reachable: the app works fully offline.
  * The page calls window.Android.saveFile(name, text) and window.Android.print(html, title).
+ *
+ * Backup: the person picks one file once (normally on Google Drive, in their Gmail account).
+ * After every change the page streams a full copy (contracts, settings and photos) through
+ * beginFile / addChunk / finishBackup, and the file is rewritten in the background.
+ * finishShare sends the same copy to Gmail or any other app.
  */
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
     static final String BASE = "https://" + HOST + "/";
-    static final int REQ_OPEN = 1, REQ_SAVE = 2;
+    static final int REQ_OPEN = 1, REQ_SAVE = 2, REQ_BACKUP = 3;
+    static final int RW = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
 
     WebView web;
     WebView printView;
     ValueCallback<Uri[]> fileCallback;
     Uri cameraUri;   // where the camera writes a new car photo (Pictures/Showroom)
     String pendingText;
+    Writer part;     // the backup being streamed in from the page (JavaBridge thread only)
+    final ExecutorService io = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle state) {
@@ -62,6 +89,13 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new Chrome());
         web.addJavascriptInterface(new Bridge(), "Android");
         web.loadUrl(BASE + "index.html");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        // going to the background: write any change that is still waiting
+        if (web != null) web.evaluateJavascript("window.flushBackup&&flushBackup()", null);
     }
 
     @Override
@@ -106,6 +140,174 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 toast("پاشەکەفتکرنا فایلێ سەرنەکەفت");
             }
+        } else if (req == REQ_BACKUP) {
+            boolean ok = uri != null && useBackupTarget(uri, data.getFlags());
+            js("window.onBackupTarget&&onBackupTarget(" + ok + ")");
+        }
+    }
+
+    SharedPreferences prefs() {
+        return getSharedPreferences("backup", MODE_PRIVATE);
+    }
+
+    /** Remembers the file the person picked for the automatic copy. */
+    boolean useBackupTarget(Uri uri, int flags) {
+        boolean kept = false;
+        try {
+            int f = flags & RW;
+            if ((flags & Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION) != 0 && f != 0) {
+                getContentResolver().takePersistableUriPermission(uri, f);
+                kept = true;
+            }
+        } catch (SecurityException e) {
+            kept = false;   // works until the app is closed, the page says so
+        }
+        String old = prefs().getString("uri", null);
+        if (old != null && !old.equals(uri.toString())) release(Uri.parse(old));
+        String auth = uri.getAuthority() == null ? "" : uri.getAuthority();
+        boolean drive = auth.startsWith("com.google.android.apps.docs");
+        prefs().edit()
+                .putString("uri", uri.toString())
+                .putString("name", displayName(uri))
+                .putString("where", drive ? "Google Drive" : providerLabel(auth))
+                .putBoolean("drive", drive)
+                .putBoolean("kept", kept)
+                .putLong("last", 0)
+                .putString("error", "")
+                .apply();
+        return true;
+    }
+
+    void release(Uri u) {
+        try {
+            getContentResolver().releasePersistableUriPermission(u, RW);
+        } catch (Exception e) {
+            try {
+                getContentResolver().releasePersistableUriPermission(u, Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            } catch (Exception ignored) {
+                // it was never kept
+            }
+        }
+    }
+
+    String displayName(Uri u) {
+        try (Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst() && !c.isNull(0)) return c.getString(0);
+        } catch (Exception e) {
+            // some providers answer no queries
+        }
+        String n = u.getLastPathSegment();
+        return n == null ? "showroom-backup.json" : n;
+    }
+
+    String providerLabel(String auth) {
+        if (auth.startsWith("com.android.externalstorage") || auth.startsWith("com.android.providers.downloads")
+                || auth.startsWith("com.android.providers.media")) return "ڤێ مۆبایلێ";
+        try {
+            ProviderInfo pi = getPackageManager().resolveContentProvider(auth, 0);
+            if (pi != null) {
+                CharSequence l = pi.applicationInfo.loadLabel(getPackageManager());
+                if (l != null && l.length() > 0) return l.toString();
+            }
+        } catch (Exception e) {
+            // label unknown
+        }
+        return auth;
+    }
+
+    /** Runs a line of script in the page, on the UI thread. */
+    void js(final String code) {
+        runOnUiThread(new Runnable() {
+            public void run() {
+                if (web != null) web.evaluateJavascript(code, null);
+            }
+        });
+    }
+
+    File backupDir() {
+        File d = new File(getCacheDir(), "backup");
+        d.mkdirs();
+        return d;
+    }
+
+    /** Closes the streamed backup and moves it to dest. */
+    File endPart(File dest) throws IOException {
+        if (part == null) throw new IOException("nothing streamed");
+        try {
+            part.close();
+        } finally {
+            part = null;
+        }
+        File src = new File(backupDir(), "part.json");
+        if (dest.exists() && !dest.delete()) throw new IOException("busy");
+        if (!src.renameTo(dest)) throw new IOException("rename");
+        return dest;
+    }
+
+    /** Rewrites the backup file with a finished copy. Runs on the io thread. */
+    class Upload implements Runnable {
+        final File file;
+
+        Upload(File file) {
+            this.file = file;
+        }
+
+        public void run() {
+            String target = prefs().getString("uri", null);
+            String err = null;
+            if (target == null) err = "off";
+            else {
+                try {
+                    copy(file, Uri.parse(target));
+                } catch (SecurityException e) {
+                    err = "gone";
+                } catch (FileNotFoundException e) {
+                    err = "gone";
+                } catch (Exception e) {
+                    err = "io";
+                }
+            }
+            if (!file.delete()) file.deleteOnExit();
+            SharedPreferences.Editor ed = prefs().edit();
+            if (err == null) ed.putLong("last", System.currentTimeMillis()).putString("error", "");
+            else if (!err.equals("off")) ed.putString("error", err);
+            ed.apply();
+            js("window.onBackupDone&&onBackupDone(" + (err == null) + "," + JSONObject.quote(err == null ? "" : err) + ")");
+        }
+    }
+
+    void copy(File f, Uri u) throws IOException {
+        OutputStream out;
+        try {
+            out = getContentResolver().openOutputStream(u, "wt");     // write and truncate
+        } catch (SecurityException e) {
+            throw e;
+        } catch (Exception e) {
+            out = null;
+        }
+        if (out == null) out = getContentResolver().openOutputStream(u, "w");   // some providers know only "w"
+        if (out == null) throw new FileNotFoundException("no stream");
+        try (InputStream in = new FileInputStream(f); OutputStream o = out) {
+            byte[] b = new byte[65536];
+            int n;
+            while ((n = in.read(b)) > 0) o.write(b, 0, n);
+        }
+    }
+
+    void share(File f) {
+        Uri u = ShareProvider.uriFor(f);
+        String day = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+        Intent s = new Intent(Intent.ACTION_SEND);
+        s.setType("application/json");
+        s.putExtra(Intent.EXTRA_STREAM, u);
+        s.putExtra(Intent.EXTRA_SUBJECT, "کۆپیا مەعرەزا ترومبێلان " + day);
+        s.putExtra(Intent.EXTRA_TEXT, "کۆپیا هەمی گرێبەستان و وێنەیان. بۆ ڤەگەڕاندنێ: ئەپ ← ڕێکخستن ← ڤەگەڕاندن ژ فایلێ.");
+        s.setClipData(ClipData.newRawUri("", u));
+        s.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            startActivity(Intent.createChooser(s, "ناردن بۆ Gmail یان Google Drive"));
+        } catch (ActivityNotFoundException e) {
+            toast("هیچ ئەپەک بۆ ناردنێ نینە");
         }
     }
 
@@ -136,8 +338,12 @@ public class MainActivity extends Activity {
         return cam;
     }
 
-    void toast(String m) {
-        Toast.makeText(this, m, Toast.LENGTH_SHORT).show();
+    void toast(final String m) {
+        runOnUiThread(new Runnable() {     // also called from the JavaBridge thread
+            public void run() {
+                Toast.makeText(MainActivity.this, m, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     static String mime(String name) {
@@ -236,6 +442,120 @@ public class MainActivity extends Activity {
                         pendingText = null;
                         toast("پاشەکەفتکرنا فایلێ ل ڤێ مۆبایلێ نینە");
                     }
+                }
+            });
+        }
+
+        /** {on, name, where, drive, kept, last, error} of the automatic copy. */
+        @JavascriptInterface
+        public String backupInfo() {
+            SharedPreferences p = prefs();
+            JSONObject o = new JSONObject();
+            try {
+                o.put("on", p.getString("uri", null) != null);
+                o.put("name", p.getString("name", ""));
+                o.put("where", p.getString("where", ""));
+                o.put("drive", p.getBoolean("drive", false));
+                o.put("kept", p.getBoolean("kept", true));
+                o.put("last", p.getLong("last", 0));
+                o.put("error", p.getString("error", ""));
+            } catch (JSONException e) {
+                // cannot happen with these values
+            }
+            return o.toString();
+        }
+
+        /** The person picks where the copy lives (Google Drive, normally). */
+        @JavascriptInterface
+        public void chooseBackup() {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("application/json");
+                    i.putExtra(Intent.EXTRA_TITLE, "showroom-backup.json");
+                    try {
+                        startActivityForResult(i, REQ_BACKUP);
+                    } catch (ActivityNotFoundException e) {
+                        toast("پاشەکەفتکرنا فایلێ ل ڤێ مۆبایلێ نینە");
+                        js("window.onBackupTarget&&onBackupTarget(false)");
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void clearBackup() {
+            String old = prefs().getString("uri", null);
+            if (old != null) release(Uri.parse(old));
+            prefs().edit().clear().apply();
+        }
+
+        /** Starts streaming a backup copy into the app's cache. */
+        @JavascriptInterface
+        public boolean beginFile() {
+            if (part != null) {
+                try {
+                    part.close();
+                } catch (IOException ignored) {
+                    // replaced below
+                }
+                part = null;
+            }
+            try {
+                part = new BufferedWriter(new OutputStreamWriter(
+                        new FileOutputStream(new File(backupDir(), "part.json")), StandardCharsets.UTF_8), 65536);
+                return true;
+            } catch (IOException e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean addChunk(String text) {
+            if (part == null || text == null) return false;
+            try {
+                part.write(text);
+                return true;
+            } catch (IOException e) {
+                try {
+                    part.close();
+                } catch (IOException ignored) {
+                    // already failing
+                }
+                part = null;
+                return false;
+            }
+        }
+
+        /** Writes the streamed copy to the chosen file; the page hears onBackupDone(ok, error). */
+        @JavascriptInterface
+        public void finishBackup() {
+            try {
+                io.execute(new Upload(endPart(new File(backupDir(), "upload-" + System.nanoTime() + ".json"))));
+            } catch (IOException e) {
+                js("window.onBackupDone&&onBackupDone(false,\"io\")");
+            }
+        }
+
+        /** Shares the streamed copy (Gmail, Drive, …). */
+        @JavascriptInterface
+        public void finishShare(String name) {
+            if (name == null || !name.matches("[A-Za-z0-9._-]{1,80}") || name.startsWith(".")) name = "showroom-backup.json";
+            File d = ShareProvider.dir(MainActivity.this);
+            d.mkdirs();
+            File[] old = d.listFiles();
+            if (old != null) for (File f : old) f.delete();
+            final File out;
+            try {
+                out = endPart(new File(d, name));
+            } catch (IOException e) {
+                toast("ئامادەکرنا کۆپیێ سەرنەکەفت");
+                return;
+            }
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    share(out);
                 }
             });
         }
