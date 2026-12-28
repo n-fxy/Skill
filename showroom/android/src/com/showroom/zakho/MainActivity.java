@@ -77,7 +77,7 @@ public class MainActivity extends Activity {
     String pendingText;
     Writer part;     // the backup being streamed in from the page (JavaBridge thread only)
     final ExecutorService io = Executors.newSingleThreadExecutor();
-    Gdrive google;
+    volatile Gdrive google;
     Gdrive.Login login;   // the sign-in that is waiting for Google, if any
 
     @Override
@@ -93,7 +93,8 @@ public class MainActivity extends Activity {
         s.setSupportZoom(false);
         web.setWebViewClient(new LocalClient());
         web.setWebChromeClient(new Chrome());
-        google = new Gdrive(Config.GOOGLE_ID, Config.GOOGLE_SECRET, new File(getNoBackupFilesDir(), "google.json"));
+        String[] c = client();
+        google = new Gdrive(c[0], c[1], new File(getNoBackupFilesDir(), "google.json"));
         web.addJavascriptInterface(new Bridge(), "Android");
         web.loadUrl(BASE + "index.html");
     }
@@ -304,6 +305,21 @@ public class MainActivity extends Activity {
             byte[] b = new byte[65536];
             int n;
             while ((n = in.read(b)) > 0) o.write(b, 0, n);
+        }
+    }
+
+    File clientFile() {
+        return new File(getFilesDir(), "google-client.json");
+    }
+
+    /** The Google sign-in client: built into the app, or the file the person picked once. */
+    String[] client() {
+        if (Config.GOOGLE_ID.length() > 0) return new String[]{Config.GOOGLE_ID, Config.GOOGLE_SECRET};
+        try (InputStream in = new FileInputStream(clientFile())) {
+            JSONObject o = new JSONObject(new String(Gdrive.readAll(in), StandardCharsets.UTF_8));
+            return new String[]{o.optString("id", ""), o.optString("secret", "")};
+        } catch (Exception e) {
+            return new String[]{"", ""};
         }
     }
 
@@ -604,6 +620,23 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String gInfo() {
             return google.info().toString();
+        }
+
+        /** Keeps the client from the client_secret….json the person downloaded from Google Cloud. */
+        @JavascriptInterface
+        public boolean gSetClient(String id, String secret) {
+            if (id == null || !id.matches("[A-Za-z0-9._-]{1,200}\\.apps\\.googleusercontent\\.com")) return false;
+            if (secret == null || !secret.matches("[A-Za-z0-9_-]{0,200}")) return false;
+            try (OutputStream out = new FileOutputStream(clientFile())) {
+                JSONObject o = new JSONObject();
+                o.put("id", id);
+                o.put("secret", secret);
+                out.write(o.toString().getBytes(StandardCharsets.UTF_8));
+            } catch (Exception e) {
+                return false;
+            }
+            google = new Gdrive(id, secret, new File(getNoBackupFilesDir(), "google.json"));
+            return true;
         }
 
         @JavascriptInterface

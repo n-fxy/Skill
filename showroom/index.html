@@ -889,7 +889,7 @@ window.addEventListener('online',()=>{if(GA&&gInfo().signedIn&&(gDirty()||GS.err
 window.onGoogle=(ok,r)=>{if(ok){toast('تو ب '+r+' login بووی');lsS(GF,'1');GS.err='';gSync()}else if(r!=='cancel')toast(GERR[r]||'login سەرنەکەفت');if(S.view==='setup')route(true);paintBackup();foot()};
 window.onGoogleOut=()=>{toast('تو ژ ئەکاونتێ Google دەرکەفتی. داتا ل سەر ڤێ مۆبایلێ دمینیت.');if(S.view==='setup')route(true);paintBackup();foot()};
 const GERR={net:'ئینتەرنێت نینە یان Google بەرسڤ نەدا. دەمێ ئینتەرنێت هات دێ ب خۆ چیت.',denied:'تە ڕێ نەدا. دیسا «Login ب Gmail» لێدە و «Continue» لێدە.',timeout:'login دەم بسەرچوو. دیسا بکە.',
-  setup:'login ب Google هێشتا د ڤێ ئەپێ دا نە ئامادەیە.',expired:'login کەفت (دەم بسەرچوو). دیسا «Login ب Gmail» لێدە.','signed-out':'login نەکریە.',quota:'جهێ Google Drive یێ تە تژی بوو.'};
+  setup:'login ب Gmail هێشتا نە ئامادەیە: بۆ جارا ئێکێ، فایلا Google (JSON) هەلبژێرە.',expired:'login کەفت (دەم بسەرچوو). دیسا «Login ب Gmail» لێدە.','signed-out':'login نەکریە.',quota:'جهێ Google Drive یێ تە تژی بوو.'};
 const iso=t=>'\u2066'+t+'\u2069';
 function gState(){const g=gInfo();
   if(!g.configured)return{bad:1,t:GERR.setup};
@@ -907,8 +907,8 @@ function paintBackup(){if(!AB&&!GA)return;
 const GLOGO='<svg class="glogo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
 function gSetupV(){const g=gInfo();return `<fieldset class="fs" id="gfs"><legend>ئەکاونتێ Google (Gmail)</legend>
   <p id="gst" style="margin-top:0"></p>
-  <div class="tools">${g.signedIn?'<button class="btn" id="gnow">نوکە بنێرە سەر Google</button><button class="btn warn" id="gout">دەرکەفتن (Logout)</button>':`<button class="btn pri gbtn" id="gin"${g.configured?'':' disabled'}>${GLOGO}<span>Login ب Gmail</span></button>`}${AB?'<button class="btn" id="bkmail">ناردن بۆ Gmail</button>':''}</div>
-  <ol class="steps"><li>«Login ب Gmail» لێدە و ئەکاونتێ Gmail یێ خۆ هەلبژێرە.</li>
+  <div class="tools">${g.signedIn?'<button class="btn" id="gnow">نوکە بنێرە سەر Google</button><button class="btn warn" id="gout">دەرکەفتن (Logout)</button>':`${g.configured?`<button class="btn pri gbtn" id="gin">${GLOGO}<span>Login ب Gmail</span></button>`:'<label class="btn pri" for="gcf">فایلا Google هەلبژێرە (JSON)</label><input type="file" id="gcf" accept=".json,application/json" hidden>'}`}${AB?'<button class="btn" id="bkmail">ناردن بۆ Gmail</button>':''}</div>
+  <ol class="steps">${g.configured?'':'<li>بۆ جارا ئێکێ: فایلا <bdi>client_secret….json</bdi> یا تە ژ Google Cloud داگرتی هەلبژێرە (ل Downloads).</li>'}<li>«Login ب Gmail» لێدە و ئەکاونتێ Gmail یێ خۆ هەلبژێرە.</li>
   <li>ل پەرێ Google «Continue» یان «Allow» لێدە، پاشان «بزڤڕە ئەپێ».</li>
   <li>ژ ڤێ گاڤێ، هەمی گرێبەست و وێنە ب خۆ دچنە د Google Drive یا تە دا، د بەشەکێ تایبەت یێ ئەپێ دا.</li>
   <li>ل مۆبایلەکا نوی: ئەپێ دانە و ب هەمان Gmail login بکە. هەمی تشت ب خۆ دزڤڕن.</li></ol></fieldset>`}
@@ -1028,6 +1028,11 @@ function bind(name){
     if(GA){
       paintBackup();
       if($('#gin'))$('#gin').onclick=()=>{toast('پەرێ Google ڤەدبیت…');GA.gSignIn()};
+      if($('#gcf'))$('#gcf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const bad='ئەڤ فایلە نە یا Google یە. فایلا client_secret….json هەلبژێرە.';
+        try{const j=JSON.parse(await f.text());if(j&&j.web&&!j.installed){toast('ل Google Cloud جۆرێ «Desktop app» هەلبژێرە، نە Web.');return}
+          const c=j&&(j.installed||j)||{};
+          if(typeof GA.gSetClient==='function'&&GA.gSetClient(String(c.client_id||''),String(c.client_secret||''))){toast('ئامادەیە. نوکە «Login ب Gmail» لێدە.');route(true)}else toast(bad)}
+        catch(er){toast(bad)}};
       if($('#gnow'))$('#gnow').onclick=()=>{lsS(GF,'1');gSync().then(()=>toast(GS.err?(GERR[GS.err]||'سەرنەکەفت'):'هەمی تشت ل سەر Google Drive یە'))};
       if($('#gout'))$('#gout').onclick=()=>{clearTimeout(GS.t);GS.t=0;GA.gSignOut()};
     }
